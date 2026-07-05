@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Ui.UserControls.TaskRowControl">
+
+    <Border Classes="taskRow transitions checkBoxRight">
+        <Button
+            x:Name="TaskRowBtn"
+            Grid.Column="0"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            Click="OnRowButtonClick">
+            <Grid ColumnDefinitions="*, 50" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <TextBlock Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <CheckBox
+                    x:Name="TaskCheckBox"
+                    Grid.Column="1"
+                    Classes="taskRowBtn"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" IsEnabled="False" />
+            </Grid>
+        </Button>
+    </Border>
+
+</UserControl>

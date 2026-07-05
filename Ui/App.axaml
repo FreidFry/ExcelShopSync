@@ -1,0 +1,32 @@
+﻿<Application xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d"
+			 x:Class="Ui.App">
+
+	<Application.Styles>
+		<FluentTheme />
+		<StyleInclude Source="avares://Ui/Resources/Themes/Theme.axaml"/>
+	</Application.Styles>
+
+	<Application.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.ThemeDictionaries>
+
+				<ResourceDictionary x:Key="Dark">
+					<ResourceDictionary.MergedDictionaries>
+						<ResourceInclude Source="avares://Ui/Resources/Colors/Dark.axaml"/>
+					</ResourceDictionary.MergedDictionaries>
+				</ResourceDictionary>
+
+				<ResourceDictionary x:Key="Light">
+					<ResourceDictionary.MergedDictionaries>
+						<ResourceInclude Source="avares://Ui/Resources/Colors/Light.axaml"/>
+					</ResourceDictionary.MergedDictionaries>
+				</ResourceDictionary>
+
+			</ResourceDictionary.ThemeDictionaries>
+		</ResourceDictionary>
+	</Application.Resources>
+</Application>

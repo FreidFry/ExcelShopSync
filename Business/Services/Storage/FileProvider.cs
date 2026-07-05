@@ -1,0 +1,35 @@
+using Avalonia.Platform.Storage;
+using Core.Interfaces.Excel;
+using Core.Interfaces.Storage;
+using static Core.Helpers.WindowHelper;
+
+namespace Business.Services.Storage;
+
+public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
+{
+    public List<IExcelFile> FetchExcelFile(List<string> paths) =>
+        [.. paths.Select(excelFileFactory.Create)];
+
+    public IExcelFile FetchExcelFile(string path) => excelFileFactory.Create(path);
+
+    public async Task<List<string>?> PickExcelFilePaths()
+    {
+        var topLevel = GetActiveWindow();
+        if (topLevel == null) return null;
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Select Excel Files",
+            AllowMultiple = true,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Excel Files")
+                {
+                    Patterns = ["*.xls", "*.xlsx", "*.xlsm"]
+                }
+            ]
+        });
+
+        return files.Select(f => f.TryGetLocalPath()).Where(p => p != null).Select(p => p!).ToList();
+    }
+}

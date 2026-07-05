@@ -1,0 +1,68 @@
+﻿<Window x:Class="Ui.Windows.SettingWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Localization;assembly=Localization"
+        xmlns:conv="clr-namespace:Ui.Utils"
+        xmlns:vm="clr-namespace:Ui.ModelView.View"
+        Title="{local:Loc SettingWindow.Title}" MinHeight="450" MinWidth="300" WindowStartupLocation="CenterScreen"
+        SizeToContent="WidthAndHeight" x:DataType="vm:SettingViewModel" >
+    <Window.Resources>
+        <conv:EnumDescriptionConverter x:Key="EnumDescriptionConverter"/>
+    </Window.Resources>
+
+
+    <DockPanel Classes="mainContent">
+        <DockPanel Classes="footerPanel" DockPanel.Dock="Bottom" HorizontalAlignment="Right">
+            <Button Content="{local:Loc SettingWindow.ApplyButton}" Width="80" Command="{Binding ApplyCommand}" />
+        </DockPanel>
+
+        <Grid Classes="mainContent" RowDefinitions="Auto,Auto">
+
+            <Border Classes="card gap" Grid.Row="0">
+                <StackPanel>
+                    <TextBlock Classes="sectionTitle" Text="{local:Loc SettingWindow.Language}" VerticalAlignment="Center" />
+                    <Border Classes="taskRow">
+                        <StackPanel Margin="0 5" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <TextBlock Text="{local:Loc SettingWindow.Language}" VerticalAlignment="Center" />
+                            <ComboBox x:Name="CBLanguagues" Width="150" Margin="10 0" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card gap" Grid.Row="1">
+                <StackPanel>
+                    <TextBlock Classes="sectionTitle" Text="{local:Loc SettingWindow.Language}" VerticalAlignment="Center" />
+
+                    <StackPanel>
+                        <Border Classes="taskRow">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" >
+                                <TextBlock Text="{local:Loc SettingWindow.DatabasePath}" VerticalAlignment="Center"/>
+                                <TextBox x:Name="DataBasePath" Text="{Binding DataBasePath, Mode=TwoWay}" IsReadOnly="True" ContextFlyout="{x:Null}" Focusable="False"/>
+                                <Button Content="{local:Loc SettingWindow.SelectPath}" Command="{Binding SelectDataBasePathCommand, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="taskRow">
+                            <Button VerticalAlignment="Top" HorizontalAlignment="Left" Content="{local:Loc SettingWindow.UserShopManager}" Command="{Binding OpenShopManagerCommand}"/>
+                        </Border>
+
+                        <Border Classes="taskRow">
+                            <CheckBox Content="{local:Loc SettingWindow.SaveOnNewFileCheckBox}" IsChecked="{Binding CreateNewFileWhileSave, Mode=TwoWay}" />
+                        </Border>
+
+                        <Border Classes="taskRow taskRowLast">
+                            <CheckBox Content="{local:Loc SettingWindow.AutoCheckUpdate}" IsChecked="{Binding AutoCheckUpdate, Mode=TwoWay}" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

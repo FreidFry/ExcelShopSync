@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Ui.UserControls.FileContainerControl">
+
+    <Border Classes="card verticalPadding">
+        <Grid RowDefinitions="Auto, Auto, Auto">
+            <TextBlock
+                Grid.Row="0"
+                Text="{Binding CartTitle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Classes="cardTitle" />
+            <TextBlock
+                Grid.Row="1"
+                x:Name="FileStatusText"
+                Classes="fileStatus" />
+            <Grid Grid.Row="2" ColumnDefinitions="*, *" ColumnSpacing="6">
+                <Button
+                    x:Name="GetFileButton"
+                    Grid.Column="0"
+                    Classes="cardBtn"
+                    Content="{Binding GetFileContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Command="{Binding GetFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip.Tip="{Binding GetFileToolTip, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <Button
+                    x:Name="EditFileButton"
+                    Grid.Column="1"
+                    Classes="cardBtn"
+                    Content="{Binding EditContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Command="{Binding EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip.Tip="{Binding EditToolTip, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            </Grid>
+        </Grid>
+    </Border>
+
+</UserControl>

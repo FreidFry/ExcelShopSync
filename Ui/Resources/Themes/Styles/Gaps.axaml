@@ -1,0 +1,47 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Control Gaps -->
+
+    <Style Selector=":is(Control).gap, :is(Control).card">
+        <Setter Property="Margin" Value="6" />
+    </Style>
+
+    <!-- StackPanel Gaps -->
+
+    <Style Selector=":is(StackPanel).largeGap">
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+
+    <Style Selector=":is(StackPanel).gap">
+        <Setter Property="Spacing" Value="6" />
+    </Style>
+
+    <Style Selector=":is(StackPanel).smallGap">
+        <Setter Property="Spacing" Value="4" />
+    </Style>
+
+    <Style Selector=":is(StackPanel).noGap">
+        <Setter Property="Spacing" Value="0" />
+    </Style>
+
+    <!-- Grid Gaps -->
+
+    <Style Selector=":is(Grid).largeGap">
+        <Setter Property="RowSpacing" Value="8" />
+        <Setter Property="ColumnSpacing" Value="8" />
+    </Style>
+    <Style Selector=":is(Grid).gap">
+        <Setter Property="RowSpacing" Value="6" />
+        <Setter Property="ColumnSpacing" Value="6" />
+    </Style>
+    <Style Selector=":is(Grid).smallGap">
+        <Setter Property="RowSpacing" Value="4" />
+        <Setter Property="ColumnSpacing" Value="4" />
+    </Style>
+    <Style Selector=":is(Grid).noGap">
+        <Setter Property="RowSpacing" Value="0" />
+        <Setter Property="ColumnSpacing" Value="0" />
+    </Style>
+
+</Styles>

@@ -2,7 +2,7 @@
 using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using ExcelShSy.Core.Interfaces.Common;
+using Core.Interfaces.Common;
 
 namespace WPFAboutF4Labs
 {
