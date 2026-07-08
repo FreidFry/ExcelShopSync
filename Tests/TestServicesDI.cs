@@ -1,6 +1,7 @@
 using Business.Factories;
 using Business.Persistence.Model;
 using Business.Services;
+using Business.Services.Common;
 using Business.Services.Logger;
 using Business.Services.Operations;
 using Business.Services.Storage;
@@ -12,18 +13,16 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using LocalDataBaseModule;
-using Ui.AppConfigs;
-using LocalDataBaseModule;
-using Ui.Factories;
-using Ui.Interfaces;
-using Ui.Services;
 using LocalDataBaseModule.Data;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Services;
 using LocalDataBaseModule.Wrappers;
-using Microsoft.Extensions.DependencyInjection;
-using Business.Services.Common;
 using Localization;
+using Microsoft.Extensions.DependencyInjection;
+using Ui.AppConfigs;
+using Ui.Factories;
+using Ui.Interfaces;
+using Ui.Services;
 
 namespace Tests
 {
@@ -64,7 +63,7 @@ namespace Tests
 
             #endregion
 
-            services.AddTransient<IConfigurationManager, ConfigManager>();
+            services.AddSingleton<IConfigurationManager, ConfigManager>();
 
             services.AddScoped<ILanguageIdentifier, LanguageIdentifier>();
             services.AddScoped<IGetProductManager, ProductImporterSelector>();

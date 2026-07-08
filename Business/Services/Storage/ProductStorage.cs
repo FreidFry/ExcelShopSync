@@ -91,7 +91,7 @@ namespace Business.Services.Storage
             Discount.Clear();
             DiscountFrom.Clear();
             DiscountTo.Clear();
-            
+
             Collisions.Clear();
         }
 

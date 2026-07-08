@@ -1,8 +1,8 @@
 using Business.Extensions;
+using Business.Persistence.Model;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
-using Business.Persistence.Model;
 using OfficeOpenXml;
 
 namespace Business.Factories

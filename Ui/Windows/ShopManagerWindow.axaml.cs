@@ -1,6 +1,5 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using Core.Interfaces.ViewModels;
 using System.Diagnostics;
 
@@ -65,7 +64,7 @@ namespace Ui.Windows
             if (DataContext is IShopManagerViewModel vm)
             {
                 if (vm.IsInitialized)
-                vm.ShopChanged = true;
+                    vm.ShopChanged = true;
             }
         }
 

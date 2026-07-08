@@ -7,7 +7,6 @@ using Core.Properties;
 using System.Diagnostics;
 using System.Globalization;
 using Ui.Interfaces;
-using Ui.ModelView;
 using Ui.ModelView.Base;
 using Ui.Windows;
 
@@ -62,9 +61,9 @@ namespace Ui.ModelView.View
 
         #region Fields
 
-        private int _activeExecutes;
+        private readonly int _activeExecutes;
         private string _increasePercentTextBox = string.Empty;
-        private List<string> _tasksToRun = new();
+        private List<string> _tasksToRun = [];
 
         #endregion
 

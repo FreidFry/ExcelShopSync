@@ -1,9 +1,9 @@
+using Core.Enums;
+using Core.Interfaces.Common;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using Core.Enums;
-using Core.Interfaces.Common;
 
 namespace Ui.Utils;
 
@@ -48,9 +48,9 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             }
             return false;
         }
-        
+
     }
-    
+
     public bool CheckVersion()
     {
         try
@@ -59,7 +59,7 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
                 .Split("+")[0]);
             if (!Version.TryParse(GitVersion, out var latestVersion))
                 throw new Exception("Failed to parse version from GitHub.");
-            #if DEBUG
+#if DEBUG
             return true;
 #endif
             return currentVersion < latestVersion;
@@ -105,7 +105,7 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
 
             using var response = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
             response.EnsureSuccessStatusCode();
-        
+
             await using var stream = await response.Content.ReadAsStreamAsync();
             await using var file = File.Create(savePath);
             await stream.CopyToAsync(file);
@@ -116,7 +116,7 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             logger.LogError(e.Message);
             return (false, null);
         }
-        
+
     }
 
     public async Task UpdateAppAsync()
@@ -167,7 +167,7 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
         {
             logger.LogError(e.Message);
             await ShowErrorAsync("NetworkErrorTitle", "NetworkErrorText");
-            
+
         }
         catch (Exception e)
         {

@@ -12,7 +12,7 @@ public interface ILocalizationService
     /// <param name="key">The key of the string to retrieve.</param>
     /// <returns>The localized string.</returns>
     string GetString(string resourceFile, string key);
-    
+
     /// <summary>
     /// Retrieves a localized error message by key.
     /// </summary>

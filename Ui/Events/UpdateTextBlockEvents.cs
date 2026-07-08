@@ -1,5 +1,4 @@
-﻿using System;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 
 namespace Ui.Events
 {
@@ -22,7 +21,7 @@ namespace Ui.Events
         {
             OnTextUpdate?.Invoke(key, newText ?? string.Empty);
         }
-        
+
         /// <summary>
         /// Registers a text block so that it responds to updates triggered via <see cref="UpdateText"/>.
         /// </summary>

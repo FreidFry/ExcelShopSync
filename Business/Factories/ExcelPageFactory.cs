@@ -1,7 +1,7 @@
 ﻿using Business.Extensions;
+using Business.Persistence.Model;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
-using Business.Persistence.Model;
 using OfficeOpenXml;
 
 namespace Business.Factories

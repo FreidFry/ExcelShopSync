@@ -17,7 +17,7 @@ namespace Business.Extensions
         /// <param name="needColumn">The column index.</param>
         /// <returns>The article value or <c>null</c>.</returns>
         public static string? GetArticle(this ExcelWorksheet worksheet, int row, int needColumn) => worksheet.GetString(row, needColumn);
-        
+
         /// <summary>
         /// Reads a string value from the specified cell, resolving merged cell values when necessary.
         /// </summary>
@@ -48,10 +48,10 @@ namespace Business.Extensions
         /// <returns>The parsed decimal value or <c>null</c>.</returns>
         public static decimal? GetDecimal(this ExcelWorksheet worksheet, int row, int needColumn)
         {
-                var stringValue = worksheet.GetString(row, needColumn);
-                if (string.IsNullOrEmpty(stringValue)) return null;
+            var stringValue = worksheet.GetString(row, needColumn);
+            if (string.IsNullOrEmpty(stringValue)) return null;
 
-               return GetDecimalWithString(stringValue);
+            return GetDecimalWithString(stringValue);
         }
 
         /// <summary>
@@ -160,9 +160,9 @@ namespace Business.Extensions
         /// <returns>The parsed date or <c>null</c>.</returns>
         public static DateTime? GetDate(this ExcelWorksheet worksheet, int row, int needColumn, string? format)
         {
-                var value = worksheet.GetString(row, needColumn);
-                if (string.IsNullOrWhiteSpace(value) && string.IsNullOrWhiteSpace(format)) return null;
-                return DateFromString(value, format);
+            var value = worksheet.GetString(row, needColumn);
+            if (string.IsNullOrWhiteSpace(value) && string.IsNullOrWhiteSpace(format)) return null;
+            return DateFromString(value, format);
         }
 
         internal static DateTime? DateFromString(string? dateString, string? format)

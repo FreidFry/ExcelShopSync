@@ -1,6 +1,6 @@
-using System.Data;
 using Core.Interfaces.DataBase;
 using Microsoft.Data.Sqlite;
+using System.Data;
 
 namespace LocalDataBaseModule.Wrappers;
 

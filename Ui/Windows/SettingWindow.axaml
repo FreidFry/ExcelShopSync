@@ -4,27 +4,47 @@
         xmlns:local="clr-namespace:Localization;assembly=Localization"
         xmlns:conv="clr-namespace:Ui.Utils"
         xmlns:vm="clr-namespace:Ui.ModelView.View"
-        Title="{local:Loc SettingWindow.Title}" MinHeight="450" MinWidth="300" WindowStartupLocation="CenterScreen"
-        SizeToContent="WidthAndHeight" x:DataType="vm:SettingViewModel" >
+        xmlns:controls="clr-namespace:Ui.UserControls"
+        x:DataType="vm:SettingViewModel"
+        Title="{local:Loc SettingWindow.Title}"
+        MinHeight="450"
+        MinWidth="300"
+        WindowStartupLocation="CenterScreen"
+        SizeToContent="WidthAndHeight">
     <Window.Resources>
         <conv:EnumDescriptionConverter x:Key="EnumDescriptionConverter"/>
     </Window.Resources>
 
+    <DockPanel>
 
-    <DockPanel Classes="mainContent">
-        <DockPanel Classes="footerPanel" DockPanel.Dock="Bottom" HorizontalAlignment="Right">
-            <Button Content="{local:Loc SettingWindow.ApplyButton}" Width="80" Command="{Binding ApplyCommand}" />
+        <DockPanel Classes="footerPanel"
+                   DockPanel.Dock="Bottom"
+                   HorizontalAlignment="Right">
+            <Button Content="{local:Loc SettingWindow.ApplyButton}"
+                    Padding="40,10"
+                    Command="{Binding ApplyCommand}" />
         </DockPanel>
 
-        <Grid Classes="mainContent" RowDefinitions="Auto,Auto">
+        <Grid Classes="mainContent"
+              RowDefinitions="Auto,Auto">
 
-            <Border Classes="card gap" Grid.Row="0">
-                <StackPanel>
-                    <TextBlock Classes="sectionTitle" Text="{local:Loc SettingWindow.Language}" VerticalAlignment="Center" />
-                    <Border Classes="taskRow">
-                        <StackPanel Margin="0 5" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top">
-                            <TextBlock Text="{local:Loc SettingWindow.Language}" VerticalAlignment="Center" />
-                            <ComboBox x:Name="CBLanguagues" Width="150" Margin="10 0" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
+            <Border Classes="card gap"
+                    Grid.Row="0">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Classes="sectionTitle"
+                               Text="{local:Loc SettingWindow.CommonSettings}"
+                               VerticalAlignment="Center" />
+                    <Border Classes="taskRow"
+                            Grid.Row="1">
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top">
+                            <TextBlock Text="{local:Loc SettingWindow.Language}"
+                                       VerticalAlignment="Center" />
+                            <ComboBox x:Name="CBLanguagues"
+                                      Margin="10 0"
+                                      ItemsSource="{Binding Languages}"
+                                      SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
@@ -33,35 +53,53 @@
                             </ComboBox>
                         </StackPanel>
                     </Border>
-                </StackPanel>
+                </Grid>
             </Border>
 
-            <Border Classes="card gap" Grid.Row="1">
-                <StackPanel>
-                    <TextBlock Classes="sectionTitle" Text="{local:Loc SettingWindow.Language}" VerticalAlignment="Center" />
+            <Border Classes="card gap"
+                    Grid.Row="1">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Classes="sectionTitle"
+                               Text="{local:Loc SettingWindow.ShopSettings}"
+                               VerticalAlignment="Center" />
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel>
+                            <Border Classes="taskRow">
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top" >
+                                    <TextBlock Text="{local:Loc SettingWindow.DatabasePath}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBox x:Name="DataBasePath"
+                                             Text="{Binding DataBasePath, Mode=TwoWay}"
+                                             IsReadOnly="True"
+                                             ContextFlyout="{x:Null}"
+                                             Focusable="False"/>
+                                    <Button Classes="cardBtn"
+                                            Content="{local:Loc SettingWindow.SelectPath}"
+                                            Command="{Binding SelectDataBasePathCommand, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </Border>
 
-                    <StackPanel>
-                        <Border Classes="taskRow">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" >
-                                <TextBlock Text="{local:Loc SettingWindow.DatabasePath}" VerticalAlignment="Center"/>
-                                <TextBox x:Name="DataBasePath" Text="{Binding DataBasePath, Mode=TwoWay}" IsReadOnly="True" ContextFlyout="{x:Null}" Focusable="False"/>
-                                <Button Content="{local:Loc SettingWindow.SelectPath}" Command="{Binding SelectDataBasePathCommand, Mode=TwoWay}"/>
-                            </StackPanel>
-                        </Border>
+                            <Border Classes="taskRow">
+                                <Button Classes="cardBtn"
+                                        VerticalAlignment="Top"
+                                        HorizontalAlignment="Center"
+                                        Content="{local:Loc SettingWindow.UserShopManager}"
+                                        Command="{Binding OpenShopManagerCommand}"/>
+                            </Border>
 
-                        <Border Classes="taskRow">
-                            <Button VerticalAlignment="Top" HorizontalAlignment="Left" Content="{local:Loc SettingWindow.UserShopManager}" Command="{Binding OpenShopManagerCommand}"/>
-                        </Border>
-
-                        <Border Classes="taskRow">
-                            <CheckBox Content="{local:Loc SettingWindow.SaveOnNewFileCheckBox}" IsChecked="{Binding CreateNewFileWhileSave, Mode=TwoWay}" />
-                        </Border>
-
-                        <Border Classes="taskRow taskRowLast">
-                            <CheckBox Content="{local:Loc SettingWindow.AutoCheckUpdate}" IsChecked="{Binding AutoCheckUpdate, Mode=TwoWay}" />
-                        </Border>
-                    </StackPanel>
-                </StackPanel>
+                            <controls:CheckBoxTaskRowControl x:Name="CreateNewFileWhileSaveRow"
+                                                             Text="{local:Loc SettingWindow.SaveOnNewFileCheckBox}"
+                                                             Tag="CreateNewFileWhileSave"
+                                                             Command="{Binding CheckBoxChanged}" />
+                            <controls:CheckBoxTaskRowControl x:Name="AutoCheckUpdateRow"
+                                                             Text="{local:Loc SettingWindow.AutoCheckUpdate}"
+                                                             Tag="AutoCheckUpdate"
+                                                             Command="{Binding CheckBoxChanged}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
             </Border>
         </Grid>
     </DockPanel>

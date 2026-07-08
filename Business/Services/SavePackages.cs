@@ -1,15 +1,15 @@
+using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
-using Core.Attributes;
 
 namespace Business.Services
 {
     /// <summary>
     /// Saves updated Excel packages, optionally creating new files to preserve originals.
     /// </summary>
-    [Task("SavePackages",5)]
+    [Task("SavePackages", 5)]
     public class SavePackages(IFileStorage fileStorage, IAppSettings appSettings, ILocalizationService localizationService, IDialogService dialogService) : IExecuteOperation
     {
         /// <summary>

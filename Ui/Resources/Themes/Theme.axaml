@@ -26,26 +26,24 @@
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="12,0" />
-    </Style>
-    <Style Selector="Menu.appMenu MenuItem">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Padding" Value="10,6" />
-        <Setter Property="FontSize" Value="13" />
-    </Style>
+        <Style Selector="^ MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="FontSize" Value="13" />
 
-    <Style Selector="Menu.appMenu MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="Menu.appMenu MenuItem MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
-
-    <Style Selector="Menu.appMenu MenuItem:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="{DynamicResource MenuHoverBackground}" />
-        <Setter Property="CornerRadius" Value="6" />
+            <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource MenuHoverBackground}" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
     </Style>
 
     <Style Selector=":is(Control).mainContent">
@@ -61,18 +59,21 @@
         <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
     </Style>
 
-    <Style Selector="TextBlock.cardTitle">
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="Margin" Value="0,0,0,8" />
-    </Style>
+    <Style Selector="TextBlock">
 
-    <Style Selector="TextBlock.fileStatus">
-        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Margin" Value="0,0,0,14" />
-        <Setter Property="MinHeight" Value="18" />
+        <Style Selector="^.cardTitle">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <Style Selector="^.fileStatus">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="MinHeight" Value="18" />
+        </Style>
     </Style>
 
     <Style Selector="Button.cardBtn">
@@ -89,10 +90,13 @@
                 <BrushTransition Property="Background" Duration="0:0:0.12" />
             </Transitions>
         </Setter>
-    </Style>
 
-    <Style Selector="Button.cardBtn:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+        <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
     </Style>
 
     <Style Selector="TextBlock.sectionTitle">
@@ -159,5 +163,11 @@
 
     <Style Selector=":is(Grid) :is(StackPanel)">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector=":is(Button).acentButton">
+        <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+
     </Style>
 </Styles>

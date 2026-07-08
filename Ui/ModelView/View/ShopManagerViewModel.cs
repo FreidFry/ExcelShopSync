@@ -1,18 +1,17 @@
 ﻿using Avalonia.Interactivity;
+using Business.Persistence.Model;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
 using DynamicData;
-using Business.Persistence.Model;
-using Ui.Windows;
 using LocalDataBaseModule.Persistance;
 using Microsoft.Data.Sqlite;
 using System.Collections.ObjectModel;
 using Ui.Interfaces;
-using Ui.ModelView;
 using Ui.ModelView.Base;
+using Ui.Windows;
 
 namespace Ui.ModelView.View
 {

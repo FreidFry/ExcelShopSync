@@ -42,7 +42,7 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
             changesCopy = new Dictionary<(int, string), string>(_pendingChanges);
             _pendingChanges.Clear();
         }
-        
+
         foreach (var ((rowId, column), value) in changesCopy)
         {
             try

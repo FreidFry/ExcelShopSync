@@ -10,4 +10,8 @@ public interface IConfigurationManager
     /// </summary>
     /// <returns>The loaded application settings instance.</returns>
     IAppSettings Load();
+
+    void SaveSettings(IAppSettings settings);
+
+    event Action<IAppSettings>? OnSettingsApplied;
 }

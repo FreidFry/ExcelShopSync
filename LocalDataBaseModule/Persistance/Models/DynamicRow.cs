@@ -7,7 +7,7 @@ public class DynamicRow : INotifyPropertyChanged
     public int Id { get; init; }
 
     public readonly List<string?> Values = [];
-    
+
     private readonly Dictionary<string, string?> _values = new();
 
     public string? this[string column]

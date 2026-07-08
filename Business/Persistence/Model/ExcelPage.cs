@@ -9,7 +9,7 @@ namespace Business.Persistence.Model
     /// </summary>
     public class ExcelPage : IExcelSheet
     {
-        
+
         /// <inheritdoc />
         public string SheetName { get; set; }
         /// <inheritdoc />

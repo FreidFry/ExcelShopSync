@@ -1,5 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Business.Persistence.ShopData.Mappings;
+﻿using Business.Persistence.ShopData.Mappings;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Business.Extensions
 {
@@ -46,7 +46,7 @@ namespace Business.Extensions
             var mapping = range.GetHeaderMapFromTemplate(priceTemplate);
 
             if (mapping == null) return 0;
-            
+
             mapping.TryGetValue(columnName, out var result);
             return result;
         }
@@ -63,7 +63,7 @@ namespace Business.Extensions
         {
             var value = range.GetColumnFromRange(columnName);
             if (value <= 0) return oldVal;
-            
+
             isHeader = true;
             return value;
         }

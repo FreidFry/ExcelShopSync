@@ -13,7 +13,7 @@ namespace Ui.Extensions
         /// <param name="textBlockName">The text block identifier.</param>
         /// <param name="pathList">The list of file paths.</param>
         public static void SetLastPath(string textBlockName, List<string> pathList)
-        {            
+        {
             var fileName = GetCleanFileName(pathList);
             switch (pathList.Count)
             {

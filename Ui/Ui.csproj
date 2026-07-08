@@ -17,28 +17,28 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <AvaloniaXaml Remove="Resources\Colors\Dark.axaml" />
-	  <AvaloniaXaml Remove="Resources\Colors\Light.axaml" />
-	  <AvaloniaXaml Remove="Resources\Themes\Gaps.axaml" />
-	  <AvaloniaXaml Remove="Resources\Themes\Styles\TaskRowStyles.axaml" />
-	  <AvaloniaXaml Remove="Resources\Themes\Theme.axaml" />
+		<AvaloniaXaml Remove="Resources\Colors\Dark.axaml" />
+		<AvaloniaXaml Remove="Resources\Colors\Light.axaml" />
+		<AvaloniaXaml Remove="Resources\Themes\Gaps.axaml" />
+		<AvaloniaXaml Remove="Resources\Themes\Styles\TaskRowStyles.axaml" />
+		<AvaloniaXaml Remove="Resources\Themes\Theme.axaml" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <AvaloniaResource Include="Resources\Themes\**" />
+		<AvaloniaResource Include="Resources\Themes\**" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Compile Remove="Resources\Colors\Dark.axaml.cs" />
-	  <Compile Remove="Resources\Colors\Light.axaml.cs" />
-	  <Compile Remove="Resources\Themes\Theme - Copy.axaml.cs" />
+		<Compile Remove="Resources\Colors\Dark.axaml.cs" />
+		<Compile Remove="Resources\Colors\Light.axaml.cs" />
+		<Compile Remove="Resources\Themes\Theme - Copy.axaml.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <AvaloniaResource Include="Resources\Colors\Dark.axaml" />
-	  <AvaloniaResource Include="Resources\Colors\Dark.axaml.cs" />
-	  <AvaloniaResource Include="Resources\Colors\Light.axaml" />
-	  <AvaloniaResource Include="Resources\Colors\Light.axaml.cs" />
+		<AvaloniaResource Include="Resources\Colors\Dark.axaml" />
+		<AvaloniaResource Include="Resources\Colors\Dark.axaml.cs" />
+		<AvaloniaResource Include="Resources\Colors\Light.axaml" />
+		<AvaloniaResource Include="Resources\Colors\Light.axaml.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -49,12 +49,14 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\GeneratorAttributes\GeneratorAttributes.csproj" />
 		<ProjectReference Include="..\Localization\Localization.csproj" />
 		<ProjectReference Include="..\Business\Business.csproj" />
 		<ProjectReference Include="..\LocalDataBaseModule\LocalDataBaseModule.csproj" />
 		<ProjectReference Include="..\Setup\Setup.csproj" />
 		<ProjectReference Include="..\WPFAboutF4Labs\WPFAboutF4Labs.csproj" />
 		<ProjectReference Include="..\Core\Core.csproj" />
+		<ProjectReference Include="..\SourceGenerators\SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -92,6 +94,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Update="UserControls\ComboBoxTaskRowControl.axaml.cs">
+			<DependentUpon>ComboBoxTaskRowControl.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="UserControls\CheckBoxTaskRowControl.axaml.cs">
+			<DependentUpon>CheckBoxTaskRowControl.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="UserControls\TaskRowControl.axaml.cs">
+			<DependentUpon>TaskRowControl.axaml</DependentUpon>
+		</Compile>
 		<Compile Update="Windows\EditLoadFilesWindow.axaml.cs">
 			<DependentUpon>EditLoadFilesWindow.axaml</DependentUpon>
 			<SubType>Code</SubType>

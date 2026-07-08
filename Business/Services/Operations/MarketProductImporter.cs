@@ -76,7 +76,7 @@ namespace Business.Services.Operations
         private void SetProductData(string article, int priceCol, int qtyCol, int availCol, int discount, int discountFrom, int discountTo, int row, ExcelWorksheet ws)
         {
             DataProduct.AddProductArticle(article);
-            
+
             if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
             {
                 var val = ws.GetDecimal(row, priceCol);

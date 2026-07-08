@@ -1,11 +1,11 @@
-﻿using Core.Attributes;
+﻿using Business.Extensions;
+using Core.Attributes;
 using Core.Interfaces.Common;
+using Core.Interfaces.DataBase;
+using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Properties;
-using Core.Interfaces.DataBase;
-using Core.Interfaces.Excel;
-using Business.Extensions;
 
 namespace Business.Services
 {
@@ -23,7 +23,7 @@ namespace Business.Services
         /// Holds the shop name for the file currently being analyzed.
         /// </summary>
         private string? _shopName = string.Empty;
-        
+
         /// <summary>
         /// Gets the list of errors generated during processing.
         /// </summary>
@@ -89,9 +89,9 @@ namespace Business.Services
                     missing.Add($"row: {row} - empty product");
                     continue;
                 }
-                
+
                 var article = searcher.SearchProduct(_shopName, localArticle);
-                
+
                 if (!dataProduct.Articles.Contains(article)) missing.Add($"row: {row} - {localArticle} not found");
             }
             _writer!.WriteLine(string.Join(Environment.NewLine, missing));

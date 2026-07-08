@@ -58,13 +58,13 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
         command.CommandText = sql;
         command.ExecuteNonQuery();
     }
-    
+
     private void OpenConnection()
     {
         var dbFile = Path.Combine(_appSettings.DataBasePath, "Products.db");
         if (!Directory.Exists(_appSettings.DataBasePath))
             Directory.CreateDirectory(_appSettings.DataBasePath);
-        
+
         _connection = new SqliteConnection($"Data Source={dbFile}");
         _connection.Open();
 
@@ -84,7 +84,7 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
     }
 
     public IDbCommandWrapper CreateCommand() => new SqliteCommandWrapper(_connection);
-    
+
     public IDbCommandWrapper CreateCommand(string commandText)
     {
         var command = new SqliteCommandWrapper(_connection);
@@ -98,7 +98,7 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
         command.CommandText = sql;
         return command.ExecuteScalar()?.ToString();
     }
-    
+
     public void ExecuteNonQuery(string sql)
     {
         using var command = _connection.CreateCommand();

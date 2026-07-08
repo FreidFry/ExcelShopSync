@@ -13,7 +13,7 @@ public interface IAppSettings
     /// </summary>
     /// <param name="settings">The settings to save.</param>
     void SaveSettings(IAppSettings settings);
-    
+
     /// <summary>
     /// Gets or sets the active UI language identifier.
     /// </summary>

@@ -25,7 +25,7 @@ namespace Ui.ModelView.Base
 
         protected ICommand AddOrGetCommand(string commandName, ICommand command)
         {
-            if(CommandsList.TryGetValue(commandName, out var result))
+            if (CommandsList.TryGetValue(commandName, out var result))
                 return result;
 
             CommandsList[commandName] = command;

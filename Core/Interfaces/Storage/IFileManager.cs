@@ -14,7 +14,7 @@
         /// Gets or sets the collection of source file paths that provide data.
         /// </summary>
         List<string> SourcePaths { get; set; }
-        
+
         /// <summary>
         /// Initializes both source and target files, preparing them for processing.
         /// </summary>

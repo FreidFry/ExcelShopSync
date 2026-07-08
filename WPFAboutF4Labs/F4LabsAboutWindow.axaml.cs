@@ -1,8 +1,8 @@
-﻿using System.Diagnostics;
-using System.Reflection;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.Common;
+using System.Diagnostics;
+using System.Reflection;
 
 namespace WPFAboutF4Labs
 {
@@ -10,17 +10,17 @@ namespace WPFAboutF4Labs
     {
         private readonly ILocalizationService _localizationService;
         private readonly ILogger _logger;
-        
+
 #if DESIGNER
         public F4LabsAboutWindow()
         { }
 #endif
-        
+
         public F4LabsAboutWindow(ILocalizationService localizationService, ILogger logger)
         {
             _localizationService = localizationService;
             _logger = logger;
-            
+
             Init();
         }
         private void Init()

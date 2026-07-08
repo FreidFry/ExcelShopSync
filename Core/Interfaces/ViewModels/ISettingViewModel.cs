@@ -1,12 +1,9 @@
 ﻿using Avalonia.Platform.Storage;
 
-namespace Core.Interfaces.ViewModels
+
+namespace Core.Interfaces.ViewModels;
+
+public interface ISettingViewModel
 {
-    public interface ISettingViewModel
-    {
-        void SetStorageProvider(IStorageProvider storageProvider);
-        Task SelectDataBasePathAsync();
-        Task OpenShopManagerAsync();
-        Task ApplyAsync();
-    }
+    void SetStorageProvider(IStorageProvider storageProvider);
 }

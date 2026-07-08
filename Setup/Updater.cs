@@ -23,7 +23,7 @@ namespace Setup
             {
                 if (!Directory.Exists(finalDir))
                     Directory.CreateDirectory(finalDir);
-                
+
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                     UnpackZip(args[0], finalDir);
                 else
@@ -32,7 +32,7 @@ namespace Setup
             finally
             {
                 File.Delete(args[0]);
-                
+
                 var psi = new ProcessStartInfo
                 {
                     FileName = $"{Path.Combine(args[1], args[2])}",
@@ -43,12 +43,12 @@ namespace Setup
                 Environment.Exit(0);
             }
         }
-        
+
         private static void UnpackZip(string archive, string targetDir)
         {
             ZipFile.ExtractToDirectory(archive, targetDir, true);
         }
-        
+
         private static void UnpackTarGz(string archive, string targetDir)
         {
             using var fs = File.OpenRead(archive);

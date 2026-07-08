@@ -27,49 +27,64 @@
         <DockPanel DockPanel.Dock="Bottom" Classes="footerPanel">
             <Button Classes="primary" Content="{local:Loc MainWindow.ExecuteTasks}" Command="{Binding ExecuteTasksCommand}"/>
         </DockPanel>
-
         <Grid RowDefinitions="Auto, *" Classes="mainContent gap">
             <Grid Grid.Row="0" ColumnDefinitions="*, *" Classes="filesContainer">
-                <controls:FileContainerControl
-                    StatusKey="TargetLb"
-                    CartTitle="{local:Loc MainWindow.GetTargetFile}"
-                    GetFileContent="{local:Loc MainWindow.GetTargetFile}"
-                    GetFileToolTip="{local:Loc MainWindow.GetTargetFile}"
-                    GetFileCommand="{Binding GetTargetFilesCommand}"
-                    HasEditButton="True"
-                    EditContent="{local:Loc MainWindow.EditFiles}"
-                    EditToolTip="{local:Loc MainWindow.EditFiles}"
-                    EditCommand="{Binding ShowEditLoadFilesCommand}" />
+            <controls:FileContainerControl
+            StatusKey="TargetLb"
+            CartTitle="{local:Loc MainWindow.TargetFile}"
+            GetFileContent="{local:Loc MainWindow.GetTargetFile}"
+            GetFileToolTip="{local:Loc MainWindow.GetTargetFile}"
+            GetFileCommand="{Binding GetTargetFilesCommand}"
+            HasEditButton="True"
+            EditContent="{local:Loc MainWindow.EditFiles}"
+            EditToolTip="{local:Loc MainWindow.EditFiles}"
+            EditCommand="{Binding ShowEditLoadFilesCommand}" />
 
-                <controls:FileContainerControl
-                    Grid.Column="1"
-                    StatusKey="SourceLb"
-                    CartTitle="{local:Loc MainWindow.GetSourceFile}"
-                    GetFileContent="{local:Loc MainWindow.GetSourceFile}"
-                    GetFileToolTip="{local:Loc MainWindow.GetSourceFile}"
-                    GetFileCommand="{Binding GetSourceFilesCommand}" />
+            <controls:FileContainerControl
+            Grid.Column="1"
+            StatusKey="SourceLb"
+            CartTitle="{local:Loc MainWindow.SourceFile}"
+            GetFileContent="{local:Loc MainWindow.GetSourceFile}"
+            GetFileToolTip="{local:Loc MainWindow.GetSourceFile}"
+            GetFileCommand="{Binding GetSourceFilesCommand}" />
             </Grid>
 
             <Border Grid.Row="1" x:Name="TasksContainer" Classes="card tasksCard">
                 <ScrollViewer Classes="tasksScroll">
                     <StackPanel>
-                        <TextBlock Classes="sectionTitle" Text="Задачи для выполнения"/>
+                        <TextBlock Classes="sectionTitle" Text="{local:Loc MainWindow.AvailableTasks}"/>
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.SyncPrice}"            Tag="ShouldSyncPrices"          Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.SyncPrice}"
+                                                         Tag="ShouldSyncPrices"
+                                                         Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.IncreasePricePercent}" Tag="ShouldIncreasePrices"      Command="{Binding CheckBoxChanged}" />
+                        <controls:TextBoxTaskRowControl Text="{local:Loc MainWindow.IncreasePricePercent}"
+                                                        Tag="ShouldIncreasePrices"
+                                                        Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.RoundUp}"              Tag="ShouldRoundPrices"         Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.RoundUp}"
+                                                         Tag="ShouldRoundPrices"
+                                                         Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.SyncAvailability}"     Tag="ShouldSyncAvailability"    Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.SyncAvailability}"
+                                                         Tag="ShouldSyncAvailability"
+                                                         Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.SyncQuantity}"         Tag="ShouldSyncQuantities"      Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.SyncQuantity}"
+                                                         Tag="ShouldSyncQuantities"
+                                                         Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.SyncDiscount}"         Tag="ShouldSyncDiscounts"       Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.SyncDiscount}"
+                                                         Tag="ShouldSyncDiscounts"
+                                                         Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.DiscountDate}"         Tag="ShouldSyncDiscountDate"    Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.DiscountDate}"
+                                                         Tag="ShouldSyncDiscountDate"
+                                                         Command="{Binding CheckBoxChanged}" />
 
-                        <controls:TaskRowControl Text="{local:Loc MainWindow.FindMissing}"          Tag="ShouldFindMissingProducts" Command="{Binding CheckBoxChanged}" />
+                        <controls:CheckBoxTaskRowControl Text="{local:Loc MainWindow.FindMissing}"
+                                                         Tag="ShouldFindMissingProducts"
+                                                         Command="{Binding CheckBoxChanged}" />
 
                     </StackPanel>
                 </ScrollViewer>

@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Core.Interfaces.ViewModels;
-using Core.Helpers;
 
 namespace Ui.Windows
 {

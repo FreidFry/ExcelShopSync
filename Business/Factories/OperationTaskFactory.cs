@@ -1,13 +1,12 @@
-using Microsoft.Extensions.DependencyInjection;
-
-using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using Business.Extensions;
+using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
-using Core.Attributes;
-using Business.Extensions;
+using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace Business.Factories
 {

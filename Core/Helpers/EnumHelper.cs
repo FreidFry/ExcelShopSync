@@ -1,7 +1,7 @@
-﻿using System.ComponentModel;
-using System.Reflection;
-using Core.Attributes;
+﻿using Core.Attributes;
 using Core.Enums;
+using System.ComponentModel;
+using System.Reflection;
 
 namespace Core.Helpers
 {
@@ -39,7 +39,7 @@ namespace Core.Helpers
             where T : Enum
             where TAttribute : LangCodeAttribute
         {
-            foreach(var field in typeof(T).GetFields())
+            foreach (var field in typeof(T).GetFields())
             {
                 var attribute = field.GetCustomAttribute<TAttribute>();
                 if (attribute != null && attribute.Code == value)

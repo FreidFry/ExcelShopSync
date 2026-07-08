@@ -1,6 +1,6 @@
-﻿using System.ComponentModel;
+﻿using Core.Interfaces.Shop;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Core.Interfaces.Shop;
 using static Business.Persistence.DefaultValues.AvailabilityConstant;
 
 namespace Business.Persistence.Model

@@ -1,137 +1,85 @@
 ﻿using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Core.Enums;
 using Core.Helpers;
-using Core.Interfaces;
 using Core.Interfaces.Common;
 using Core.Interfaces.ViewModels;
 using Ui.Interfaces;
-using Ui.ModelView;
 using Ui.ModelView.Base;
 using Ui.Windows;
-using Avalonia.Styling;
 
 namespace Ui.ModelView.View
 {
-    public class SettingViewModel : ViewModelBase, ISettingViewModel
+    public class SettingViewModel(
+        IConfigurationManager configurationManager,
+        ILogger logger,
+        IWindowPresenter windowPresenter,
+        IStorageProvider? storageProvider = null) : ViewModelBase, ISettingViewModel
     {
-        private readonly IConfigurationManager _configurationManager;
-        private readonly ILocalizationManager _localizationManager;
-        private readonly IAppSettings _settings;
-        private readonly IAppSettings _newSettings;
-        private readonly ILogger _logger;
-        private IStorageProvider? _storageProvider;
-        private readonly IWindowPresenter _windowPresenter;
-
-        public SettingViewModel(
-            IConfigurationManager configurationManager,
-            ILocalizationManager localizationManager,
-            IAppSettings settings,
-            ILogger logger,
-            IWindowPresenter windowPresenter,
-            IStorageProvider? storageProvider = null)
-        {
-            _settings = settings;
-            _configurationManager = configurationManager;
-            _localizationManager = localizationManager;
-            _logger = logger;
-            _windowPresenter = windowPresenter;
-            _storageProvider = storageProvider;
-
-            _newSettings = _configurationManager.Load();
-
-            #region Initialize Fields
-
-            _createNewFileWhileSave = _newSettings.CreateNewFileWhileSave;
-            _autoCheckUpdate = _newSettings.AutoCheckUpdate;
-            _languages = EnumHelper.GetEnums<LanguaguesEnum.SupportedLanguagues>();
-            _selectedLanguage = _newSettings.Language;
-            _dataBasePath = _newSettings.DataBasePath;
-            _themeVariant = _newSettings.ThemeVariant;
-
-            #endregion
-
-            #region Initialize Commands
-
-            SelectDataBasePathCommand = new AsyncRelayCommands(async _ => await SelectDataBasePathAsync());
-            OpenShopManagerCommand = new AsyncRelayCommands(async _ => await OpenShopManagerAsync());
-            ApplyCommand = new AsyncRelayCommands(async _ => await ApplyAsync());
-
-            #endregion
-        }
+        private readonly IAppSettings _newSettings = configurationManager.Load();
+        private IStorageProvider? _storageProvider = storageProvider;
 
         public void SetStorageProvider(IStorageProvider storageProvider)
         {
             _storageProvider ??= storageProvider;
         }
 
-        #region Fields
-
-        private bool _createNewFileWhileSave;
-        private bool _autoCheckUpdate;
-        private readonly LanguaguesEnum.SupportedLanguagues[] _languages;
-        private LanguaguesEnum.SupportedLanguagues _selectedLanguage;
-        private string _dataBasePath;
-        private ThemeVariant _themeVariant;
-
-        #endregion
-
         #region Properties
 
         public bool CreateNewFileWhileSave
         {
-            get => _createNewFileWhileSave;
+            get => _newSettings.CreateNewFileWhileSave;
             set
             {
-                if (SetProperty(ref _createNewFileWhileSave, value))
-                    _newSettings.CreateNewFileWhileSave = value;
+                if (_newSettings.CreateNewFileWhileSave == value) return;
+                _newSettings.CreateNewFileWhileSave = value;
+                OnPropertyChanged(nameof(CreateNewFileWhileSave));
             }
         }
 
         public ThemeVariant ThemeVariant
         {
-            get => _themeVariant;
+            get => _newSettings.ThemeVariant;
             set
             {
-                if (SetProperty(ref _themeVariant, value))
-                    _newSettings.ThemeVariant = value;
+                if (_newSettings.ThemeVariant == value) return;
+                _newSettings.ThemeVariant = value;
+                OnPropertyChanged(nameof(ThemeVariant));
             }
         }
 
         public bool AutoCheckUpdate
         {
-            get => _autoCheckUpdate;
+            get => _newSettings.AutoCheckUpdate;
             set
             {
-                if (SetProperty(ref _autoCheckUpdate, value))
-                    _newSettings.AutoCheckUpdate = value;
+                if (_newSettings.AutoCheckUpdate == value) return;
+                _newSettings.AutoCheckUpdate = value;
+                OnPropertyChanged(nameof(AutoCheckUpdate));
             }
         }
 
-        public LanguaguesEnum.SupportedLanguagues[] Languages
-        {
-            get => _languages;
-        }
+        public LanguaguesEnum.SupportedLanguagues[] Languages { get; } = EnumHelper.GetEnums<LanguaguesEnum.SupportedLanguagues>();
 
         public LanguaguesEnum.SupportedLanguagues SelectedLanguage
         {
-            get => _selectedLanguage;
+            get => _newSettings.Language;
             set
             {
-                if (SetProperty(ref _selectedLanguage, value) && _settings.Language != value)
-                {
-                    _newSettings.Language = value;
-                    _shouldLangChanged = true;
-                };
+                if (_newSettings.Language == value) return;
+                _newSettings.Language = value;
+                OnPropertyChanged(nameof(SelectedLanguage));
             }
         }
 
         public string DataBasePath
         {
-            get => _dataBasePath;
+            get => _newSettings.DataBasePath;
             set
             {
-                if (SetProperty(ref _dataBasePath, value))
-                    _newSettings.DataBasePath = value;
+                if (_newSettings.DataBasePath == value) return;
+                _newSettings.DataBasePath = value;
+                OnPropertyChanged(nameof(DataBasePath));
             }
         }
 
@@ -139,13 +87,31 @@ namespace Ui.ModelView.View
 
         #region Relay Commands
 
-        public AsyncRelayCommands SelectDataBasePathCommand { get; }
+        private AsyncRelayCommands? _selectDataBasePathCommand;
+        public AsyncRelayCommands SelectDataBasePathCommand => _selectDataBasePathCommand ??= new(async _ => await SelectDataBasePathAsync());
 
-        public async Task SelectDataBasePathAsync()
+        private AsyncRelayCommands? _openShopManagerCommand;
+        public AsyncRelayCommands OpenShopManagerCommand => _openShopManagerCommand ??= new(async _ => await OpenShopManagerAsync());
+
+        private AsyncRelayCommands? _applyCommand;
+        public AsyncRelayCommands ApplyCommand => _applyCommand ??= new(async _ => await ApplyAsync());
+
+        private RelayCommand? _checkBoxChanged;
+        public RelayCommand CheckBoxChanged => _checkBoxChanged ??= new(param =>
+        {
+            if (param is not TaskToggleParameter toggle) return;
+            ApplySettingToggle(toggle.IsChecked, toggle.PropertyName);
+        });
+
+        #endregion
+
+        #region Methods
+
+        private async Task SelectDataBasePathAsync()
         {
             if (_storageProvider == null)
             {
-                _logger.LogError("StorageProvider is not set in SettingViewModel.");
+                logger.LogError("StorageProvider is not set in SettingViewModel.");
                 return;
             }
 
@@ -157,38 +123,37 @@ namespace Ui.ModelView.View
 
             var folders = await _storageProvider.OpenFolderPickerAsync(options);
 
-            if (folders.Count <= 0) return;
-
-            var selectedFolderPath = folders[0].Path.LocalPath;
-            DataBasePath = selectedFolderPath;
-            _newSettings.DataBasePath = selectedFolderPath;
+            if (folders.Count > 0)
+            {
+                DataBasePath = folders[0].Path.LocalPath;
+            }
         }
 
-        public AsyncRelayCommands OpenShopManagerCommand { get; }
-
-        public async Task OpenShopManagerAsync()
+        private async Task OpenShopManagerAsync()
         {
-            var shopManagerWindow = _windowPresenter.Create<ShopManagerWindow>();
-            await _windowPresenter.ShowDialogAsync(shopManagerWindow);
+            var shopManagerWindow = windowPresenter.Create<ShopManagerWindow>();
+            await windowPresenter.ShowDialogAsync(shopManagerWindow);
         }
 
-        public AsyncRelayCommands ApplyCommand { get; }
-
-        public async Task ApplyAsync()
+        private async Task ApplyAsync()
         {
-            if (_shouldLangChanged && _settings.Language != _newSettings.Language)
-                _localizationManager.SetCulture(_newSettings.LanguageCode);
-
-
-            _settings.SaveSettings(_newSettings);
+            configurationManager.SaveSettings(_newSettings);
         }
 
-        #endregion
+        private void ApplySettingToggle(bool? isChecked, string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName) || isChecked is null) return;
 
-        #region Flags
-
-        private bool _shouldLangChanged;
-        private bool _shouldThemeChanged;
+            switch (propertyName)
+            {
+                case nameof(CreateNewFileWhileSave):
+                    CreateNewFileWhileSave = isChecked.Value;
+                    break;
+                case nameof(AutoCheckUpdate):
+                    AutoCheckUpdate = isChecked.Value;
+                    break;
+            }
+        }
 
         #endregion
     }

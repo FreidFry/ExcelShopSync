@@ -39,7 +39,7 @@ namespace Ui.Services
             return (T)Convert.ChangeType(renamedShop, typeof(T));
         }
         private static string? NormalizeShopName(string? shopName) => shopName?.Trim().Replace(" ", "_").ToUpper();
-        
+
         public async Task<bool> QuestionDialogAsync(string title, string message, MyIcon icon = MyIcon.Question)
         {
             ButtonResult userAction;

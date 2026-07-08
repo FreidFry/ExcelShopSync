@@ -23,7 +23,7 @@ namespace Ui.ModelView.Models.EditLoadFiles
 
 
         #endregion
-        
+
         #region FileName
         public string Name
         {
@@ -37,7 +37,7 @@ namespace Ui.ModelView.Models.EditLoadFiles
         }
 
         #endregion
-        
+
         #region FilePath
         public string FilePath
         {

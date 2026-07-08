@@ -1,6 +1,6 @@
+using Core.Interfaces.Common;
 using System.Globalization;
 using System.Resources;
-using Core.Interfaces.Common;
 
 namespace Localization;
 

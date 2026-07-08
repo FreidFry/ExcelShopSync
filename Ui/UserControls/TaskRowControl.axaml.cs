@@ -1,61 +1,38 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using GeneratorAttributes;
 using System.Windows.Input;
-using Ui.ModelView;
 
-namespace Ui.UserControls;
-
-public partial class TaskRowControl : UserControl
+namespace Ui
 {
-    public TaskRowControl()
+    public partial class TaskRowControl : UserControl
     {
-        InitializeComponent();
-    }
+        public TaskRowControl()
+        {
+            InitializeComponent();
+        }
 
-    public static readonly StyledProperty<object> TagProperty =
-        AvaloniaProperty.Register<TaskRowControl, object>(nameof(Tag));
+        [GenerateStyledProperty]
+        private string text;
 
-    public static readonly StyledProperty<string> TextProperty =
-        AvaloniaProperty.Register<TaskRowControl, string>(nameof(Text));
+        [GenerateStyledProperty]
+        private ICommand command;
 
-    public static readonly StyledProperty<ICommand> CommandProperty =
-        AvaloniaProperty.Register<TaskRowControl, ICommand>(nameof(Command));
+        [GenerateStyledProperty]
+        public object? rightContent;
 
-    public object Tag
-    {
-        get => GetValue(TagProperty);
-        set => SetValue(TagProperty, value);
-    }
+        public event EventHandler<RoutedEventArgs>? RowButtonClick;
 
-    public string Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
+        public virtual void OnRowButtonClick(object? sender, RoutedEventArgs e)
+        {
+            RowButtonClick?.Invoke(this, e);
+            if (e.Handled)
+                return;
 
-    public ICommand Command
-    {
-        get => GetValue(CommandProperty);
-        set => SetValue(CommandProperty, value);
-    }
-
-    private void OnRowButtonClick(object? sender, RoutedEventArgs e)
-    {
-        var newValue = !(TaskCheckBox.IsChecked ?? false);
-        TaskCheckBox.IsChecked = newValue;
-        NotifyCommand(newValue);
-    }
-
-    private void NotifyCommand(bool? isChecked)
-    {
-        var propertyName = Tag?.ToString();
-        if (string.IsNullOrEmpty(propertyName) || Command is null)
-            return;
-
-        if (!Command.CanExecute(null))
-            return;
-
-        Command.Execute(new TaskToggleParameter(propertyName, isChecked));
+            if (CommandProperty != null && Command.CanExecute(null))
+            {
+                Command.Execute(null);
+            }
+        }
     }
 }

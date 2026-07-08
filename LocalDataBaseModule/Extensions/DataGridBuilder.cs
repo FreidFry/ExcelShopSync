@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -6,6 +5,7 @@ using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Persistance.Models;
 using Microsoft.Data.Sqlite;
+using System.Collections.ObjectModel;
 using static LocalDataBaseModule.Extensions.DataGridCommands;
 
 namespace LocalDataBaseModule.Extensions;

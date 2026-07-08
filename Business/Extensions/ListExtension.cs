@@ -1,9 +1,9 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using Core.Interfaces.Operations;
 using Business.Factories;
+using Core.Interfaces.Operations;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Business.Extensions
 {

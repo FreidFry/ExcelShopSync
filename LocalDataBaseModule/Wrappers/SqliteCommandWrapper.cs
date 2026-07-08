@@ -1,5 +1,4 @@
 using Core.Interfaces.DataBase;
-using LocalDataBaseModule.Wrappers;
 using Microsoft.Data.Sqlite;
 
 namespace LocalDataBaseModule.Wrappers;

@@ -1,15 +1,15 @@
-using System.Net;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Enums;
 using Core.Interfaces.Common;
+using System.Net;
 
 namespace Ui.Windows;
 
 public partial class CheckConnectionWindow : Window
 {
     private const string ClassName = "CheckConnectionWindow";
-    
+
     private readonly CancellationTokenSource _cancellationTokenSource = new();
 
     private readonly ILocalizationService _localizationService;
@@ -22,11 +22,11 @@ public partial class CheckConnectionWindow : Window
         InitializeComponent();
     }
 #endif
-    
+
     public CheckConnectionWindow(ILocalizationService localizationService, ILogger logger, IDialogService dialogService)
     {
         InitializeComponent();
-        
+
         _localizationService = localizationService;
         _logger = logger;
         _dialogService = dialogService;
@@ -40,8 +40,8 @@ public partial class CheckConnectionWindow : Window
             progress.IsIndeterminate = true;
         try
         {
-             await Dns.GetHostEntryAsync("github.com", _cancellationTokenSource.Token);
-             
+            await Dns.GetHostEntryAsync("github.com", _cancellationTokenSource.Token);
+
             if (text != null)
                 text.Text = _localizationService.GetString(ClassName, "Connected");
             return true;
@@ -77,6 +77,6 @@ public partial class CheckConnectionWindow : Window
         _cancellationTokenSource.Cancel();
         CancelToken?.Invoke(this, EventArgs.Empty);
     }
-    
+
     public event EventHandler? CancelToken;
 }

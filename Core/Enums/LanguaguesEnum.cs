@@ -1,5 +1,5 @@
-﻿using System.ComponentModel;
-using Core.Attributes;
+﻿using Core.Attributes;
+using System.ComponentModel;
 
 namespace Core.Enums
 {

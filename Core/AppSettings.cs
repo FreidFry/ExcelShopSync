@@ -28,7 +28,7 @@ public class AppSettings : IAppSettings
                 return LanguaguesEnum.SupportedLanguagues.Automatic;
             return EnumHelper.GetEnumValueFromAttribute(_languageCode);
         }
-        set => _languageCode = value == LanguaguesEnum.SupportedLanguagues.Automatic 
+        set => _languageCode = value == LanguaguesEnum.SupportedLanguagues.Automatic
             ? string.Empty : value.GetLangCode();
     }
 
@@ -38,7 +38,7 @@ public class AppSettings : IAppSettings
 
     public bool AutoCheckUpdate { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; } = DateTime.Now.Date;
-    public ThemeVariant ThemeVariant { get ; set; }
+    public ThemeVariant ThemeVariant { get; set; }
 
     public event Action? SettingsChanged;
 

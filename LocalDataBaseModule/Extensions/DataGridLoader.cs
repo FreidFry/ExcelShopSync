@@ -1,7 +1,7 @@
-using System.Collections.ObjectModel;
 using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Persistance.Models;
+using System.Collections.ObjectModel;
 
 namespace LocalDataBaseModule.Extensions;
 
@@ -34,5 +34,5 @@ public class DataGridLoader(ISqliteDbContext sqliteDbContext)
         }
     }
 
-    
+
 }

@@ -1,4 +1,5 @@
-using Core.Interfaces.Common;using Core.Interfaces.Excel;
+using Core.Interfaces.Common;
+using Core.Interfaces.Excel;
 using OfficeOpenXml;
 
 namespace Business.Persistence.Model

@@ -1,6 +1,5 @@
 ﻿using Avalonia.Controls;
 using Core.Interfaces.ViewModels;
-using Ui.Interfaces;
 
 namespace Ui.Windows
 {
@@ -16,6 +15,12 @@ namespace Ui.Windows
             {
                 if (DataContext is ISettingViewModel settingViewModel)
                     settingViewModel.SetStorageProvider(StorageProvider);
+
+                if (DataContext is ModelView.View.SettingViewModel vm)
+                {
+                    CreateNewFileWhileSaveRow.IsChecked = vm.CreateNewFileWhileSave;
+                    AutoCheckUpdateRow.IsChecked = vm.AutoCheckUpdate;
+                }
             };
         }
     }

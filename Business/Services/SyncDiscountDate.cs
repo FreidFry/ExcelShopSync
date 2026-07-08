@@ -1,5 +1,6 @@
 ﻿using Business.Extensions;
 using Business.Persistence.DefaultValues;
+using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -7,7 +8,6 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Properties;
-using Core.Attributes;
 
 namespace Business.Services
 {
@@ -28,12 +28,12 @@ namespace Business.Services
         /// Defines the date format string required by the current shop.
         /// </summary>
         private string? _shopFormat;
-        
+
         /// <summary>
         /// Stores the name of the shop currently being processed.
         /// </summary>
         private string _shopName = string.Empty;
-        
+
         /// <summary>
         /// Gets the collection of errors recorded while synchronizing.
         /// </summary>

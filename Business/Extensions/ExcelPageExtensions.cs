@@ -1,6 +1,6 @@
-﻿using Core.Interfaces.Excel;
+﻿using Business.Services.Common;
+using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
-using Business.Services.Common;
 using OfficeOpenXml;
 
 namespace Business.Extensions

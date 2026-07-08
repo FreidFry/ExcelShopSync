@@ -26,7 +26,7 @@ namespace Business.Services.Storage
         /// Gets or sets the list of loaded shop templates.
         /// </summary>
         public List<IShopTemplate> Shops { get; set; }
-        
+
         public ShopStorage(IShopTemplateFactory shopFactory, IColumnMappingStorage columnMapping, ILocalizationService localizationService, IDialogService dialogService)
         {
             _shopFactory = shopFactory;
@@ -77,7 +77,7 @@ namespace Business.Services.Storage
             if (!File.Exists(path)) return;
             var serializer = CreateJsonSerializer();
             var shop = FetchShopTemplate(path, serializer);
-            if(shop == null) return;
+            if (shop == null) return;
             AddShop(shop);
             _columnMappingStorage.AddColumn(shop);
         }
@@ -124,10 +124,10 @@ namespace Business.Services.Storage
                 var msg = _localizationService.GetErrorString("ShopExistText");
                 _ = _dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
                 return true;
-            } 
+            }
             return false;
         }
-        
+
         /// <summary>
         /// Replaces an existing shop in the collection by name.
         /// </summary>
@@ -141,7 +141,7 @@ namespace Business.Services.Storage
             Shops[index] = newShop.Clone();
             return true;
         }
-        
+
         /// <summary>
         /// Retrieves a copy of the shop template for the specified shop name.
         /// </summary>
@@ -159,7 +159,7 @@ namespace Business.Services.Storage
         {
             using var stream = new FileStream(shopPath, FileMode.Open);
             using var reader = new StreamReader(stream);
-            using var jsonReader = new JsonTextReader(reader); 
+            using var jsonReader = new JsonTextReader(reader);
 
             var shop = serializer.Deserialize<ShopTemplate>(jsonReader) ?? _shopFactory.Create();
 
@@ -180,11 +180,11 @@ namespace Business.Services.Storage
             var title = _localizationService.GetErrorString("ShopNotFound");
             var msg = _localizationService.GetErrorString("ShopNotFoundText");
             var formatedText = string.Format(msg, updatedShop.Name);
-            
+
             if (await _dialogService.QuestionDialogAsync(title, formatedText))
                 Shops.Add(updatedShop);
         }
-        
+
         /// <summary>
         /// Persists the specified shop template to disk.
         /// </summary>
@@ -208,7 +208,7 @@ namespace Business.Services.Storage
         private static JsonSerializer CreateJsonSerializer() => new()
         {
             TypeNameHandling = TypeNameHandling.Objects
-            
+
         };
 
         /// <summary>
@@ -225,7 +225,7 @@ namespace Business.Services.Storage
         /// </summary>
         /// <returns>A list of shop names.</returns>
         public List<string> GetShopList() => Shops.Select(x => x.Name).ToList();
-        
+
         public event Action<string>? ShopsChanged;
 
         /// <summary>
@@ -237,7 +237,7 @@ namespace Business.Services.Storage
             Shops.Add(shop);
             ShopsChanged?.Invoke(shop.Name);
         }
-        
+
         /// <summary>
         /// Removes the specified shop template and deletes the associated file.
         /// </summary>

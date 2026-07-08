@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Ui.FileListEditControl">
+    <TabItem Header="{Binding TabItemHeader, RelativeSource={RelativeSource AncestorType=UserControl}}" >
+        <Grid RowDefinitions="auto,*">
+
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,3">
+                <Button Padding="5 0"
+                        Command="{Binding RemoveFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="" Content="{Binding DeleteButton,
+                        RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                <Button Padding="5 0"
+                        Command="{Binding AddFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="" Content="{Binding AddButton,
+                        RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            </StackPanel>
+
+            <DataGrid IsReadOnly="False"
+                      Grid.Row="1"
+                      ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                      AutoGenerateColumns="False"
+                      CanUserReorderColumns="False"
+                      CanUserSortColumns="False"
+                      GridLinesVisibility="Horizontal"  >
+                <DataGrid.Columns>
+                    <DataGridCheckBoxColumn Header="{Binding ItemListHeader, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Binding="{Binding IsSelectedToRemove, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+
+                    <DataGridTemplateColumn Width="*"
+                                            Header="{Binding FileNameColumn, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding FileName, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="{Binding AboutButton, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="i"
+                                        Command="{Binding AboutBottonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding FilePath, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        HorizontalContentAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </TabItem>
+</UserControl>
