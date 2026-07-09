@@ -77,6 +77,7 @@ namespace Ui.AppConfigs
             services.AddScoped<IFetchPriceListProduct, FetchProductPriceList>();
             services.AddScoped<IFetchMarketProduct, MarketProductImporter>();
             services.AddScoped<IDialogService, DialogService>();
+            services.AddScoped<IGuideService, GuideService>();
 
 
             #region DataBase

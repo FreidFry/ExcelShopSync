@@ -20,6 +20,7 @@ namespace Ui.ModelView.View
         IUpdateManagerFactory updateManagerFactory,
         ILocalizationService localizationService,
         IDialogService dialogService,
+        IGuideService guideService,
         ILogger logger) : ViewModelBase, IMainViewModel
     {
         #region Commands
@@ -36,7 +37,7 @@ namespace Ui.ModelView.View
         private RelayCommand? _showSettingsCommand;
         public RelayCommand ShowSettingsCommand => _showSettingsCommand ??= new(_ => mainWindowNavigation.ShowSettings());
         private RelayCommand? _showGuideCommand;
-        public RelayCommand ShowGuideCommand => _showGuideCommand ??= new(_ => GuideWindowOpen());
+        public RelayCommand ShowGuideCommand => _showGuideCommand ??= new(_ => guideService.Open());
 
         private RelayCommand? _getTargetFilesCommand;
         public RelayCommand GetTargetFilesCommand => _getTargetFilesCommand ??= new(_ => GetTargetFiles());
@@ -91,23 +92,6 @@ namespace Ui.ModelView.View
 
         #region Relay Commands
 
-        private void GuideWindowOpen()
-        {
-            var psi = new ProcessStartInfo()
-            {
-                FileName = SelectGuidePage(),
-                UseShellExecute = true
-            };
-            try
-            {
-                Process.Start(psi);
-            }
-            catch
-            {
-                dialogService.ShowDefaultDialogAsync("Error", "Cannot open guide page.");
-                logger.LogError($"Guide files not found. (maybe moved or delete) exist status: {psi.FileName} {File.Exists(psi.FileName)}");
-            }
-        }
         public void GetTargetFiles()
         {
             fileManager.AddTargetPath();
@@ -168,17 +152,6 @@ namespace Ui.ModelView.View
             var msgYes = localizationService.GetMessageString("UpdatesAvailableText");
             var result = await dialogService.QuestionDialogAsync(titleYes, msgYes);
             if (result) await updater.UpdateAppAsync();
-        }
-
-        private static string SelectGuidePage()
-        {
-            var language = Thread.CurrentThread.CurrentCulture.Name;
-            const string fileName = "Guid";
-            var fileDirectory = Path.Combine(Environment.CurrentDirectory, "Web");
-            var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");
-            var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
-
-            return File.Exists(path) ? path : baseFile;
         }
 
         public void CheckBoxChange(bool? isChecked, string? propertyName)

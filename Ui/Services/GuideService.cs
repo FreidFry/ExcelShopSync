@@ -1,0 +1,40 @@
+﻿using Core.Interfaces.Common;
+using System.Diagnostics;
+using Ui.Interfaces;
+
+namespace Ui.Services
+{
+    public class GuideService(IDialogService dialogService, ILogger logger) : IGuideService
+    {
+        public Task Open()
+        {
+            var psi = new ProcessStartInfo()
+            {
+                FileName = SelectGuidePage(),
+                UseShellExecute = true
+            };
+            try
+            {
+                Process.Start(psi);
+            }
+            catch
+            {
+                dialogService.ShowDefaultDialogAsync("Error", "Cannot open guide page.");
+                logger.LogError($"Guide files not found. (maybe moved or delete) exist status: {psi.FileName} {File.Exists(psi.FileName)}");
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private static string SelectGuidePage()
+        {
+            var language = Thread.CurrentThread.CurrentCulture.Name;
+            const string fileName = "Guid";
+            var fileDirectory = Path.Combine(Environment.CurrentDirectory, "Web");
+            var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");
+            var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
+
+            return File.Exists(path) ? path : baseFile;
+        }
+    }
+}
