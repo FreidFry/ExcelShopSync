@@ -1,5 +1,5 @@
 using Business.Factories;
-using Business.Persistence.Model;
+using Business.Models;
 using Business.Services;
 using Business.Services.Common;
 using Business.Services.Logger;
@@ -110,12 +110,7 @@ namespace Ui.AppConfigs
             #endregion
 
             #region Factory
-            services.AddTransient<IExcelFileFactory, ExcelFileFactory>();
-            services.AddTransient<IExcelPageFactory, ExcelPageFactory>();
-            services.AddTransient<IOperationTaskFactory, OperationTaskFactory>();
             services.AddTransient<IUpdateManagerFactory, UpdateManagerFactory>();
-
-            services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
 
             services.AddTransient<IMessagesService<IMsBox<ButtonResult>>, Messages>();
             services.AddTransient<IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>, Messages>();

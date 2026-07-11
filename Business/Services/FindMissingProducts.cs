@@ -1,5 +1,6 @@
 ﻿using Business.Extensions;
 using Core.Attributes;
+using Core.Extensions;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -54,7 +55,7 @@ namespace Business.Services
         /// <param name="file">The file to inspect.</param>
         private void ProcessFile(IExcelFile file)
         {
-            if (file.SheetList == null)
+            if (file.SheetList.IsNullOrEmpty())
             {
                 var msg = localizationService.GetErrorString("ErrorNoSheets");
                 var formatted = string.Format(msg, file.FileName);
@@ -74,7 +75,7 @@ namespace Business.Services
         /// <param name="page">The worksheet abstraction to analyze.</param>
         private void ProcessPage(IExcelSheet page)
         {
-            var worksheet = page.Worksheet;
+            var worksheet = page.GetWorksheet();
 
             var articleCol = page.InitialHeadersTuple();
 
@@ -92,7 +93,7 @@ namespace Business.Services
 
                 var article = searcher.SearchProduct(_shopName, localArticle);
 
-                if (!dataProduct.Articles.Contains(article)) missing.Add($"row: {row} - {localArticle} not found");
+                if (!dataProduct.Products.Contains(article)) missing.Add($"row: {row} - {localArticle} not found");
             }
             _writer!.WriteLine(string.Join(Environment.NewLine, missing));
             var totalRow = worksheet.Dimension.Rows - 1;

@@ -1,4 +1,5 @@
-﻿using Core.Interfaces.Excel;
+﻿using Business.Extensions;
+using Core.Interfaces.Excel;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Tests.Factories
@@ -17,9 +18,12 @@ namespace Tests.Factories
 
             // Act
             var package = factory.Create(fullpath);
+
+            var excelPackage = package.GetPackage();
+
             // Assert
             Assert.NotNull(package);
-            Assert.True(package.ExcelPackage.Workbook.Worksheets.Count > 0);
+            Assert.True(excelPackage.Workbook.Worksheets.Count > 0);
         }
     }
 }

@@ -1,34 +1,25 @@
 ﻿using Business.Extensions;
-using Business.Persistence.Model;
+using Business.Models;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
 using OfficeOpenXml;
 
 namespace Business.Factories
 {
-    /// <summary>
-    /// Creates sheet abstractions and resolves column mappings using configured templates.
-    /// </summary>
-    public class ExcelPageFactory(IColumnMappingStorage columnMappingStorage) : IExcelPageFactory
+    public class ExcelPageFactory(IColumnMappingStorage columnMappingStorage) : IExcelPageFactory<ExcelWorksheet>
     {
-        /// <inheritdoc />
-        public IExcelSheet Create(ExcelWorksheet worksheet)
+        public IExcelSheet<ExcelWorksheet> BuildPage(ExcelWorksheet worksheet)
         {
             var page = new ExcelPage(worksheet)
             {
-                UnmappedHeaders = GetTempHeaders(worksheet)
+                UnmappedHeaders = GetRawHeaders(worksheet)
             };
-            page.MappedHeaders = GetRealHeaders(page.UnmappedHeaders);
+            page.MappedHeaders = GetHeaders(page.UnmappedHeaders);
 
             return page;
         }
 
-        /// <summary>
-        /// Retrieves the raw header map from the first row of the worksheet.
-        /// </summary>
-        /// <param name="worksheet">The worksheet to inspect.</param>
-        /// <returns>A dictionary mapping header names to column indexes.</returns>
-        private static Dictionary<string, int>? GetTempHeaders(ExcelWorksheet? worksheet)
+        private static Dictionary<string, int>? GetRawHeaders(ExcelWorksheet? worksheet)
         {
             if (worksheet?.Dimension == null)
                 return [];
@@ -36,12 +27,7 @@ namespace Business.Factories
             return worksheet.GetRowValueColumnMap(worksheet.Dimension.Start.Row);
         }
 
-        /// <summary>
-        /// Generates mapped headers by matching discovered headers with known column templates.
-        /// </summary>
-        /// <param name="undefinedHeaders">The headers discovered from the worksheet.</param>
-        /// <returns>A dictionary keyed by logical column name with associated column indexes.</returns>
-        private Dictionary<string, int> GetRealHeaders(Dictionary<string, int>? undefinedHeaders)
+        private Dictionary<string, int> GetHeaders(Dictionary<string, int>? undefinedHeaders)
         {
             var template = columnMappingStorage.Columns;
 

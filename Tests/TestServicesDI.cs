@@ -1,5 +1,5 @@
 using Business.Factories;
-using Business.Persistence.Model;
+using Business.Models;
 using Business.Services;
 using Business.Services.Common;
 using Business.Services.Logger;
@@ -19,6 +19,7 @@ using LocalDataBaseModule.Services;
 using LocalDataBaseModule.Wrappers;
 using Localization;
 using Microsoft.Extensions.DependencyInjection;
+using OfficeOpenXml;
 using Ui.AppConfigs;
 using Ui.Factories;
 using Ui.Interfaces;
@@ -101,7 +102,7 @@ namespace Tests
 
             #region Factory
             services.AddTransient<IExcelFileFactory, ExcelFileFactory>();
-            services.AddTransient<IExcelPageFactory, ExcelPageFactory>();
+            services.AddTransient<IExcelPageFactory<ExcelWorksheet>, ExcelPageFactory>();
             services.AddTransient<IOperationTaskFactory, OperationTaskFactory>();
             services.AddTransient<IUpdateManagerFactory, UpdateManagerFactory>();
 

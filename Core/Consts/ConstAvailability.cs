@@ -1,9 +1,6 @@
 ﻿namespace Business.Persistence.DefaultValues
 {
-    /// <summary>
-    /// Defines standardized availability keys used across shops.
-    /// </summary>
-    public static class AvailabilityConstant
+    public static class ConstAvailability
     {
         public const string InStock = "InStock";
         public const string OutOfStock = "OutOfStock";

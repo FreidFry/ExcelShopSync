@@ -54,6 +54,14 @@ namespace Business.Extensions
         }
 
         /// <summary>
+        /// Returns the underlying EPPlus worksheet for the sheet abstraction.
+        /// </summary>
+        /// <param name="page">The sheet abstraction.</param>
+        /// <returns>The EPPlus worksheet instance.</returns>
+        public static ExcelWorksheet GetWorksheet(this IExcelSheet page) =>
+            ExcelTypedBridge.AsWorksheet(page);
+
+        /// <summary>
         /// Enumerates row indexes excluding the first row (typically containing headers).
         /// </summary>
         /// <param name="worksheet">The worksheet to inspect.</param>

@@ -2,6 +2,7 @@
 using Business.Persistence.DefaultValues;
 using Business.Persistence.ShopData.Mappings;
 using Core.Abstracts;
+using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
@@ -12,19 +13,12 @@ using OfficeOpenXml;
 
 namespace Business.Services.Operations
 {
-    /// <summary>
-    /// Imports product data from price list spreadsheets, including complementary product rows.
-    /// </summary>
-    public class FetchProductPriceList(IProductStorage dataProduct, IShopStorage shopStorage, ILogger logger)
-        : BaseProductImporter(dataProduct, shopStorage, logger), IFetchPriceListProduct
+    public class FetchProductPriceList(IProductStorage productStorage, IShopStorage shopStorage, ILogger logger)
+        : BaseProductImporter(shopStorage, logger), IFetchPriceListProduct
     {
-        /// <summary>
-        /// Processes the supplied worksheet by detecting headers and reading relevant columns.
-        /// </summary>
-        /// <param name="page">The worksheet abstraction to process.</param>
         protected override void ProcessPage(IExcelSheet page)
         {
-            var worksheet = page.Worksheet;
+            var worksheet = page.GetWorksheet();
 
             var article = 0;
             var price = 0;
@@ -40,22 +34,21 @@ namespace Business.Services.Operations
             foreach (var row in worksheet.GetFullRowRange())
             {
                 var isHeader = false;
-
                 var range = worksheet.GetRowValueColumnMap(row);
 
-                article = article.GetColumnFromRange(range, ColumnConstants.Article, ref isHeader);
-                price = price.GetColumnFromRange(range, ColumnConstants.Price, ref isHeader);
-                quantity = quantity.GetColumnFromRange(range, ColumnConstants.Quantity, ref isHeader);
-                availability = availability.GetColumnFromRange(range, ColumnConstants.Availability, ref isHeader);
+                article = article.GetColumnFromRange(range, ConstColumn.Article, ref isHeader);
+                price = price.GetColumnFromRange(range, ConstColumn.Price, ref isHeader);
+                quantity = quantity.GetColumnFromRange(range, ConstColumn.Quantity, ref isHeader);
+                availability = availability.GetColumnFromRange(range, ConstColumn.Availability, ref isHeader);
 
-                articleComp = articleComp.GetColumnFromRange(range, ColumnConstants.ComplectArticle, ref isHeader);
-                priceComp = priceComp.GetColumnFromRange(range, ColumnConstants.ComplectPrice, ref isHeader);
-                quantityComp = quantityComp.GetColumnFromRange(range, ColumnConstants.ComplectQuantity, ref isHeader);
-                availabilityComp = availabilityComp.GetColumnFromRange(range, ColumnConstants.ComplectAvailability, ref isHeader);
+                articleComp = articleComp.GetColumnFromRange(range, ConstColumn.ComplectArticle, ref isHeader);
+                priceComp = priceComp.GetColumnFromRange(range, ConstColumn.ComplectPrice, ref isHeader);
+                quantityComp = quantityComp.GetColumnFromRange(range, ConstColumn.ComplectQuantity, ref isHeader);
+                availabilityComp = availabilityComp.GetColumnFromRange(range, ConstColumn.ComplectAvailability, ref isHeader);
 
                 if (isHeader)
                 {
-                    Logger.Log($"In {row} row headers");
+                    logger.Log($"In {row} row headers");
                     continue;
                 }
                 if (article != 0)
@@ -74,44 +67,34 @@ namespace Business.Services.Operations
             }
         }
 
-        /// <summary>
-        /// Stores the product data extracted from the specified row.
-        /// </summary>
-        /// <param name="article">The product article identifier.</param>
-        /// <param name="priceCol">The column index containing price information.</param>
-        /// <param name="qtyCol">The column index containing quantity information.</param>
-        /// <param name="availCol">The column index containing availability information.</param>
-        /// <param name="row">The row being inspected.</param>
-        /// <param name="ws">The worksheet instance used for reading values.</param>
         private void SetProductData(string article, int priceCol, int qtyCol, int availCol, int row, ExcelWorksheet ws)
         {
-            DataProduct.AddProductArticle(article);
-
+            var product = new Product
+            {
+                Article = article,
+            };
             if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
             {
                 var val = ws.GetDecimal(row, priceCol);
-                if (val != null) DataProduct.AddProductPrice(article, (decimal)val);
+                if (val.HasValue) product.Price = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncQuantities && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
-                if (val != null) DataProduct.AddProductQuantity(article, (decimal)val);
+                if (val.HasValue) product.Quantity = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncAvailability && availCol > 0)
             {
                 var unidentified = ws.GetString(row, availCol);
                 var val = IdentifyAvailability(unidentified);
-                if (val != null) DataProduct.AddProductAvailability(article, val);
+                if (!string.IsNullOrEmpty(val)) product.Availability = val;
             }
+
+            productStorage.AddProduct(product);
         }
 
-        /// <summary>
-        /// Attempts to map an availability description from a price list to a standardized value.
-        /// </summary>
-        /// <param name="availability">The raw availability string.</param>
-        /// <returns>The standardized availability key, or <c>null</c> if none matched.</returns>
         private static string? IdentifyAvailability(string? availability)
         {
             if (availability == null) return null;

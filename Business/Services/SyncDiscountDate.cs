@@ -92,28 +92,28 @@ namespace Business.Services
         /// <param name="page">The worksheet abstraction to update.</param>
         private void ProcessPage(IExcelSheet page)
         {
-            var worksheet = page.Worksheet;
+            var worksheet = page.GetWorksheet();
 
             var articleCol = page.InitialHeadersTuple();
             var dataStart = 0;
             var dataEnd = 0;
             try
             {
-                var startDate = page.InitialNeedColumn(ColumnConstants.DiscountFrom);
+                var startDate = page.InitialNeedColumn(ConstColumn.DiscountFrom);
                 dataStart = startDate;
             }
             catch
             {
-                logger.Log($"No column {ColumnConstants.DiscountFrom} in {page.SheetName}");
+                logger.Log($"No column {ConstColumn.DiscountFrom} in {page.SheetName}");
             }
             try
             {
-                var endDate = page.InitialNeedColumn(ColumnConstants.DiscountTo);
+                var endDate = page.InitialNeedColumn(ConstColumn.DiscountTo);
                 dataEnd = endDate;
             }
             catch
             {
-                logger.Log($"No column {ColumnConstants.DiscountTo} in {page.SheetName}");
+                logger.Log($"No column {ConstColumn.DiscountTo} in {page.SheetName}");
             }
 
             if (dataStart == 0 && dataEnd == 0) return;

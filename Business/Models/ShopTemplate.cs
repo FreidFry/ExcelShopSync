@@ -1,18 +1,10 @@
 ﻿using Core.Interfaces.Shop;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using static Business.Persistence.DefaultValues.AvailabilityConstant;
+using static Business.Persistence.DefaultValues.ConstAvailability;
 
-namespace Business.Persistence.Model
-{
-    /// <summary>
-    /// Concrete implementation of <see cref="IShopTemplate"/> that raises change notifications for UI bindings.
-    /// </summary>
+namespace Business.Models {
     public class ShopTemplate : IShopTemplate
     {
-#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
         private string _name;
-#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
         private HashSet<string> _unmappedHeaders = [];
         private Dictionary<string, string?>? _availabilityMap;
         private string? _dataFormat;
@@ -25,18 +17,15 @@ namespace Business.Persistence.Model
         private string? _discountDateStart;
         private string? _discountDateEnd;
 
-        /// <inheritdoc />
         public string Name
         {
             get => _name;
             set
             {
                 _name = value.Replace(" ", "_").ToUpper();
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public HashSet<string?> UnmappedHeaders
         {
             get => _unmappedHeaders!;
@@ -49,12 +38,9 @@ namespace Business.Persistence.Model
                     value.RemoveWhere(v => v is null);
                     _unmappedHeaders = value!;
                 }
-
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public Dictionary<string, string?> AvailabilityMap
         {
             get => _availabilityMap ??= new Dictionary<string, string?>
@@ -67,110 +53,89 @@ namespace Business.Persistence.Model
             set
             {
                 _availabilityMap = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? DataFormat
         {
             get => _dataFormat;
             set
             {
                 if (value != null) _dataFormat = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? Article
         {
             get => _article;
             set
             {
                 _article = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? Price
         {
             get => _price;
             set
             {
                 _price = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? OldPrice
         {
             get => _oldPrice;
             set
             {
-                _oldPrice = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? Availability
         {
             get => _availability;
             set
             {
                 _availability = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? Quantity
         {
             get => _quantity;
             set
             {
                 _quantity = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? Discount
         {
             get => _discount;
             set
             {
                 _discount = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? DiscountDateStart
         {
             get => _discountDateStart;
             set
             {
                 _discountDateStart = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public string? DiscountDateEnd
         {
             get => _discountDateEnd;
             set
             {
                 _discountDateEnd = value;
-                OnPropertyChanged();
             }
         }
 
-        /// <inheritdoc />
         public IShopTemplate Clone()
         {
             return new ShopTemplate
@@ -189,15 +154,5 @@ namespace Business.Persistence.Model
                 DiscountDateEnd = this.DiscountDateEnd
             };
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        /// <summary>
-        /// Notifies subscribers that a property value has changed.
-        /// </summary>
-        /// <param name="propertyName">The name of the changed property.</param>
-        private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
     }
 }

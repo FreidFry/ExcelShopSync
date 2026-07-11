@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Business.Extensions.Dependency;
 using Core.Interfaces;
 using Core.Interfaces.Common;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ namespace Ui
         {
             var services = new ServiceCollection();
             services.AddDependencyInjection();
+            services.AddFactoriesDependency();
 
             _serviceProvider = services.BuildServiceProvider();
 

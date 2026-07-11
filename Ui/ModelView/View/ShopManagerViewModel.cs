@@ -1,5 +1,6 @@
 ﻿using Avalonia.Interactivity;
-using Business.Persistence.Model;
+using Business.Models;
+using Business.Services.Excel;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Shop;
@@ -12,6 +13,7 @@ using System.Collections.ObjectModel;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.Windows;
+using static OfficeOpenXml.ExcelErrorValue;
 
 namespace Ui.ModelView.View
 {
@@ -26,6 +28,7 @@ namespace Ui.ModelView.View
         private readonly ISqliteDbContext _sqliteDbContext;
         private readonly IDialogService _dialogService;
         private readonly IWindowProvider _windowProvider;
+        private readonly IExcelPageService _excelPageService;
 
 
         #endregion
@@ -100,7 +103,7 @@ namespace Ui.ModelView.View
 
         #endregion
 
-        public ShopManagerViewModel(IShopStorage shopStorage, ILogger logger, IFileProvider fileProvider, ILocalizationService localizationService, ISqliteDbContext sqliteDbContext, IWindowProvider windowProvider, IDialogService dialogService)
+        public ShopManagerViewModel(IShopStorage shopStorage, ILogger logger, IFileProvider fileProvider, ILocalizationService localizationService, ISqliteDbContext sqliteDbContext, IWindowProvider windowProvider, IDialogService dialogService, IExcelPageService excelPageService)
         {
             _shopStorage = shopStorage;
             _logger = logger;
@@ -109,7 +112,7 @@ namespace Ui.ModelView.View
             _sqliteDbContext = sqliteDbContext;
             _dialogService = dialogService;
             _windowProvider = windowProvider;
-
+            _excelPageService = excelPageService;
 
             WindowName = GetType().Name.Replace("viewmodel", "Window", StringComparison.OrdinalIgnoreCase);
 
@@ -134,6 +137,7 @@ namespace Ui.ModelView.View
             #endregion
 
             InitializeShopSelector();
+            _excelPageService = excelPageService;
         }
 
         private void InitializeShopSelector()
@@ -336,22 +340,13 @@ namespace Ui.ModelView.View
             if (paths == null) return;
             var file = _fileProvider.FetchExcelFile(paths.Last());
 
-            var worksheet = file.SheetList?[0].Worksheet;
+            var worksheet = file.SheetList.FirstOrDefault();
             if (worksheet == null) return;
 
-            var dimension = worksheet.Dimension;
-            var firstRow = dimension.Start.Row;
-            var firstColumn = dimension.Start.Column;
-            var lastColumn = dimension.End.Column;
-
-            var row = worksheet.Cells[firstRow, firstColumn, firstRow, lastColumn];
-
-            var values = row.Where(cell => !string.IsNullOrWhiteSpace(cell.Value?.ToString()))
-                .Select(cell => cell.Value?.ToString())
-                .ToList();
+            var headers = _excelPageService.GetWorksheetHeaders(worksheet);
 
             ShopHeaders.Clear();
-            ShopHeaders.AddRange(values);
+            ShopHeaders.AddRange(headers);
             _shopChanged = true;
         }
 

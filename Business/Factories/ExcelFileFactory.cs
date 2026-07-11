@@ -1,22 +1,17 @@
 using Business.Extensions;
-using Business.Persistence.Model;
-using Core.Interfaces.Common;
+using Business.Models;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using OfficeOpenXml;
 
 namespace Business.Factories
 {
-    /// <summary>
-    /// Creates <see cref="IExcelFile"/> instances and infers metadata such as shop and language.
-    /// </summary>
-    public class ExcelFileFactory(IDialogService dialogService, IExcelPageFactory excelPageFactory, IShopStorage shopStorage)
+    public class ExcelFileFactory(IExcelPageFactory<ExcelWorksheet> excelPageFactory, IShopStorage shopStorage)
         : IExcelFileFactory
     {
-        /// <inheritdoc />
         public IExcelFile Create(string path)
         {
-            var file = new ExcelFile(dialogService, path);
+            var file = new ExcelFile(path);
 
             file.SheetList = GetPages(file.ExcelPackage);
 
@@ -26,27 +21,17 @@ namespace Business.Factories
             return file;
         }
 
-        /// <summary>
-        /// Builds page abstractions for all worksheets in the package.
-        /// </summary>
-        /// <param name="package">The Excel package to inspect.</param>
-        /// <returns>The list of sheet abstractions.</returns>
-        private List<IExcelSheet> GetPages(ExcelPackage package)
+        private List<IExcelSheet<ExcelWorksheet>> GetPages(ExcelPackage package)
         {
             ExcelWorkbook workbook = package.Workbook;
             if (workbook == null)
                 return [];
-            List<IExcelSheet> pages = [];
-            pages.AddRange(workbook.Worksheets.Select(excelPageFactory.Create));
+            List<IExcelSheet<ExcelWorksheet>> pages = [];
+            pages.AddRange(workbook.Worksheets.Select(excelPageFactory.BuildPage));
             return pages;
         }
 
-        /// <summary>
-        /// Attempts to identify the shop for the provided pages by majority vote.
-        /// </summary>
-        /// <param name="pages">The pages to evaluate.</param>
-        /// <returns>The inferred shop name.</returns>
-        private string? IdentifyShop(List<IExcelSheet> pages)
+        private string? IdentifyShop(List<IExcelSheet<ExcelWorksheet>> pages)
         {
             List<string> shops = [];
             foreach (var page in pages)
@@ -63,12 +48,7 @@ namespace Business.Factories
             return thisShop;
         }
 
-        /// <summary>
-        /// Detects the predominant language across the provided pages.
-        /// </summary>
-        /// <param name="pages">The pages to evaluate.</param>
-        /// <returns>The inferred language identifier.</returns>
-        private static string? LanguageDetect(List<IExcelSheet> pages)
+        private static string? LanguageDetect(List<IExcelSheet<ExcelWorksheet>> pages)
         {
             List<string> languages = [];
             foreach (var page in pages)

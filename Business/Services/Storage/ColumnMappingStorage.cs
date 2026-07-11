@@ -39,14 +39,14 @@ namespace Business.Services.Storage
         /// <inheritdoc />
         public void AddColumn(IShopTemplate shop)
         {
-            AddColumn(ColumnConstants.Article, shop.Article);
-            AddColumn(ColumnConstants.Price, shop.Price);
-            AddColumn(ColumnConstants.PriceOld, shop.OldPrice);
-            AddColumn(ColumnConstants.Quantity, shop.Quantity);
-            AddColumn(ColumnConstants.Availability, shop.Availability);
-            AddColumn(ColumnConstants.Discount, shop.Discount);
-            AddColumn(ColumnConstants.DiscountFrom, shop.DiscountDateStart);
-            AddColumn(ColumnConstants.DiscountTo, shop.DiscountDateEnd);
+            AddColumn(ConstColumn.Article, shop.Article);
+            AddColumn(ConstColumn.Price, shop.Price);
+            AddColumn(ConstColumn.PriceOld, shop.OldPrice);
+            AddColumn(ConstColumn.Quantity, shop.Quantity);
+            AddColumn(ConstColumn.Availability, shop.Availability);
+            AddColumn(ConstColumn.Discount, shop.Discount);
+            AddColumn(ConstColumn.DiscountFrom, shop.DiscountDateStart);
+            AddColumn(ConstColumn.DiscountTo, shop.DiscountDateEnd);
         }
     }
 }

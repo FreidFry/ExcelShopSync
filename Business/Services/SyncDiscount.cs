@@ -69,9 +69,9 @@ namespace Business.Services
         private void ProcessPage(IExcelSheet page)
         {
 
-            var worksheet = page.Worksheet;
+            var worksheet = page.GetWorksheet();
 
-            var headers = page.InitialHeadersTuple(ColumnConstants.Discount);
+            var headers = page.InitialHeadersTuple(ConstColumn.Discount);
 
             if (headers.AnyIsNullOrEmpty()) return;
 

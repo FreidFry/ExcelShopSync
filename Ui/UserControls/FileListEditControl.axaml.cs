@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using GeneratorAttributes;
 using System.Windows.Input;
 
-namespace Ui
+namespace Ui.UserControls
 {
     public partial class FileListEditControl : UserControl
     {

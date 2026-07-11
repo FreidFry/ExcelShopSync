@@ -1,4 +1,4 @@
-using Business.Persistence.Model;
+using Business.Models;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Shop;

@@ -7,6 +7,7 @@
         xmlns:enum="clr-namespace:Core.Enums;assembly=Core"
         xmlns:loc="clr-namespace:Localization;assembly=Localization"
         xmlns:vm="clr-namespace:Ui.ModelView.View"
+        xmlns:controls="clr-namespace:Ui.UserControls"
         x:DataType="vm:EditLoadFilesViewModel"
         Title="{loc:Loc EditLoadFilesWindow.Title}" SizeToContent="WidthAndHeight"
         WindowStartupLocation="CenterScreen"
@@ -23,6 +24,7 @@
                 </Style>
             </TabControl.Styles>
 
+            <controls:FileListEditControl />
             
             <TabItem Header="{loc:Loc EditLoadFilesWindow.Sourcefiles}" FontSize="15" >
                 <Grid RowDefinitions="auto,*">

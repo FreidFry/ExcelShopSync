@@ -75,9 +75,9 @@ namespace Business.Services
         private void ProcessPage(IExcelSheet page)
         {
             var shopTemplate = shopMappings.GetShopMapping(_shopName);
-            var worksheet = page.Worksheet;
+            var worksheet = page.GetWorksheet();
 
-            var headers = page.InitialHeadersTuple(ColumnConstants.Availability);
+            var headers = page.InitialHeadersTuple(ConstColumn.Availability);
 
             if (headers.AnyIsNullOrEmpty()) return;
 

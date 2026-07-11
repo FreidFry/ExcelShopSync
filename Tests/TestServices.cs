@@ -7,7 +7,6 @@ namespace Tests
     {
         public static ServiceProvider Build()
         {
-            ExcelPackage.License.SetNonCommercialPersonal("Freid4");
             var services = new ServiceCollection();
             services.AddDependencyInjection();
             return services.BuildServiceProvider();

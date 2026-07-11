@@ -1,4 +1,5 @@
 using Business.Extensions;
+using Business.Services.Interfaces;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
@@ -21,16 +22,19 @@ namespace Ui.ModelView.View
         private readonly IExcelFileFactory _excelFileFactory;
         private readonly ILocalizationService _localizationService;
         private readonly IDialogService _dialogService;
+        private readonly IExcelService _excelService;
 
         #endregion
 
-        public EditLoadFilesViewModel(IFileManager fileManager, IFileProvider fileProvider, IExcelFileFactory fileFactory, ILocalizationService localizationService, IDialogService dialogService)
+        public EditLoadFilesViewModel(IFileManager fileManager, IFileProvider fileProvider, IExcelFileFactory fileFactory, ILocalizationService localizationService, IDialogService dialogService, IExcelService excelService)
         {
             _fileManager = fileManager;
             _fileProvider = fileProvider;
             _excelFileFactory = fileFactory;
             _localizationService = localizationService;
             _dialogService = dialogService;
+            _excelService = excelService;
+            
 
             #region Initialize Commands
 
@@ -109,7 +113,7 @@ namespace Ui.ModelView.View
         public async Task ShowInfoFromPath(string excelFilePath)
         {
             var file = _excelFileFactory.Create(excelFilePath);
-            await file.ShowFileDetails();
+            await _excelService.ShowFileDetails(file);
         }
 
         public AsyncRelayCommands AddFileCommand { get; }

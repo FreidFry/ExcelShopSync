@@ -1,3 +1,4 @@
+using Business.Extensions;
 using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
@@ -25,9 +26,9 @@ namespace Business.Services
         public async Task Execute()
         {
             if (appSettings.CreateNewFileWhileSave)
-                await Save(file => file.ExcelPackage.SaveAs(GetNewPath(file.FileLocation)));
+                await Save(file => file.SavePackageAs(GetNewPath(file.FileLocation)));
             else
-                await Save(file => file.ExcelPackage.Save());
+                await Save(file => file.SavePackage());
         }
 
         /// <summary>

@@ -31,14 +31,14 @@ namespace Business.Services.Operations
             var headers = page.MappedHeaders;
             if (headers.IsNullOrEmpty()) return;
 
-            var articleCol = headers.TryGetValue(ColumnConstants.Article, out var a) ? a : 0;
-            var priceCol = headers.TryGetValue(ColumnConstants.Price, out var p) ? p : 0;
-            var quantityCol = headers.TryGetValue(ColumnConstants.Quantity, out var q) ? q : 0;
-            var availabilityCol = headers.TryGetValue(ColumnConstants.Availability, out var av) ? av : 0;
-            var discountCol = headers.TryGetValue(ColumnConstants.Discount, out var d) ? d : 0;
-            var discountFromCol = headers.TryGetValue(ColumnConstants.DiscountFrom, out var df) ? df : 0;
-            var discountToCol = headers.TryGetValue(ColumnConstants.DiscountTo, out var dt) ? dt : 0;
-            var worksheet = page.Worksheet;
+            var articleCol = headers.TryGetValue(ConstColumn.Article, out var a) ? a : 0;
+            var priceCol = headers.TryGetValue(ConstColumn.Price, out var p) ? p : 0;
+            var quantityCol = headers.TryGetValue(ConstColumn.Quantity, out var q) ? q : 0;
+            var availabilityCol = headers.TryGetValue(ConstColumn.Availability, out var av) ? av : 0;
+            var discountCol = headers.TryGetValue(ConstColumn.Discount, out var d) ? d : 0;
+            var discountFromCol = headers.TryGetValue(ConstColumn.DiscountFrom, out var df) ? df : 0;
+            var discountToCol = headers.TryGetValue(ConstColumn.DiscountTo, out var dt) ? dt : 0;
+            var worksheet = page.GetWorksheet();
 
             if (articleCol == 0)
             {
@@ -75,45 +75,45 @@ namespace Business.Services.Operations
         /// <param name="ws">The worksheet instance used for reading values.</param>
         private void SetProductData(string article, int priceCol, int qtyCol, int availCol, int discount, int discountFrom, int discountTo, int row, ExcelWorksheet ws)
         {
-            DataProduct.AddProductArticle(article);
+            ProductStorage.AddProductArticle(article);
 
             if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
             {
                 var val = ws.GetDecimal(row, priceCol);
-                if (val != null) DataProduct.AddProductPrice(article, (decimal)val);
+                if (val != null) ProductStorage.AddProductPrice(article, (decimal)val);
             }
 
             if (ProductProcessingOptions.ShouldSyncQuantities && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
-                if (val != null) DataProduct.AddProductQuantity(article, (decimal)val);
+                if (val != null) ProductStorage.AddProductQuantity(article, (decimal)val);
             }
 
             if (ProductProcessingOptions.ShouldSyncAvailability && availCol > 0)
             {
                 var val = ws.GetString(row, availCol);
-                if (val != null) DataProduct.AddProductAvailability(article,
+                if (val != null) ProductStorage.AddProductAvailability(article,
                     ShopTemplate?.AvailabilityMap
                     .FirstOrDefault(a => a.Value == val)
-                    .Key ?? AvailabilityConstant.OnOrder);
+                    .Key ?? ConstAvailability.OnOrder);
             }
 
             if (ProductProcessingOptions.ShouldSyncDiscounts && discount > 0)
             {
                 var val = ws.GetDiscount(row, discount);
-                if (val != null) DataProduct.AddProductDiscount(article, (decimal)val);
+                if (val != null) ProductStorage.AddProductDiscount(article, (decimal)val);
             }
 
             if (ProductProcessingOptions.ShouldSyncDiscountDate && discountFrom > 0)
             {
                 var val = ws.GetDate(row, discountFrom, ShopTemplate?.DataFormat);
-                if (val != null) if (val > ProductProcessingOptions.MinDateActually) DataProduct.AddProductDiscountFrom(article, (DateTime)val);
+                if (val != null) if (val > ProductProcessingOptions.MinDateActually) ProductStorage.AddProductDiscountFrom(article, (DateTime)val);
             }
 
             if (ProductProcessingOptions.ShouldSyncDiscountDate && discountTo > 0)
             {
                 var val = ws.GetDate(row, discountTo, ShopTemplate?.DataFormat);
-                if (val != null) if (val > ProductProcessingOptions.MinDateActually) DataProduct.AddProductDiscountTo(article, (DateTime)val);
+                if (val != null) if (val > ProductProcessingOptions.MinDateActually) ProductStorage.AddProductDiscountTo(article, (DateTime)val);
             }
         }
     }

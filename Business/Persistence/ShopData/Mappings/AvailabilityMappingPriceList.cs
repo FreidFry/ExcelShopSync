@@ -12,10 +12,10 @@ namespace Business.Persistence.ShopData.Mappings
         /// </summary>
         public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Template = new Dictionary<string, IReadOnlyList<string>>
         {
-            [AvailabilityConstant.OnOrder] = ["Под заказ", "Під замовлення", "OnOrder"],
-            [AvailabilityConstant.ReadyToGo] = ["Готов к отправке", "Готове до відправки", "ReadyToGo"],
-            [AvailabilityConstant.OutOfStock] = ["Нет в наличии", "Немає у наявності", "OutOfStock"],
-            [AvailabilityConstant.InStock] = ["В наличии", "У наявності", "InStock"],
+            [ConstAvailability.OnOrder] = ["Под заказ", "Під замовлення", "OnOrder"],
+            [ConstAvailability.ReadyToGo] = ["Готов к отправке", "Готове до відправки", "ReadyToGo"],
+            [ConstAvailability.OutOfStock] = ["Нет в наличии", "Немає у наявності", "OutOfStock"],
+            [ConstAvailability.InStock] = ["В наличии", "У наявності", "InStock"],
         };
     }
 }

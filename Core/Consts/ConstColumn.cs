@@ -1,9 +1,6 @@
 ﻿namespace Business.Persistence.DefaultValues
 {
-    /// <summary>
-    /// Provides canonical names for logical columns used throughout the synchronization process.
-    /// </summary>
-    public static class ColumnConstants
+    public static class ConstColumn
     {
         public const string Article = "Article";
         public const string ComplectArticle = "CompectArticle";

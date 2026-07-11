@@ -68,9 +68,9 @@ namespace Business.Services
         /// <param name="page">The worksheet abstraction to update.</param>
         private void ProcessPage(IExcelSheet page)
         {
-            var worksheet = page.Worksheet;
+            var worksheet = page.GetWorksheet();
 
-            var headers = page.InitialHeadersTuple(ColumnConstants.Price);
+            var headers = page.InitialHeadersTuple(ConstColumn.Price);
 
             if (headers.AnyIsNullOrEmpty()) return;
 

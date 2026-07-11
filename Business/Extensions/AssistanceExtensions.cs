@@ -24,7 +24,7 @@ namespace Business.Extensions
         {
             if (page.MappedHeaders == null || page.MappedHeaders.IsNullOrEmpty() || !page.MappedHeaders.ContainsKey(columnName)) return (0, 0);
 
-            var article = page.FindColumnInHeaders(ColumnConstants.Article);
+            var article = page.FindColumnInHeaders(ConstColumn.Article);
             var needColumn = page.FindColumnInHeaders(columnName);
 
             return (article, needColumn);
@@ -39,7 +39,7 @@ namespace Business.Extensions
         {
             if (page.MappedHeaders == null || page.MappedHeaders.IsNullOrEmpty()) return 0;
 
-            return page.FindColumnInHeaders(ColumnConstants.Article);
+            return page.FindColumnInHeaders(ConstColumn.Article);
         }
 
         /// <summary>
