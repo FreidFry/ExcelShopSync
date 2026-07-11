@@ -8,7 +8,11 @@ namespace Ui.ModelView
         private readonly Func<object?, bool>? _canExecute;
 
         public event EventHandler? CanExecuteChanged;
-        public AsyncRelayCommands(Func<object?, Task> execute, Func<object?, bool>? canExecute = null)
+
+        public AsyncRelayCommands(
+            Func<object?, Task> execute,
+            Func<object?, bool>? canExecute = null
+        )
         {
             _execute = execute ?? throw new ArgumentNullException(nameof(execute));
             _canExecute = canExecute;

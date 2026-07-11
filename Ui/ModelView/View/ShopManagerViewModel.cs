@@ -1,4 +1,5 @@
-﻿using Avalonia.Interactivity;
+﻿using System.Collections.ObjectModel;
+using Avalonia.Interactivity;
 using Business.Models;
 using Business.Services.Excel;
 using Core.Interfaces.Common;
@@ -9,7 +10,6 @@ using Core.Interfaces.ViewModels;
 using DynamicData;
 using LocalDataBaseModule.Persistance;
 using Microsoft.Data.Sqlite;
-using System.Collections.ObjectModel;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.Windows;
@@ -29,7 +29,6 @@ namespace Ui.ModelView.View
         private readonly IDialogService _dialogService;
         private readonly IWindowProvider _windowProvider;
         private readonly IExcelPageService _excelPageService;
-
 
         #endregion
 
@@ -103,7 +102,16 @@ namespace Ui.ModelView.View
 
         #endregion
 
-        public ShopManagerViewModel(IShopStorage shopStorage, ILogger logger, IFileProvider fileProvider, ILocalizationService localizationService, ISqliteDbContext sqliteDbContext, IWindowProvider windowProvider, IDialogService dialogService, IExcelPageService excelPageService)
+        public ShopManagerViewModel(
+            IShopStorage shopStorage,
+            ILogger logger,
+            IFileProvider fileProvider,
+            ILocalizationService localizationService,
+            ISqliteDbContext sqliteDbContext,
+            IWindowProvider windowProvider,
+            IDialogService dialogService,
+            IExcelPageService excelPageService
+        )
         {
             _shopStorage = shopStorage;
             _logger = logger;
@@ -114,7 +122,8 @@ namespace Ui.ModelView.View
             _windowProvider = windowProvider;
             _excelPageService = excelPageService;
 
-            WindowName = GetType().Name.Replace("viewmodel", "Window", StringComparison.OrdinalIgnoreCase);
+            WindowName = GetType()
+                .Name.Replace("viewmodel", "Window", StringComparison.OrdinalIgnoreCase);
 
             #region Initialize Commands
 
@@ -124,12 +133,14 @@ namespace Ui.ModelView.View
             SaveShopCommand = new RelayCommand(_ => SaveShop());
             LoadShopCommand = new AsyncRelayCommands(async param =>
             {
-                if (param is not string shopName) return;
+                if (param is not string shopName)
+                    return;
                 await LoadShopAsync(shopName);
             });
             RemoveSelectedHeadersCommand = new AsyncRelayCommands(async param =>
             {
-                if (param is not IList<object> needRemove) return;
+                if (param is not IList<object> needRemove)
+                    return;
                 var needRemoveStrings = needRemove.OfType<string>().ToArray();
                 await RemoveSelectedHeadersAsync(needRemoveStrings);
             });
@@ -167,6 +178,7 @@ namespace Ui.ModelView.View
         #region Relay Commands
 
         public AsyncRelayCommands CreateShopCommand { get; }
+
         public async Task CreateShopAsync()
         {
             string shopName = string.Empty;
@@ -175,7 +187,7 @@ namespace Ui.ModelView.View
             var buttons = new[]
             {
                 _localizationService.GetString(WindowName, "CreateButton"),
-                _localizationService.GetString(WindowName, "CancelButton")
+                _localizationService.GetString(WindowName, "CancelButton"),
             };
             var title = _localizationService.GetString(WindowName, "CreateNewShopTitle");
             var msg = _localizationService.GetString(WindowName, "CreateNewShopText");
@@ -184,9 +196,13 @@ namespace Ui.ModelView.View
 
             try
             {
-                shopName = await _dialogService.RequiredReturnValueDialogAsync<string>(title, msg, buttons);
-                if (_shopStorage.IsFileExist(shopName)) throw new IOException();
-
+                shopName = await _dialogService.RequiredReturnValueDialogAsync<string>(
+                    title,
+                    msg,
+                    buttons
+                );
+                if (_shopStorage.IsFileExist(shopName))
+                    throw new IOException();
 
                 var shop = new ShopTemplate { Name = shopName };
 
@@ -201,12 +217,15 @@ namespace Ui.ModelView.View
             }
             catch (IOException)
             {
-                _logger.LogError($"Error creating new shop template file. This name exist ({shopName!})");
+                _logger.LogError(
+                    $"Error creating new shop template file. This name exist ({shopName!})"
+                );
                 return;
             }
         }
 
         public AsyncRelayCommands RemoveShopCommand { get; }
+
         public async Task DropShopAsync()
         {
             if (CurrentShop == null)
@@ -226,7 +245,8 @@ namespace Ui.ModelView.View
             try
             {
                 var confirm = await _dialogService.QuestionDialogAsync(title, msg);
-                if (!confirm) return;
+                if (!confirm)
+                    return;
                 _shopStorage.RemoveShop(shopName);
                 _sqliteDbContext.DropColumn($"{Enums.Tables.ProductShopMapping}", shopName);
                 InitializeShopSelector();
@@ -243,6 +263,7 @@ namespace Ui.ModelView.View
         }
 
         public AsyncRelayCommands RenameShopCommand { get; }
+
         public async Task RenameShopAsync()
         {
             #region Initialize Message
@@ -250,7 +271,7 @@ namespace Ui.ModelView.View
             var buttons = new[]
             {
                 _localizationService.GetString(WindowName, "RenameButton"),
-                _localizationService.GetString(WindowName, "CancelButton")
+                _localizationService.GetString(WindowName, "CancelButton"),
             };
             var title = _localizationService.GetString(WindowName, "RenameShopTitle");
             var msg = _localizationService.GetString(WindowName, "RenameShopText");
@@ -261,18 +282,29 @@ namespace Ui.ModelView.View
             string newShopName = string.Empty;
             try
             {
-                newShopName = await _dialogService.RequiredReturnValueDialogAsync<string>(title, formattedMsg, buttons);
-                if (_shopStorage.IsFileExist(newShopName)) throw new IOException();
+                newShopName = await _dialogService.RequiredReturnValueDialogAsync<string>(
+                    title,
+                    formattedMsg,
+                    buttons
+                );
+                if (_shopStorage.IsFileExist(newShopName))
+                    throw new IOException();
 
                 CurrentShop.Name = newShopName;
                 _shopStorage.RenameShop(CurrentShop.Name, newShopName);
                 try
                 {
-                    _sqliteDbContext.RenameColumn($"{Enums.Tables.ProductShopMapping}", CurrentShop.Name, newShopName);
+                    _sqliteDbContext.RenameColumn(
+                        $"{Enums.Tables.ProductShopMapping}",
+                        CurrentShop.Name,
+                        newShopName
+                    );
                 }
                 catch (SqliteException ex) when (ex.SqliteErrorCode == 1)
                 {
-                    _logger.LogWarning($"Error renaming column in database. This name does not exist ({newShopName})");
+                    _logger.LogWarning(
+                        $"Error renaming column in database. This name does not exist ({newShopName})"
+                    );
                     return;
                 }
                 InitializeShopSelector();
@@ -284,12 +316,15 @@ namespace Ui.ModelView.View
             }
             catch (IOException)
             {
-                _logger.LogError($"Error creating new shop template file. This name exist ({newShopName})");
+                _logger.LogError(
+                    $"Error creating new shop template file. This name exist ({newShopName})"
+                );
                 return;
             }
         }
 
         public RelayCommand SaveShopCommand { get; }
+
         public void SaveShop()
         {
             if (CurrentShop?.Name == null)
@@ -308,6 +343,7 @@ namespace Ui.ModelView.View
         }
 
         public AsyncRelayCommands LoadShopCommand { get; }
+
         public async Task LoadShopAsync(string shopName)
         {
             var shopTemplate = _shopStorage.GetShopMapping(shopName);
@@ -317,7 +353,8 @@ namespace Ui.ModelView.View
                 _logger.LogError(msg);
                 await _dialogService.ShowDefaultDialogAsync(
                     _localizationService.GetErrorString("Error"),
-                    _localizationService.GetErrorString("ShopLoadErrorMessage"));
+                    _localizationService.GetErrorString("ShopLoadErrorMessage")
+                );
                 return;
             }
             CurrentShop = shopTemplate;
@@ -327,21 +364,25 @@ namespace Ui.ModelView.View
         }
 
         public AsyncRelayCommands RemoveSelectedHeadersCommand { get; }
+
         public async Task RemoveSelectedHeadersAsync(IList<string> needRemove)
         {
             ShopHeaders.Remove(needRemove);
         }
 
-        public AsyncRelayCommands LoadHeadersFromFileCommand => new(async _ => await GetHeadersWithFileAsync());
+        public AsyncRelayCommands LoadHeadersFromFileCommand =>
+            new(async _ => await GetHeadersWithFileAsync());
 
         public async Task GetHeadersWithFileAsync()
         {
             var paths = await _fileProvider.PickExcelFilePaths();
-            if (paths == null) return;
+            if (paths == null)
+                return;
             var file = _fileProvider.FetchExcelFile(paths.Last());
 
             var worksheet = file.SheetList.FirstOrDefault();
-            if (worksheet == null) return;
+            if (worksheet == null)
+                return;
 
             var headers = _excelPageService.GetWorksheetHeaders(worksheet);
 
@@ -372,7 +413,8 @@ namespace Ui.ModelView.View
                 var msg = _localizationService.GetString(windowName, "UnsavedChangesText");
 
                 var result = await _dialogService.QuestionDialogAsync(title, msg);
-                if (!result) return;
+                if (!result)
+                    return;
             }
             var shop = _shopStorage.GetShopMapping(shopName);
             ShopHeaders.Clear();
@@ -381,8 +423,5 @@ namespace Ui.ModelView.View
             CurrentShop = shop;
             _shopChanged = false;
         }
-
-
     }
 }
-

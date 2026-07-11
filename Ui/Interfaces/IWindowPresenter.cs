@@ -4,7 +4,8 @@ namespace Ui.Interfaces;
 
 public interface IWindowPresenter
 {
-    TWindow Create<TWindow>() where TWindow : class;
+    TWindow Create<TWindow>()
+        where TWindow : class;
 
     void Show(Window window);
 

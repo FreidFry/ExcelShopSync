@@ -1,47 +1,47 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Style Selector=":is(Border).taskRow">
+    <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+    <Setter Property="Padding" Value="0,4" />
+  </Style>
 
-    <Style Selector=":is(Border).taskRow">
-        <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
-        <Setter Property="Padding" Value="0,4" />
-    </Style>
+  <Style Selector=":is(Border).taskRow :is(Button)">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Transitions" Value="{x:Null}" />
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
 
-    <Style Selector=":is(Border).taskRow :is(Button)">
-        <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Transitions" Value="{x:Null}" />
-        <Setter Property="RenderTransform" Value="none" />
-    </Style>
+  <Style Selector=":is(Border).taskRow :is(Button):pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
 
-    <Style Selector=":is(Border).taskRow :is(Button):pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
+  <Style Selector=":is(Border).taskRow :is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBackgroundColor}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector=":is(CheckBox).taskRowBtn">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
 
-    <Style Selector=":is(Border).taskRow :is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource HoverBackgroundColor}" />
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
-    <Style Selector=":is(CheckBox).taskRowBtn">
-        <Setter Property="Background" Value="Transparent" />
-    </Style>
+  <Style Selector=":is(Border).transitions">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.1" />
+      </Transitions>
+    </Setter>
+  </Style>
 
-    <Style Selector=":is(Border).transitions">
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.1" />
-            </Transitions>
-        </Setter>
-    </Style>
+  <Style Selector="Border.taskRowLast">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
 
-    <Style Selector="Border.taskRowLast">
-        <Setter Property="BorderThickness" Value="0" />
-    </Style>
-
-    <Style Selector="Border.taskRow TextBlock">
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
+  <Style Selector="Border.taskRow TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
 </Styles>

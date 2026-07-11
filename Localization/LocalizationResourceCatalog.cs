@@ -31,8 +31,11 @@ public static class LocalizationResourceCatalog
             foreach (var (assembly, root) in Entries)
             {
                 var fullBase = $"{root}.{baseName}";
-                if (assembly.GetManifestResourceNames().Any(n =>
-                        n.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase)))
+                if (
+                    assembly
+                        .GetManifestResourceNames()
+                        .Any(n => n.StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+                )
                 {
                     return new SingleFileResourceManager(fullBase, assembly);
                 }
@@ -40,6 +43,7 @@ public static class LocalizationResourceCatalog
         }
 
         throw new InvalidOperationException(
-            $"Embedded resource '{baseName}' was not found. Register the owning assembly via {nameof(Register)}.");
+            $"Embedded resource '{baseName}' was not found. Register the owning assembly via {nameof(Register)}."
+        );
     }
 }

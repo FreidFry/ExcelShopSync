@@ -7,33 +7,60 @@ using MsBox.Avalonia.Models;
 
 namespace Ui.Services
 {
-    public class Messages : IMessagesService<IMsBox<ButtonResult>>, IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>
+    public class Messages
+        : IMessagesService<IMsBox<ButtonResult>>,
+            IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>
     {
         public IMsBox<ButtonResult> GetMessageBoxStandard(string title, string message)
         {
-            return MsBox.Avalonia.MessageBoxManager
-                .GetMessageBoxStandard(title, message, MapButton(MyButtonEnum.Ok), MapIcon(MyIcon.None));
+            return MsBox.Avalonia.MessageBoxManager.GetMessageBoxStandard(
+                title,
+                message,
+                MapButton(MyButtonEnum.Ok),
+                MapIcon(MyIcon.None)
+            );
         }
 
-        public IMsBox<ButtonResult> GetMessageBoxStandard(string title, string message, MyButtonEnum buttons)
+        public IMsBox<ButtonResult> GetMessageBoxStandard(
+            string title,
+            string message,
+            MyButtonEnum buttons
+        )
         {
-            return MsBox.Avalonia.MessageBoxManager
-                .GetMessageBoxStandard(title, message, MapButton(buttons), MapIcon(MyIcon.None));
+            return MsBox.Avalonia.MessageBoxManager.GetMessageBoxStandard(
+                title,
+                message,
+                MapButton(buttons),
+                MapIcon(MyIcon.None)
+            );
         }
 
-        public IMsBox<ButtonResult> GetMessageBoxStandard(string title, string message, MyButtonEnum buttons, MyIcon icon)
+        public IMsBox<ButtonResult> GetMessageBoxStandard(
+            string title,
+            string message,
+            MyButtonEnum buttons,
+            MyIcon icon
+        )
         {
-            return MsBox.Avalonia.MessageBoxManager
-                .GetMessageBoxStandard(title, message, MapButton(buttons), MapIcon(icon));
+            return MsBox.Avalonia.MessageBoxManager.GetMessageBoxStandard(
+                title,
+                message,
+                MapButton(buttons),
+                MapIcon(icon)
+            );
         }
-
 
         public IMsBox<string> GetMessageBoxCustom(MessageBoxCustomParams CustomParams)
         {
             return MsBox.Avalonia.MessageBoxManager.GetMessageBoxCustom(CustomParams);
         }
 
-        public IMsBox<string> GetMessageBoxCustom(string title, string message, string[] buttons, MyIcon icon = MyIcon.None)
+        public IMsBox<string> GetMessageBoxCustom(
+            string title,
+            string message,
+            string[] buttons,
+            MyIcon icon = MyIcon.None
+        )
         {
             var customParams = new MessageBoxCustomParams
             {

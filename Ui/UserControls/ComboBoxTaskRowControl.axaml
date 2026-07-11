@@ -1,21 +1,25 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="clr-namespace:Ui"
-             x:CompileBindings="False"
-             x:Class="Ui.UserControls.ComboBoxTaskRowControl">
-
-    <ui:TaskRowControl x:Name="TaskRow"
-                       HorizontalAlignment="Stretch"
-                       Classes="transitions"
-                       Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}">
-        <ui:TaskRowControl.RightContent>
-            <ComboBox x:Name="TaskComboBox"
-                      MinWidth="120"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Center"
-                      ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                      SelectedItem="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-        </ui:TaskRowControl.RightContent>
-    </ui:TaskRowControl>
-
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="clr-namespace:Ui"
+  x:CompileBindings="False"
+  x:Class="Ui.UserControls.ComboBoxTaskRowControl"
+>
+  <ui:TaskRowControl
+    x:Name="TaskRow"
+    HorizontalAlignment="Stretch"
+    Classes="transitions"
+    Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+  >
+    <ui:TaskRowControl.RightContent>
+      <ComboBox
+        x:Name="TaskComboBox"
+        MinWidth="120"
+        HorizontalAlignment="Stretch"
+        VerticalAlignment="Center"
+        ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        SelectedItem="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=UserControl}}"
+      />
+    </ui:TaskRowControl.RightContent>
+  </ui:TaskRowControl>
 </UserControl>

@@ -1,173 +1,172 @@
-<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <StyleInclude Source="avares://Ui/Resources/Themes/Styles/Gaps.axaml" />
+  <StyleInclude Source="avares://Ui/Resources/Themes/Styles/TaskRowStyles.axaml" />
 
-    <StyleInclude Source="avares://Ui/Resources/Themes/Styles/Gaps.axaml"/>
-    <StyleInclude Source="avares://Ui/Resources/Themes/Styles/TaskRowStyles.axaml"/>
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource AppBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="FontFamily" Value="Segoe UI, Inter, Arial, sans-serif" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
 
-    <Style Selector="Window">
-        <Setter Property="Background" Value="{DynamicResource AppBackground}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="FontFamily" Value="Segoe UI, Inter, Arial, sans-serif" />
-        <Setter Property="FontSize" Value="14" />
-    </Style>
+  <Style Selector="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
 
-    <Style Selector="CheckBox">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
+  <Style Selector="TextBox">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
 
-    <Style Selector="TextBox">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
+  <Style Selector="Menu.appMenu">
+    <Setter Property="Background" Value="{DynamicResource MenuBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MenuBorder}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="12,0" />
+    <Style Selector="^ MenuItem">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="FontSize" Value="13" />
 
-    <Style Selector="Menu.appMenu">
-        <Setter Property="Background" Value="{DynamicResource MenuBackground}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource MenuBorder}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Height" Value="36" />
-        <Setter Property="Padding" Value="12,0" />
-        <Style Selector="^ MenuItem">
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Padding" Value="10,6" />
-            <Setter Property="FontSize" Value="13" />
-
-            <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
-                <Setter Property="Background" Value="{DynamicResource MenuHoverBackground}" />
-                <Setter Property="CornerRadius" Value="6" />
-            </Style>
-        </Style>
-        <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="^ MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-        </Style>
-    </Style>
-
-    <Style Selector=":is(Control).mainContent">
-        <Setter Property="Margin" Value="24,14,24,0" />
-    </Style>
-
-    <Style Selector="Border.card">
-        <Setter Property="Background" Value="{DynamicResource CardBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value=" 16,0" />
-        <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
-    </Style>
-
-    <Style Selector="TextBlock">
-
-        <Style Selector="^.cardTitle">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="Margin" Value="0,0,0,8" />
-        </Style>
-
-        <Style Selector="^.fileStatus">
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Margin" Value="0,0,0,14" />
-            <Setter Property="MinHeight" Value="18" />
-        </Style>
-    </Style>
-
-    <Style Selector="Button.cardBtn">
-        <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="Padding" Value="10,8" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.12" />
-            </Transitions>
-        </Setter>
-
-        <Style Selector="^:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-        </Style>
-    </Style>
-
-    <Style Selector="TextBlock.sectionTitle">
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
-        <Setter Property="Margin" Value="16,12,16,8" />
-    </Style>
-
-    <Style Selector="ScrollViewer.tasksScroll">
-        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
-    </Style>
-
-    <Style Selector="CheckBox.checkBoxRight">
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="TextBlock.inputLabel">
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="0,0,10,0" />
-    </Style>
-
-    <Style Selector="TextBox.percentInput">
-        <Setter Property="TextWrapping" Value="NoWrap" />
-        <Setter Property="Width" Value="56" />
-        <Setter Property="MinHeight" Value="28" />
-        <Setter Property="Padding" Value="8,4" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Background" Value="{DynamicResource InputBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{DynamicResource MenuHoverBackground}" />
         <Setter Property="CornerRadius" Value="6" />
+      </Style>
+    </Style>
+    <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^ MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+  </Style>
+
+  <Style Selector=":is(Control).mainContent">
+    <Setter Property="Margin" Value="24,14,24,0" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value=" 16,0" />
+    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+  </Style>
+
+  <Style Selector="TextBlock">
+    <Style Selector="^.cardTitle">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
-    <Style Selector=":is(Control).footerPanel">
-        <Setter Property="Margin" Value="24,16,24,24" />
+    <Style Selector="^.fileStatus">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+      <Setter Property="MinHeight" Value="18" />
     </Style>
+  </Style>
 
-    <Style Selector="Button.primary">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="32,12" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Transitions">
-            <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.12" />
-            </Transitions>
-        </Setter>
+  <Style Selector="Button.cardBtn">
+    <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
     </Style>
+  </Style>
 
-    <Style Selector=":is(Control).primary:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentHover}" />
-    </Style>
+  <Style Selector="TextBlock.sectionTitle">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    <Setter Property="Margin" Value="16,12,16,8" />
+  </Style>
 
-    <Style Selector=":is(Border).verticalPadding">
-        <Setter Property="Padding" Value="16" />
-    </Style>
+  <Style Selector="ScrollViewer.tasksScroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+  </Style>
 
-    <Style Selector=":is(Grid) :is(StackPanel)">
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-    </Style>
+  <Style Selector="CheckBox.checkBoxRight">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
 
-    <Style Selector=":is(Button).acentButton">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+  <Style Selector="TextBlock.inputLabel">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,10,0" />
+  </Style>
 
-    </Style>
+  <Style Selector="TextBox.percentInput">
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="Width" Value="56" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <Style Selector=":is(Control).footerPanel">
+    <Setter Property="Margin" Value="24,16,24,24" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="32,12" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector=":is(Control).primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+  </Style>
+
+  <Style Selector=":is(Border).verticalPadding">
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <Style Selector=":is(Grid) :is(StackPanel)">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector=":is(Button).acentButton">
+    <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+  </Style>
 </Styles>

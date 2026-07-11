@@ -7,7 +7,8 @@ using Timer = System.Timers.Timer;
 
 namespace LocalDataBaseModule.Data;
 
-public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dialogService) : IDatabaseUpdateManager
+public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dialogService)
+    : IDatabaseUpdateManager
 {
     private readonly IDbCommandWrapper _cmd = dbContext.CreateCommand();
     private readonly object _lock = new();
@@ -38,7 +39,8 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
         Dictionary<(int, string), string> changesCopy;
         lock (_lock)
         {
-            if (_pendingChanges.Count == 0) return;
+            if (_pendingChanges.Count == 0)
+                return;
             changesCopy = new Dictionary<(int, string), string>(_pendingChanges);
             _pendingChanges.Clear();
         }
@@ -47,7 +49,8 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
         {
             try
             {
-                var updateQuery = $"UPDATE \"{Enums.Tables.ProductShopMapping}\" SET \"[{column}]\" = @val WHERE Id = @id;";
+                var updateQuery =
+                    $"UPDATE \"{Enums.Tables.ProductShopMapping}\" SET \"[{column}]\" = @val WHERE Id = @id;";
                 _cmd.SetCommandText(updateQuery);
 
                 _cmd.ClearParameters();

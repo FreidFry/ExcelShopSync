@@ -4,10 +4,11 @@ using Ui.Interfaces;
 
 namespace Ui.Services;
 
-public class WindowPresenter(IServiceProvider serviceProvider, IWindowProvider windowProvider) : IWindowPresenter
+public class WindowPresenter(IServiceProvider serviceProvider, IWindowProvider windowProvider)
+    : IWindowPresenter
 {
-    public TWindow Create<TWindow>() where TWindow : class =>
-        serviceProvider.GetRequiredService<TWindow>();
+    public TWindow Create<TWindow>()
+        where TWindow : class => serviceProvider.GetRequiredService<TWindow>();
 
     public void Show(Window window)
     {

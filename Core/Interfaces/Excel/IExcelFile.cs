@@ -12,6 +12,5 @@
         string FileName { get; set; }
         string? ShopName { get; set; }
         IEnumerable<IExcelSheet> SheetList { get; }
-
     }
 }

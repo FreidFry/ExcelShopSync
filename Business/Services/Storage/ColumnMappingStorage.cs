@@ -4,15 +4,10 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services.Storage
 {
-    /// <summary>
-    /// Stores column mappings discovered from shop templates and manual additions.
-    /// </summary>
     public class ColumnMappingStorage : IColumnMappingStorage
     {
-        /// <inheritdoc />
         public Dictionary<string, List<string>> Columns { get; private set; } = [];
 
-        /// <inheritdoc />
         public void AddColumn(string key, List<string> values)
         {
             if (Columns.ContainsKey(key))
@@ -25,7 +20,6 @@ namespace Business.Services.Storage
             }
         }
 
-        /// <inheritdoc />
         public void AddColumn(string key, string? value)
         {
             if (string.IsNullOrEmpty(value))
@@ -36,7 +30,6 @@ namespace Business.Services.Storage
                 Columns[key] = [value];
         }
 
-        /// <inheritdoc />
         public void AddColumn(IShopTemplate shop)
         {
             AddColumn(ConstColumn.Article, shop.Article);

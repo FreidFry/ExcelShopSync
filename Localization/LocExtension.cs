@@ -9,10 +9,14 @@ public class LocExtension(string key) : MarkupExtension
 
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
-        if (serviceProvider.GetService(typeof(IProvideValueTarget)) is not IProvideValueTarget
+        if (
+            serviceProvider.GetService(typeof(IProvideValueTarget))
+            is not IProvideValueTarget
             {
-                TargetObject: AvaloniaObject ao, TargetProperty: AvaloniaProperty ap
-            })
+                TargetObject: AvaloniaObject ao,
+                TargetProperty: AvaloniaProperty ap
+            }
+        )
             return Loc.Instance[Key];
 
         Loc.Instance.PropertyChanged += (_, _) => Update();

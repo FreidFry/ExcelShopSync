@@ -1,27 +1,25 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>WPFAboutF4Labs</RootNamespace>
+  </PropertyGroup>
 
-	<PropertyGroup>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<TargetFramework>net10.0</TargetFramework>
-		<RootNamespace>WPFAboutF4Labs</RootNamespace>
-	</PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.0.5" />
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Localization\Localization.csproj" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Avalonia" Version="12.0.5" />
-		<ProjectReference Include="..\Core\Core.csproj" />
-		<ProjectReference Include="..\Localization\Localization.csproj" />
-	</ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+  </PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-		<DebugSymbols>true</DebugSymbols>
-		<DebugType>full</DebugType>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<Compile Update="F4LabsAboutWindow.axaml.cs">
-			<DependentUpon>F4LabsAboutWindow.axaml</DependentUpon>
-			<SubType>Code</SubType>
-		</Compile>
-	</ItemGroup>
-
+  <ItemGroup>
+    <Compile Update="F4LabsAboutWindow.axaml.cs">
+      <DependentUpon>F4LabsAboutWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
 </Project>

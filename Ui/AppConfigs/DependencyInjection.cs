@@ -79,7 +79,6 @@ namespace Ui.AppConfigs
             services.AddScoped<IDialogService, DialogService>();
             services.AddScoped<IGuideService, GuideService>();
 
-
             #region DataBase
 
             services.AddScoped<IDatabaseUpdateManager, SqliteUpdateManager>();
@@ -113,7 +112,10 @@ namespace Ui.AppConfigs
             services.AddTransient<IUpdateManagerFactory, UpdateManagerFactory>();
 
             services.AddTransient<IMessagesService<IMsBox<ButtonResult>>, Messages>();
-            services.AddTransient<IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>, Messages>();
+            services.AddTransient<
+                IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>,
+                Messages
+            >();
             #endregion
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
@@ -134,7 +136,6 @@ namespace Ui.AppConfigs
             services.AddTransient<ShopManagerWindow>();
             services.AddTransient<DataBaseViewer>();
             #endregion
-
         }
     }
 }

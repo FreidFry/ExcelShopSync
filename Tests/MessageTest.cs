@@ -7,14 +7,21 @@ using MsBox.Avalonia.Enums;
 
 namespace Tests
 {
-    public class MessageTest : IMessagesService<IMsBox<ButtonResult>>, IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>
+    public class MessageTest
+        : IMessagesService<IMsBox<ButtonResult>>,
+            IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>
     {
         public IMsBox<string> GetMessageBoxCustom(MessageBoxCustomParams CustomParams)
         {
             return new TestMsBox();
         }
 
-        public IMsBox<string> GetMessageBoxCustom(string title, string message, string[] buttons, MyIcon icon = MyIcon.None)
+        public IMsBox<string> GetMessageBoxCustom(
+            string title,
+            string message,
+            string[] buttons,
+            MyIcon icon = MyIcon.None
+        )
         {
             throw new NotImplementedException();
         }
@@ -26,20 +33,30 @@ namespace Tests
             return new TestMsBox();
         }
 
-        public IMsBox<ButtonResult> GetMessageBoxStandard(string title, string message, MyButtonEnum buttons)
+        public IMsBox<ButtonResult> GetMessageBoxStandard(
+            string title,
+            string message,
+            MyButtonEnum buttons
+        )
         {
             Console.WriteLine($"=> {title}");
             Console.WriteLine(message);
             return new TestMsBox();
         }
 
-        public IMsBox<ButtonResult> GetMessageBoxStandard(string title, string message, MyButtonEnum buttons, MyIcon icon)
+        public IMsBox<ButtonResult> GetMessageBoxStandard(
+            string title,
+            string message,
+            MyButtonEnum buttons,
+            MyIcon icon
+        )
         {
             Console.WriteLine($"=> {title}");
             Console.WriteLine(message);
             return new TestMsBox();
         }
     }
+
     public class TestMsBox : IMsBox<ButtonResult>, IMsBox<string>
     {
         public string InputValue => throw new NotImplementedException();

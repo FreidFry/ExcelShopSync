@@ -1,16 +1,18 @@
+using System.Text.Json;
 using Avalonia.Styling;
 using Core.Enums;
 using Core.Helpers;
 using Core.Interfaces.Common;
-using System.Text.Json;
 
 namespace Core;
 
 public class AppSettings : IAppSettings
 {
-
     private static readonly string ConfigFileName = $"settings.json";
-    private static readonly string ConfigFile = Path.Combine(Environment.CurrentDirectory, ConfigFileName);
+    private static readonly string ConfigFile = Path.Combine(
+        Environment.CurrentDirectory,
+        ConfigFileName
+    );
 
     private string _languageCode = "";
 
@@ -28,11 +30,18 @@ public class AppSettings : IAppSettings
                 return LanguaguesEnum.SupportedLanguagues.Automatic;
             return EnumHelper.GetEnumValueFromAttribute(_languageCode);
         }
-        set => _languageCode = value == LanguaguesEnum.SupportedLanguagues.Automatic
-            ? string.Empty : value.GetLangCode();
+        set =>
+            _languageCode =
+                value == LanguaguesEnum.SupportedLanguagues.Automatic
+                    ? string.Empty
+                    : value.GetLangCode();
     }
 
-    public string DataBasePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "F4Labs");
+    public string DataBasePath { get; set; } =
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "F4Labs"
+        );
 
     public bool CreateNewFileWhileSave { get; set; } = true;
 

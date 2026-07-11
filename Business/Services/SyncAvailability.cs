@@ -16,12 +16,12 @@ namespace Business.Services
     /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldSyncAvailability), 2)]
     public class SyncAvailability(
-        IProductStorage dataProduct,
+        IProductStorage productStorage,
         IFileStorage fileStorage,
         IShopStorage shopMappings,
         IDatabaseSearcher databaseSearcher,
-        ILocalizationService localizationService)
-        : IExecuteOperation
+        ILocalizationService localizationService
+    ) : IExecuteOperation
     {
         /// <summary>
         /// Tracks the name of the shop currently being processed.
@@ -65,7 +65,8 @@ namespace Business.Services
                 Errors.Add(formatted);
                 return;
             }
-            foreach (var page in file.SheetList) OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
+            foreach (var page in file.SheetList)
+                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
         }
 
         /// <summary>
@@ -79,16 +80,23 @@ namespace Business.Services
 
             var headers = page.InitialHeadersTuple(ConstColumn.Availability);
 
-            if (headers.AnyIsNullOrEmpty()) return;
+            if (headers.AnyIsNullOrEmpty())
+                return;
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, headers.articleColumn);
-                if (localArticle == null) continue;
+                if (localArticle == null)
+                    continue;
                 var article = databaseSearcher.SearchProduct(_shopName, localArticle);
 
-                if (dataProduct.Availability.TryGetValue(article, out var value))
-                    worksheet.WriteCell(row, headers.neededColumn, shopTemplate.AvailabilityMap[value]);
+                var product = productStorage.FindProduct(article);
+                if (product != null && product.Availability != null)
+                    worksheet.WriteCell(
+                        row,
+                        headers.neededColumn,
+                        shopTemplate.AvailabilityMap[product.Availability]
+                    );
             }
         }
     }

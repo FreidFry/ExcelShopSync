@@ -11,37 +11,22 @@ using Core.Properties;
 
 namespace Business.Services
 {
-    /// <summary>
-    /// Synchronizes discount start and end dates into target Excel files using stored product data.
-    /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldSyncDiscountDate), 4)]
     public class SyncDiscountDate(
-        IProductStorage dataProduct,
+        IProductStorage productStorage,
         IFileStorage fileStorage,
         ILogger logger,
         IShopStorage shopMapping,
         IDatabaseSearcher databaseSearcher,
-        ILocalizationService localizationService)
-        : IExecuteOperation
+        ILocalizationService localizationService
+    ) : IExecuteOperation
     {
-        /// <summary>
-        /// Defines the date format string required by the current shop.
-        /// </summary>
         private string? _shopFormat;
 
-        /// <summary>
-        /// Stores the name of the shop currently being processed.
-        /// </summary>
         private string _shopName = string.Empty;
 
-        /// <summary>
-        /// Gets the collection of errors recorded while synchronizing.
-        /// </summary>
         public List<string> Errors { get; } = [];
 
-        /// <summary>
-        /// Iterates through all target files and synchronizes discount dates.
-        /// </summary>
         public async Task Execute()
         {
             foreach (var file in fileStorage.Target)
@@ -59,21 +44,12 @@ namespace Business.Services
             }
         }
 
-        /// <summary>
-        /// Fetches the date format configured for the specified shop.
-        /// </summary>
-        /// <param name="shopName">The shop whose format should be used.</param>
-        /// <returns>The date format string.</returns>
         private string SetDataFormat(string shopName)
         {
             var shopTemplate = shopMapping.GetShopMapping(shopName);
             return shopTemplate!.DataFormat!;
         }
 
-        /// <summary>
-        /// Processes a single file by updating discount dates on each worksheet.
-        /// </summary>
-        /// <param name="file">The file to process.</param>
         private void ProcessFile(IExcelFile file)
         {
             if (file.SheetList == null)
@@ -83,13 +59,10 @@ namespace Business.Services
                 Errors.Add(formatted);
                 return;
             }
-            foreach (var page in file.SheetList) OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
+            foreach (var page in file.SheetList)
+                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
         }
 
-        /// <summary>
-        /// Updates discount date columns on the provided worksheet.
-        /// </summary>
-        /// <param name="page">The worksheet abstraction to update.</param>
         private void ProcessPage(IExcelSheet page)
         {
             var worksheet = page.GetWorksheet();
@@ -116,39 +89,48 @@ namespace Business.Services
                 logger.Log($"No column {ConstColumn.DiscountTo} in {page.SheetName}");
             }
 
-            if (dataStart == 0 && dataEnd == 0) return;
+            if (dataStart == 0 && dataEnd == 0)
+                return;
 
             var productTo = new List<string>();
             var errorDate = new List<string>();
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, articleCol);
-                if (localArticle == null) continue;
+                if (localArticle == null)
+                    continue;
                 var article = databaseSearcher.SearchProduct(_shopName, localArticle);
 
-                if (dataProduct.DiscountFrom.TryGetValue(article, out DateTime valueFrom) && dataStart != 0)
-                    worksheet.WriteCell(row, dataStart, ConvertDate(valueFrom));
-                if (dataProduct.DiscountTo.TryGetValue(article, out DateTime valueTo) && dataEnd != 0)
-                    worksheet.WriteCell(row, dataEnd, ConvertDate(valueTo));
-                else productTo.Add(article);
+                var product = productStorage.FindProduct(article);
+                if (product != null)
+                {
+                    if (product.DiscountFrom.HasValue && dataStart != 0)
+                        worksheet.WriteCell(
+                            row,
+                            dataStart,
+                            ConvertDate(product.DiscountFrom.Value)
+                        );
 
-                if (valueFrom >= ProductProcessingOptions.MinDateActually && valueFrom < valueTo)
-                    errorDate.Add(article);
+                    if (product.DiscountTo.HasValue && dataEnd != 0)
+                        worksheet.WriteCell(row, dataEnd, ConvertDate(product.DiscountTo.Value));
+                    else
+                        productTo.Add(article);
+
+                    if (
+                        product.DiscountFrom.HasValue
+                        && product.DiscountTo.HasValue
+                        && product.DiscountFrom.Value >= ProductProcessingOptions.MinDateActually
+                        && product.DiscountFrom.Value < product.DiscountTo.Value
+                    )
+                        errorDate.Add(article);
+                }
             }
 
-            var products = productTo
-                .Union(errorDate)
-                .Distinct()
-                .ToList();
+            var products = productTo.Union(errorDate).Distinct().ToList();
 
             logger.Log($"Products where errors {string.Join(",", products)}");
         }
 
-        /// <summary>
-        /// Converts the supplied date to the current shop's format.
-        /// </summary>
-        /// <param name="date">The date to convert.</param>
-        /// <returns>The formatted date string.</returns>
         private string ConvertDate(DateTime date)
         {
             return date.ToString(_shopFormat);

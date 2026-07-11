@@ -1,14 +1,17 @@
-using Core;
-using Core.Interfaces.Common;
 using System.Reflection;
 using System.Text.Json;
+using Core;
+using Core.Interfaces.Common;
 
 namespace Ui.AppConfigs;
 
 public sealed class ConfigManager : IConfigurationManager
 {
     private const string ConfigFileName = "settings.json";
-    private static readonly string ConfigFile = Path.Combine(Environment.CurrentDirectory, ConfigFileName);
+    private static readonly string ConfigFile = Path.Combine(
+        Environment.CurrentDirectory,
+        ConfigFileName
+    );
     public event Action<IAppSettings>? OnSettingsApplied;
 
     private readonly Guid _instanceId = Guid.NewGuid();
@@ -42,7 +45,10 @@ public sealed class ConfigManager : IConfigurationManager
         Console.WriteLine(_instanceId.ToString());
         try
         {
-            var json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
+            var json = JsonSerializer.Serialize(
+                settings,
+                new JsonSerializerOptions { WriteIndented = true }
+            );
             File.WriteAllText(ConfigFile, json);
 
             OnSettingsApplied?.Invoke(settings);
@@ -57,7 +63,11 @@ public sealed class ConfigManager : IConfigurationManager
     {
         var result = new AppSettings();
 
-        foreach (var prop in typeof(AppSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        foreach (
+            var prop in typeof(AppSettings).GetProperties(
+                BindingFlags.Public | BindingFlags.Instance
+            )
+        )
         {
             if (!prop.CanRead || !prop.CanWrite)
                 continue;
@@ -70,7 +80,9 @@ public sealed class ConfigManager : IConfigurationManager
             if (loadedValue == null)
                 finalValue = defaultValue;
             else if (prop.PropertyType == typeof(string))
-                finalValue = string.IsNullOrWhiteSpace((string?)loadedValue) ? defaultValue : loadedValue;
+                finalValue = string.IsNullOrWhiteSpace((string?)loadedValue)
+                    ? defaultValue
+                    : loadedValue;
             else
                 finalValue = loadedValue;
 

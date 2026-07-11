@@ -21,7 +21,8 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
 
     public void CreateColumn(string columnName)
     {
-        if (availableColumn.Contains(columnName)) return;
+        if (availableColumn.Contains(columnName))
+            return;
         using var cmd = _connection.CreateCommand();
         var sqlCheck = $"PRAGMA table_info({Tables.ProductShopMapping})";
         cmd.CommandText = sqlCheck;
@@ -30,15 +31,18 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
         var exists = false;
         while (reader.Read())
         {
-            if (reader.GetString(1) != columnName) continue; // имя колонки в 2-й колонке
+            if (reader.GetString(1) != columnName)
+                continue; // имя колонки в 2-й колонке
             exists = true;
             availableColumn.Add(columnName);
             break;
         }
         reader.Dispose();
 
-        if (exists) return;
-        var sql = $"ALTER TABLE \"{Tables.ProductShopMapping}\" ADD COLUMN \"{columnName}\" VARCHAR(100)";
+        if (exists)
+            return;
+        var sql =
+            $"ALTER TABLE \"{Tables.ProductShopMapping}\" ADD COLUMN \"{columnName}\" VARCHAR(100)";
         cmd.CommandText = sql;
         cmd.ExecuteNonQuery();
     }
@@ -77,7 +81,8 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
     {
         var currentPath = _connection.DataSource;
         var finalPath = Path.Combine(_appSettings.DataBasePath, "Products.db");
-        if (currentPath == finalPath) return;
+        if (currentPath == finalPath)
+            return;
         _connection.Dispose();
         File.Move(currentPath, finalPath, true);
         OpenConnection();

@@ -7,22 +7,18 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services
 {
-    /// <summary>
-    /// Saves updated Excel packages, optionally creating new files to preserve originals.
-    /// </summary>
     [Task("SavePackages", 5)]
-    public class SavePackages(IFileStorage fileStorage, IAppSettings appSettings, ILocalizationService localizationService, IDialogService dialogService) : IExecuteOperation
+    public class SavePackages(
+        IFileStorage fileStorage,
+        IAppSettings appSettings,
+        ILocalizationService localizationService,
+        IDialogService dialogService
+    ) : IExecuteOperation
     {
-        /// <summary>
-        /// Gets the list of errors that occurred during save operations.
-        /// </summary>
         public List<string> Errors { get; } = [];
         private readonly string _errorMsg = localizationService.GetErrorString("CloseWarningText");
         private readonly string _errorTitle = localizationService.GetErrorString("CloseWarning");
 
-        /// <summary>
-        /// Saves each target file according to the configured application settings.
-        /// </summary>
         public async Task Execute()
         {
             if (appSettings.CreateNewFileWhileSave)
@@ -31,10 +27,6 @@ namespace Business.Services
                 await Save(file => file.SavePackage());
         }
 
-        /// <summary>
-        /// Executes the provided save action for each target file, retrying if the file is locked.
-        /// </summary>
-        /// <param name="action">The save action to perform.</param>
         private async Task Save(Action<IExcelFile> action)
         {
             foreach (var file in fileStorage.Target)
@@ -51,23 +43,23 @@ namespace Business.Services
                     }
                     catch
                     {
-                        await dialogService.ShowStandardDialogAsWindowAsync(_errorTitle, formattedText);
+                        await dialogService.ShowStandardDialogAsWindowAsync(
+                            _errorTitle,
+                            formattedText
+                        );
                     }
                 }
             }
         }
 
-        /// <summary>
-        /// Generates a new file path by appending <c>New</c> to the original file name.
-        /// </summary>
-        /// <param name="oldPath">The existing file path.</param>
-        /// <returns>The newly generated file path.</returns>
         private static string GetNewPath(string oldPath)
         {
             var extension = Path.GetExtension(oldPath);
             var path = Path.GetDirectoryName(oldPath);
             var name = Path.GetFileNameWithoutExtension(oldPath);
-            return path == null ? $"{name}New{extension}" : Path.Combine(path, $"{name}New{extension}");
+            return path == null
+                ? $"{name}New{extension}"
+                : Path.Combine(path, $"{name}New{extension}");
         }
     }
 }

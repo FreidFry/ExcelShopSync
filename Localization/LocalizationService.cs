@@ -1,6 +1,6 @@
-using Core.Interfaces.Common;
 using System.Globalization;
 using System.Resources;
+using Core.Interfaces.Common;
 
 namespace Localization;
 
@@ -12,8 +12,8 @@ public class LocalizationService : ILocalizationService
     {
         var rm = GetManager(resourceFile);
         return rm.GetString(key, CultureInfo.CurrentUICulture)
-               ?? rm.GetString(key, CultureInfo.InvariantCulture)
-               ?? $"[{key}]";
+            ?? rm.GetString(key, CultureInfo.InvariantCulture)
+            ?? $"[{key}]";
     }
 
     public string GetErrorString(string key) => GetString("Errors", key);

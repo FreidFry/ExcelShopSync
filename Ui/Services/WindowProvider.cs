@@ -29,7 +29,8 @@ namespace Ui.Services
             return _windows.FirstOrDefault(w => w.DataContext == viewModel);
         }
 
-        public Window? GetWindowByType<T>() where T : Window
+        public Window? GetWindowByType<T>()
+            where T : Window
         {
             return _windows.FirstOrDefault(w => w is T);
         }

@@ -10,6 +10,6 @@ public partial class ComboBoxTaskRowControl : TaskRowControl
     }
 
     [GenerateStyledProperty]
-    private object? itemsSource, selectedItem;
-
+    private object? itemsSource,
+        selectedItem;
 }

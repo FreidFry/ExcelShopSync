@@ -1,11 +1,11 @@
-﻿using Avalonia;
+﻿using System.Globalization;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Business.Extensions.Dependency;
 using Core.Interfaces;
 using Core.Interfaces.Common;
 using Microsoft.Extensions.DependencyInjection;
-using System.Globalization;
 using Ui.AppConfigs;
 using Ui.Windows;
 
@@ -16,6 +16,7 @@ namespace Ui
         private readonly ServiceProvider _serviceProvider;
         private readonly ILocalizationManager _localizationManager;
         private readonly IConfigurationManager _configurationManager;
+
         public App()
         {
             var services = new ServiceCollection();
@@ -57,6 +58,5 @@ namespace Ui
                 RequestedThemeVariant = settings.ThemeVariant;
             }
         }
-
     }
 }

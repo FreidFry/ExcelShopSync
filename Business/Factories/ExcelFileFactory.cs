@@ -6,8 +6,10 @@ using OfficeOpenXml;
 
 namespace Business.Factories
 {
-    public class ExcelFileFactory(IExcelPageFactory<ExcelWorksheet> excelPageFactory, IShopStorage shopStorage)
-        : IExcelFileFactory
+    public class ExcelFileFactory(
+        IExcelPageFactory<ExcelWorksheet> excelPageFactory,
+        IShopStorage shopStorage
+    ) : IExcelFileFactory
     {
         public IExcelFile Create(string path)
         {
@@ -37,13 +39,15 @@ namespace Business.Factories
             foreach (var page in pages)
             {
                 shops.Add(page.GetShop(shopStorage));
-                if (shops.Count > 6) break;
+                if (shops.Count > 6)
+                    break;
             }
 
-            var thisShop = shops.GroupBy(x => x)
+            var thisShop = shops
+                .GroupBy(x => x)
                 .OrderByDescending(g => g.Count())
-                .FirstOrDefault()?
-                .Key;
+                .FirstOrDefault()
+                ?.Key;
 
             return thisShop;
         }
@@ -54,16 +58,17 @@ namespace Business.Factories
             foreach (var page in pages)
             {
                 languages.Add(page.GetLanguage());
-                if (languages.Count > 15) break;
+                if (languages.Count > 15)
+                    break;
             }
 
-            var thisLanguage = languages.GroupBy(x => x)
+            var thisLanguage = languages
+                .GroupBy(x => x)
                 .OrderByDescending(g => g.Count())
-                .FirstOrDefault()?
-                .Key;
+                .FirstOrDefault()
+                ?.Key;
 
             return thisLanguage;
         }
-
     }
 }

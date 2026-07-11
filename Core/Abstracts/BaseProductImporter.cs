@@ -13,8 +13,10 @@ namespace Core.Abstracts
         public void FetchAllProducts(IExcelFile file)
         {
             ShopName = file.ShopName;
-            if (!string.IsNullOrWhiteSpace(ShopName)) ShopTemplate = shopStorage.GetShopMapping(ShopName);
-            if (file.SheetList == null) return;
+            if (!string.IsNullOrWhiteSpace(ShopName))
+                ShopTemplate = shopStorage.GetShopMapping(ShopName);
+            if (file.SheetList == null)
+                return;
             foreach (var page in file.SheetList)
             {
                 logger.Log($"{page.SheetName}");

@@ -10,26 +10,18 @@ using Core.Properties;
 
 namespace Business.Services
 {
-    /// <summary>
-    /// Synchronizes product quantities into target Excel files using previously fetched data.
-    /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldSyncQuantities), 2)]
-    public class SyncQuantity(IProductStorage dataProduct, IFileStorage fileStorage, IDatabaseSearcher databaseSearcher, ILocalizationService localizationService)
-        : IExecuteOperation
+    public class SyncQuantity(
+        IProductStorage productStorage,
+        IFileStorage fileStorage,
+        IDatabaseSearcher databaseSearcher,
+        ILocalizationService localizationService
+    ) : IExecuteOperation
     {
-        /// <summary>
-        /// Holds the current shop name being processed.
-        /// </summary>
         private string _shopName = string.Empty;
 
-        /// <summary>
-        /// Gets the collection of error messages produced during execution.
-        /// </summary>
         public List<string> Errors { get; } = [];
 
-        /// <summary>
-        /// Iterates through all target files and writes updated quantity values.
-        /// </summary>
         public async Task Execute()
         {
             foreach (var file in fileStorage.Target)
@@ -46,10 +38,6 @@ namespace Business.Services
             }
         }
 
-        /// <summary>
-        /// Processes a single target file by updating quantity values across its sheets.
-        /// </summary>
-        /// <param name="file">The target file to process.</param>
         private void ProcessFile(IExcelFile file)
         {
             if (file.SheetList == null)
@@ -59,30 +47,30 @@ namespace Business.Services
                 Errors.Add(formatted);
                 return;
             }
-            foreach (var page in file.SheetList) OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
+            foreach (var page in file.SheetList)
+                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
         }
 
-        /// <summary>
-        /// Updates quantity values on the provided worksheet using the stored product information.
-        /// </summary>
-        /// <param name="page">The worksheet abstraction to update.</param>
         private void ProcessPage(IExcelSheet page)
         {
             var worksheet = page.GetWorksheet();
 
             var headers = page.InitialHeadersTuple(ConstColumn.Quantity);
 
-            if (headers.AnyIsNullOrEmpty()) return;
+            if (headers.AnyIsNullOrEmpty())
+                return;
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, headers.articleColumn);
-                if (localArticle == null) continue;
+                if (localArticle == null)
+                    continue;
                 var article = databaseSearcher.SearchProduct(_shopName, localArticle);
 
+                var product = productStorage.FindProduct(article);
 
-                if (dataProduct.Quantity.TryGetValue(article, out var value))
-                    worksheet.WriteCell(row, headers.neededColumn, dataProduct.Quantity[article]);
+                if (product != null && product.Quantity.HasValue)
+                    worksheet.WriteCell(row, headers.neededColumn, product.Quantity.Value);
             }
         }
     }

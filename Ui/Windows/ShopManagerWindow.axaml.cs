@@ -1,7 +1,7 @@
-﻿using Avalonia.Controls;
+﻿using System.Diagnostics;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.ViewModels;
-using System.Diagnostics;
 
 namespace Ui.Windows
 {
@@ -43,7 +43,7 @@ namespace Ui.Windows
             var psi = new ProcessStartInfo()
             {
                 FileName = SelectGuidePage(),
-                UseShellExecute = true
+                UseShellExecute = true,
             };
             Process.Start(psi);
         }

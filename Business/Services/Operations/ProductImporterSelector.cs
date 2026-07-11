@@ -4,16 +4,12 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services.Operations
 {
-    /// <summary>
-    /// Selects the appropriate product importer depending on the source file type.
-    /// </summary>
     public class ProductImporterSelector(
         IFileStorage fileStorage,
         IFetchPriceListProduct fromPrice,
-        IFetchMarketProduct fromSources)
-        : IGetProductManager
+        IFetchMarketProduct fromSources
+    ) : IGetProductManager
     {
-        /// <inheritdoc />
         public void FetchAllProducts()
         {
             foreach (var file in fileStorage.Source)

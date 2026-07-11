@@ -4,12 +4,12 @@ public static class Enums
 {
     public enum Tables
     {
-        ProductShopMapping
+        ProductShopMapping,
     }
 
     public enum MappingColumns
     {
         Id,
-        MasterArticle
+        MasterArticle,
     }
 }

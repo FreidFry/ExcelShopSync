@@ -15,21 +15,28 @@ public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
     public async Task<List<string>?> PickExcelFilePaths()
     {
         var topLevel = GetActiveWindow();
-        if (topLevel == null) return null;
+        if (topLevel == null)
+            return null;
 
-        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Select Excel Files",
-            AllowMultiple = true,
-            FileTypeFilter =
-            [
-                new FilePickerFileType("Excel Files")
-                {
-                    Patterns = ["*.xls", "*.xlsx", "*.xlsm"]
-                }
-            ]
-        });
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                Title = "Select Excel Files",
+                AllowMultiple = true,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType("Excel Files")
+                    {
+                        Patterns = ["*.xls", "*.xlsx", "*.xlsm"],
+                    },
+                ],
+            }
+        );
 
-        return files.Select(f => f.TryGetLocalPath()).Where(p => p != null).Select(p => p!).ToList();
+        return files
+            .Select(f => f.TryGetLocalPath())
+            .Where(p => p != null)
+            .Select(p => p!)
+            .ToList();
     }
 }

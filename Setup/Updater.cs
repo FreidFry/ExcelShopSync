@@ -36,7 +36,7 @@ namespace Setup
                 var psi = new ProcessStartInfo
                 {
                     FileName = $"{Path.Combine(args[1], args[2])}",
-                    UseShellExecute = true
+                    UseShellExecute = true,
                 };
 
                 Process.Start(psi);
@@ -69,4 +69,3 @@ namespace Setup
         }
     }
 }
-

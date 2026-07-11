@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -5,14 +6,17 @@ using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Persistance.Models;
 using Microsoft.Data.Sqlite;
-using System.Collections.ObjectModel;
 using static LocalDataBaseModule.Extensions.DataGridCommands;
 
 namespace LocalDataBaseModule.Extensions;
 
 public class DataGridBuilder(ISqliteDbContext context)
 {
-    public void CreateDataGridColumns(DataGrid dataGrid, List<string> shopList, IDatabaseUpdateManager updateManager)
+    public void CreateDataGridColumns(
+        DataGrid dataGrid,
+        List<string> shopList,
+        IDatabaseUpdateManager updateManager
+    )
     {
         AddTextColumn(dataGrid, "Master", $"{Enums.MappingColumns.MasterArticle}");
         foreach (var colName in shopList)
@@ -28,19 +32,20 @@ public class DataGridBuilder(ISqliteDbContext context)
                 new()
                 {
                     Gesture = new KeyGesture(Key.C, KeyModifiers.Control),
-                    Command = CopyCommand(dataGrid)
+                    Command = CopyCommand(dataGrid),
                 },
                 new()
                 {
                     Gesture = new KeyGesture(Key.Delete),
-                    Command = ClearCellCommand(dataGrid, updateManager)
+                    Command = ClearCellCommand(dataGrid, updateManager),
                 },
                 new()
                 {
                     Gesture = new KeyGesture(Key.Delete, KeyModifiers.Shift),
-                    Command = RemoveProductCommand(dataGrid, context)
-                }
-            });
+                    Command = RemoveProductCommand(dataGrid, context),
+                },
+            }
+        );
 
         dataGrid.ContextMenu = CreateContextMenu(dataGrid, updateManager, context);
         dataGrid.CellEditEnded += (_, e) => CellEditEndedEvent(e, updateManager);
@@ -48,19 +53,21 @@ public class DataGridBuilder(ISqliteDbContext context)
 
     private static void AddTextColumn(DataGrid grid, string columnName, string columnNameInBd)
     {
-        grid.Columns.Add(new DataGridTextColumn
-        {
-            Tag = columnNameInBd,
-            Header = columnName,
-            Binding = new Binding($"[{columnNameInBd}]")
+        grid.Columns.Add(
+            new DataGridTextColumn
             {
-                Mode = BindingMode.TwoWay
+                Tag = columnNameInBd,
+                Header = columnName,
+                Binding = new Binding($"[{columnNameInBd}]") { Mode = BindingMode.TwoWay },
             }
-        });
+        );
     }
 
-    private static ContextMenu CreateContextMenu(DataGrid grid, IDatabaseUpdateManager updateManager,
-        ISqliteDbContext context) =>
+    private static ContextMenu CreateContextMenu(
+        DataGrid grid,
+        IDatabaseUpdateManager updateManager,
+        ISqliteDbContext context
+    ) =>
         new()
         {
             ItemsSource = new[]
@@ -75,18 +82,22 @@ public class DataGridBuilder(ISqliteDbContext context)
                 {
                     Header = "Clear Cell",
                     Command = ClearCellCommand(grid, updateManager),
-                    InputGesture = new KeyGesture(Key.Delete)
+                    InputGesture = new KeyGesture(Key.Delete),
                 },
                 new MenuItem
                 {
                     Header = "Remove Product",
                     Command = RemoveProductCommand(grid, context),
-                    InputGesture = new KeyGesture(Key.Delete, KeyModifiers.Shift)
-                }
-            }
+                    InputGesture = new KeyGesture(Key.Delete, KeyModifiers.Shift),
+                },
+            },
         };
 
-    public void AddNewProductRow(DataGrid dataGrid, ObservableCollection<DynamicRow> rows, ref int productCount)
+    public void AddNewProductRow(
+        DataGrid dataGrid,
+        ObservableCollection<DynamicRow> rows,
+        ref int productCount
+    )
     {
         try
         {
@@ -97,12 +108,12 @@ public class DataGridBuilder(ISqliteDbContext context)
         catch (SqliteException ex) when (ex.SqliteErrorCode == 19) //Exist in the table
         {
             var existSql = $"""
-                            SELECT "{Enums.MappingColumns.MasterArticle}" FROM "{Enums.Tables.ProductShopMapping}"
-                            WHERE "{Enums.MappingColumns.MasterArticle}"
-                            LIKE 'Product%'
-                            ORDER BY "{Enums.MappingColumns.Id}" DESC
-                            LIMIT 1;
-                            """;
+                SELECT "{Enums.MappingColumns.MasterArticle}" FROM "{Enums.Tables.ProductShopMapping}"
+                WHERE "{Enums.MappingColumns.MasterArticle}"
+                LIKE 'Product%'
+                ORDER BY "{Enums.MappingColumns.Id}" DESC
+                LIMIT 1;
+                """;
             var result = context.ExecuteScalar(existSql)!;
             productCount = int.Parse(result["Product".Length..]) + 1;
             var sql =
@@ -111,7 +122,8 @@ public class DataGridBuilder(ISqliteDbContext context)
         }
         finally
         {
-            var getLast = $"SELECT * FROM \"{Enums.Tables.ProductShopMapping}\" ORDER BY \"{Enums.MappingColumns.Id}\" DESC;";
+            var getLast =
+                $"SELECT * FROM \"{Enums.Tables.ProductShopMapping}\" ORDER BY \"{Enums.MappingColumns.Id}\" DESC;";
             var reader = context.CreateCommand(getLast).ExecuteReader().GetReader();
             reader.Read();
 
@@ -121,14 +133,12 @@ public class DataGridBuilder(ISqliteDbContext context)
                 columnNames[i] = reader.GetName(i);
 
             const string idParameter = nameof(Enums.MappingColumns.Id);
-            var row = new DynamicRow
-            {
-                Id = reader.GetInt32(reader.GetOrdinal(idParameter))
-            };
+            var row = new DynamicRow { Id = reader.GetInt32(reader.GetOrdinal(idParameter)) };
 
             for (var i = 0; i < columnCount; i++)
             {
-                if (columnNames[i] == idParameter) continue;
+                if (columnNames[i] == idParameter)
+                    continue;
                 row[columnNames[i]] = reader.IsDBNull(i) ? null : reader.GetValue(i).ToString();
             }
 

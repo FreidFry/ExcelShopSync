@@ -2,7 +2,5 @@
 
 namespace Ui.Resources.Themes
 {
-    public class Light : Style
-    {
-    }
+    public class Light : Style { }
 }

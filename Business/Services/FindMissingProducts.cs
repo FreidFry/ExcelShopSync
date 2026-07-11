@@ -10,33 +10,27 @@ using Core.Properties;
 
 namespace Business.Services
 {
-    /// <summary>
-    /// Generates a report listing target products that are missing from the fetched data set.
-    /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldFindMissingProducts), 7)]
-    public class FindMissingProducts(IProductStorage dataProduct, IFileStorage fileStorage, IDatabaseSearcher searcher, ILocalizationService localizationService)
-        : IExecuteOperation
+    public class FindMissingProducts(
+        IProductStorage productStorage,
+        IFileStorage fileStorage,
+        IDatabaseSearcher searcher,
+        ILocalizationService localizationService
+    ) : IExecuteOperation
     {
         private FileStream? _fileStream;
         private StreamWriter? _writer;
 
-        /// <summary>
-        /// Holds the shop name for the file currently being analyzed.
-        /// </summary>
         private string? _shopName = string.Empty;
 
-        /// <summary>
-        /// Gets the list of errors generated during processing.
-        /// </summary>
         public List<string> Errors { get; } = [];
 
-
-        /// <summary>
-        /// Creates a report file on the user's desktop and scans all target files for missing products.
-        /// </summary>
         public async Task Execute()
         {
-            var filePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "missing.txt");
+            var filePath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                "missing.txt"
+            );
             _fileStream = new(filePath, FileMode.Create, FileAccess.Write);
             _writer = new(_fileStream, leaveOpen: true);
             foreach (var file in fileStorage.Target)
@@ -49,10 +43,6 @@ namespace Business.Services
             _fileStream.Dispose();
         }
 
-        /// <summary>
-        /// Processes each worksheet in the specified file and writes missing product information.
-        /// </summary>
-        /// <param name="file">The file to inspect.</param>
         private void ProcessFile(IExcelFile file)
         {
             if (file.SheetList.IsNullOrEmpty())
@@ -69,17 +59,14 @@ namespace Business.Services
             }
         }
 
-        /// <summary>
-        /// Collects rows with missing products and writes results to the report.
-        /// </summary>
-        /// <param name="page">The worksheet abstraction to analyze.</param>
         private void ProcessPage(IExcelSheet page)
         {
             var worksheet = page.GetWorksheet();
 
             var articleCol = page.InitialHeadersTuple();
 
-            if (articleCol == 0) return;
+            if (articleCol == 0)
+                return;
 
             var missing = new List<string>();
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
@@ -93,20 +80,14 @@ namespace Business.Services
 
                 var article = searcher.SearchProduct(_shopName, localArticle);
 
-                if (!dataProduct.Products.Contains(article)) missing.Add($"row: {row} - {localArticle} not found");
+                if (productStorage.FindProduct(article) == null)
+                    missing.Add($"row: {row} - {localArticle} not found");
             }
             _writer!.WriteLine(string.Join(Environment.NewLine, missing));
             var totalRow = worksheet.Dimension.Rows - 1;
             _writer.WriteLine(CenterText($"{missing.Count}/{totalRow} not founded"));
         }
 
-        /// <summary>
-        /// Creates a centered header string padded with filler characters.
-        /// </summary>
-        /// <param name="text">The text to center.</param>
-        /// <param name="totalWidth">The total width of the resulting string.</param>
-        /// <param name="filler">The character used for padding.</param>
-        /// <returns>The centered text.</returns>
         private static string CenterText(string text, int totalWidth = 80, char filler = '-')
         {
             var padding = totalWidth - text.Length;

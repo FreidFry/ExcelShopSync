@@ -1,11 +1,11 @@
+using System.Diagnostics;
+using System.Globalization;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
 using Core.Properties;
-using System.Diagnostics;
-using System.Globalization;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.Windows;
@@ -21,42 +21,53 @@ namespace Ui.ModelView.View
         ILocalizationService localizationService,
         IDialogService dialogService,
         IGuideService guideService,
-        ILogger logger) : ViewModelBase, IMainViewModel
+        ILogger logger
+    ) : ViewModelBase, IMainViewModel
     {
         #region Commands
 
         private RelayCommand? _showDbManagerCommand;
-        public RelayCommand ShowDbManagerCommand => _showDbManagerCommand ??= new(_ => mainWindowNavigation.ShowDatabaseViewer());
+        public RelayCommand ShowDbManagerCommand =>
+            _showDbManagerCommand ??= new(_ => mainWindowNavigation.ShowDatabaseViewer());
 
         private RelayCommand? _showAboutCommand;
-        public RelayCommand ShowAboutCommand => _showAboutCommand ??= new(_ => mainWindowNavigation.ShowAbout());
+        public RelayCommand ShowAboutCommand =>
+            _showAboutCommand ??= new(_ => mainWindowNavigation.ShowAbout());
 
         private RelayCommand? _showEditLoadFilesCommand;
-        public RelayCommand ShowEditLoadFilesCommand => _showEditLoadFilesCommand ??= new(_ => mainWindowNavigation.ShowEditLoadFiles());
+        public RelayCommand ShowEditLoadFilesCommand =>
+            _showEditLoadFilesCommand ??= new(_ => mainWindowNavigation.ShowEditLoadFiles());
 
         private RelayCommand? _showSettingsCommand;
-        public RelayCommand ShowSettingsCommand => _showSettingsCommand ??= new(_ => mainWindowNavigation.ShowSettings());
+        public RelayCommand ShowSettingsCommand =>
+            _showSettingsCommand ??= new(_ => mainWindowNavigation.ShowSettings());
         private RelayCommand? _showGuideCommand;
         public RelayCommand ShowGuideCommand => _showGuideCommand ??= new(_ => guideService.Open());
 
         private RelayCommand? _getTargetFilesCommand;
-        public RelayCommand GetTargetFilesCommand => _getTargetFilesCommand ??= new(_ => GetTargetFiles());
+        public RelayCommand GetTargetFilesCommand =>
+            _getTargetFilesCommand ??= new(_ => GetTargetFiles());
 
         private RelayCommand? _getSourceFilesCommand;
-        public RelayCommand GetSourceFilesCommand => _getSourceFilesCommand ??= new(_ => GetSourceFiles());
+        public RelayCommand GetSourceFilesCommand =>
+            _getSourceFilesCommand ??= new(_ => GetSourceFiles());
 
         private AsyncRelayCommands? _checkForUpdatesCommand;
-        public AsyncRelayCommands CheckForUpdatesCommand => _checkForUpdatesCommand ??= new(async _ => await CheckForUpdates());
+        public AsyncRelayCommands CheckForUpdatesCommand =>
+            _checkForUpdatesCommand ??= new(async _ => await CheckForUpdates());
 
         private AsyncRelayCommands? _executeTasksCommand;
-        public AsyncRelayCommands ExecuteTasksCommand => _executeTasksCommand ??= new(async _ => await ExecuteTasks());
+        public AsyncRelayCommands ExecuteTasksCommand =>
+            _executeTasksCommand ??= new(async _ => await ExecuteTasks());
 
         private RelayCommand? _checkBoxChanged;
-        public RelayCommand CheckBoxChanged => _checkBoxChanged ??= new(param =>
-        {
-            if (param is not TaskToggleParameter toggle) return;
-            CheckBoxChange(toggle.IsChecked, toggle.PropertyName);
-        });
+        public RelayCommand CheckBoxChanged =>
+            _checkBoxChanged ??= new(param =>
+            {
+                if (param is not TaskToggleParameter toggle)
+                    return;
+                CheckBoxChange(toggle.IsChecked, toggle.PropertyName);
+            });
 
         #endregion
 
@@ -74,18 +85,12 @@ namespace Ui.ModelView.View
         public string IncreasePercentTextBox
         {
             get => _increasePercentTextBox;
-            set
-            {
-                SetProperty(ref _increasePercentTextBox, value);
-            }
+            set { SetProperty(ref _increasePercentTextBox, value); }
         }
         public List<string> TasksToRun
         {
             get => _tasksToRun;
-            set
-            {
-                SetProperty(ref _tasksToRun, value);
-            }
+            set { SetProperty(ref _tasksToRun, value); }
         }
 
         #endregion
@@ -96,10 +101,12 @@ namespace Ui.ModelView.View
         {
             fileManager.AddTargetPath();
         }
+
         public void GetSourceFiles()
         {
             fileManager.AddSourcePath();
         }
+
         public async Task CheckForUpdates()
         {
             var process = true;
@@ -113,22 +120,28 @@ namespace Ui.ModelView.View
             await Task.Delay(1000);
             while (process)
             {
-                if (task.IsCompleted) break;
+                if (task.IsCompleted)
+                    break;
                 if (showProgress)
-                    if (owner != null) await window.ShowDialog(owner);
-                    else window.Show();
+                    if (owner != null)
+                        await window.ShowDialog(owner);
+                    else
+                        window.Show();
                 await Task.Delay(100);
             }
-            if (!await task) return;
+            if (!await task)
+                return;
 
             var updater = updateManagerFactory.Create();
-            if (await updater.CheckUpdateAsync(true)) return;
+            if (await updater.CheckUpdateAsync(true))
+                return;
             if (updater.CheckVersion())
             {
                 var title = localizationService.GetMessageString("UpdatesAvailableTitle");
                 var msg = localizationService.GetMessageString("UpdatesAvailableText");
                 var result = await dialogService.QuestionDialogAsync(title, msg);
-                if (result) await updater.UpdateAppAsync();
+                if (result)
+                    await updater.UpdateAppAsync();
                 return;
             }
             var titleNo = localizationService.GetMessageString("ThisVersionLatestTitle");
@@ -140,29 +153,34 @@ namespace Ui.ModelView.View
         private async Task UpdateCheckAsync()
         {
 #if RELEASE
-                    //if (!_appSettings.AutoCheckUpdate
-                    //    || _appSettings.LastUpdateCheck >= DateTime.Now.Date || !await checkConnectionFactory.Create().CheckGitHubConnection()) return;
+            //if (!_appSettings.AutoCheckUpdate
+            //    || _appSettings.LastUpdateCheck >= DateTime.Now.Date || !await checkConnectionFactory.Create().CheckGitHubConnection()) return;
 #endif
 
             var updater = updateManagerFactory.Create();
 
-            if (await updater.CheckUpdateAsync(false) && !updater.CheckVersion()) return;
+            if (await updater.CheckUpdateAsync(false) && !updater.CheckVersion())
+                return;
 
             var titleYes = localizationService.GetMessageString("UpdatesAvailableTitle");
             var msgYes = localizationService.GetMessageString("UpdatesAvailableText");
             var result = await dialogService.QuestionDialogAsync(titleYes, msgYes);
-            if (result) await updater.UpdateAppAsync();
+            if (result)
+                await updater.UpdateAppAsync();
         }
 
         public void CheckBoxChange(bool? isChecked, string? propertyName)
         {
-            if (string.IsNullOrEmpty(propertyName)) return;
+            if (string.IsNullOrEmpty(propertyName))
+                return;
             var settingsType = typeof(ProductProcessingOptions);
             var prop = settingsType.GetProperty(propertyName);
             TasksToRun.Add(propertyName);
             prop?.SetValue(null, isChecked);
-            if (isChecked == true) ActiveExecutes++;
-            else ActiveExecutes--;
+            if (isChecked == true)
+                ActiveExecutes++;
+            else
+                ActiveExecutes--;
         }
 
         public async Task ExecuteTasks()
@@ -197,23 +215,35 @@ namespace Ui.ModelView.View
 
         private async Task ValidateDecimalTextBox()
         {
-            if (!ProductProcessingOptions.ShouldIncreasePrices) return;
+            if (!ProductProcessingOptions.ShouldIncreasePrices)
+                return;
             switch (ProductProcessingOptions.priceIncreasePercentage)
             {
                 case < 100:
-                    ProductProcessingOptions.priceIncreasePercentage = ProductProcessingOptions.priceIncreasePercentage / 100 + 1;
+                    ProductProcessingOptions.priceIncreasePercentage =
+                        ProductProcessingOptions.priceIncreasePercentage / 100 + 1;
                     break;
                 case >= 200:
-                    {
-                        var title = localizationService.GetMessageString("Confirm");
-                        var msg = localizationService.GetMessageString("ConfirmText");
-                        var formatedText = string.Format(msg, ProductProcessingOptions.priceIncreasePercentage.ToString(CultureInfo.InvariantCulture));
+                {
+                    var title = localizationService.GetMessageString("Confirm");
+                    var msg = localizationService.GetMessageString("ConfirmText");
+                    var formatedText = string.Format(
+                        msg,
+                        ProductProcessingOptions.priceIncreasePercentage.ToString(
+                            CultureInfo.InvariantCulture
+                        )
+                    );
 
-                        var result = await dialogService.QuestionDialogAsync(title, formatedText, MyIcon.Question);
-                        if (result) ProductProcessingOptions.priceIncreasePercentage = 1;
-                        ProductProcessingOptions.priceIncreasePercentage /= 100;
-                        break;
-                    }
+                    var result = await dialogService.QuestionDialogAsync(
+                        title,
+                        formatedText,
+                        MyIcon.Question
+                    );
+                    if (result)
+                        ProductProcessingOptions.priceIncreasePercentage = 1;
+                    ProductProcessingOptions.priceIncreasePercentage /= 100;
+                    break;
+                }
                 default:
                     ProductProcessingOptions.priceIncreasePercentage /= 100;
                     break;

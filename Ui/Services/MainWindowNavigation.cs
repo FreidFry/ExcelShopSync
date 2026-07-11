@@ -7,8 +7,7 @@ namespace Ui.Services;
 
 public class MainWindowNavigation(IWindowPresenter windowPresenter) : IMainWindowNavigation
 {
-    public void ShowSettings() =>
-        windowPresenter.Show(windowPresenter.Create<SettingWindow>());
+    public void ShowSettings() => windowPresenter.Show(windowPresenter.Create<SettingWindow>());
 
     public void ShowEditLoadFiles() =>
         windowPresenter.Show(windowPresenter.Create<EditLoadFilesWindow>());
@@ -16,6 +15,5 @@ public class MainWindowNavigation(IWindowPresenter windowPresenter) : IMainWindo
     public void ShowDatabaseViewer() =>
         windowPresenter.Show(windowPresenter.Create<DataBaseViewer>());
 
-    public void ShowAbout() =>
-        windowPresenter.Show(windowPresenter.Create<F4LabsAboutWindow>());
+    public void ShowAbout() => windowPresenter.Show(windowPresenter.Create<F4LabsAboutWindow>());
 }

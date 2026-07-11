@@ -10,7 +10,10 @@ public class SqliteCommandWrapper(SqliteConnection conn) : IDbCommandWrapper
     public void ClearParameters() => _cmd.Parameters.Clear();
 
     public void SetCommandText(string sql) => _cmd.CommandText = sql;
-    public void AddParametersWithValue(string param, object value) => _cmd.Parameters.AddWithValue(param, value);
+
+    public void AddParametersWithValue(string param, object value) =>
+        _cmd.Parameters.AddWithValue(param, value);
+
     public int ExecuteNonQuery()
     {
         var result = _cmd.ExecuteNonQuery();
@@ -23,5 +26,4 @@ public class SqliteCommandWrapper(SqliteConnection conn) : IDbCommandWrapper
     public IDataReaderWrapper ExecuteReader() => new SqliteDataReaderWrapper(_cmd.ExecuteReader());
 
     public void Dispose() => _cmd.Dispose();
-
 }

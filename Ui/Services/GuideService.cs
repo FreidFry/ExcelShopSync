@@ -1,5 +1,5 @@
-﻿using Core.Interfaces.Common;
-using System.Diagnostics;
+﻿using System.Diagnostics;
+using Core.Interfaces.Common;
 using Ui.Interfaces;
 
 namespace Ui.Services
@@ -11,7 +11,7 @@ namespace Ui.Services
             var psi = new ProcessStartInfo()
             {
                 FileName = SelectGuidePage(),
-                UseShellExecute = true
+                UseShellExecute = true,
             };
             try
             {
@@ -20,7 +20,9 @@ namespace Ui.Services
             catch
             {
                 dialogService.ShowDefaultDialogAsync("Error", "Cannot open guide page.");
-                logger.LogError($"Guide files not found. (maybe moved or delete) exist status: {psi.FileName} {File.Exists(psi.FileName)}");
+                logger.LogError(
+                    $"Guide files not found. (maybe moved or delete) exist status: {psi.FileName} {File.Exists(psi.FileName)}"
+                );
             }
 
             return Task.CompletedTask;

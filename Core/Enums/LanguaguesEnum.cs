@@ -1,5 +1,5 @@
-﻿using Core.Attributes;
-using System.ComponentModel;
+﻿using System.ComponentModel;
+using Core.Attributes;
 
 namespace Core.Enums
 {
@@ -8,15 +8,18 @@ namespace Core.Enums
         public enum SupportedLanguagues
         {
             Automatic,
+
             [Description("Українська (Ukrainian)")]
             [LangCode("uk-UA")]
             Ukrainian,
+
             [Description("English")]
             [LangCode("en-US")]
             English,
+
             [Description("Русский (Russian)")]
             [LangCode("ru-RU")]
-            Russian
+            Russian,
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -6,13 +7,9 @@ using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
 
 namespace Business.Factories
 {
-    /// <summary>
-    /// Creates and executes synchronization tasks based on user selections in the UI.
-    /// </summary>
     public class OperationTaskFactory : IOperationTaskFactory
     {
         private readonly IServiceProvider _serviceProvider;
@@ -21,7 +18,12 @@ namespace Business.Factories
         private readonly ILogger _logger;
         private readonly Dictionary<string, Type> _tasksMap;
 
-        public OperationTaskFactory(IServiceProvider services, ILocalizationService localizationService, ILogger logger, IDialogService dialogService)
+        public OperationTaskFactory(
+            IServiceProvider services,
+            ILocalizationService localizationService,
+            ILogger logger,
+            IDialogService dialogService
+        )
         {
             _serviceProvider = services;
             _localizationService = localizationService;
@@ -31,15 +33,16 @@ namespace Business.Factories
             var allTasks = _serviceProvider.GetServices<IExecuteOperation>();
 
             _tasksMap = allTasks
-                .Select(t => new { Type = t.GetType(), Attr = t.GetType().GetCustomAttribute<TaskAttribute>() })
+                .Select(t => new
+                {
+                    Type = t.GetType(),
+                    Attr = t.GetType().GetCustomAttribute<TaskAttribute>(),
+                })
                 .Where(x => x.Attr != null)
                 .OrderByDescending(x => x.Attr!.Order)
-                .ToDictionary(
-                    x => x.Attr!.Name,
-                    x => x.Type);
+                .ToDictionary(x => x.Attr!.Name, x => x.Type);
         }
 
-        /// <inheritdoc />
         public IExecuteOperation? CreateTask(string taskName)
         {
             try
@@ -53,14 +56,15 @@ namespace Business.Factories
             }
         }
 
-        /// <inheritdoc />
         public async Task ExecuteOperations(Visual parent)
         {
             HashSet<string> errors = [];
 
             List<IExecuteOperation> tasksToRun = [];
             tasksToRun.AddOperationTask(parent, this);
-            _logger.LogInfo("Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name)));
+            _logger.LogInfo(
+                "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
+            );
             var saveTask = CreateTask("SavePackages");
             if (saveTask != null)
                 tasksToRun.Add(saveTask);
@@ -87,8 +91,12 @@ namespace Business.Factories
                 _logger.LogInfo("Finish with errors:");
                 var title = _localizationService.GetMessageString("FinishWithProblems");
                 var msg = _localizationService.GetMessageString("FinishWithProblemsText");
-                foreach (var error in errors) _logger.LogWarning(error);
-                await _dialogService.ShowDefaultDialogAsync(title, $"{msg}\n" + string.Join("\n", errors));
+                foreach (var error in errors)
+                    _logger.LogWarning(error);
+                await _dialogService.ShowDefaultDialogAsync(
+                    title,
+                    $"{msg}\n" + string.Join("\n", errors)
+                );
             }
         }
 
@@ -98,7 +106,9 @@ namespace Business.Factories
 
             List<IExecuteOperation> tasksToRun = [];
             tasksToRun.AddOperationTask(tasks, this);
-            _logger.LogInfo("Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name)));
+            _logger.LogInfo(
+                "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
+            );
             var saveTask = CreateTask("SavePackages");
             if (saveTask != null)
                 tasksToRun.Add(saveTask);
@@ -125,12 +135,15 @@ namespace Business.Factories
                 _logger.LogInfo("Finish with errors:");
                 var title = _localizationService.GetMessageString("FinishWithProblems");
                 var msg = _localizationService.GetMessageString("FinishWithProblemsText");
-                foreach (var error in errors) _logger.LogWarning(error);
-                await _dialogService.ShowDefaultDialogAsync(title, $"{msg}\n" + string.Join("\n", errors));
+                foreach (var error in errors)
+                    _logger.LogWarning(error);
+                await _dialogService.ShowDefaultDialogAsync(
+                    title,
+                    $"{msg}\n" + string.Join("\n", errors)
+                );
             }
         }
 
-        /// <inheritdoc />
         public bool HasCheckedCheckbox(Visual parent)
         {
             foreach (var child in parent.GetVisualChildren())

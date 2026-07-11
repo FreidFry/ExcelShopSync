@@ -17,8 +17,10 @@ namespace Business.Services.Excel
 
                 var showNext = await dialogService.OkCancelDialogAsync(
                     file.FileName,
-                    $"{file.FileName} ({file.ShopName}) {page + 1}/{pages.Count}\n{response}");
-                if (showNext) continue;
+                    $"{file.FileName} ({file.ShopName}) {page + 1}/{pages.Count}\n{response}"
+                );
+                if (showNext)
+                    continue;
 
                 return;
             }
@@ -28,7 +30,8 @@ namespace Business.Services.Excel
         {
             string response;
             if (!sheet.MappedHeaders.IsNullOrEmpty())
-                response = $"{sheet.SheetName}\n\n{string.Join("\n", sheet.MappedHeaders.Select(kv => $"{kv.Key}: {kv.Value}"))}";
+                response =
+                    $"{sheet.SheetName}\n\n{string.Join("\n", sheet.MappedHeaders.Select(kv => $"{kv.Key}: {kv.Value}"))}";
             else
                 response = $"{sheet.SheetName}\n\nHeaders is null.";
             return response;

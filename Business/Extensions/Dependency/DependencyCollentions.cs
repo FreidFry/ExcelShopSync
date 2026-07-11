@@ -19,9 +19,6 @@ namespace Business.Extensions.Dependency
             services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
             services.AddScoped<IExcelPageService, ExcelPageService>();
             services.AddScoped<IExcelService, ExcelService>();
-
-
-
         }
     }
 }

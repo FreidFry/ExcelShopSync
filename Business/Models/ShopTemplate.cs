@@ -1,7 +1,8 @@
 ﻿using Core.Interfaces.Shop;
 using static Business.Persistence.DefaultValues.ConstAvailability;
 
-namespace Business.Models {
+namespace Business.Models
+{
     public class ShopTemplate : IShopTemplate
     {
         private string _name;
@@ -20,10 +21,7 @@ namespace Business.Models {
         public string Name
         {
             get => _name;
-            set
-            {
-                _name = value.Replace(" ", "_").ToUpper();
-            }
+            set { _name = value.Replace(" ", "_").ToUpper(); }
         }
 
         public HashSet<string?> UnmappedHeaders
@@ -43,17 +41,15 @@ namespace Business.Models {
 
         public Dictionary<string, string?> AvailabilityMap
         {
-            get => _availabilityMap ??= new Dictionary<string, string?>
-            {
-                {InStock, null},
-                {OutOfStock, null},
-                {OnOrder, null},
-                {ReadyToGo, null}
-            };
-            set
-            {
-                _availabilityMap = value;
-            }
+            get =>
+                _availabilityMap ??= new Dictionary<string, string?>
+                {
+                    { InStock, null },
+                    { OutOfStock, null },
+                    { OnOrder, null },
+                    { ReadyToGo, null },
+                };
+            set { _availabilityMap = value; }
         }
 
         public string? DataFormat
@@ -61,79 +57,57 @@ namespace Business.Models {
             get => _dataFormat;
             set
             {
-                if (value != null) _dataFormat = value;
+                if (value != null)
+                    _dataFormat = value;
             }
         }
 
         public string? Article
         {
             get => _article;
-            set
-            {
-                _article = value;
-            }
+            set { _article = value; }
         }
 
         public string? Price
         {
             get => _price;
-            set
-            {
-                _price = value;
-            }
+            set { _price = value; }
         }
 
         public string? OldPrice
         {
             get => _oldPrice;
-            set
-            {
-            }
+            set { }
         }
 
         public string? Availability
         {
             get => _availability;
-            set
-            {
-                _availability = value;
-            }
+            set { _availability = value; }
         }
 
         public string? Quantity
         {
             get => _quantity;
-            set
-            {
-                _quantity = value;
-            }
+            set { _quantity = value; }
         }
 
         public string? Discount
         {
             get => _discount;
-            set
-            {
-                _discount = value;
-            }
+            set { _discount = value; }
         }
 
         public string? DiscountDateStart
         {
             get => _discountDateStart;
-            set
-            {
-                _discountDateStart = value;
-            }
+            set { _discountDateStart = value; }
         }
 
         public string? DiscountDateEnd
         {
             get => _discountDateEnd;
-            set
-            {
-                _discountDateEnd = value;
-            }
+            set { _discountDateEnd = value; }
         }
 
         public IShopTemplate Clone()
@@ -151,7 +125,7 @@ namespace Business.Models {
                 Quantity = this.Quantity,
                 Discount = this.Discount,
                 DiscountDateStart = this.DiscountDateStart,
-                DiscountDateEnd = this.DiscountDateEnd
+                DiscountDateEnd = this.DiscountDateEnd,
             };
         }
     }

@@ -13,8 +13,11 @@ using OfficeOpenXml;
 
 namespace Business.Services.Operations
 {
-    public class FetchProductPriceList(IProductStorage productStorage, IShopStorage shopStorage, ILogger logger)
-        : BaseProductImporter(shopStorage, logger), IFetchPriceListProduct
+    public class FetchProductPriceList(
+        IProductStorage productStorage,
+        IShopStorage shopStorage,
+        ILogger logger
+    ) : BaseProductImporter(shopStorage, logger), IFetchPriceListProduct
     {
         protected override void ProcessPage(IExcelSheet page)
         {
@@ -30,7 +33,6 @@ namespace Business.Services.Operations
             var quantityComp = 0;
             var availabilityComp = 0;
 
-
             foreach (var row in worksheet.GetFullRowRange())
             {
                 var isHeader = false;
@@ -39,12 +41,32 @@ namespace Business.Services.Operations
                 article = article.GetColumnFromRange(range, ConstColumn.Article, ref isHeader);
                 price = price.GetColumnFromRange(range, ConstColumn.Price, ref isHeader);
                 quantity = quantity.GetColumnFromRange(range, ConstColumn.Quantity, ref isHeader);
-                availability = availability.GetColumnFromRange(range, ConstColumn.Availability, ref isHeader);
+                availability = availability.GetColumnFromRange(
+                    range,
+                    ConstColumn.Availability,
+                    ref isHeader
+                );
 
-                articleComp = articleComp.GetColumnFromRange(range, ConstColumn.ComplectArticle, ref isHeader);
-                priceComp = priceComp.GetColumnFromRange(range, ConstColumn.ComplectPrice, ref isHeader);
-                quantityComp = quantityComp.GetColumnFromRange(range, ConstColumn.ComplectQuantity, ref isHeader);
-                availabilityComp = availabilityComp.GetColumnFromRange(range, ConstColumn.ComplectAvailability, ref isHeader);
+                articleComp = articleComp.GetColumnFromRange(
+                    range,
+                    ConstColumn.ComplectArticle,
+                    ref isHeader
+                );
+                priceComp = priceComp.GetColumnFromRange(
+                    range,
+                    ConstColumn.ComplectPrice,
+                    ref isHeader
+                );
+                quantityComp = quantityComp.GetColumnFromRange(
+                    range,
+                    ConstColumn.ComplectQuantity,
+                    ref isHeader
+                );
+                availabilityComp = availabilityComp.GetColumnFromRange(
+                    range,
+                    ConstColumn.ComplectAvailability,
+                    ref isHeader
+                );
 
                 if (isHeader)
                 {
@@ -62,34 +84,48 @@ namespace Business.Services.Operations
                 {
                     var currentComp = worksheet.GetArticle(row, articleComp);
                     if (currentComp != null)
-                        SetProductData(currentComp, priceComp, quantityComp, availabilityComp, row, worksheet);
+                        SetProductData(
+                            currentComp,
+                            priceComp,
+                            quantityComp,
+                            availabilityComp,
+                            row,
+                            worksheet
+                        );
                 }
             }
         }
 
-        private void SetProductData(string article, int priceCol, int qtyCol, int availCol, int row, ExcelWorksheet ws)
+        private void SetProductData(
+            string article,
+            int priceCol,
+            int qtyCol,
+            int availCol,
+            int row,
+            ExcelWorksheet ws
+        )
         {
-            var product = new Product
-            {
-                Article = article,
-            };
+            var product = new Product { Article = article };
             if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
             {
                 var val = ws.GetDecimal(row, priceCol);
-                if (val.HasValue) product.Price = val.Value;
+                if (val.HasValue)
+                    product.Price = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncQuantities && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
-                if (val.HasValue) product.Quantity = val.Value;
+                if (val.HasValue)
+                    product.Quantity = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncAvailability && availCol > 0)
             {
                 var unidentified = ws.GetString(row, availCol);
                 var val = IdentifyAvailability(unidentified);
-                if (!string.IsNullOrEmpty(val)) product.Availability = val;
+                if (!string.IsNullOrEmpty(val))
+                    product.Availability = val;
             }
 
             productStorage.AddProduct(product);
@@ -97,12 +133,13 @@ namespace Business.Services.Operations
 
         private static string? IdentifyAvailability(string? availability)
         {
-            if (availability == null) return null;
-            var result = AvailabilityMappingPriceList.Template
-                .FirstOrDefault(x => x.Value
-                                        .Contains(availability))
-                                            .Key;
-            if (result == null) return null;
+            if (availability == null)
+                return null;
+            var result = AvailabilityMappingPriceList
+                .Template.FirstOrDefault(x => x.Value.Contains(availability))
+                .Key;
+            if (result == null)
+                return null;
             return result;
         }
     }

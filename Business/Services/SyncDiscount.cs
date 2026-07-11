@@ -1,5 +1,6 @@
 ﻿using Business.Extensions;
 using Business.Persistence.DefaultValues;
+using Business.Services.Storage;
 using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
@@ -14,8 +15,12 @@ namespace Business.Services
     /// Synchronizes product discount values into target Excel files.
     /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldSyncDiscounts), 3)]
-    public class SyncDiscount(IProductStorage dataProduct, IFileStorage fileStorage, IDatabaseSearcher databaseSearcher, ILocalizationService localizationService)
-        : IExecuteOperation
+    public class SyncDiscount(
+        IProductStorage productStorage,
+        IFileStorage fileStorage,
+        IDatabaseSearcher databaseSearcher,
+        ILocalizationService localizationService
+    ) : IExecuteOperation
     {
         /// <summary>
         /// Tracks the shop currently being processed.
@@ -59,7 +64,8 @@ namespace Business.Services
                 Errors.Add(formatted);
                 return;
             }
-            foreach (var page in file.SheetList) OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
+            foreach (var page in file.SheetList)
+                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
         }
 
         /// <summary>
@@ -68,21 +74,23 @@ namespace Business.Services
         /// <param name="page">The worksheet abstraction to update.</param>
         private void ProcessPage(IExcelSheet page)
         {
-
             var worksheet = page.GetWorksheet();
 
             var headers = page.InitialHeadersTuple(ConstColumn.Discount);
 
-            if (headers.AnyIsNullOrEmpty()) return;
+            if (headers.AnyIsNullOrEmpty())
+                return;
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, headers.articleColumn);
-                if (localArticle == null) continue;
+                if (localArticle == null)
+                    continue;
                 var article = databaseSearcher.SearchProduct(_shopName, localArticle);
 
-                if (dataProduct.Discount.TryGetValue(article, out var value))
-                    worksheet.WriteCell(row, headers.neededColumn, value);
+                var product = productStorage.FindProduct(article);
+                if (product != null && product.Discount != null)
+                    worksheet.WriteCell(row, headers.neededColumn, product.Discount.Value);
             }
         }
     }

@@ -9,6 +9,7 @@ internal static class LocalDataBaseModuleLocalization
     {
         Localization.LocalizationResourceCatalog.Register(
             typeof(LocalDataBaseModuleLocalization).Assembly,
-            "LocalDataBaseModule.Resources");
+            "LocalDataBaseModule.Resources"
+        );
     }
 }

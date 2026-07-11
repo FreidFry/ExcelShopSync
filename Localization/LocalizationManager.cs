@@ -1,5 +1,5 @@
-using Core.Interfaces;
 using System.Globalization;
+using Core.Interfaces;
 
 namespace Localization;
 

@@ -6,6 +6,6 @@
         Error,
         Info,
         Question,
-        Warning
+        Warning,
     }
 }

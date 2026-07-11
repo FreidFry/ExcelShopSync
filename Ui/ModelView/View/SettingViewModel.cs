@@ -14,7 +14,8 @@ namespace Ui.ModelView.View
         IConfigurationManager configurationManager,
         ILogger logger,
         IWindowPresenter windowPresenter,
-        IStorageProvider? storageProvider = null) : ViewModelBase, ISettingViewModel
+        IStorageProvider? storageProvider = null
+    ) : ViewModelBase, ISettingViewModel
     {
         private readonly IAppSettings _newSettings = configurationManager.Load();
         private IStorageProvider? _storageProvider = storageProvider;
@@ -31,7 +32,8 @@ namespace Ui.ModelView.View
             get => _newSettings.CreateNewFileWhileSave;
             set
             {
-                if (_newSettings.CreateNewFileWhileSave == value) return;
+                if (_newSettings.CreateNewFileWhileSave == value)
+                    return;
                 _newSettings.CreateNewFileWhileSave = value;
                 OnPropertyChanged(nameof(CreateNewFileWhileSave));
             }
@@ -42,7 +44,8 @@ namespace Ui.ModelView.View
             get => _newSettings.ThemeVariant;
             set
             {
-                if (_newSettings.ThemeVariant == value) return;
+                if (_newSettings.ThemeVariant == value)
+                    return;
                 _newSettings.ThemeVariant = value;
                 OnPropertyChanged(nameof(ThemeVariant));
             }
@@ -53,20 +56,23 @@ namespace Ui.ModelView.View
             get => _newSettings.AutoCheckUpdate;
             set
             {
-                if (_newSettings.AutoCheckUpdate == value) return;
+                if (_newSettings.AutoCheckUpdate == value)
+                    return;
                 _newSettings.AutoCheckUpdate = value;
                 OnPropertyChanged(nameof(AutoCheckUpdate));
             }
         }
 
-        public LanguaguesEnum.SupportedLanguagues[] Languages { get; } = EnumHelper.GetEnums<LanguaguesEnum.SupportedLanguagues>();
+        public LanguaguesEnum.SupportedLanguagues[] Languages { get; } =
+            EnumHelper.GetEnums<LanguaguesEnum.SupportedLanguagues>();
 
         public LanguaguesEnum.SupportedLanguagues SelectedLanguage
         {
             get => _newSettings.Language;
             set
             {
-                if (_newSettings.Language == value) return;
+                if (_newSettings.Language == value)
+                    return;
                 _newSettings.Language = value;
                 OnPropertyChanged(nameof(SelectedLanguage));
             }
@@ -77,7 +83,8 @@ namespace Ui.ModelView.View
             get => _newSettings.DataBasePath;
             set
             {
-                if (_newSettings.DataBasePath == value) return;
+                if (_newSettings.DataBasePath == value)
+                    return;
                 _newSettings.DataBasePath = value;
                 OnPropertyChanged(nameof(DataBasePath));
             }
@@ -88,20 +95,25 @@ namespace Ui.ModelView.View
         #region Relay Commands
 
         private AsyncRelayCommands? _selectDataBasePathCommand;
-        public AsyncRelayCommands SelectDataBasePathCommand => _selectDataBasePathCommand ??= new(async _ => await SelectDataBasePathAsync());
+        public AsyncRelayCommands SelectDataBasePathCommand =>
+            _selectDataBasePathCommand ??= new(async _ => await SelectDataBasePathAsync());
 
         private AsyncRelayCommands? _openShopManagerCommand;
-        public AsyncRelayCommands OpenShopManagerCommand => _openShopManagerCommand ??= new(async _ => await OpenShopManagerAsync());
+        public AsyncRelayCommands OpenShopManagerCommand =>
+            _openShopManagerCommand ??= new(async _ => await OpenShopManagerAsync());
 
         private AsyncRelayCommands? _applyCommand;
-        public AsyncRelayCommands ApplyCommand => _applyCommand ??= new(async _ => await ApplyAsync());
+        public AsyncRelayCommands ApplyCommand =>
+            _applyCommand ??= new(async _ => await ApplyAsync());
 
         private RelayCommand? _checkBoxChanged;
-        public RelayCommand CheckBoxChanged => _checkBoxChanged ??= new(param =>
-        {
-            if (param is not TaskToggleParameter toggle) return;
-            ApplySettingToggle(toggle.IsChecked, toggle.PropertyName);
-        });
+        public RelayCommand CheckBoxChanged =>
+            _checkBoxChanged ??= new(param =>
+            {
+                if (param is not TaskToggleParameter toggle)
+                    return;
+                ApplySettingToggle(toggle.IsChecked, toggle.PropertyName);
+            });
 
         #endregion
 
@@ -118,7 +130,7 @@ namespace Ui.ModelView.View
             var options = new FolderPickerOpenOptions
             {
                 Title = "Select a Folder",
-                AllowMultiple = false
+                AllowMultiple = false,
             };
 
             var folders = await _storageProvider.OpenFolderPickerAsync(options);
@@ -142,7 +154,8 @@ namespace Ui.ModelView.View
 
         private void ApplySettingToggle(bool? isChecked, string? propertyName)
         {
-            if (string.IsNullOrEmpty(propertyName) || isChecked is null) return;
+            if (string.IsNullOrEmpty(propertyName) || isChecked is null)
+                return;
 
             switch (propertyName)
             {

@@ -15,12 +15,12 @@ namespace Ui.ModelView.Models.EditLoadFiles
             get => _isChecked;
             set
             {
-                if (_isChecked == value) return;
+                if (_isChecked == value)
+                    return;
                 _isChecked = value;
                 OnPropertyChanged(nameof(IsSelectedToRemove));
             }
         }
-
 
         #endregion
 
@@ -30,7 +30,8 @@ namespace Ui.ModelView.Models.EditLoadFiles
             get => _fileName;
             set
             {
-                if (_fileName == value) return;
+                if (_fileName == value)
+                    return;
                 _fileName = value;
                 OnPropertyChanged(nameof(Name));
             }
@@ -44,7 +45,8 @@ namespace Ui.ModelView.Models.EditLoadFiles
             get => _filePath;
             init
             {
-                if (_filePath == value) return;
+                if (_filePath == value)
+                    return;
                 _filePath = value;
                 OnPropertyChanged(nameof(FilePath));
             }
@@ -59,14 +61,14 @@ namespace Ui.ModelView.Models.EditLoadFiles
             IsSelectedToRemove = false;
             FilePath = path;
         }
+
 #if DESIGNER
-        public ExcelFileItem()
-        { }
+        public ExcelFileItem() { }
 #endif
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
 
-
         public event PropertyChangedEventHandler? PropertyChanged;
+
         private void OnPropertyChanged(string name) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 

@@ -6,14 +6,12 @@ using OfficeOpenXml;
 
 namespace Business.Factories
 {
-    public class ExcelPageFactory(IColumnMappingStorage columnMappingStorage) : IExcelPageFactory<ExcelWorksheet>
+    public class ExcelPageFactory(IColumnMappingStorage columnMappingStorage)
+        : IExcelPageFactory<ExcelWorksheet>
     {
         public IExcelSheet<ExcelWorksheet> BuildPage(ExcelWorksheet worksheet)
         {
-            var page = new ExcelPage(worksheet)
-            {
-                UnmappedHeaders = GetRawHeaders(worksheet)
-            };
+            var page = new ExcelPage(worksheet) { UnmappedHeaders = GetRawHeaders(worksheet) };
             page.MappedHeaders = GetHeaders(page.UnmappedHeaders);
 
             return page;
@@ -31,14 +29,13 @@ namespace Business.Factories
         {
             var template = columnMappingStorage.Columns;
 
-            return undefinedHeaders == null ? [] : template
-            .SelectMany(pair => pair.Value, (pair, name) => new { pair.Key, Name = name })
-            .Where(x => undefinedHeaders.ContainsKey(x.Name))
-            .GroupBy(x => x.Key)
-            .ToDictionary(
-                g => g.Key,
-                g => undefinedHeaders[g.First().Name]
-            );
+            return undefinedHeaders == null
+                ? []
+                : template
+                    .SelectMany(pair => pair.Value, (pair, name) => new { pair.Key, Name = name })
+                    .Where(x => undefinedHeaders.ContainsKey(x.Name))
+                    .GroupBy(x => x.Key)
+                    .ToDictionary(g => g.Key, g => undefinedHeaders[g.First().Name]);
         }
     }
 }

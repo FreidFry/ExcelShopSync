@@ -1,8 +1,8 @@
-﻿using Avalonia.Controls;
+﻿using System.Diagnostics;
+using System.Reflection;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.Common;
-using System.Diagnostics;
-using System.Reflection;
 
 namespace WPFAboutF4Labs
 {
@@ -12,8 +12,7 @@ namespace WPFAboutF4Labs
         private readonly ILogger _logger;
 
 #if DESIGNER
-        public F4LabsAboutWindow()
-        { }
+        public F4LabsAboutWindow() { }
 #endif
 
         public F4LabsAboutWindow(ILocalizationService localizationService, ILogger logger)
@@ -23,6 +22,7 @@ namespace WPFAboutF4Labs
 
             Init();
         }
+
         private void Init()
         {
             InitializeComponent();
@@ -36,9 +36,10 @@ namespace WPFAboutF4Labs
             try
             {
                 var text = _localizationService.GetString("F4LabsAboutWindow", "Version");
-                var version = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                    ?.InformationalVersion
-                    .Split("+")[0];
+                var version = Assembly
+                    .GetEntryAssembly()
+                    ?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+                    ?.InformationalVersion.Split("+")[0];
                 return $"{text} {Assembly.GetEntryAssembly()?.GetName().Name?.Split(".")[0]} {version}\n";
             }
             catch (Exception ex)
@@ -51,10 +52,12 @@ namespace WPFAboutF4Labs
         private string SetCopyright()
         {
             var currentYear = DateTime.Now.Year.ToString();
-            var metadataAttributes = Assembly.GetEntryAssembly()?.GetCustomAttributes<AssemblyMetadataAttribute>();
+            var metadataAttributes = Assembly
+                .GetEntryAssembly()
+                ?.GetCustomAttributes<AssemblyMetadataAttribute>();
 
-            var releaseYear = metadataAttributes?
-                .FirstOrDefault(attr => attr.Key == "ReleaseYear")
+            var releaseYear = metadataAttributes
+                ?.FirstOrDefault(attr => attr.Key == "ReleaseYear")
                 ?.Value;
 
             var text = _localizationService.GetString("F4LabsAboutWindow", "Copyright");
@@ -64,6 +67,7 @@ namespace WPFAboutF4Labs
 
             return $"© {releaseYear}-{currentYear} {text}";
         }
+
         private void PayPalDonateButton_Click(object sender, RoutedEventArgs e)
         {
             OpenBrowser("https://www.paypal.com/donate/?hosted_button_id=PMZZY5MTVUH8Y");
@@ -81,11 +85,7 @@ namespace WPFAboutF4Labs
 
         private static void OpenBrowser(string url)
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            });
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

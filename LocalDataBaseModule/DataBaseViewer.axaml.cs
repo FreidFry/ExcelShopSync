@@ -1,11 +1,11 @@
-﻿using Avalonia.Controls;
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Shop;
 using LocalDataBaseModule.Extensions;
 using LocalDataBaseModule.Persistance.Models;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
 using static LocalDataBaseModule.Persistance.Enums;
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
 
@@ -31,7 +31,8 @@ public partial class DataBaseViewer : Window
         IDataBaseInitializer dataBaseInitializer,
         IShopStorage shopStorage,
         ISqliteDbContext sqliteDbContext,
-        IDatabaseUpdateManager updateManager)
+        IDatabaseUpdateManager updateManager
+    )
     {
         dataBaseInitializer.InitializeDatabase();
         _connection = sqliteDbContext;

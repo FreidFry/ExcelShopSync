@@ -9,6 +9,7 @@ internal static class WpfAboutLocalization
     {
         Localization.LocalizationResourceCatalog.Register(
             typeof(WpfAboutLocalization).Assembly,
-            "WPFAboutF4Labs.Resources");
+            "WPFAboutF4Labs.Resources"
+        );
     }
 }

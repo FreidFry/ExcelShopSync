@@ -1,7 +1,7 @@
-﻿using Avalonia;
+﻿using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using GeneratorAttributes;
-using System.Windows.Input;
 using Ui.Events;
 
 namespace Ui.UserControls;
@@ -15,13 +15,18 @@ public partial class FileContainerControl : UserControl
     }
 
     [GenerateStyledProperty]
-    private string statusKey, cartTitle, getFileContent, editContent;
+    private string statusKey,
+        cartTitle,
+        getFileContent,
+        editContent;
 
     [GenerateStyledProperty]
-    private object? getFileToolTip, editToolTip;
+    private object? getFileToolTip,
+        editToolTip;
 
     [GenerateStyledProperty]
-    private ICommand? getFileCommand, editCommand;
+    private ICommand? getFileCommand,
+        editCommand;
 
     [GenerateStyledProperty]
     private bool hasEditButton;

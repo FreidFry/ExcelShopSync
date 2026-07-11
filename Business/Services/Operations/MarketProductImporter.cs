@@ -1,6 +1,7 @@
 ﻿using Business.Extensions;
 using Business.Persistence.DefaultValues;
 using Core.Abstracts;
+using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -12,37 +13,35 @@ using OfficeOpenXml;
 
 namespace Business.Services.Operations
 {
-    /// <summary>
-    /// Imports product data from marketplace exports using mapped headers.
-    /// </summary>
     public class MarketProductImporter(
-        IProductStorage dataProduct,
+        IProductStorage productStorage,
         ILogger logger,
         IShopStorage unknown,
-        IDatabaseSearcher databaseSearcher)
-        : BaseProductImporter(dataProduct, unknown, logger), IFetchMarketProduct
+        IDatabaseSearcher databaseSearcher
+    ) : BaseProductImporter(unknown, logger), IFetchMarketProduct
     {
-        /// <summary>
-        /// Processes a worksheet by reading mapped columns and storing product data.
-        /// </summary>
-        /// <param name="page">The worksheet abstraction to read.</param>
         protected override void ProcessPage(IExcelSheet page)
         {
             var headers = page.MappedHeaders;
-            if (headers.IsNullOrEmpty()) return;
+            if (headers.IsNullOrEmpty())
+                return;
 
             var articleCol = headers.TryGetValue(ConstColumn.Article, out var a) ? a : 0;
             var priceCol = headers.TryGetValue(ConstColumn.Price, out var p) ? p : 0;
             var quantityCol = headers.TryGetValue(ConstColumn.Quantity, out var q) ? q : 0;
-            var availabilityCol = headers.TryGetValue(ConstColumn.Availability, out var av) ? av : 0;
+            var availabilityCol = headers.TryGetValue(ConstColumn.Availability, out var av)
+                ? av
+                : 0;
             var discountCol = headers.TryGetValue(ConstColumn.Discount, out var d) ? d : 0;
-            var discountFromCol = headers.TryGetValue(ConstColumn.DiscountFrom, out var df) ? df : 0;
+            var discountFromCol = headers.TryGetValue(ConstColumn.DiscountFrom, out var df)
+                ? df
+                : 0;
             var discountToCol = headers.TryGetValue(ConstColumn.DiscountTo, out var dt) ? dt : 0;
             var worksheet = page.GetWorksheet();
 
             if (articleCol == 0)
             {
-                Logger.LogWarning($"{page.SheetName} not found article");
+                logger.LogWarning($"{page.SheetName} not found article");
                 return;
             }
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
@@ -50,71 +49,89 @@ namespace Business.Services.Operations
                 var localArticle = worksheet.GetArticle(row, articleCol);
                 if (string.IsNullOrEmpty(localArticle))
                 {
-                    Logger.LogWarning($"In {row} row empty article");
+                    logger.LogWarning($"In {row} row empty article");
                     continue;
                 }
-                var article = ShopName == null
-                    ? localArticle
-                    : databaseSearcher.SearchProduct(ShopName, localArticle);
+                var article =
+                    ShopName == null
+                        ? localArticle
+                        : databaseSearcher.SearchProduct(ShopName, localArticle);
 
-                SetProductData(article, priceCol, quantityCol, availabilityCol, discountCol, discountFromCol, discountToCol, row, worksheet);
+                SetProductData(
+                    article,
+                    priceCol,
+                    quantityCol,
+                    availabilityCol,
+                    discountCol,
+                    discountFromCol,
+                    discountToCol,
+                    row,
+                    worksheet
+                );
             }
         }
 
-        /// <summary>
-        /// Populates product storage with values extracted from the supplied row.
-        /// </summary>
-        /// <param name="article">The normalized product identifier.</param>
-        /// <param name="priceCol">The column index of the price.</param>
-        /// <param name="qtyCol">The column index of the quantity.</param>
-        /// <param name="availCol">The column index of availability.</param>
-        /// <param name="discount">The column index of the discount value.</param>
-        /// <param name="discountFrom">The column index of the discount start date.</param>
-        /// <param name="discountTo">The column index of the discount end date.</param>
-        /// <param name="row">The worksheet row being processed.</param>
-        /// <param name="ws">The worksheet instance used for reading values.</param>
-        private void SetProductData(string article, int priceCol, int qtyCol, int availCol, int discount, int discountFrom, int discountTo, int row, ExcelWorksheet ws)
+        private void SetProductData(
+            string article,
+            int priceCol,
+            int qtyCol,
+            int availCol,
+            int discount,
+            int discountFrom,
+            int discountTo,
+            int row,
+            ExcelWorksheet ws
+        )
         {
-            ProductStorage.AddProductArticle(article);
+            var product = new Product { Article = article };
 
             if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
             {
                 var val = ws.GetDecimal(row, priceCol);
-                if (val != null) ProductStorage.AddProductPrice(article, (decimal)val);
+                if (val.HasValue)
+                    product.Price = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncQuantities && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
-                if (val != null) ProductStorage.AddProductQuantity(article, (decimal)val);
+                if (val.HasValue)
+                    product.Quantity = val;
             }
 
             if (ProductProcessingOptions.ShouldSyncAvailability && availCol > 0)
             {
                 var val = ws.GetString(row, availCol);
-                if (val != null) ProductStorage.AddProductAvailability(article,
-                    ShopTemplate?.AvailabilityMap
-                    .FirstOrDefault(a => a.Value == val)
-                    .Key ?? ConstAvailability.OnOrder);
+                if (!string.IsNullOrEmpty(val))
+                    product.Availability =
+                        ShopTemplate?.AvailabilityMap.FirstOrDefault(a => a.Value == val).Key
+                        ?? ConstAvailability.OnOrder;
             }
 
             if (ProductProcessingOptions.ShouldSyncDiscounts && discount > 0)
             {
                 var val = ws.GetDiscount(row, discount);
-                if (val != null) ProductStorage.AddProductDiscount(article, (decimal)val);
+                if (val.HasValue)
+                    product.Discount = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncDiscountDate && discountFrom > 0)
             {
                 var val = ws.GetDate(row, discountFrom, ShopTemplate?.DataFormat);
-                if (val != null) if (val > ProductProcessingOptions.MinDateActually) ProductStorage.AddProductDiscountFrom(article, (DateTime)val);
+                if (val.HasValue)
+                    if (val > ProductProcessingOptions.MinDateActually)
+                        product.DiscountFrom = val.Value;
             }
 
             if (ProductProcessingOptions.ShouldSyncDiscountDate && discountTo > 0)
             {
                 var val = ws.GetDate(row, discountTo, ShopTemplate?.DataFormat);
-                if (val != null) if (val > ProductProcessingOptions.MinDateActually) ProductStorage.AddProductDiscountTo(article, (DateTime)val);
+                if (val.HasValue)
+                    if (val > ProductProcessingOptions.MinDateActually)
+                        product.DiscountTo = val.Value;
             }
+
+            productStorage.AddProduct(product);
         }
     }
 }

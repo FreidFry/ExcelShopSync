@@ -1,5 +1,5 @@
-﻿using Avalonia.Interactivity;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using Avalonia.Interactivity;
 
 namespace Core.Interfaces.ViewModels
 {

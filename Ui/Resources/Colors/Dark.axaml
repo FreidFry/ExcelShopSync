@@ -1,43 +1,44 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <Color x:Key="AppBackgroundColor">#0F1419</Color>
+  <Color x:Key="CardBackgroundColor">#1A2332</Color>
+  <Color x:Key="CardBorderColor">#2D3A4F</Color>
+  <Color x:Key="HoverBackgroundColor">#243044</Color>
+  <Color x:Key="ButtonBackgroundColor">#1E2A3A</Color>
+  <Color x:Key="InputBackgroundColor">#151D29</Color>
+  <Color x:Key="MenuBackgroundColor">#0F1419</Color>
+  <Color x:Key="MenuHoverBackgroundColor">#243044</Color>
+  <Color x:Key="DividerColor">#2D3A4F</Color>
 
-    <Color x:Key="AppBackgroundColor">#0F1419</Color>
-    <Color x:Key="CardBackgroundColor">#1A2332</Color>
-    <Color x:Key="CardBorderColor">#2D3A4F</Color>
-    <Color x:Key="HoverBackgroundColor">#243044</Color>
-    <Color x:Key="ButtonBackgroundColor">#1E2A3A</Color>
-    <Color x:Key="InputBackgroundColor">#151D29</Color>
-    <Color x:Key="MenuBackgroundColor">#0F1419</Color>
-    <Color x:Key="MenuHoverBackgroundColor">#243044</Color>
-    <Color x:Key="DividerColor">#2D3A4F</Color>
+  <Color x:Key="TextPrimaryColor">#E8EDF4</Color>
+  <Color x:Key="TextSecondaryColor">#9AA8BC</Color>
+  <Color x:Key="TextMutedColor">#6B7A90</Color>
 
-    <Color x:Key="TextPrimaryColor">#E8EDF4</Color>
-    <Color x:Key="TextSecondaryColor">#9AA8BC</Color>
-    <Color x:Key="TextMutedColor">#6B7A90</Color>
+  <Color x:Key="AccentColorValue">#3D9CF0</Color>
+  <Color x:Key="AccentHoverColor">#5CB0FF</Color>
+  <Color x:Key="AccentForegroundColor">#0A0E14</Color>
 
-    <Color x:Key="AccentColorValue">#3D9CF0</Color>
-    <Color x:Key="AccentHoverColor">#5CB0FF</Color>
-    <Color x:Key="AccentForegroundColor">#0A0E14</Color>
+  <SolidColorBrush x:Key="AppBackground" Color="{StaticResource AppBackgroundColor}" />
+  <SolidColorBrush x:Key="CardBackground" Color="{StaticResource CardBackgroundColor}" />
+  <SolidColorBrush x:Key="CardBorder" Color="{StaticResource CardBorderColor}" />
+  <SolidColorBrush x:Key="HoverBackground" Color="{StaticResource HoverBackgroundColor}" />
+  <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource ButtonBackgroundColor}" />
+  <SolidColorBrush x:Key="InputBackground" Color="{StaticResource InputBackgroundColor}" />
 
-    <SolidColorBrush x:Key="AppBackground" Color="{StaticResource AppBackgroundColor}"/>
-    <SolidColorBrush x:Key="CardBackground" Color="{StaticResource CardBackgroundColor}"/>
-    <SolidColorBrush x:Key="CardBorder" Color="{StaticResource CardBorderColor}"/>
-    <SolidColorBrush x:Key="HoverBackground" Color="{StaticResource HoverBackgroundColor}"/>
-    <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource ButtonBackgroundColor}"/>
-    <SolidColorBrush x:Key="InputBackground" Color="{StaticResource InputBackgroundColor}"/>
+  <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource TextPrimaryColor}" />
+  <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource TextSecondaryColor}" />
+  <SolidColorBrush x:Key="TextMuted" Color="{StaticResource TextMutedColor}" />
 
-    <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource TextPrimaryColor}"/>
-    <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource TextSecondaryColor}"/>
-    <SolidColorBrush x:Key="TextMuted" Color="{StaticResource TextMutedColor}"/>
+  <SolidColorBrush x:Key="AccentColor" Color="{StaticResource AccentColorValue}" />
+  <SolidColorBrush x:Key="AccentHover" Color="{StaticResource AccentHoverColor}" />
+  <SolidColorBrush x:Key="AccentForeground" Color="{StaticResource AccentForegroundColor}" />
 
-    <SolidColorBrush x:Key="AccentColor" Color="{StaticResource AccentColorValue}"/>
-    <SolidColorBrush x:Key="AccentHover" Color="{StaticResource AccentHoverColor}"/>
-    <SolidColorBrush x:Key="AccentForeground" Color="{StaticResource AccentForegroundColor}"/>
+  <SolidColorBrush x:Key="MenuBackground" Color="{StaticResource MenuBackgroundColor}" />
+  <SolidColorBrush x:Key="MenuBorder" Color="{StaticResource CardBorderColor}" />
+  <SolidColorBrush x:Key="MenuHoverBackground" Color="{StaticResource MenuHoverBackgroundColor}" />
+  <SolidColorBrush x:Key="Divider" Color="{StaticResource DividerColor}" />
 
-    <SolidColorBrush x:Key="MenuBackground" Color="{StaticResource MenuBackgroundColor}"/>
-    <SolidColorBrush x:Key="MenuBorder" Color="{StaticResource CardBorderColor}"/>
-    <SolidColorBrush x:Key="MenuHoverBackground" Color="{StaticResource MenuHoverBackgroundColor}"/>
-    <SolidColorBrush x:Key="Divider" Color="{StaticResource DividerColor}"/>
-
-    <BoxShadows x:Key="CardShadow">0 4 14 0 #18000000</BoxShadows>
+  <BoxShadows x:Key="CardShadow">0 4 14 0 #18000000</BoxShadows>
 </ResourceDictionary>

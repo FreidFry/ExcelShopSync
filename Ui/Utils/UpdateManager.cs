@@ -1,13 +1,18 @@
-using Core.Enums;
-using Core.Interfaces.Common;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using Core.Enums;
+using Core.Interfaces.Common;
 
 namespace Ui.Utils;
 
-public class UpdateManager(ILocalizationService localizationService, IAppSettings appSettings, ILogger logger, IDialogService dialogService)
+public class UpdateManager(
+    ILocalizationService localizationService,
+    IAppSettings appSettings,
+    ILogger logger,
+    IDialogService dialogService
+)
 {
     private string? GitVersion;
 
@@ -18,7 +23,9 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             using var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
             client.Timeout = TimeSpan.FromSeconds(10);
-            var json = await client.GetStringAsync("https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest");
+            var json = await client.GetStringAsync(
+                "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest"
+            );
             using var doc = JsonDocument.Parse(json);
             GitVersion = doc.RootElement.GetProperty("tag_name").GetString()?.Replace("v", "");
 #if  DEBUG
@@ -33,7 +40,12 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             {
                 var title = localizationService.GetErrorString("NetworkErrorTitle");
                 var msg = localizationService.GetErrorString("NetworkErrorText");
-                await dialogService.ShowStandardDialogAsWindowAsync(title, msg, MyButtonEnum.Ok, MyIcon.Error);
+                await dialogService.ShowStandardDialogAsWindowAsync(
+                    title,
+                    msg,
+                    MyButtonEnum.Ok,
+                    MyIcon.Error
+                );
             }
             return false;
         }
@@ -43,20 +55,29 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             if (withErrorsMessage)
             {
                 var title = localizationService.GetErrorString("UnknownErrorTitle");
-                var msg = localizationService.GetErrorString("UnknownErrorText") + $"\n\n{e.Message}";
-                await dialogService.ShowStandardDialogAsWindowAsync(title, msg, MyButtonEnum.Ok, MyIcon.Error);
+                var msg =
+                    localizationService.GetErrorString("UnknownErrorText") + $"\n\n{e.Message}";
+                await dialogService.ShowStandardDialogAsWindowAsync(
+                    title,
+                    msg,
+                    MyButtonEnum.Ok,
+                    MyIcon.Error
+                );
             }
             return false;
         }
-
     }
 
     public bool CheckVersion()
     {
         try
         {
-            var currentVersion = Version.Parse(Assembly.GetEntryAssembly()!.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion
-                .Split("+")[0]);
+            var currentVersion = Version.Parse(
+                Assembly
+                    .GetEntryAssembly()!
+                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+                    .InformationalVersion.Split("+")[0]
+            );
             if (!Version.TryParse(GitVersion, out var latestVersion))
                 throw new Exception("Failed to parse version from GitHub.");
 #if DEBUG
@@ -83,13 +104,16 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
 
-            var json = await client.GetStringAsync("https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest");
+            var json = await client.GetStringAsync(
+                "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest"
+            );
             using var doc = JsonDocument.Parse(json);
 
             string? downloadUrl = null;
             foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
             {
-                if (asset.GetProperty("name").GetString() != assetName) continue;
+                if (asset.GetProperty("name").GetString() != assetName)
+                    continue;
 
                 downloadUrl = asset.GetProperty("browser_download_url").GetString();
                 break;
@@ -99,11 +123,19 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             {
                 var title = localizationService.GetErrorString("UnsupportedOSUpdateTitle");
                 var msg = localizationService.GetErrorString("UnsupportedOSUpdateText");
-                await dialogService.ShowStandardDialogAsWindowAsync(title, msg, MyButtonEnum.Ok, MyIcon.Error);
+                await dialogService.ShowStandardDialogAsWindowAsync(
+                    title,
+                    msg,
+                    MyButtonEnum.Ok,
+                    MyIcon.Error
+                );
                 return (false, null);
             }
 
-            using var response = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
+            using var response = await client.GetAsync(
+                downloadUrl,
+                HttpCompletionOption.ResponseHeadersRead
+            );
             response.EnsureSuccessStatusCode();
 
             await using var stream = await response.Content.ReadAsStreamAsync();
@@ -116,7 +148,6 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             logger.LogError(e.Message);
             return (false, null);
         }
-
     }
 
     public async Task UpdateAppAsync()
@@ -128,7 +159,12 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             {
                 var title = localizationService.GetErrorString("UnsupportedOSUpdateTitle");
                 var msg = localizationService.GetErrorString("UnsupportedOSUpdateText");
-                await dialogService.ShowStandardDialogAsWindowAsync(title, msg, MyButtonEnum.Ok, MyIcon.Error);
+                await dialogService.ShowStandardDialogAsWindowAsync(
+                    title,
+                    msg,
+                    MyButtonEnum.Ok,
+                    MyIcon.Error
+                );
                 return;
             }
 
@@ -141,15 +177,22 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
 
             var updaterAsm = Assembly.GetAssembly(typeof(Setup.Updater));
             var updName = updaterAsm!.GetName().Name;
-            var updPath = Path.Combine(curDir, $"{updName}{SetupWindowsOrLinuxExtension(isWindows)}");
+            var updPath = Path.Combine(
+                curDir,
+                $"{updName}{SetupWindowsOrLinuxExtension(isWindows)}"
+            );
 
             var tempUpdater = Path.Combine(
                 curDir,
-                Path.GetFileNameWithoutExtension(updPath) + "_tmp" + Path.GetExtension(updPath));
+                Path.GetFileNameWithoutExtension(updPath) + "_tmp" + Path.GetExtension(updPath)
+            );
 
             File.Copy(updPath, tempUpdater, true);
 
-            var finalFileName = Path.Combine(curDir, $"{Assembly.GetEntryAssembly().GetName().Name}{SetupWindowsOrLinuxExtension(isWindows)}");
+            var finalFileName = Path.Combine(
+                curDir,
+                $"{Assembly.GetEntryAssembly().GetName().Name}{SetupWindowsOrLinuxExtension(isWindows)}"
+            );
 
             var updateDir = Path.Combine(curDir);
 
@@ -157,7 +200,7 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
             {
                 FileName = tempUpdater,
                 Arguments = $"\"{updateArchive}\" \"{updateDir}\" \"{finalFileName}\"",
-                UseShellExecute = false
+                UseShellExecute = false,
             };
 
             Process.Start(psi);
@@ -167,7 +210,6 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
         {
             logger.LogError(e.Message);
             await ShowErrorAsync("NetworkErrorTitle", "NetworkErrorText");
-
         }
         catch (Exception e)
         {
@@ -185,8 +227,14 @@ public class UpdateManager(ILocalizationService localizationService, IAppSetting
     {
         var title = localizationService.GetErrorString(titleKey);
         var msg = localizationService.GetErrorString(msgKey);
-        if (extra != null) msg += $"\n\n{extra}";
+        if (extra != null)
+            msg += $"\n\n{extra}";
 
-        await dialogService.ShowStandardDialogAsWindowAsync(title, msg, MyButtonEnum.Ok, MyIcon.Error);
+        await dialogService.ShowStandardDialogAsWindowAsync(
+            title,
+            msg,
+            MyButtonEnum.Ok,
+            MyIcon.Error
+        );
     }
 }

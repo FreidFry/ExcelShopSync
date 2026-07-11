@@ -12,6 +12,7 @@ namespace Ui.Windows
             InitializeComponent();
         }
 #endif
+
         public MainWindow(IMainViewModel vm, IWindowProvider windowProvider)
         {
             InitializeComponent();

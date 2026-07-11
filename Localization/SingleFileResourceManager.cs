@@ -4,16 +4,18 @@ using System.Resources;
 
 namespace Localization;
 
-/// <summary>
-/// Custom ResourceManager for working with single-file applications.
-/// </summary>
-public class SingleFileResourceManager(string baseName, Assembly assembly) : ResourceManager(baseName, assembly)
+public class SingleFileResourceManager(string baseName, Assembly assembly)
+    : ResourceManager(baseName, assembly)
 {
     private readonly Assembly _assembly = assembly;
     private readonly string _baseName = baseName;
     private readonly Dictionary<string, ResourceSet> _resourceSets = new();
 
-    public override ResourceSet? GetResourceSet(CultureInfo culture, bool createIfNotExists, bool tryParents)
+    public override ResourceSet? GetResourceSet(
+        CultureInfo culture,
+        bool createIfNotExists,
+        bool tryParents
+    )
     {
         var cultureName = culture.Name;
 
@@ -24,8 +26,12 @@ public class SingleFileResourceManager(string baseName, Assembly assembly) : Res
                 _resourceSets[cultureName] = resourceSet;
         }
 
-        if (resourceSet == null && tryParents && !string.IsNullOrEmpty(culture.Parent.Name) &&
-            culture.Parent.Name != cultureName)
+        if (
+            resourceSet == null
+            && tryParents
+            && !string.IsNullOrEmpty(culture.Parent.Name)
+            && culture.Parent.Name != cultureName
+        )
             resourceSet = GetResourceSet(culture.Parent, createIfNotExists, tryParents);
 
         if (resourceSet == null && cultureName != string.Empty)
@@ -51,7 +57,8 @@ public class SingleFileResourceManager(string baseName, Assembly assembly) : Res
             var parts = cultureName.Split('-');
             if (parts.Length == 2)
             {
-                var lowerCultureName = $"{parts[0].ToLowerInvariant()}-{parts[1].ToLowerInvariant()}";
+                var lowerCultureName =
+                    $"{parts[0].ToLowerInvariant()}-{parts[1].ToLowerInvariant()}";
                 if (lowerCultureName != cultureName)
                     possibleNames.Add($"{_baseName}.{lowerCultureName}.resources");
 
@@ -68,7 +75,8 @@ public class SingleFileResourceManager(string baseName, Assembly assembly) : Res
                 return new ResourceSet(stream);
 
             var matchingName = allResourceNames.FirstOrDefault(name =>
-                name.Equals(resourceName, StringComparison.OrdinalIgnoreCase));
+                name.Equals(resourceName, StringComparison.OrdinalIgnoreCase)
+            );
 
             if (matchingName != null)
             {

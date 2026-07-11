@@ -25,8 +25,8 @@ public class Loc : INotifyPropertyChanged
             var rm = GetManager(parts[0]);
 
             return rm.GetString(parts[1], CultureInfo.CurrentUICulture)
-                   ?? rm.GetString(parts[1], CultureInfo.InvariantCulture)
-                   ?? $"[{parts[1]}]";
+                ?? rm.GetString(parts[1], CultureInfo.InvariantCulture)
+                ?? $"[{parts[1]}]";
         }
     }
 

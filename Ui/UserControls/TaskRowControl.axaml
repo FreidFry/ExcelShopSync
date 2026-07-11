@@ -1,21 +1,27 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:CompileBindings="False"
-             x:Class="Ui.TaskRowControl">
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:CompileBindings="False"
+  x:Class="Ui.TaskRowControl"
+>
+  <Border Classes="taskRow">
+    <Button
+      Click="OnRowButtonClick"
+      HorizontalAlignment="Stretch"
+      VerticalAlignment="Stretch"
+      Background="Transparent"
+    >
+      <Grid ColumnDefinitions="*, Auto" Margin="10,0">
+        <TextBlock
+          Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+          VerticalAlignment="Center"
+        />
 
-    <Border Classes="taskRow">
-        <Button Click="OnRowButtonClick"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                Background="Transparent">
-            <Grid ColumnDefinitions="*, Auto" Margin="10,0">
-                <TextBlock Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                           VerticalAlignment="Center" />
-
-                <ContentPresenter Grid.Column="1"
-                                  Content="{Binding RightContent, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-            </Grid>
-        </Button>
-    </Border>
-
+        <ContentPresenter
+          Grid.Column="1"
+          Content="{Binding RightContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        />
+      </Grid>
+    </Button>
+  </Border>
 </UserControl>

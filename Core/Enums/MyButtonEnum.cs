@@ -5,6 +5,6 @@
         Ok,
         OkCancel,
         YesNo,
-        YesNoCancel
+        YesNoCancel,
     }
 }

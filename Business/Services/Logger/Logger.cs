@@ -1,17 +1,11 @@
-﻿using Core.Interfaces.Common;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Text;
+using Core.Interfaces.Common;
 
 namespace Business.Services.Logger
 {
-    /// <summary>
-    /// Writes application log entries to rotating log files stored in the local file system.
-    /// </summary>
     public class Logger : ILogger
     {
-        /// <summary>
-        /// Stores the timestamp used in the current log file name.
-        /// </summary>
         private readonly string _date = DateTime.Now.ToString("y-MM-dd HH-mm-ss");
         private readonly string _logFilePath;
 
@@ -20,20 +14,20 @@ namespace Business.Services.Logger
             _logFilePath = Init();
         }
 
-        /// <inheritdoc />
         public string Init()
         {
             var logDirectory = Path.Combine(Environment.CurrentDirectory, "Logs");
 
-            if (!Path.Exists(logDirectory)) Directory.CreateDirectory(logDirectory);
+            if (!Path.Exists(logDirectory))
+                Directory.CreateDirectory(logDirectory);
             var logPath = Path.Combine(logDirectory, "Log_" + _date + ".log");
 
-            using (new FileStream(logPath, FileMode.CreateNew, FileAccess.Write))
-            { }
+            using (new FileStream(logPath, FileMode.CreateNew, FileAccess.Write)) { }
 
-            var logFiles = Directory.GetFiles(logDirectory, "*.log")
-                                    .OrderBy(File.GetCreationTime)
-                                    .ToList();
+            var logFiles = Directory
+                .GetFiles(logDirectory, "*.log")
+                .OrderBy(File.GetCreationTime)
+                .ToList();
 
             while (logFiles.Count >= 5)
             {
@@ -44,7 +38,6 @@ namespace Business.Services.Logger
             return logPath;
         }
 
-        /// <inheritdoc />
         public void Log(string message, string? pref = null)
         {
             var logEntry = $"{pref} [{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}";
@@ -59,15 +52,18 @@ namespace Business.Services.Logger
             }
         }
 
-
-        public void LogError(string message,
+        public void LogError(
+            string message,
             [CallerMemberName] string member = "",
-            [CallerFilePath] string file = "") => Log("ERROR: " + message, $"{Path.GetFileNameWithoutExtension(file)}.{member}");
+            [CallerFilePath] string file = ""
+        ) => Log("ERROR: " + message, $"{Path.GetFileNameWithoutExtension(file)}.{member}");
 
         public void LogInfo(string message) => Log("INFO: " + message);
 
-        public void LogWarning(string message,
+        public void LogWarning(
+            string message,
             [CallerMemberName] string member = "",
-            [CallerFilePath] string file = "") => Log("WARNING: " + message, $"{Path.GetFileNameWithoutExtension(file)}.{member}");
+            [CallerFilePath] string file = ""
+        ) => Log("WARNING: " + message, $"{Path.GetFileNameWithoutExtension(file)}.{member}");
     }
 }

@@ -1,7 +1,7 @@
+using System.Collections.ObjectModel;
 using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Persistance.Models;
-using System.Collections.ObjectModel;
 
 namespace LocalDataBaseModule.Extensions;
 
@@ -19,20 +19,16 @@ public class DataGridLoader(ISqliteDbContext sqliteDbContext)
         while (reader.Read())
         {
             const string sortOrder = nameof(Enums.MappingColumns.Id);
-            var row = new DynamicRow
-            {
-                Id = reader.GetInt32(reader.GetOrdinal(sortOrder))
-            };
+            var row = new DynamicRow { Id = reader.GetInt32(reader.GetOrdinal(sortOrder)) };
 
             for (var i = 0; i < columnCount; i++)
             {
-                if (columnNames[i] == sortOrder) continue;
+                if (columnNames[i] == sortOrder)
+                    continue;
                 row[columnNames[i]] = reader.IsDBNull(i) ? null : reader.GetValue(i).ToString();
             }
 
             rows.Add(row);
         }
     }
-
-
 }

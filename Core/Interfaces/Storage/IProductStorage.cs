@@ -6,5 +6,6 @@ namespace Core.Interfaces.Storage
     {
         void ClearData();
         void AddProduct(Product product);
+        Product? FindProduct(string article);
     }
 }

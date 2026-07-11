@@ -1,8 +1,8 @@
+using System.Net;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Enums;
 using Core.Interfaces.Common;
-using System.Net;
 
 namespace Ui.Windows;
 
@@ -11,19 +11,22 @@ public partial class CheckConnectionWindow : Window
     private const string ClassName = "CheckConnectionWindow";
 
     private readonly CancellationTokenSource _cancellationTokenSource = new();
-
     private readonly ILocalizationService _localizationService;
     private readonly ILogger _logger;
     private readonly IDialogService _dialogService;
-#if DESIGNER
 
+#if DESIGNER
     public CheckConnectionWindow()
     {
         InitializeComponent();
     }
 #endif
 
-    public CheckConnectionWindow(ILocalizationService localizationService, ILogger logger, IDialogService dialogService)
+    public CheckConnectionWindow(
+        ILocalizationService localizationService,
+        ILogger logger,
+        IDialogService dialogService
+    )
     {
         InitializeComponent();
 
@@ -32,7 +35,10 @@ public partial class CheckConnectionWindow : Window
         _dialogService = dialogService;
     }
 
-    public async Task<bool> CheckGitHubConnection(TextBlock? text = null, ProgressBar? progress = null)
+    public async Task<bool> CheckGitHubConnection(
+        TextBlock? text = null,
+        ProgressBar? progress = null
+    )
     {
         if (text != null)
             text.Text = _localizationService.GetString(ClassName, "CheckConnection");
@@ -62,7 +68,12 @@ public partial class CheckConnectionWindow : Window
             }
             var title = _localizationService.GetErrorString("NetworkErrorTitle");
             var msg = _localizationService.GetErrorString("NetworkErrorText");
-            await _dialogService.ShowStandardDialogAsWindowAsync(title, msg, MyButtonEnum.Ok, MyIcon.Error);
+            await _dialogService.ShowStandardDialogAsWindowAsync(
+                title,
+                msg,
+                MyButtonEnum.Ok,
+                MyIcon.Error
+            );
             _logger.LogError(e.Message);
             return false;
         }

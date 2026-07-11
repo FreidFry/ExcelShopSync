@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Business.Extensions;
 using Business.Services.Interfaces;
 using Core.Enums;
@@ -5,7 +6,6 @@ using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
-using System.Collections.ObjectModel;
 using Ui.Events;
 using Ui.Extensions;
 using Ui.ModelView.Base;
@@ -26,7 +26,14 @@ namespace Ui.ModelView.View
 
         #endregion
 
-        public EditLoadFilesViewModel(IFileManager fileManager, IFileProvider fileProvider, IExcelFileFactory fileFactory, ILocalizationService localizationService, IDialogService dialogService, IExcelService excelService)
+        public EditLoadFilesViewModel(
+            IFileManager fileManager,
+            IFileProvider fileProvider,
+            IExcelFileFactory fileFactory,
+            ILocalizationService localizationService,
+            IDialogService dialogService,
+            IExcelService excelService
+        )
         {
             _fileManager = fileManager;
             _fileProvider = fileProvider;
@@ -34,24 +41,26 @@ namespace Ui.ModelView.View
             _localizationService = localizationService;
             _dialogService = dialogService;
             _excelService = excelService;
-            
 
             #region Initialize Commands
 
             ApplyAsyncCommand = new AsyncRelayCommands(async _ => await ApplyAsync());
             ShowInfoCommand = new AsyncRelayCommands(async path =>
             {
-                if (path is not string filePath) return;
+                if (path is not string filePath)
+                    return;
                 await ShowInfoFromPath(filePath);
             });
             AddFileCommand = new AsyncRelayCommands(async e =>
             {
-                if (e is not FileTagEnum tag) return;
+                if (e is not FileTagEnum tag)
+                    return;
                 await AddFile(tag);
             });
             RemoveFileCommand = new AsyncRelayCommands(async e =>
             {
-                if (e is not FileTagEnum tag) return;
+                if (e is not FileTagEnum tag)
+                    return;
                 await RemoveFile(tag);
             });
             CancelCommand = new AsyncRelayCommands(async _ => await Cancel());
@@ -71,7 +80,11 @@ namespace Ui.ModelView.View
 
         #region Initialize
 
-        private static void LoadFiles(ObservableCollection<ExcelFileItem> observableCollection, IEnumerable<string> list, AsyncRelayCommands showInfoCommand)
+        private static void LoadFiles(
+            ObservableCollection<ExcelFileItem> observableCollection,
+            IEnumerable<string> list,
+            AsyncRelayCommands showInfoCommand
+        )
         {
             foreach (var filePath in list)
             {
@@ -117,6 +130,7 @@ namespace Ui.ModelView.View
         }
 
         public AsyncRelayCommands AddFileCommand { get; }
+
         public async Task AddFile(FileTagEnum tag)
         {
             switch (tag)
@@ -131,12 +145,17 @@ namespace Ui.ModelView.View
         }
 
         public AsyncRelayCommands RemoveFileCommand { get; }
+
         public async Task RemoveFile(FileTagEnum tag)
         {
             var message = _localizationService.GetString("EditLoadFilesWindow", "DeleteWarning_");
-            var title = _localizationService.GetString("EditLoadFilesWindow", "DeleteWarningTitle_");
+            var title = _localizationService.GetString(
+                "EditLoadFilesWindow",
+                "DeleteWarningTitle_"
+            );
             var remove = !await _dialogService.QuestionDialogAsync(title, message, MyIcon.Warning);
-            if (remove) return;
+            if (remove)
+                return;
             switch (tag)
             {
                 case FileTagEnum.Target:
@@ -162,7 +181,8 @@ namespace Ui.ModelView.View
         private async Task AddItems(ObservableCollection<ExcelFileItem> items)
         {
             var sources = await _fileProvider.PickExcelFilePaths();
-            if (sources.IsNullOrEmpty()) return;
+            if (sources.IsNullOrEmpty())
+                return;
             foreach (var file in sources.Where(file => items.All(item => item.FilePath != file)))
                 items.Add(new ExcelFileItem(file));
         }
@@ -175,4 +195,3 @@ namespace Ui.ModelView.View
         }
     }
 }
-

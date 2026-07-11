@@ -3,6 +3,6 @@
     public enum FileTagEnum
     {
         Target,
-        Source
+        Source,
     }
 }

@@ -1,133 +1,140 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Ui</AssemblyName>
+    <OutputType>WinExe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>AppIco.ico</ApplicationIcon>
 
-	<PropertyGroup>
-		<AssemblyName>Ui</AssemblyName>
-		<OutputType>WinExe</OutputType>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<ApplicationIcon>AppIco.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
-		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Настройки для single-file публикации с поддержкой локализации -->
+    <!-- Включаем извлечение всех ресурсов для поддержки динамической смены языка -->
+    <IncludeAllContentForSelfExtract Condition="'$(PublishSingleFile)' == 'true'"
+      >true</IncludeAllContentForSelfExtract>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
 
-		<!-- Настройки для single-file публикации с поддержкой локализации -->
-		<!-- Включаем извлечение всех ресурсов для поддержки динамической смены языка -->
-		<IncludeAllContentForSelfExtract Condition="'$(PublishSingleFile)' == 'true'">true</IncludeAllContentForSelfExtract>
-		<TargetFramework>net10.0</TargetFramework>
-	</PropertyGroup>
+  <ItemGroup>
+    <AvaloniaXaml Remove="Resources\Colors\Dark.axaml" />
+    <AvaloniaXaml Remove="Resources\Colors\Light.axaml" />
+    <AvaloniaXaml Remove="Resources\Themes\Gaps.axaml" />
+    <AvaloniaXaml Remove="Resources\Themes\Styles\TaskRowStyles.axaml" />
+    <AvaloniaXaml Remove="Resources\Themes\Theme.axaml" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<AvaloniaXaml Remove="Resources\Colors\Dark.axaml" />
-		<AvaloniaXaml Remove="Resources\Colors\Light.axaml" />
-		<AvaloniaXaml Remove="Resources\Themes\Gaps.axaml" />
-		<AvaloniaXaml Remove="Resources\Themes\Styles\TaskRowStyles.axaml" />
-		<AvaloniaXaml Remove="Resources\Themes\Theme.axaml" />
-	</ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Resources\Themes\**" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<AvaloniaResource Include="Resources\Themes\**" />
-	</ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Resources\Colors\Dark.axaml.cs" />
+    <Compile Remove="Resources\Colors\Light.axaml.cs" />
+    <Compile Remove="Resources\Themes\Theme - Copy.axaml.cs" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<Compile Remove="Resources\Colors\Dark.axaml.cs" />
-		<Compile Remove="Resources\Colors\Light.axaml.cs" />
-		<Compile Remove="Resources\Themes\Theme - Copy.axaml.cs" />
-	</ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Resources\Colors\Dark.axaml" />
+    <AvaloniaResource Include="Resources\Colors\Dark.axaml.cs" />
+    <AvaloniaResource Include="Resources\Colors\Light.axaml" />
+    <AvaloniaResource Include="Resources\Colors\Light.axaml.cs" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<AvaloniaResource Include="Resources\Colors\Dark.axaml" />
-		<AvaloniaResource Include="Resources\Colors\Dark.axaml.cs" />
-		<AvaloniaResource Include="Resources\Colors\Light.axaml" />
-		<AvaloniaResource Include="Resources\Colors\Light.axaml.cs" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.5" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.5" />
+    <PackageReference Include="HotAvalonia" Version="3.1.3" />
+    <PackageReference Include="MessageBox.Avalonia" Version="12.0.0" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.5" />
-		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.5" />
-		<PackageReference Include="HotAvalonia" Version="3.1.3" />
-		<PackageReference Include="MessageBox.Avalonia" Version="12.0.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GeneratorAttributes\GeneratorAttributes.csproj" />
+    <ProjectReference Include="..\Localization\Localization.csproj" />
+    <ProjectReference Include="..\Business\Business.csproj" />
+    <ProjectReference Include="..\LocalDataBaseModule\LocalDataBaseModule.csproj" />
+    <ProjectReference Include="..\Setup\Setup.csproj" />
+    <ProjectReference Include="..\WPFAboutF4Labs\WPFAboutF4Labs.csproj" />
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference
+      Include="..\SourceGenerators\SourceGenerators.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+    />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\GeneratorAttributes\GeneratorAttributes.csproj" />
-		<ProjectReference Include="..\Localization\Localization.csproj" />
-		<ProjectReference Include="..\Business\Business.csproj" />
-		<ProjectReference Include="..\LocalDataBaseModule\LocalDataBaseModule.csproj" />
-		<ProjectReference Include="..\Setup\Setup.csproj" />
-		<ProjectReference Include="..\WPFAboutF4Labs\WPFAboutF4Labs.csproj" />
-		<ProjectReference Include="..\Core\Core.csproj" />
-		<ProjectReference Include="..\SourceGenerators\SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-	</ItemGroup>
+  <ItemGroup>
+    <Content Include="AppIco.ico" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<Content Include="AppIco.ico" />
-	</ItemGroup>
+  <ItemGroup>
+    <None Update="Web\img\excel_template_full.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\img\excel_template_hide.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\Guid.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\Guid.ru-RU.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\Guid.uk-UA.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\Style.css">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\DataFormats\Formats.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\DataFormats\Formats.ru-RU.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\DataFormats\Formats.uk-UA.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 
-	<ItemGroup>
-		<None Update="Web\img\excel_template_full.png">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\img\excel_template_hide.png">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\Guid.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\Guid.ru-RU.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\Guid.uk-UA.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\Style.css">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\DataFormats\Formats.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\DataFormats\Formats.ru-RU.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-		<None Update="Web\DataFormats\Formats.uk-UA.html">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</None>
-	</ItemGroup>
+  <ItemGroup>
+    <Compile Update="UserControls\ComboBoxTaskRowControl.axaml.cs">
+      <DependentUpon>ComboBoxTaskRowControl.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="UserControls\CheckBoxTaskRowControl.axaml.cs">
+      <DependentUpon>CheckBoxTaskRowControl.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="UserControls\TaskRowControl.axaml.cs">
+      <DependentUpon>TaskRowControl.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="Windows\EditLoadFilesWindow.axaml.cs">
+      <DependentUpon>EditLoadFilesWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Windows\MainWindow.axaml.cs">
+      <DependentUpon>MainWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Windows\SettingWindow.axaml.cs">
+      <DependentUpon>SettingWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Windows\ShopManagerWindow.axaml.cs">
+      <DependentUpon>ShopManagerWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
 
-	<ItemGroup>
-		<Compile Update="UserControls\ComboBoxTaskRowControl.axaml.cs">
-			<DependentUpon>ComboBoxTaskRowControl.axaml</DependentUpon>
-		</Compile>
-		<Compile Update="UserControls\CheckBoxTaskRowControl.axaml.cs">
-			<DependentUpon>CheckBoxTaskRowControl.axaml</DependentUpon>
-		</Compile>
-		<Compile Update="UserControls\TaskRowControl.axaml.cs">
-			<DependentUpon>TaskRowControl.axaml</DependentUpon>
-		</Compile>
-		<Compile Update="Windows\EditLoadFilesWindow.axaml.cs">
-			<DependentUpon>EditLoadFilesWindow.axaml</DependentUpon>
-			<SubType>Code</SubType>
-		</Compile>
-		<Compile Update="Windows\MainWindow.axaml.cs">
-			<DependentUpon>MainWindow.axaml</DependentUpon>
-			<SubType>Code</SubType>
-		</Compile>
-		<Compile Update="Windows\SettingWindow.axaml.cs">
-			<DependentUpon>SettingWindow.axaml</DependentUpon>
-			<SubType>Code</SubType>
-		</Compile>
-		<Compile Update="Windows\ShopManagerWindow.axaml.cs">
-			<DependentUpon>ShopManagerWindow.axaml</DependentUpon>
-			<SubType>Code</SubType>
-		</Compile>
-	</ItemGroup>
+  <Target Name="CopyUpdater" AfterTargets="Publish">
+    <PropertyGroup>
+      <UpdaterFileName Condition="'$(RuntimeIdentifier)' == 'win-x64'">Updater.exe</UpdaterFileName>
+      <UpdaterFileName Condition="'$(RuntimeIdentifier)' == 'linux-x64'">Updater</UpdaterFileName>
+    </PropertyGroup>
 
-	<Target Name="CopyUpdater" AfterTargets="Publish">
-		<PropertyGroup>
-			<UpdaterFileName Condition="'$(RuntimeIdentifier)' == 'win-x64'">Updater.exe</UpdaterFileName>
-			<UpdaterFileName Condition="'$(RuntimeIdentifier)' == 'linux-x64'">Updater</UpdaterFileName>
-		</PropertyGroup>
-
-		<Copy SourceFiles="..\Setup\bin\$(Configuration)\net10.0\$(RuntimeIdentifier)\publish\$(UpdaterFileName)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
-	</Target>
-
+    <Copy
+      SourceFiles="..\Setup\bin\$(Configuration)\net10.0\$(RuntimeIdentifier)\publish\$(UpdaterFileName)"
+      DestinationFolder="$(PublishDir)"
+      SkipUnchangedFiles="true"
+    />
+  </Target>
 </Project>

@@ -1,7 +1,7 @@
-﻿using Core.Attributes;
-using Core.Enums;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Reflection;
+using Core.Attributes;
+using Core.Enums;
 
 namespace Core.Helpers
 {
@@ -16,8 +16,10 @@ namespace Core.Helpers
         {
             var fi = value.GetType().GetField(value.ToString());
 
-            if (fi == null) return value.ToString();
-            var attributes = (DescriptionAttribute[])fi.GetCustomAttributes(typeof(DescriptionAttribute), false);
+            if (fi == null)
+                return value.ToString();
+            var attributes = (DescriptionAttribute[])
+                fi.GetCustomAttributes(typeof(DescriptionAttribute), false);
 
             return attributes.Length > 0 ? attributes[0].Description : value.ToString();
         }
