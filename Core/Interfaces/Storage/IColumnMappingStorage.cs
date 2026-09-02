@@ -1,4 +1,4 @@
-﻿using Core.Interfaces.Shop;
+﻿using Core.Entity;
 
 namespace Core.Interfaces.Storage
 {
@@ -10,6 +10,6 @@ namespace Core.Interfaces.Storage
 
         void AddColumn(string key, string value);
 
-        void AddColumn(IShopTemplate shop);
+        void AddColumn(ShopTemplate shop);
     }
 }

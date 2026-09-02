@@ -1,4 +1,5 @@
-﻿using Core.Interfaces.Common;
+﻿using Core.Entity;
+using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 
@@ -6,7 +7,7 @@ namespace Core.Abstracts
 {
     public abstract class BaseProductImporter(IShopStorage shopStorage, ILogger logger)
     {
-        protected IShopTemplate? ShopTemplate;
+        protected ShopTemplate? ShopTemplate;
 
         protected string? ShopName = string.Empty;
 

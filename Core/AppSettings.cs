@@ -6,14 +6,8 @@ using Core.Interfaces.Common;
 
 namespace Core;
 
-public class AppSettings : IAppSettings
+public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
 {
-    private static readonly string ConfigFileName = $"settings.json";
-    private static readonly string ConfigFile = Path.Combine(
-        Environment.CurrentDirectory,
-        ConfigFileName
-    );
-
     private string _languageCode = "";
 
     public string LanguageCode
@@ -37,11 +31,7 @@ public class AppSettings : IAppSettings
                     : value.GetLangCode();
     }
 
-    public string DataBasePath { get; set; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "F4Labs"
-        );
+    public string DataBasePath { get; set; } = appPathsProvider.AppStorageRootPath;
 
     public bool CreateNewFileWhileSave { get; set; } = true;
 
@@ -54,17 +44,17 @@ public class AppSettings : IAppSettings
     public void SaveSettings(IAppSettings settings)
     {
         var json = JsonSerializer.Serialize(settings);
-        File.WriteAllText(ConfigFile, json);
+        File.WriteAllText(appPathsProvider.SettingsFilePath, json);
         Reload();
         SettingsChanged?.Invoke();
     }
 
     private void Reload()
     {
-        if (!File.Exists(ConfigFile))
+        if (!File.Exists(appPathsProvider.SettingsFilePath))
             return;
 
-        var json = File.ReadAllText(ConfigFile);
+        var json = File.ReadAllText(appPathsProvider.SettingsFilePath);
         var loaded = JsonSerializer.Deserialize<AppSettings>(json);
 
         if (loaded is not null)

@@ -2,10 +2,11 @@ using System.Reflection;
 using System.Text.Json;
 using Core;
 using Core.Interfaces.Common;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ui.AppConfigs;
 
-public sealed class ConfigManager : IConfigurationManager
+public sealed class ConfigManager(IServiceProvider serviceProvider) : IConfigurationManager
 {
     private const string ConfigFileName = "settings.json";
     private static readonly string ConfigFile = Path.Combine(
@@ -14,16 +15,9 @@ public sealed class ConfigManager : IConfigurationManager
     );
     public event Action<IAppSettings>? OnSettingsApplied;
 
-    private readonly Guid _instanceId = Guid.NewGuid();
-
-    public ConfigManager()
-    {
-        Console.WriteLine(_instanceId.ToString());
-    }
-
     public IAppSettings Load()
     {
-        var defaults = new AppSettings();
+        var defaults = serviceProvider.GetRequiredService<IAppSettings>();
 
         if (!File.Exists(ConfigFile))
             return defaults;
@@ -42,7 +36,6 @@ public sealed class ConfigManager : IConfigurationManager
 
     public void SaveSettings(IAppSettings settings)
     {
-        Console.WriteLine(_instanceId.ToString());
         try
         {
             var json = JsonSerializer.Serialize(

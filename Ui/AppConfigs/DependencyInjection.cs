@@ -1,5 +1,3 @@
-using Business.Factories;
-using Business.Models;
 using Business.Services;
 using Business.Services.Common;
 using Business.Services.Logger;
@@ -64,9 +62,8 @@ namespace Ui.AppConfigs
 
             #region Models
 
-            services.AddScoped<IExcelFile, ExcelFile>();
-            services.AddScoped<IExcelSheet, ExcelPage>();
-            services.AddScoped<IShopTemplate, ShopTemplate>();
+            services.AddScoped<IExcelFile, Core.Entity.ExcelFile>();
+            services.AddScoped<IExcelSheet, Core.Entity.ExcelSheet>();
 
             #endregion
 
@@ -112,10 +109,7 @@ namespace Ui.AppConfigs
             services.AddTransient<IUpdateManagerFactory, UpdateManagerFactory>();
 
             services.AddTransient<IMessagesService<IMsBox<ButtonResult>>, Messages>();
-            services.AddTransient<
-                IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>,
-                Messages
-            >();
+            services.AddTransient<IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>, Messages>();
             #endregion
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();

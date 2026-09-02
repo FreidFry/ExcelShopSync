@@ -1,16 +1,16 @@
-﻿namespace Core.Interfaces.Shop
+﻿using Core.Entity;
+
+namespace Core.Interfaces.Shop
 {
     public interface IShopStorage
     {
-        IShopTemplate? GetShopMapping(string shopName);
+        ShopTemplate? GetShopMapping(string shopName);
 
-        List<string> GetShopList();
+        List<string> GetShopNames();
 
-        void SaveShopTemplate(IShopTemplate shop);
+        void SaveShopTemplate(ShopTemplate shop);
 
-        void UpdateShop(IShopTemplate updatedShop);
-
-        List<IShopTemplate> Shops { get; set; }
+        Task UpdateShopAsync(ShopTemplate updatedShop);
 
         void AddShop(string shopName);
 
@@ -19,7 +19,5 @@
         void RemoveShop(string shopName);
 
         void RenameShop(string oldName, string newName);
-
-        bool IsFileExist(string path);
     }
 }

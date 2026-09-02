@@ -1,4 +1,6 @@
 ﻿using Core.Interfaces.Common;
+using Core.Interfaces.Excel;
+using System.Text;
 
 namespace Business.Services.Common
 {
@@ -6,31 +8,63 @@ namespace Business.Services.Common
     {
         private readonly Dictionary<string, HashSet<char>> _languageChars = new()
         {
-            ["ru"] = [.. "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"],
-            ["uk"] = [.. "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"],
-            ["en"] = [.. "abcdefghijklmnopqrstuvwxyz"],
+            ["ru"] = [.. "абвгґдеєжзиіїйклмнопрстуфхцчшщьюяАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"],
+            ["uk"] = [.. "абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"],
+            ["en"] = [.. "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"],
         };
+
+        private readonly HashSet<char> _ukrainianMarkers = [.. "ґєіїҐЄІЇ"];
+        private readonly HashSet<char> _russianMarkers = [.. "ыъэёЫЪЭЁ"];
+
+        public string DetectLanguage(List<IExcelSheet> sheets)
+        {
+            if (sheets == null || sheets.Count == 0)
+                return "unknown";
+
+            var sb = new StringBuilder();
+
+            foreach (var page in sheets)
+            {
+                if (page.UnmappedHeaders == null || page.UnmappedHeaders.Count == 0)
+                    continue;
+
+                foreach (var header in page.UnmappedHeaders.Keys.Take(15))
+                {
+                    sb.Append(header).Append(' ');
+                }
+            }
+
+            if (sb.Length == 0)
+                return "unknown";
+
+            return IdentifyLanguage(sb.ToString());
+        }
 
         public string IdentifyLanguage(string text)
         {
             if (string.IsNullOrEmpty(text))
                 return "unknown";
 
-            var lowerText = text.ToLower();
-
-            var bestLang = "unknown";
-            var maxCount = 0;
-
-            foreach (var lang in _languageChars)
+            foreach (var ch in text)
             {
-                var count = lowerText.Count(c => lang.Value.Contains(c));
-                if (count <= maxCount)
-                    continue;
-                maxCount = count;
-                bestLang = lang.Key;
+                if (_ukrainianMarkers.Contains(ch)) return "uk";
+                if (_russianMarkers.Contains(ch)) return "ru";
             }
 
-            return bestLang;
+            var bestLang = string.Empty;
+            var maxCount = 0;
+
+            foreach (var (lang, charSet) in _languageChars)
+            {
+                var count = text.Count(charSet.Contains);
+                if (count > maxCount)
+                {
+                    maxCount = count;
+                    bestLang = lang;
+                }
+            }
+
+            return maxCount > 0 ? bestLang : "unknown";
         }
     }
 }

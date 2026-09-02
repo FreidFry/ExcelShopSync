@@ -11,7 +11,7 @@ namespace Business.Factories
     {
         public IExcelSheet<ExcelWorksheet> BuildPage(ExcelWorksheet worksheet)
         {
-            var page = new ExcelPage(worksheet) { UnmappedHeaders = GetRawHeaders(worksheet) };
+            var page = new ExcelSheet(worksheet) { UnmappedHeaders = GetRawHeaders(worksheet) };
             page.MappedHeaders = GetHeaders(page.UnmappedHeaders);
 
             return page;

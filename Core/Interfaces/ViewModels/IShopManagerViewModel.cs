@@ -18,7 +18,7 @@ namespace Core.Interfaces.ViewModels
         void OnLoaded();
         Task RemoveSelectedHeadersAsync(IList<string> needRemove);
         Task RenameShopAsync();
-        void SaveShop();
+        Task SaveShopAsync();
         Task<bool> TryCloseAsync();
     }
 }

@@ -5,10 +5,17 @@ namespace Business.Extensions
 {
     internal static class ExcelTypedBridge
     {
-        internal static ExcelWorksheet AsWorksheet(IExcelSheet sheet) =>
+        internal static ExcelWorksheet AsWorksheet(this IExcelSheet sheet) =>
             ((IExcelSheet<ExcelWorksheet>)sheet).Worksheet;
 
-        internal static ExcelPackage AsPackage(IExcelFile file) =>
+        internal static List<IExcelSheet<ExcelWorksheet>> AsWorksheet(this ICollection<IExcelSheet> sheets) =>
+            [.. sheets.Cast<IExcelSheet<ExcelWorksheet>>()];
+
+        internal static ExcelPackage AsPackage(this IExcelFile file) =>
             ((IExcelFile<ExcelPackage, ExcelWorksheet>)file).ExcelPackage;
+
+        internal static IExcelSheet AsBaseWorkSheet(this IExcelSheet<ExcelWorksheet> sheet) => sheet;
+
+        internal static List<IExcelSheet> AsBaseWorksheet(this ICollection<IExcelSheet<ExcelWorksheet>> sheets) => [.. sheets.Cast<IExcelSheet>()];
     }
 }

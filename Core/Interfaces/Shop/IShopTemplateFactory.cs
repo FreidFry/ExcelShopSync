@@ -1,7 +1,9 @@
-﻿namespace Core.Interfaces.Shop
+﻿using Core.Entity;
+
+namespace Core.Interfaces.Shop
 {
     public interface IShopTemplateFactory
     {
-        IShopTemplate Create();
+        ShopTemplate Create();
     }
 }

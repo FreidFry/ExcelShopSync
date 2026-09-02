@@ -1,5 +1,5 @@
 ﻿using Business.Persistence.DefaultValues;
-using Core.Interfaces.Shop;
+using Core.Entity;
 using Core.Interfaces.Storage;
 
 namespace Business.Services.Storage
@@ -8,30 +8,39 @@ namespace Business.Services.Storage
     {
         public Dictionary<string, List<string>> Columns { get; private set; } = [];
 
+        [Obsolete("Не нужен?")]
         public void AddColumn(string key, List<string> values)
         {
-            if (Columns.ContainsKey(key))
+            if (values == null || values.Count == 0)
+                return;
+
+            if (!Columns.TryGetValue(key, out var list))
             {
-                Columns[key].AddRange(values);
+                list = [];
+                Columns[key] = list;
             }
-            else
-            {
-                Columns[key] = new List<string>(values);
-            }
+
+            list.AddRange(values);
         }
 
         public void AddColumn(string key, string? value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrWhiteSpace(value))
                 return;
-            if (Columns.ContainsKey(key))
-                Columns[key].Add(value);
-            else
-                Columns[key] = [value];
+
+            if (!Columns.TryGetValue(key, out var list))
+            {
+                list = [];
+                Columns[key] = list;
+            }
+
+            list.Add(value);
         }
 
-        public void AddColumn(IShopTemplate shop)
+        public void AddColumn(ShopTemplate shop)
         {
+            ArgumentNullException.ThrowIfNull(shop);
+
             AddColumn(ConstColumn.Article, shop.Article);
             AddColumn(ConstColumn.Price, shop.Price);
             AddColumn(ConstColumn.PriceOld, shop.OldPrice);

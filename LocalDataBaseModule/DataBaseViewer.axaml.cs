@@ -41,7 +41,7 @@ public partial class DataBaseViewer : Window
         InitializeComponent();
 
         Table.ItemsSource = Rows;
-        _gridBuilder.CreateDataGridColumns(Table, shopStorage.GetShopList(), _updateManager);
+        _gridBuilder.CreateDataGridColumns(Table, shopStorage.GetShopNames(), _updateManager);
 
         Initialize();
         Closing += Window_Closing;

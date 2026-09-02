@@ -1,5 +1,4 @@
-﻿using Business.Services.Common;
-using Core.Interfaces.Excel;
+﻿using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using OfficeOpenXml;
 
@@ -9,38 +8,34 @@ namespace Business.Extensions
     {
         public static string GetShop(this IExcelSheet? page, IShopStorage shopStorage)
         {
-            var headerCount = page?.UnmappedHeaders?.Count;
-            if (headerCount is null or 0)
+            var headers = page?.UnmappedHeaders;
+            if (headers == null || headers.Count == 0)
                 return string.Empty;
 
-            Dictionary<string, int> shopScore = [];
-            var shopKeys = shopStorage.GetShopList();
+            var pageKeys = headers.Keys;
+            var headerCount = headers.Count;
 
-            foreach (var shopKey in shopKeys)
+            string bestShop = string.Empty;
+            int maxScore = 0;
+
+            foreach (var shopKey in shopStorage.GetShopNames())
             {
                 var shopColumn = shopStorage.GetShopMapping(shopKey)?.UnmappedHeaders;
                 if (shopColumn == null || shopColumn.Count == 0)
                     continue;
-                var score = page?.UnmappedHeaders?.Keys.Intersect(shopColumn).Count();
-                shopScore.Add(shopKey, score ?? 0);
-                if (score >= headerCount / 2 && headerCount > 10)
+
+                var score = pageKeys.Intersect(shopColumn).Count();
+
+                if (score == headerCount)
                     return shopKey;
+
+                if (score > maxScore)
+                {
+                    maxScore = score;
+                    bestShop = shopKey;
+                }
             }
-            if (shopScore.Count == 0)
-                return string.Empty;
-            var shopName = shopScore.OrderByDescending(x => x.Value).FirstOrDefault().Key;
-            shopScore.TryGetValue(shopName, out var totalScore);
-            return totalScore > 0 ? shopName : string.Empty;
-        }
-
-        public static string GetLanguage(this IExcelSheet? page)
-        {
-            if (page?.UnmappedHeaders == null || page.UnmappedHeaders.Count == 0)
-                return "unknown";
-
-            var allText = string.Join(" ", page.UnmappedHeaders.Keys.Take(15).ToList());
-            var detector = new LanguageIdentifier();
-            return detector.IdentifyLanguage(allText);
+            return maxScore > 0 ? bestShop : string.Empty;
         }
 
         public static ExcelWorksheet GetWorksheet(this IExcelSheet page) =>

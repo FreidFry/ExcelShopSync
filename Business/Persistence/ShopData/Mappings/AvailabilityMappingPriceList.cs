@@ -7,7 +7,12 @@ namespace Business.Persistence.ShopData.Mappings
         public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Template =
             new Dictionary<string, IReadOnlyList<string>>
             {
-                [ConstAvailability.OnOrder] = ["Под заказ", "Під замовлення", "OnOrder"],
+                [ConstAvailability.OnOrder] =
+                [
+                    "Под заказ",
+                    "Під замовлення",
+                    "OnOrder"
+                ],
                 [ConstAvailability.ReadyToGo] =
                 [
                     "Готов к отправке",
@@ -20,7 +25,12 @@ namespace Business.Persistence.ShopData.Mappings
                     "Немає у наявності",
                     "OutOfStock",
                 ],
-                [ConstAvailability.InStock] = ["В наличии", "У наявності", "InStock"],
+                [ConstAvailability.InStock] =
+                [
+                    "В наличии",
+                    "У наявності",
+                    "InStock"
+                ],
             };
     }
 }

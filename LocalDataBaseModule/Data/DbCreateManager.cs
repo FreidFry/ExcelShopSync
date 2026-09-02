@@ -15,7 +15,7 @@ namespace LocalDataBaseModule.Data
 
         private void AddShopsColumnToMapping()
         {
-            foreach (var shop in shopStorage.GetShopList())
+            foreach (var shop in shopStorage.GetShopNames())
             {
                 // Проверяем, есть ли колонка
                 sqliteDbContext.CreateColumn(shop);

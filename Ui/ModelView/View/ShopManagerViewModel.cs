@@ -2,6 +2,7 @@
 using Avalonia.Interactivity;
 using Business.Models;
 using Business.Services.Excel;
+using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Shop;
@@ -13,7 +14,6 @@ using Microsoft.Data.Sqlite;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.Windows;
-using static OfficeOpenXml.ExcelErrorValue;
 
 namespace Ui.ModelView.View
 {
@@ -40,7 +40,7 @@ namespace Ui.ModelView.View
         private string? _previousShopName;
         private string? _selectedShopName;
 
-        private IShopTemplate? _currentShop;
+        private ShopTemplate? _currentShop;
         private readonly ObservableCollection<string?> _shopHeaders = [];
         private readonly ObservableCollection<string> _allShopList = [];
 
@@ -94,7 +94,7 @@ namespace Ui.ModelView.View
             }
         }
 
-        public IShopTemplate? CurrentShop
+        public ShopTemplate? CurrentShop
         {
             get => _currentShop;
             private set => SetProperty(ref _currentShop, value);
@@ -130,7 +130,7 @@ namespace Ui.ModelView.View
             CreateShopCommand = new AsyncRelayCommands(async _ => await CreateShopAsync());
             RenameShopCommand = new AsyncRelayCommands(async _ => await RenameShopAsync());
             RemoveShopCommand = new AsyncRelayCommands(async _ => await DropShopAsync());
-            SaveShopCommand = new RelayCommand(_ => SaveShop());
+            SaveShopCommand = new AsyncRelayCommands(async _ => await SaveShopAsync());
             LoadShopCommand = new AsyncRelayCommands(async param =>
             {
                 if (param is not string shopName)
@@ -154,13 +154,13 @@ namespace Ui.ModelView.View
         private void InitializeShopSelector()
         {
             AllShopList.Clear();
-            AllShopList.AddRange(_shopStorage.GetShopList());
+            AllShopList.AddRange(_shopStorage.GetShopNames());
         }
 
         public async Task<bool> TryCloseAsync()
         {
             if (ShopChanged)
-                SaveShop();
+                await SaveShopAsync();
 
             if (ShouldShowMessage)
             {
@@ -323,9 +323,9 @@ namespace Ui.ModelView.View
             }
         }
 
-        public RelayCommand SaveShopCommand { get; }
+        public AsyncRelayCommands SaveShopCommand { get; }
 
-        public void SaveShop()
+        public async Task SaveShopAsync()
         {
             if (CurrentShop?.Name == null)
             {
@@ -335,7 +335,7 @@ namespace Ui.ModelView.View
             }
 
             CurrentShop.UnmappedHeaders = [.. ShopHeaders];
-            _shopStorage.UpdateShop(CurrentShop);
+            await _shopStorage.UpdateShopAsync(CurrentShop);
             _shopStorage.SaveShopTemplate(CurrentShop);
             _sqliteDbContext.CreateColumn(CurrentShop.Name);
             _shopChanged = false;

@@ -1,5 +1,4 @@
 using Business.Factories;
-using Business.Models;
 using Business.Services;
 using Business.Services.Common;
 using Business.Services.Logger;
@@ -58,9 +57,8 @@ namespace Tests
 
             #region Models
 
-            services.AddScoped<IExcelFile, ExcelFile>();
-            services.AddScoped<IExcelSheet, ExcelPage>();
-            services.AddScoped<IShopTemplate, ShopTemplate>();
+            services.AddScoped<IExcelFile, Core.Entity.ExcelFile>();
+            services.AddScoped<IExcelSheet, Core.Entity.ExcelSheet>();
 
             #endregion
 
