@@ -42,14 +42,14 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
         if (exists)
             return;
         var sql =
-            $"ALTER TABLE \"{Tables.ProductShopMapping}\" ADD COLUMN \"{columnName}\" VARCHAR(100)";
+            $"ALTER TABLE \"{Tables.ProductShopMapping}\" ADD COLUMN {Quote(columnName)} VARCHAR(100)";
         cmd.CommandText = sql;
         cmd.ExecuteNonQuery();
     }
 
     public void RenameColumn(string table, string column, string newColumn)
     {
-        var sql = $"ALTER TABLE \"{table}\" RENAME COLUMN \"{column}\" TO \"{newColumn}\"";
+        var sql = $"ALTER TABLE {Quote(table)} RENAME COLUMN {Quote(column)} TO {Quote(newColumn)}";
         using var command = _connection.CreateCommand();
         command.CommandText = sql;
         command.ExecuteNonQuery();
@@ -57,11 +57,14 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
 
     public void DropColumn(string table, string column)
     {
-        var sql = $"UPDATE \"{table}\" SET \"{column}\" = NULL";
+        var sql = $"UPDATE {Quote(table)} SET {Quote(column)} = NULL";
         using var command = _connection.CreateCommand();
         command.CommandText = sql;
         command.ExecuteNonQuery();
     }
+
+    private static string Quote(string identifier) =>
+        $"\"{identifier.Replace("\"", "\"\"")}\"";
 
     private void OpenConnection()
     {

@@ -16,6 +16,8 @@ namespace Core.Interfaces.Shop
 
         void AddShop(string shopName);
 
+        void AddShop(ShopTemplate shop);
+
         event Action<string>? ShopsChanged;
 
         void RemoveShop(string shopName);

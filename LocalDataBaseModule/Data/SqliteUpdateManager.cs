@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Extensions;
@@ -22,8 +23,11 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
             _pendingChanges[(rowId, column)] = newValue;
 
             _timer?.Stop();
+            _timer?.Dispose();
             _timer = new Timer(5000);
-            _timer.Elapsed += (_, _) => Flush();
+            // Соединение SQLite не потокобезопасно: запись выполняется в UI-потоке,
+            // как и остальные обращения к БД.
+            _timer.Elapsed += (_, _) => Dispatcher.UIThread.Post(Flush);
             _timer.AutoReset = false;
             _timer.Start();
         }
@@ -50,7 +54,7 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
             try
             {
                 var updateQuery =
-                    $"UPDATE \"{Enums.Tables.ProductShopMapping}\" SET \"[{column}]\" = @val WHERE Id = @id;";
+                    $"UPDATE \"{Enums.Tables.ProductShopMapping}\" SET \"{column.Replace("\"", "\"\"")}\" = @val WHERE Id = @id;";
                 _cmd.SetCommandText(updateQuery);
 
                 _cmd.ClearParameters();
@@ -59,7 +63,7 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
 
                 _cmd.ExecuteNonQuery();
             }
-            catch (SqliteException ex) when (ex.SqliteErrorCode == 19) //Exist in the table
+            catch (SqliteException ex)
             {
                 new ErrorHelper(dialogService).ShowError(ex.Message);
             }

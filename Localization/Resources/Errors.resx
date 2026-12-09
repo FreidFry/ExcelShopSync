@@ -66,4 +66,20 @@
     <data name="ErrorNoShopName" xml:space="preserve">
         <value>No suitable template was found for the shop in file "{0}". Please check the file contents or create a template.</value>
     </data>
+    <data name="SaveFailedText" xml:space="preserve">
+        <value>Could not save "{0}".
+
+{1}
+
+Close the file if it is open and press OK to retry, or Cancel to skip it.</value>
+    </data>
+    <data name="SaveSkipped" xml:space="preserve">
+        <value>File "{0}" was not saved: {1}</value>
+    </data>
+    <data name="InvalidShopName" xml:space="preserve">
+        <value>Invalid shop name</value>
+    </data>
+    <data name="InvalidShopNameText" xml:space="preserve">
+        <value>The name "{0}" cannot be used. It must not be empty and must not contain the characters \ / : * ? " &lt; &gt; | or be a reserved system name.</value>
+    </data>
 </root>

@@ -1,5 +1,6 @@
 using Business.Extensions;
 using Core.Attributes;
+using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
@@ -12,12 +13,14 @@ namespace Business.Services
         IFileStorage fileStorage,
         IAppSettings appSettings,
         ILocalizationService localizationService,
-        IDialogService dialogService
+        IDialogService dialogService,
+        ILogger logger
     ) : IExecuteOperation
     {
         public List<string> Errors { get; } = [];
-        private readonly string _errorMsg = localizationService.GetErrorString("CloseWarningText");
         private readonly string _errorTitle = localizationService.GetErrorString("CloseWarning");
+        private readonly string _errorMsg = localizationService.GetErrorString("SaveFailedText");
+        private readonly string _skippedMsg = localizationService.GetErrorString("SaveSkipped");
 
         public async Task Execute()
         {
@@ -31,35 +34,46 @@ namespace Business.Services
         {
             foreach (var file in fileStorage.Target)
             {
-                var formattedText = string.Format(_errorMsg, file.FileName);
-                var success = false;
-
-                while (!success)
+                while (true)
                 {
                     try
                     {
                         action(file);
-                        success = true;
+                        break;
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        await dialogService.ShowStandardDialogAsWindowAsync(
+                        logger.LogError($"Save failed for {file.FileName}: {ex.Message}");
+
+                        // Даём выбор: повторить (например, после закрытия файла в Excel)
+                        // или пропустить файл. Раньше диалог повторялся бесконечно.
+                        var text = string.Format(_errorMsg, file.FileName, ex.Message);
+                        var retry = await dialogService.OkCancelDialogAsync(
                             _errorTitle,
-                            formattedText
+                            text,
+                            MyIcon.Warning
                         );
+                        if (retry)
+                            continue;
+
+                        Errors.Add(string.Format(_skippedMsg, file.FileName, ex.Message));
+                        break;
                     }
                 }
             }
         }
 
+        // Не перезаписывает существующий файл: name New.xlsx, name New (2).xlsx и т.д.
         private static string GetNewPath(string oldPath)
         {
             var extension = Path.GetExtension(oldPath);
-            var path = Path.GetDirectoryName(oldPath);
+            var directory = Path.GetDirectoryName(oldPath) ?? string.Empty;
             var name = Path.GetFileNameWithoutExtension(oldPath);
-            return path == null
-                ? $"{name}New{extension}"
-                : Path.Combine(path, $"{name}New{extension}");
+
+            var candidate = Path.Combine(directory, $"{name}New{extension}");
+            for (var i = 2; File.Exists(candidate); i++)
+                candidate = Path.Combine(directory, $"{name}New ({i}){extension}");
+            return candidate;
         }
     }
 }

@@ -32,7 +32,7 @@ namespace Ui.Services
         {
             var language = Thread.CurrentThread.CurrentCulture.Name;
             const string fileName = "Guid";
-            var fileDirectory = Path.Combine(Environment.CurrentDirectory, "Web");
+            var fileDirectory = Path.Combine(AppContext.BaseDirectory, "Web");
             var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");
             var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
 

@@ -59,4 +59,20 @@
     <data name="ErrorNoShopName" xml:space="preserve">
         <value>Для магазина из файла "{0}" не найден подходящий шаблон. Пожалуйста, проверьте содержимое файла или создайте шаблон.</value>
     </data>
+    <data name="SaveFailedText" xml:space="preserve">
+        <value>Не удалось сохранить «{0}».
+
+{1}
+
+Закройте файл, если он открыт, и нажмите ОК, чтобы повторить, или Отмена, чтобы пропустить его.</value>
+    </data>
+    <data name="SaveSkipped" xml:space="preserve">
+        <value>Файл «{0}» не сохранён: {1}</value>
+    </data>
+    <data name="InvalidShopName" xml:space="preserve">
+        <value>Недопустимое имя магазина</value>
+    </data>
+    <data name="InvalidShopNameText" xml:space="preserve">
+        <value>Имя «{0}» нельзя использовать. Оно не должно быть пустым, содержать символы \ / : * ? " &lt; &gt; | или совпадать с зарезервированным системным именем.</value>
+    </data>
 </root>

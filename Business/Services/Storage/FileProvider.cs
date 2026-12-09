@@ -27,7 +27,8 @@ public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
                 [
                     new FilePickerFileType("Excel Files")
                     {
-                        Patterns = ["*.xls", "*.xlsx", "*.xlsm"],
+                        // .xls (старый двоичный формат) EPPlus не читает, поэтому его нет в фильтре.
+                        Patterns = ["*.xlsx", "*.xlsm"],
                     },
                 ],
             }
