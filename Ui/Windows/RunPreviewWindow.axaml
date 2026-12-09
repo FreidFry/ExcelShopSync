@@ -1,0 +1,117 @@
+<Window
+  x:Class="Ui.Windows.RunPreviewWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Localization;assembly=Localization"
+  xmlns:w="clr-namespace:Ui.Windows"
+  x:DataType="w:RunPreviewWindow"
+  Title="{local:Loc RunReport.Title}"
+  Width="1000"
+  Height="620"
+  MinWidth="600"
+  MinHeight="350"
+  WindowStartupLocation="CenterOwner"
+>
+  <Window.Styles>
+    <Style Selector="Grid.tableRow > TextBlock">
+      <Setter Property="Margin" Value="6,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Grid.tableHeader > TextBlock">
+      <Setter Property="Margin" Value="6,4" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.big">
+      <Setter Property="Foreground" Value="#E5893A" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <DockPanel Classes="footerPanel" DockPanel.Dock="Bottom" HorizontalAlignment="Right">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button Content="{local:Loc RunReport.Cancel}" Padding="30,10" Click="OnCancel" IsCancel="True" />
+        <Button Classes="primary" Content="{local:Loc RunReport.Save}" Padding="40,10" Click="OnSave" />
+      </StackPanel>
+    </DockPanel>
+
+    <StackPanel DockPanel.Dock="Top" Margin="12,10,12,4" Spacing="2">
+      <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+      <TextBlock Text="{local:Loc RunReport.SortHint}" TextWrapping="Wrap" Opacity="0.7" />
+    </StackPanel>
+
+    <TabControl Margin="8,0">
+      <TabItem Header="{Binding ChangesHeader}">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="150,110,60,130,110,*,*,110">
+            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColFile}" />
+            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColSheet}" />
+            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColRow}" />
+            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColArticle}" />
+            <TextBlock Grid.Column="4" Text="{local:Loc RunReport.ColColumn}" />
+            <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColOld}" />
+            <TextBlock Grid.Column="6" Text="{local:Loc RunReport.ColNew}" />
+            <TextBlock Grid.Column="7" Text="{local:Loc RunReport.ColPercent}" HorizontalAlignment="Right" />
+          </Grid>
+          <ListBox ItemsSource="{Binding Changes}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="w:ChangeRow">
+                <Grid Classes="tableRow" ColumnDefinitions="150,110,60,130,110,*,*,110">
+                  <TextBlock Grid.Column="0" Text="{Binding File}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Sheet}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Row}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Article}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Column}" />
+                  <TextBlock Grid.Column="5" Text="{Binding Old}" />
+                  <TextBlock Grid.Column="6" Text="{Binding New}" />
+                  <TextBlock Grid.Column="7" Text="{Binding Percent}" HorizontalAlignment="Right"
+                             Classes.big="{Binding IsBig}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="{Binding SkippedHeader}">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="150,110,60,130,110,*,*">
+            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColFile}" />
+            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColSheet}" />
+            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColRow}" />
+            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColArticle}" />
+            <TextBlock Grid.Column="4" Text="{local:Loc RunReport.ColColumn}" />
+            <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColValue}" />
+            <TextBlock Grid.Column="6" Text="{local:Loc RunReport.ColReason}" />
+          </Grid>
+          <ListBox ItemsSource="{Binding Skipped}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="w:SkippedRowView">
+                <Grid Classes="tableRow" ColumnDefinitions="150,110,60,130,110,*,*">
+                  <TextBlock Grid.Column="0" Text="{Binding File}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Sheet}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Row}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Article}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Column}" />
+                  <TextBlock Grid.Column="5" Text="{Binding Value}" />
+                  <TextBlock Grid.Column="6" Text="{Binding Reason}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="{Binding ErrorsHeader}">
+        <ListBox ItemsSource="{Binding Errors}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="6,3" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

@@ -1,0 +1,141 @@
+using Business.Extensions;
+using Business.Services.Reports;
+using Business.Services.Storage;
+using Core.Entity;
+using Core.Interfaces.DataBase;
+using Core.Interfaces.Excel;
+using Core.Reports;
+using OfficeOpenXml;
+
+namespace Tests.Reports
+{
+    public class RunReportBuilderTest : IDisposable
+    {
+        private readonly FileStorage _files = new();
+        private readonly ProductStorage _products = new();
+        private readonly Business.Models.ExcelFile _target;
+        private readonly ExcelWorksheet _sheet;
+
+        public RunReportBuilderTest()
+        {
+            _target = new Business.Models.ExcelFile(Path.Combine(Path.GetTempPath(), "report-test.xlsx"))
+            {
+                ShopName = "SHOP",
+            };
+            _sheet = _target.ExcelPackage.Workbook.Worksheets.Add("Sheet1");
+            _sheet.Cells[1, 1].Value = "Article";
+            _sheet.Cells[1, 2].Value = "Price";
+            _sheet.Cells[2, 1].Value = "A1";
+            _sheet.Cells[2, 2].Value = 100m;
+            _sheet.Cells[3, 1].Value = "A2";
+            _sheet.Cells[3, 2].Value = 200m;
+
+            _target.SheetList =
+            [
+                new Business.Models.ExcelSheet(_sheet)
+                {
+                    MappedHeaders = new() { ["Article"] = 1, ["Price"] = 2 },
+                },
+            ];
+            _files.AddTarget([_target]);
+        }
+
+        private RunReportBuilder Builder() => new(_files, _products, new IdentitySearcher());
+
+        [Fact]
+        public void SheetList_ThroughInterface_ReturnsTypedSheets()
+        {
+            IExcelFile file = _target;
+            Assert.Single(file.SheetList);
+        }
+
+        [Fact]
+        public void Build_ChangedCell_ReportsOldNewAndPercent()
+        {
+            var builder = Builder();
+            var before = builder.Capture();
+
+            _sheet.Cells[2, 2].Value = 150m;
+            var report = builder.Build(before, checkSource: false, []);
+
+            var change = Assert.Single(report.Changes);
+            Assert.Equal("A1", change.Article);
+            Assert.Equal("Price", change.Column);
+            Assert.Equal(2, change.Row);
+            Assert.Equal("100", change.OldValue);
+            Assert.Equal("150", change.NewValue);
+            Assert.Equal(50m, change.PercentChange);
+        }
+
+        [Fact]
+        public void Build_NothingChanged_NoChanges()
+        {
+            var builder = Builder();
+            var report = builder.Build(builder.Capture(), checkSource: false, ["err"]);
+
+            Assert.Empty(report.Changes);
+            Assert.Equal(["err"], report.Errors);
+        }
+
+        [Fact]
+        public void Build_TextInPriceColumn_ReportedAsNotANumber()
+        {
+            _sheet.Cells[3, 2].Value = "по запросу";
+            var builder = Builder();
+
+            var report = builder.Build(builder.Capture(), checkSource: false, []);
+
+            var skipped = Assert.Single(report.Skipped);
+            Assert.Equal(SkipReason.NotANumber, skipped.Reason);
+            Assert.Equal("A2", skipped.Article);
+            Assert.Equal("Price", skipped.Column);
+        }
+
+        [Fact]
+        public void Build_CheckSource_ReportsArticlesMissingFromSource()
+        {
+            _files.AddSource([new Core.Entity.ExcelFile("source.xlsx")]);
+            _products.AddProduct(new Product { Article = "A1", Price = 1 });
+            var builder = Builder();
+
+            var report = builder.Build(builder.Capture(), checkSource: true, []);
+
+            var skipped = Assert.Single(report.Skipped);
+            Assert.Equal(SkipReason.NotFoundInSource, skipped.Reason);
+            Assert.Equal("A2", skipped.Article);
+        }
+
+        [Fact]
+        public void Build_CheckSourceWithoutSourceFiles_SkipsMissingCheck()
+        {
+            var builder = Builder();
+            var report = builder.Build(builder.Capture(), checkSource: true, []);
+            Assert.Empty(report.Skipped);
+        }
+
+        [Theory]
+        [InlineData("100", "150", 50)]
+        [InlineData("200", "100", -50)]
+        [InlineData("3", "4", 33.3)]
+        public void PercentChange_Numbers(string oldValue, string newValue, decimal expected) =>
+            Assert.Equal(expected, RunReportBuilder.PercentChange(oldValue, newValue));
+
+        [Theory]
+        [InlineData("0", "10")]
+        [InlineData("abc", "10")]
+        [InlineData(null, "10")]
+        public void PercentChange_NotComputable_ReturnsNull(string? oldValue, string newValue) =>
+            Assert.Null(RunReportBuilder.PercentChange(oldValue, newValue));
+
+        [Fact]
+        public void GetDecimalWithString_Text_ReturnsNullInsteadOfZero() =>
+            Assert.Null(ExcelRangeExtensions.GetDecimalWithString("abc", false));
+
+        public void Dispose() => _target.Dispose();
+
+        private sealed class IdentitySearcher : IDatabaseSearcher
+        {
+            public string SearchProduct(string shopName, string productName) => productName;
+        }
+    }
+}

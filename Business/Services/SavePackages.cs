@@ -19,19 +19,32 @@ namespace Business.Services
     ) : IExecuteOperation
     {
         public List<string> Errors { get; } = [];
+
+        /// <summary>Куда сохранён каждый файл за последний запуск (для отчёта).</summary>
+        public Dictionary<IExcelFile, string> SavedPaths { get; } = [];
         private readonly string _errorTitle = localizationService.GetErrorString("CloseWarning");
         private readonly string _errorMsg = localizationService.GetErrorString("SaveFailedText");
         private readonly string _skippedMsg = localizationService.GetErrorString("SaveSkipped");
 
         public async Task Execute()
         {
+            SavedPaths.Clear();
             if (appSettings.CreateNewFileWhileSave)
-                await Save(file => file.SavePackageAs(GetNewPath(file.FileLocation)));
+                await Save(file =>
+                {
+                    var path = GetNewPath(file.FileLocation);
+                    file.SavePackageAs(path);
+                    return path;
+                });
             else
-                await Save(file => file.SavePackage());
+                await Save(file =>
+                {
+                    file.SavePackage();
+                    return file.FileLocation;
+                });
         }
 
-        private async Task Save(Action<IExcelFile> action)
+        private async Task Save(Func<IExcelFile, string> action)
         {
             foreach (var file in fileStorage.Target)
             {
@@ -39,7 +52,7 @@ namespace Business.Services
                 {
                     try
                     {
-                        action(file);
+                        SavedPaths[file] = action(file);
                         break;
                     }
                     catch (Exception ex)
