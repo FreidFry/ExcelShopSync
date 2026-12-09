@@ -44,13 +44,13 @@ namespace Ui.ModelView.View
         private RelayCommand? _showGuideCommand;
         public RelayCommand ShowGuideCommand => _showGuideCommand ??= new(_ => guideService.Open());
 
-        private RelayCommand? _getTargetFilesCommand;
-        public RelayCommand GetTargetFilesCommand =>
-            _getTargetFilesCommand ??= new(_ => GetTargetFiles());
+        private AsyncRelayCommands? _getTargetFilesCommand;
+        public AsyncRelayCommands GetTargetFilesCommand =>
+            _getTargetFilesCommand ??= new(async _ => await GetTargetFilesAsync());
 
-        private RelayCommand? _getSourceFilesCommand;
-        public RelayCommand GetSourceFilesCommand =>
-            _getSourceFilesCommand ??= new(_ => GetSourceFiles());
+        private AsyncRelayCommands? _getSourceFilesCommand;
+        public AsyncRelayCommands GetSourceFilesCommand =>
+            _getSourceFilesCommand ??= new(async _ => await GetSourceFilesAsync());
 
         private AsyncRelayCommands? _checkForUpdatesCommand;
         public AsyncRelayCommands CheckForUpdatesCommand =>
@@ -97,14 +97,14 @@ namespace Ui.ModelView.View
 
         #region Relay Commands
 
-        public void GetTargetFiles()
+        public async Task GetTargetFilesAsync()
         {
-            fileManager.AddTargetPath();
+            await fileManager.AddTargetPathAsync();
         }
 
-        public void GetSourceFiles()
+        public async Task GetSourceFilesAsync()
         {
-            fileManager.AddSourcePath();
+            await fileManager.AddSourcePathAsync();
         }
 
         public async Task CheckForUpdates()

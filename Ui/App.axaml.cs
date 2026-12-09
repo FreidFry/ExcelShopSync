@@ -6,6 +6,7 @@ using Business.Extensions.Dependency;
 using Core.Interfaces;
 using Core.Interfaces.Common;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Ui.AppConfigs;
 using Ui.Windows;
 
@@ -42,10 +43,18 @@ namespace Ui
                 ApplyRuntimeSettings(initialSettings);
                 _configurationManager.OnSettingsApplied += ApplyRuntimeSettings;
 
+                StartHostedServicesAsync().GetAwaiter().GetResult();
+
                 var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
                 desktop.MainWindow = mainWindow;
             }
             base.OnFrameworkInitializationCompleted();
+        }
+
+        private async Task StartHostedServicesAsync()
+        {
+            foreach (var service in _serviceProvider.GetServices<IHostedService>())
+                await service.StartAsync(CancellationToken.None);
         }
 
         private void ApplyRuntimeSettings(IAppSettings settings)

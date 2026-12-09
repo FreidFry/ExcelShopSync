@@ -8,6 +8,8 @@ namespace Core.Interfaces.Shop
 
         List<string> GetShopNames();
 
+        bool ShopExists(string shopName);
+
         void SaveShopTemplate(ShopTemplate shop);
 
         Task UpdateShopAsync(ShopTemplate updatedShop);

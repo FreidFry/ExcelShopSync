@@ -2,35 +2,27 @@ using System.Reflection;
 using System.Text.Json;
 using Core;
 using Core.Interfaces.Common;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Ui.AppConfigs;
 
-public sealed class ConfigManager(IServiceProvider serviceProvider) : IConfigurationManager
+public sealed class ConfigManager(IAppSettings defaultSettings, IAppPathsProvider appPathsProvider) : IConfigurationManager
 {
-    private const string ConfigFileName = "settings.json";
-    private static readonly string ConfigFile = Path.Combine(
-        Environment.CurrentDirectory,
-        ConfigFileName
-    );
     public event Action<IAppSettings>? OnSettingsApplied;
 
     public IAppSettings Load()
     {
-        var defaults = serviceProvider.GetRequiredService<IAppSettings>();
-
-        if (!File.Exists(ConfigFile))
-            return defaults;
+        if (!File.Exists(appPathsProvider.SettingsFilePath))
+            return defaultSettings;
         try
         {
-            var json = File.ReadAllText(ConfigFile);
+            var json = File.ReadAllText(appPathsProvider.SettingsFilePath);
             var loaded = JsonSerializer.Deserialize<AppSettings>(json);
 
-            return loaded == null ? defaults : Merge(defaults, loaded);
+            return loaded == null ? defaultSettings : Merge((AppSettings)defaultSettings, loaded);
         }
         catch
         {
-            return defaults;
+            return defaultSettings;
         }
     }
 
@@ -42,19 +34,19 @@ public sealed class ConfigManager(IServiceProvider serviceProvider) : IConfigura
                 settings,
                 new JsonSerializerOptions { WriteIndented = true }
             );
-            File.WriteAllText(ConfigFile, json);
+            File.WriteAllText(appPathsProvider.SettingsFilePath, json);
 
             OnSettingsApplied?.Invoke(settings);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Ошибка сохранения настроек: {ex.Message}");
+            Console.WriteLine($"Error saving settings: {ex.Message}");
         }
     }
 
-    private static AppSettings Merge(AppSettings defaults, AppSettings merged)
+    private static AppSettings Merge(AppSettings defaults, AppSettings loaded)
     {
-        var result = new AppSettings();
+        var result = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(defaults))!;
 
         foreach (
             var prop in typeof(AppSettings).GetProperties(
@@ -65,7 +57,7 @@ public sealed class ConfigManager(IServiceProvider serviceProvider) : IConfigura
             if (!prop.CanRead || !prop.CanWrite)
                 continue;
 
-            var loadedValue = prop.GetValue(merged);
+            var loadedValue = prop.GetValue(loaded);
             var defaultValue = prop.GetValue(defaults);
 
             object? finalValue;

@@ -1,6 +1,6 @@
 ﻿using Core.Entity;
 
-namespace Core.Services
+namespace Core.Interfaces.Shop
 {
     public interface IShopProvider
     {

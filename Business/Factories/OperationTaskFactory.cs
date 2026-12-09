@@ -6,55 +6,25 @@ using Business.Extensions;
 using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Business.Factories
 {
-    public class OperationTaskFactory : IOperationTaskFactory
+    public class OperationTaskFactory(
+        IEnumerable<IExecuteOperation> executeOperations,
+        ILocalizationService localizationService,
+        ILogger logger,
+        IDialogService dialogService
+    ) : IOperationTaskFactory
     {
-        private readonly IServiceProvider _serviceProvider;
-        private readonly ILocalizationService _localizationService;
-        private readonly IDialogService _dialogService;
-        private readonly ILogger _logger;
-        private readonly Dictionary<string, Type> _tasksMap;
-
-        public OperationTaskFactory(
-            IServiceProvider services,
-            ILocalizationService localizationService,
-            ILogger logger,
-            IDialogService dialogService
-        )
-        {
-            _serviceProvider = services;
-            _localizationService = localizationService;
-            _dialogService = dialogService;
-            _logger = logger;
-
-            var allTasks = _serviceProvider.GetServices<IExecuteOperation>();
-
-            _tasksMap = allTasks
-                .Select(t => new
-                {
-                    Type = t.GetType(),
-                    Attr = t.GetType().GetCustomAttribute<TaskAttribute>(),
-                })
+        private readonly Dictionary<string, IExecuteOperation> _tasksMap =
+            executeOperations
+                .Select(t => new { Task = t, Attr = t.GetType().GetCustomAttribute<TaskAttribute>() })
                 .Where(x => x.Attr != null)
                 .OrderByDescending(x => x.Attr!.Order)
-                .ToDictionary(x => x.Attr!.Name, x => x.Type);
-        }
+                .ToDictionary(x => x.Attr!.Name, x => x.Task);
 
-        public IExecuteOperation? CreateTask(string taskName)
-        {
-            try
-            {
-                _tasksMap.TryGetValue(taskName, out var taskType);
-                return (IExecuteOperation?)_serviceProvider.GetRequiredService(taskType!);
-            }
-            catch
-            {
-                return null;
-            }
-        }
+        public IExecuteOperation? CreateTask(string taskName) =>
+            _tasksMap.TryGetValue(taskName, out var task) ? task : null;
 
         public async Task ExecuteOperations(Visual parent)
         {
@@ -62,7 +32,7 @@ namespace Business.Factories
 
             List<IExecuteOperation> tasksToRun = [];
             tasksToRun.AddOperationTask(parent, this);
-            _logger.LogInfo(
+            logger.LogInfo(
                 "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
             );
             var saveTask = CreateTask("SavePackages");
@@ -70,30 +40,30 @@ namespace Business.Factories
                 tasksToRun.Add(saveTask);
             foreach (var task in tasksToRun)
             {
-                _logger.LogInfo($"Start {task.GetType().Name}");
+                logger.LogInfo($"Start {task.GetType().Name}");
                 await task.Execute();
                 if (task.Errors.Count != 0)
                     foreach (var error in task.Errors)
                         errors.Add(error);
 
-                _logger.LogInfo($"Finish {task.GetType().Name}");
+                logger.LogInfo($"Finish {task.GetType().Name}");
             }
 
             if (errors.Count == 0)
             {
-                _logger.LogInfo("Finish without errors.");
-                var title = _localizationService.GetMessageString("Finish");
-                var msg = _localizationService.GetMessageString("FinishText");
-                await _dialogService.ShowDefaultDialogAsync(title, msg);
+                logger.LogInfo("Finish without errors.");
+                var title = localizationService.GetMessageString("Finish");
+                var msg = localizationService.GetMessageString("FinishText");
+                await dialogService.ShowDefaultDialogAsync(title, msg);
             }
             else
             {
-                _logger.LogInfo("Finish with errors:");
-                var title = _localizationService.GetMessageString("FinishWithProblems");
-                var msg = _localizationService.GetMessageString("FinishWithProblemsText");
+                logger.LogInfo("Finish with errors:");
+                var title = localizationService.GetMessageString("FinishWithProblems");
+                var msg = localizationService.GetMessageString("FinishWithProblemsText");
                 foreach (var error in errors)
-                    _logger.LogWarning(error);
-                await _dialogService.ShowDefaultDialogAsync(
+                    logger.LogWarning(error);
+                await dialogService.ShowDefaultDialogAsync(
                     title,
                     $"{msg}\n" + string.Join("\n", errors)
                 );
@@ -106,7 +76,7 @@ namespace Business.Factories
 
             List<IExecuteOperation> tasksToRun = [];
             tasksToRun.AddOperationTask(tasks, this);
-            _logger.LogInfo(
+            logger.LogInfo(
                 "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
             );
             var saveTask = CreateTask("SavePackages");
@@ -114,30 +84,30 @@ namespace Business.Factories
                 tasksToRun.Add(saveTask);
             foreach (var task in tasksToRun)
             {
-                _logger.LogInfo($"Start {task.GetType().Name}");
+                logger.LogInfo($"Start {task.GetType().Name}");
                 await task.Execute();
                 if (task.Errors.Count != 0)
                     foreach (var error in task.Errors)
                         errors.Add(error);
 
-                _logger.LogInfo($"Finish {task.GetType().Name}");
+                logger.LogInfo($"Finish {task.GetType().Name}");
             }
 
             if (errors.Count == 0)
             {
-                _logger.LogInfo("Finish without errors.");
-                var title = _localizationService.GetMessageString("Finish");
-                var msg = _localizationService.GetMessageString("FinishText");
-                await _dialogService.ShowDefaultDialogAsync(title, msg);
+                logger.LogInfo("Finish without errors.");
+                var title = localizationService.GetMessageString("Finish");
+                var msg = localizationService.GetMessageString("FinishText");
+                await dialogService.ShowDefaultDialogAsync(title, msg);
             }
             else
             {
-                _logger.LogInfo("Finish with errors:");
-                var title = _localizationService.GetMessageString("FinishWithProblems");
-                var msg = _localizationService.GetMessageString("FinishWithProblemsText");
+                logger.LogInfo("Finish with errors:");
+                var title = localizationService.GetMessageString("FinishWithProblems");
+                var msg = localizationService.GetMessageString("FinishWithProblemsText");
                 foreach (var error in errors)
-                    _logger.LogWarning(error);
-                await _dialogService.ShowDefaultDialogAsync(
+                    logger.LogWarning(error);
+                await dialogService.ShowDefaultDialogAsync(
                     title,
                     $"{msg}\n" + string.Join("\n", errors)
                 );

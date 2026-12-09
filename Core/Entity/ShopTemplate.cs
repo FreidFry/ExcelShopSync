@@ -1,4 +1,4 @@
-﻿using static Business.Persistence.DefaultValues.ConstAvailability;
+﻿using static Core.Consts.ConstAvailability;
 
 namespace Core.Entity
 {

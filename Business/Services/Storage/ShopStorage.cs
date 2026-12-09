@@ -3,7 +3,6 @@ using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
-using Core.Services;
 using Newtonsoft.Json;
 
 namespace Business.Services.Storage
@@ -19,7 +18,7 @@ namespace Business.Services.Storage
 
         public void AddShop(string shopName)
         {
-            var path = Path.Combine(appPathsProvider.AppStorageRootPath, $"{shopName}.json");
+            var path = GetShopName(shopName);
             if (!File.Exists(path))
                 return;
             var shop = shopProvider.Load(path);
@@ -41,7 +40,7 @@ namespace Business.Services.Storage
             }
 
             var renamedPath = GetShopName(newName);
-            if (IsFileExist(renamedPath))
+            if (File.Exists(renamedPath))
                 return;
             File.Move(path, renamedPath);
             var shop = shopProvider.Load(renamedPath);
@@ -52,21 +51,9 @@ namespace Business.Services.Storage
             ReplaceShopWithName(curretName, shop);
         }
 
-        private bool IsFileExist(string path)
-        {
-            if (!path.EndsWith(".json"))
-                path = GetShopName(path);
-            if (File.Exists(path))
-            {
-                var title = localizationService.GetErrorString("ShopExist");
-                var msg = localizationService.GetErrorString("ShopExistText");
-                _ = dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
-                return true;
-            }
-            return false;
-        }
+        public bool ShopExists(string shopName) => File.Exists(GetShopName(shopName));
 
-        private string GetShopName(string name) => Path.Combine(appPathsProvider.AppStorageRootPath, $"{name}.json");
+        private string GetShopName(string name) => Path.Combine(appPathsProvider.ShopDirectoryPath, $"{name}.json");
 
         private bool ReplaceShopWithName(string previousShop, ShopTemplate newShop)
         {

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Avalonia.Styling;
 using Core.Enums;
 using Core.Helpers;
@@ -8,6 +9,9 @@ namespace Core;
 
 public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
 {
+    [JsonConstructor]
+    internal AppSettings() : this(null!) { }
+
     private string _languageCode = "";
 
     public string LanguageCode
@@ -31,7 +35,7 @@ public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
                     : value.GetLangCode();
     }
 
-    public string DataBasePath { get; set; } = appPathsProvider.AppStorageRootPath;
+    public string DataBasePath { get; set; } = appPathsProvider?.AppStorageRootPath ?? string.Empty;
 
     public bool CreateNewFileWhileSave { get; set; } = true;
 
@@ -60,7 +64,9 @@ public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
         if (loaded is not null)
         {
             Language = loaded.Language;
-            DataBasePath = loaded.DataBasePath;
+            DataBasePath = string.IsNullOrEmpty(loaded.DataBasePath)
+                ? appPathsProvider.AppStorageRootPath
+                : loaded.DataBasePath;
             CreateNewFileWhileSave = loaded.CreateNewFileWhileSave;
             AutoCheckUpdate = loaded.AutoCheckUpdate;
             LastUpdateCheck = loaded.LastUpdateCheck;

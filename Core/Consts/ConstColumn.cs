@@ -1,4 +1,4 @@
-﻿namespace Business.Persistence.DefaultValues
+﻿namespace Core.Consts
 {
     public static class ConstColumn
     {

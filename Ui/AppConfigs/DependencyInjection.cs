@@ -12,6 +12,7 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
+using Core.Services;
 using LocalDataBaseModule;
 using LocalDataBaseModule.Data;
 using LocalDataBaseModule.Persistance;
@@ -19,6 +20,7 @@ using LocalDataBaseModule.Services;
 using LocalDataBaseModule.Wrappers;
 using Localization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using MsBox.Avalonia.Base;
 using MsBox.Avalonia.Dto;
 using MsBox.Avalonia.Enums;
@@ -37,7 +39,7 @@ namespace Ui.AppConfigs
         {
             #region Singleton
 
-            #region Sotorages
+            #region Storages
 
             services.AddSingleton<IFileStorage, FileStorage>();
             services.AddSingleton<IFileManager, FileManager>();
@@ -51,10 +53,14 @@ namespace Ui.AppConfigs
             services.AddSingleton<IColumnMappingStorage, ColumnMappingStorage>();
             services.AddSingleton<ILocalizationService, LocalizationService>();
             services.AddSingleton<IWindowProvider, WindowProvider>();
+            services.AddSingleton<IAppPathsProvider, AppPathsProvider>();
+            services.AddSingleton<IShopProvider, ShopProvider>();
 
             services.AddSingleton<IDataBaseInitializer, DbCreateManager>();
 
             services.AddSingleton<ILogger, Logger>();
+
+            services.AddHostedService<ShopStorageHostedService>();
 
             #endregion
 
@@ -67,7 +73,7 @@ namespace Ui.AppConfigs
 
             #endregion
 
-            services.AddScoped<IConfigurationManager, ConfigManager>();
+            services.AddSingleton<IConfigurationManager, ConfigManager>();
 
             services.AddScoped<ILanguageIdentifier, LanguageIdentifier>();
             services.AddScoped<IGetProductManager, ProductImporterSelector>();
@@ -87,21 +93,13 @@ namespace Ui.AppConfigs
             #region Executes
 
             services.AddScoped<IExecuteOperation, SyncPrice>();
-            services.AddScoped<SyncPrice>();
             services.AddScoped<IExecuteOperation, SyncQuantity>();
-            services.AddScoped<SyncQuantity>();
             services.AddScoped<IExecuteOperation, SyncAvailability>();
-            services.AddScoped<SyncAvailability>();
             services.AddScoped<IExecuteOperation, SyncDiscount>();
-            services.AddScoped<SyncDiscount>();
             services.AddScoped<IExecuteOperation, SyncDiscountDate>();
-            services.AddScoped<SyncDiscountDate>();
             services.AddScoped<IExecuteOperation, IncreasePricePercent>();
-            services.AddScoped<IncreasePricePercent>();
             services.AddScoped<IExecuteOperation, SavePackages>();
-            services.AddScoped<SavePackages>();
             services.AddScoped<IExecuteOperation, FindMissingProducts>();
-            services.AddScoped<FindMissingProducts>();
 
             #endregion
 

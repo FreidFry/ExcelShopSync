@@ -1,4 +1,5 @@
 ﻿using Core.Entity;
+using Core.Interfaces.Shop;
 using Newtonsoft.Json;
 
 namespace Core.Services

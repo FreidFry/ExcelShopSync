@@ -19,8 +19,6 @@ namespace Ui.ModelView.View
 {
     public class ShopManagerViewModel : ViewModelBase, IShopManagerViewModel
     {
-        #region Dependency Injections
-
         private readonly IShopStorage _shopStorage;
         private readonly ILogger _logger;
         private readonly IFileProvider _fileProvider;
@@ -29,8 +27,6 @@ namespace Ui.ModelView.View
         private readonly IDialogService _dialogService;
         private readonly IWindowProvider _windowProvider;
         private readonly IExcelPageService _excelPageService;
-
-        #endregion
 
         #region Fields
 
@@ -148,7 +144,6 @@ namespace Ui.ModelView.View
             #endregion
 
             InitializeShopSelector();
-            _excelPageService = excelPageService;
         }
 
         private void InitializeShopSelector()
@@ -167,8 +162,8 @@ namespace Ui.ModelView.View
                 var title = _localizationService.GetString(WindowName, "ConfirmSaveTitle");
                 var msg = _localizationService.GetString(WindowName, "ConfirmSaveText");
 
-                var ConfirmClose = await _dialogService.QuestionDialogAsync(title, msg);
-                if (!ConfirmClose)
+                var confirmClose = await _dialogService.QuestionDialogAsync(title, msg);
+                if (!confirmClose)
                     return false;
                 ShouldShowMessage = false;
             }
@@ -201,7 +196,7 @@ namespace Ui.ModelView.View
                     msg,
                     buttons
                 );
-                if (_shopStorage.IsFileExist(shopName))
+                if (_shopStorage.ShopExists(shopName))
                     throw new IOException();
 
                 var shop = new ShopTemplate { Name = shopName };
@@ -287,16 +282,17 @@ namespace Ui.ModelView.View
                     formattedMsg,
                     buttons
                 );
-                if (_shopStorage.IsFileExist(newShopName))
+                if (_shopStorage.ShopExists(newShopName))
                     throw new IOException();
 
+                var previousName = CurrentShop.Name;
+                _shopStorage.RenameShop(previousName, newShopName);
                 CurrentShop.Name = newShopName;
-                _shopStorage.RenameShop(CurrentShop.Name, newShopName);
                 try
                 {
                     _sqliteDbContext.RenameColumn(
                         $"{Enums.Tables.ProductShopMapping}",
-                        CurrentShop.Name,
+                        previousName,
                         newShopName
                     );
                 }
@@ -406,7 +402,7 @@ namespace Ui.ModelView.View
 
         private async Task ShopChange(string shopName)
         {
-            if (_shopChanged && shopName != _selectedShopName)
+            if (_shopChanged && shopName != PreviousShop)
             {
                 const string windowName = nameof(ShopManagerWindow);
                 var title = _localizationService.GetString(windowName, "UnsavedChanges");

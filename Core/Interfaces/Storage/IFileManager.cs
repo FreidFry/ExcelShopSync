@@ -10,8 +10,8 @@
 
         void ClearAfterComplete();
 
-        void AddSourcePath();
+        Task AddSourcePathAsync();
 
-        void AddTargetPath();
+        Task AddTargetPathAsync();
     }
 }

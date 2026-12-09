@@ -4,7 +4,7 @@ namespace Core.Entity
 {
     public class ExcelSheet : IExcelSheet
     {
-        public string SheetName { get; set; }
+        public string SheetName { get; set; } = string.Empty;
         public Dictionary<string, int>? UnmappedHeaders { get; set; }
         public Dictionary<string, int>? MappedHeaders { get; set; }
 

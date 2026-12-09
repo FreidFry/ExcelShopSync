@@ -1,12 +1,12 @@
 ﻿using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.Storage;
-using Core.Services;
+using Core.Interfaces.Shop;
 using Microsoft.Extensions.Hosting;
 
 namespace Business.Services.Storage
 {
-    internal class ShopStorageHostedService(
+    public class ShopStorageHostedService(
         ILocalizationService localizationService,
         IDialogService dialogService,
         IColumnMappingStorage columnMappingStorage,
@@ -16,6 +16,8 @@ namespace Business.Services.Storage
         public Task StartAsync(CancellationToken cancellationToken)
         {
             var result = new List<ShopTemplate>();
+
+            Directory.CreateDirectory(appPathsProvider.ShopDirectoryPath);
 
             var shopJsons = Directory.GetFiles(appPathsProvider.ShopDirectoryPath, "*.json").ToList();
 
@@ -31,7 +33,7 @@ namespace Business.Services.Storage
             if (result.Count < 1)
             {
                 var title = localizationService.GetErrorString("NoFetchShops");
-                var msg = localizationService.GetErrorString("NoFetchShops");
+                var msg = localizationService.GetErrorString("NoFetchShopsText");
                 _ = dialogService.ShowDefaultDialogAsync(title, msg);
             }
 

@@ -11,6 +11,7 @@ using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
+using Core.Services;
 using LocalDataBaseModule;
 using LocalDataBaseModule.Data;
 using LocalDataBaseModule.Persistance;
@@ -32,7 +33,7 @@ namespace Tests
         {
             #region Singleton
 
-            #region Sotorages
+            #region Storages
 
             services.AddSingleton<IFileStorage, FileStorage>();
             services.AddSingleton<IFileManager, FileManager>();
@@ -46,6 +47,8 @@ namespace Tests
             services.AddSingleton<IColumnMappingStorage, ColumnMappingStorage>();
             services.AddSingleton<ILocalizationService, LocalizationService>();
             services.AddSingleton<IWindowProvider, WindowProvider>();
+            services.AddSingleton<IAppPathsProvider, AppPathsProvider>();
+            services.AddSingleton<IShopProvider, ShopProvider>();
 
             services.AddSingleton<IDataBaseInitializer, DbCreateManager>();
 
@@ -80,21 +83,13 @@ namespace Tests
             #region Executes
 
             services.AddScoped<IExecuteOperation, SyncPrice>();
-            services.AddScoped<SyncPrice>();
             services.AddScoped<IExecuteOperation, SyncQuantity>();
-            services.AddScoped<SyncQuantity>();
             services.AddScoped<IExecuteOperation, SyncAvailability>();
-            services.AddScoped<SyncAvailability>();
             services.AddScoped<IExecuteOperation, SyncDiscount>();
-            services.AddScoped<SyncDiscount>();
             services.AddScoped<IExecuteOperation, SyncDiscountDate>();
-            services.AddScoped<SyncDiscountDate>();
             services.AddScoped<IExecuteOperation, IncreasePricePercent>();
-            services.AddScoped<IncreasePricePercent>();
             services.AddScoped<IExecuteOperation, SavePackages>();
-            services.AddScoped<SavePackages>();
             services.AddScoped<IExecuteOperation, FindMissingProducts>();
-            services.AddScoped<FindMissingProducts>();
 
             #endregion
 

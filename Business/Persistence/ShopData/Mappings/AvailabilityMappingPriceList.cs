@@ -1,4 +1,4 @@
-﻿using Business.Persistence.DefaultValues;
+﻿using Core.Consts;
 
 namespace Business.Persistence.ShopData.Mappings
 {

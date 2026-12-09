@@ -1,5 +1,5 @@
 ﻿using Business.Extensions;
-using Business.Persistence.DefaultValues;
+using Core.Consts;
 using Business.Services.Storage;
 using Core.Attributes;
 using Core.Interfaces.Common;

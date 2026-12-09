@@ -4,8 +4,6 @@ namespace Core.Interfaces.Common
 {
     public interface ILogger
     {
-        string Init();
-
         void Log(string message, string? pref = null);
 
         void LogError(

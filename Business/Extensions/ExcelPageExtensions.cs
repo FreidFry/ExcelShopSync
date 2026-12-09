@@ -43,22 +43,16 @@ namespace Business.Extensions
 
         public static IEnumerable<int> GetFullRowRangeWithoutFirstRow(
             this ExcelWorksheet? worksheet
+        ) => worksheet.GetFullRowRange(skipFirstRow: true);
+
+        public static IEnumerable<int> GetFullRowRange(
+            this ExcelWorksheet? worksheet,
+            bool skipFirstRow = false
         )
         {
             if (worksheet == null)
                 return [];
-            var start = worksheet.Dimension.Start.Row + 1;
-            var end = worksheet.Dimension.End.Row;
-            var rows = end - start + 1;
-
-            return Enumerable.Range(start, rows);
-        }
-
-        public static IEnumerable<int> GetFullRowRange(this ExcelWorksheet? worksheet)
-        {
-            if (worksheet == null)
-                return [];
-            var start = worksheet.Dimension.Start.Row;
+            var start = worksheet.Dimension.Start.Row + (skipFirstRow ? 1 : 0);
             var end = worksheet.Dimension.End.Row;
             var rows = end - start + 1;
 

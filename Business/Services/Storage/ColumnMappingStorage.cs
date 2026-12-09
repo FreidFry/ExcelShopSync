@@ -1,4 +1,4 @@
-﻿using Business.Persistence.DefaultValues;
+﻿using Core.Consts;
 using Core.Entity;
 using Core.Interfaces.Storage;
 
