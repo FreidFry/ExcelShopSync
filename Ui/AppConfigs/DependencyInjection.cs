@@ -105,6 +105,11 @@ namespace Ui.AppConfigs
             services.AddScoped<IExecuteOperation, SavePackages>();
             services.AddScoped<IExecuteOperation, FindMissingProducts>();
 
+            // Отчёт о запуске (сбор изменений и запись .xlsx).
+            services.AddScoped<Business.Services.Reports.RunReportBuilder>();
+            services.AddScoped<Business.Services.Reports.RunReportWriter>();
+            services.AddSingleton<IRunPreviewService, RunPreviewService>();
+
             #endregion
 
             #region Factory

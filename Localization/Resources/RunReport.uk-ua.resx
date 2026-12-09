@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Title" xml:space="preserve">
+    <value>Попередній перегляд змін</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Змінено клітинок: {0}. Пропущено: {1}. Помилок: {2}. Доки не натиснуто «Зберегти», файли не змінюються.</value>
+  </data>
+  <data name="SortHint" xml:space="preserve">
+    <value>Спочатку найбільші зміни; зміни від 50% виділено.</value>
+  </data>
+  <data name="TabChanges" xml:space="preserve">
+    <value>Зміни</value>
+  </data>
+  <data name="TabSkipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="TabErrors" xml:space="preserve">
+    <value>Помилки</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="SheetChanges" xml:space="preserve">
+    <value>Зміни</value>
+  </data>
+  <data name="SheetSkipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="SheetErrors" xml:space="preserve">
+    <value>Помилки</value>
+  </data>
+  <data name="ColFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="ColSheet" xml:space="preserve">
+    <value>Аркуш</value>
+  </data>
+  <data name="ColRow" xml:space="preserve">
+    <value>Рядок</value>
+  </data>
+  <data name="ColArticle" xml:space="preserve">
+    <value>Артикул</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Колонка</value>
+  </data>
+  <data name="ColOld" xml:space="preserve">
+    <value>Було</value>
+  </data>
+  <data name="ColNew" xml:space="preserve">
+    <value>Стало</value>
+  </data>
+  <data name="ColPercent" xml:space="preserve">
+    <value>Зміна, %</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="ColReason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="ColError" xml:space="preserve">
+    <value>Помилка</value>
+  </data>
+  <data name="ReasonNotFound" xml:space="preserve">
+    <value>Немає у файлах-джерелах</value>
+  </data>
+  <data name="ReasonNotANumber" xml:space="preserve">
+    <value>Не число</value>
+  </data>
+  <data name="SaveCancelledTitle" xml:space="preserve">
+    <value>Збереження скасовано</value>
+  </data>
+  <data name="SaveCancelledText" xml:space="preserve">
+    <value>Файли не збережено, зміни відкинуто.</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>Звіт:</value>
+  </data>
+  <data name="ReportFailed" xml:space="preserve">
+    <value>Не вдалося записати звіт: {0}</value>
+  </data>
+</root>
