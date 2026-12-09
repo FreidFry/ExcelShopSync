@@ -8,3 +8,6 @@ obj/
 /ShopsJsons
 .idea
 /ExcelShSy.Setup/Properties/launchSettings.json
+
+# Logs (app writes them to the user profile now)
+Logs/
