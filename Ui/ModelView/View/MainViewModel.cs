@@ -21,7 +21,8 @@ namespace Ui.ModelView.View
         ILocalizationService localizationService,
         IDialogService dialogService,
         IGuideService guideService,
-        ILogger logger
+        ILogger logger,
+        ProductProcessingOptions options
     ) : ViewModelBase, IMainViewModel
     {
         #region Commands
@@ -73,7 +74,6 @@ namespace Ui.ModelView.View
 
         #region Fields
 
-        private readonly int _activeExecutes;
         private string _increasePercentTextBox = string.Empty;
         private List<string> _tasksToRun = [];
 
@@ -81,7 +81,7 @@ namespace Ui.ModelView.View
 
         #region Properties
 
-        private int ActiveExecutes { get; set; }
+        private int ActiveExecutes => TasksToRun.Count;
         public string IncreasePercentTextBox
         {
             get => _increasePercentTextBox;
@@ -171,16 +171,24 @@ namespace Ui.ModelView.View
 
         public void CheckBoxChange(bool? isChecked, string? propertyName)
         {
-            if (string.IsNullOrEmpty(propertyName))
+            if (string.IsNullOrEmpty(propertyName) || !options.TrySetFlag(propertyName, isChecked == true))
                 return;
-            var settingsType = typeof(ProductProcessingOptions);
-            var prop = settingsType.GetProperty(propertyName);
-            TasksToRun.Add(propertyName);
-            prop?.SetValue(null, isChecked);
+
+            // Округление — параметр, а не отдельная задача.
+            if (propertyName == nameof(ProductProcessingOptions.ShouldRoundPrices))
+                return;
+
+            // Раньше имя добавлялось и при снятии флажка: задача запускалась, хотя была
+            // выключена, а повторное включение запускало её дважды (двойная наценка).
             if (isChecked == true)
-                ActiveExecutes++;
+            {
+                if (!TasksToRun.Contains(propertyName))
+                    TasksToRun.Add(propertyName);
+            }
             else
-                ActiveExecutes--;
+            {
+                TasksToRun.Remove(propertyName);
+            }
         }
 
         public async Task ExecuteTasks()
@@ -195,7 +203,8 @@ namespace Ui.ModelView.View
                     return;
                 }
 
-                await ValidateDecimalTextBox();
+                if (!await PreparePriceIncreaseAsync())
+                    return;
 
                 fileManager.InitializeAllFiles();
                 await taskFactory.ExecuteOperations(TasksToRun);
@@ -203,51 +212,46 @@ namespace Ui.ModelView.View
             }
             catch (Exception exception)
             {
-                Console.WriteLine(exception);
-                logger.LogError(exception.Message);
-            }
-            finally
-            {
-                if (decimal.TryParse(IncreasePercentTextBox, out var increasePercentage))
-                    ProductProcessingOptions.priceIncreasePercentage = increasePercentage;
+                logger.LogError(exception.ToString());
             }
         }
 
-        private async Task ValidateDecimalTextBox()
+        /// <summary>
+        /// Считает множитель наценки из поля ввода до запуска (раньше значение бралось
+        /// только после первого запуска, и первый запуск цену не менял).
+        /// </summary>
+        private async Task<bool> PreparePriceIncreaseAsync()
         {
-            if (!ProductProcessingOptions.ShouldIncreasePrices)
-                return;
-            switch (ProductProcessingOptions.priceIncreasePercentage)
-            {
-                case < 100:
-                    ProductProcessingOptions.priceIncreasePercentage =
-                        ProductProcessingOptions.priceIncreasePercentage / 100 + 1;
-                    break;
-                case >= 200:
-                {
-                    var title = localizationService.GetMessageString("Confirm");
-                    var msg = localizationService.GetMessageString("ConfirmText");
-                    var formatedText = string.Format(
-                        msg,
-                        ProductProcessingOptions.priceIncreasePercentage.ToString(
-                            CultureInfo.InvariantCulture
-                        )
-                    );
+            options.PriceIncreaseMultiplier = 1;
+            if (!options.ShouldIncreasePrices)
+                return true;
 
-                    var result = await dialogService.QuestionDialogAsync(
-                        title,
-                        formatedText,
-                        MyIcon.Question
-                    );
-                    if (result)
-                        ProductProcessingOptions.priceIncreasePercentage = 1;
-                    ProductProcessingOptions.priceIncreasePercentage /= 100;
-                    break;
-                }
-                default:
-                    ProductProcessingOptions.priceIncreasePercentage /= 100;
-                    break;
+            var text = IncreasePercentTextBox?.Trim().Replace(',', '.');
+            if (
+                !decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var input)
+                || !ProductProcessingOptions.TryGetPriceMultiplier(input, out var multiplier)
+            )
+            {
+                var title = localizationService.GetErrorString("InvalidPercent");
+                var msg = string.Format(localizationService.GetErrorString("InvalidPercentText"), IncreasePercentTextBox);
+                await dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
+                return false;
             }
+
+            if (input > ProductProcessingOptions.ConfirmIncreaseAbove)
+            {
+                var title = localizationService.GetMessageString("Confirm");
+                var msg = string.Format(
+                    localizationService.GetMessageString("ConfirmText"),
+                    input.ToString(CultureInfo.InvariantCulture)
+                );
+                // Раньше «Да» превращало наценку в ×0.01, то есть цены падали в 100 раз.
+                if (!await dialogService.QuestionDialogAsync(title, msg, MyIcon.Question))
+                    return false;
+            }
+
+            options.PriceIncreaseMultiplier = multiplier;
+            return true;
         }
     }
 }

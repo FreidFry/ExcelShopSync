@@ -75,4 +75,10 @@
     <data name="InvalidShopNameText" xml:space="preserve">
         <value>Назву «{0}» не можна використати. Вона не повинна бути порожньою, містити символи \ / : * ? " &lt; &gt; | або збігатися із зарезервованою системною назвою.</value>
     </data>
+    <data name="InvalidPercent" xml:space="preserve">
+        <value>Неправильна націнка</value>
+    </data>
+    <data name="InvalidPercentText" xml:space="preserve">
+        <value>«{0}» — неприпустиме значення націнки. Введіть невід’ємне число, наприклад 10 або 110.</value>
+    </data>
 </root>

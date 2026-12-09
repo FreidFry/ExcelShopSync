@@ -1,5 +1,4 @@
 using Business.Extensions;
-using Core.Properties;
 
 namespace Tests.Extensions
 {
@@ -12,8 +11,7 @@ namespace Tests.Extensions
         [InlineData("10000.45623 ", true, 10000)]
         public void GetDecimalWithString(string input, bool roundPrice, decimal expected)
         {
-            ProductProcessingOptions.ShouldRoundPrices = roundPrice;
-            var result = ExcelRangeExtensions.GetDecimalWithString(input);
+            var result = ExcelRangeExtensions.GetDecimalWithString(input, roundPrice);
 
             Assert.Equal(expected, result);
         }
@@ -27,8 +25,7 @@ namespace Tests.Extensions
             decimal? expected
         )
         {
-            ProductProcessingOptions.ShouldRoundPrices = roundPrice;
-            var result = ExcelRangeExtensions.GetDecimalWithString(input);
+            var result = ExcelRangeExtensions.GetDecimalWithString(input, roundPrice);
 
             Assert.Equal(expected, result);
         }

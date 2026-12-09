@@ -54,6 +54,7 @@ namespace Ui.AppConfigs
             #endregion
 
             services.AddSingleton<IColumnMappingStorage, ColumnMappingStorage>();
+            services.AddSingleton<Core.Properties.ProductProcessingOptions>();
             services.AddSingleton<ILocalizationService, LocalizationService>();
             services.AddSingleton<IWindowProvider, WindowProvider>();
             services.AddSingleton<IAppPathsProvider, AppPathsProvider>();

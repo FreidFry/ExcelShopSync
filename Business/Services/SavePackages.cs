@@ -8,7 +8,8 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services
 {
-    [Task("SavePackages", 5)]
+    // Всегда выполняется последним: OperationTaskFactory добавляет его после остальных.
+    [Task("SavePackages", int.MaxValue)]
     public class SavePackages(
         IFileStorage fileStorage,
         IAppSettings appSettings,

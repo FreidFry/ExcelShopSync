@@ -82,4 +82,10 @@ Close the file if it is open and press OK to retry, or Cancel to skip it.</value
     <data name="InvalidShopNameText" xml:space="preserve">
         <value>The name "{0}" cannot be used. It must not be empty and must not contain the characters \ / : * ? " &lt; &gt; | or be a reserved system name.</value>
     </data>
+    <data name="InvalidPercent" xml:space="preserve">
+        <value>Invalid price increase</value>
+    </data>
+    <data name="InvalidPercentText" xml:space="preserve">
+        <value>"{0}" is not a valid price increase. Enter a non-negative number, for example 10 or 110.</value>
+    </data>
 </root>

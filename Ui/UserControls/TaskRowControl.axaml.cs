@@ -29,10 +29,10 @@ namespace Ui
             if (e.Handled)
                 return;
 
-            if (CommandProperty != null && Command.CanExecute(null))
-            {
+            // CommandProperty — статическое поле и никогда не null; проверять нужно сам Command:
+            // у строки без команды (например, строка наценки) клик ронял приложение.
+            if (Command?.CanExecute(null) == true)
                 Command.Execute(null);
-            }
         }
     }
 }

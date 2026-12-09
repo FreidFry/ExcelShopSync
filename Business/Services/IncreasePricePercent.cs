@@ -13,7 +13,8 @@ namespace Business.Services
     [Task(nameof(ProductProcessingOptions.ShouldIncreasePrices), 6)]
     public class IncreasePricePercent(
         IFileStorage fileStorage,
-        ILocalizationService localizationService
+        ILocalizationService localizationService,
+        ProductProcessingOptions options
     ) : IExecuteOperation
     {
         public List<string> Errors { get; } = [];
@@ -52,14 +53,14 @@ namespace Business.Services
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
-                var price = worksheet.GetDecimal(row, headers.neededColumn);
+                var price = worksheet.GetDecimal(row, headers.neededColumn, options.ShouldRoundPrices);
                 if (price == null)
                     continue;
-                var priceValue = (decimal)price * ProductProcessingOptions.priceIncreasePercentage;
+                var priceValue = (decimal)price * options.PriceIncreaseMultiplier;
 
                 priceValue = RoundDecimal(
                     priceValue,
-                    ProductProcessingOptions.ShouldRoundPrices ? 0 : 2
+                    options.ShouldRoundPrices ? 0 : 2
                 );
 
                 worksheet.WriteCell(row, oldPriceColumn, priceValue);

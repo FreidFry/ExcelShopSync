@@ -17,7 +17,8 @@ namespace Business.Services.Operations
         IProductStorage productStorage,
         ILogger logger,
         IShopStorage unknown,
-        IDatabaseSearcher databaseSearcher
+        IDatabaseSearcher databaseSearcher,
+        ProductProcessingOptions options
     ) : BaseProductImporter(unknown, logger), IFetchMarketProduct
     {
         protected override void ProcessPage(IExcelSheet page)
@@ -85,21 +86,21 @@ namespace Business.Services.Operations
         {
             var product = new Product { Article = article };
 
-            if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
+            if (options.ShouldSyncPrices && priceCol > 0)
             {
-                var val = ws.GetDecimal(row, priceCol);
+                var val = ws.GetDecimal(row, priceCol, options.ShouldRoundPrices);
                 if (val.HasValue)
                     product.Price = val.Value;
             }
 
-            if (ProductProcessingOptions.ShouldSyncQuantities && qtyCol > 0)
+            if (options.ShouldSyncQuantities && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
                 if (val.HasValue)
                     product.Quantity = val;
             }
 
-            if (ProductProcessingOptions.ShouldSyncAvailability && availCol > 0)
+            if (options.ShouldSyncAvailability && availCol > 0)
             {
                 var val = ws.GetString(row, availCol);
                 if (!string.IsNullOrEmpty(val))
@@ -108,26 +109,26 @@ namespace Business.Services.Operations
                         ?? ConstAvailability.OnOrder;
             }
 
-            if (ProductProcessingOptions.ShouldSyncDiscounts && discount > 0)
+            if (options.ShouldSyncDiscounts && discount > 0)
             {
                 var val = ws.GetDiscount(row, discount);
                 if (val.HasValue)
                     product.Discount = val.Value;
             }
 
-            if (ProductProcessingOptions.ShouldSyncDiscountDate && discountFrom > 0)
+            if (options.ShouldSyncDiscountDate && discountFrom > 0)
             {
                 var val = ws.GetDate(row, discountFrom, ShopTemplate?.DataFormat);
                 if (val.HasValue)
-                    if (val > ProductProcessingOptions.MinDateActually)
+                    if (val > options.MinDateActually)
                         product.DiscountFrom = val.Value;
             }
 
-            if (ProductProcessingOptions.ShouldSyncDiscountDate && discountTo > 0)
+            if (options.ShouldSyncDiscountDate && discountTo > 0)
             {
                 var val = ws.GetDate(row, discountTo, ShopTemplate?.DataFormat);
                 if (val.HasValue)
-                    if (val > ProductProcessingOptions.MinDateActually)
+                    if (val > options.MinDateActually)
                         product.DiscountTo = val.Value;
             }
 
