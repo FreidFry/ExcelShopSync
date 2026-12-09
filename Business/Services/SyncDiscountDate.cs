@@ -18,7 +18,8 @@ namespace Business.Services
         ILogger logger,
         IShopStorage shopMapping,
         IDatabaseSearcher databaseSearcher,
-        ILocalizationService localizationService
+        ILocalizationService localizationService,
+        ProductProcessingOptions options
     ) : IExecuteOperation
     {
         private string? _shopFormat;
@@ -119,7 +120,7 @@ namespace Business.Services
                     if (
                         product.DiscountFrom.HasValue
                         && product.DiscountTo.HasValue
-                        && product.DiscountFrom.Value >= ProductProcessingOptions.MinDateActually
+                        && product.DiscountFrom.Value >= options.MinDateActually
                         && product.DiscountFrom.Value < product.DiscountTo.Value
                     )
                         errorDate.Add(article);

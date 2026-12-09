@@ -27,7 +27,6 @@ namespace Business.Factories
             executeOperations
                 .Select(t => new { Task = t, Attr = t.GetType().GetCustomAttribute<TaskAttribute>() })
                 .Where(x => x.Attr != null)
-                .OrderByDescending(x => x.Attr!.Order)
                 .ToDictionary(x => x.Attr!.Name, x => x.Task);
 
         public IExecuteOperation? CreateTask(string taskName) =>
@@ -45,15 +44,32 @@ namespace Business.Factories
             _tasksMap = BuildTasksMap(scope.ServiceProvider.GetServices<IExecuteOperation>());
             try
             {
-                List<IExecuteOperation> tasksToRun = [];
-                selectTasks(tasksToRun);
-                await RunAsync(tasksToRun);
+                List<IExecuteOperation> selected = [];
+                selectTasks(selected);
+                await RunAsync(SortByOrder(selected));
             }
             finally
             {
                 _tasksMap = null;
             }
         }
+
+        /// <summary>
+        /// Порядок выполнения задаётся <see cref="TaskAttribute.Order"/> (по возрастанию),
+        /// а не порядком флажков в окне: например, наценка должна идти после переноса цен.
+        /// Повторы убираются, сохранение добавляется в конце отдельно.
+        /// </summary>
+        internal static List<IExecuteOperation> SortByOrder(IEnumerable<IExecuteOperation> tasks) =>
+            tasks
+                .Where(t => GetAttribute(t)?.Name != SaveTaskName)
+                .Distinct()
+                .OrderBy(t => GetAttribute(t)?.Order ?? int.MaxValue)
+                .ToList();
+
+        private static TaskAttribute? GetAttribute(IExecuteOperation task) =>
+            task.GetType().GetCustomAttribute<TaskAttribute>();
+
+        private const string SaveTaskName = "SavePackages";
 
         private async Task RunAsync(List<IExecuteOperation> tasksToRun)
         {
@@ -62,7 +78,7 @@ namespace Business.Factories
             logger.LogInfo(
                 "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
             );
-            var saveTask = CreateTask("SavePackages");
+            var saveTask = CreateTask(SaveTaskName);
             if (saveTask != null)
                 tasksToRun.Add(saveTask);
             foreach (var task in tasksToRun)
@@ -70,8 +86,6 @@ namespace Business.Factories
                 var taskName = task.GetType().Name;
                 logger.LogInfo($"Start {taskName}");
 
-                // Операции живут дольше одного запуска, поэтому ошибки прошлого
-                // запуска нужно сбросить, иначе они покажутся снова.
                 task.Errors.Clear();
                 try
                 {

@@ -1,0 +1,85 @@
+using Business.Factories;
+using Core.Attributes;
+using Core.Interfaces.Operations;
+using Core.Properties;
+using Ui.ModelView.View;
+
+namespace Tests.Factories
+{
+    public class ProcessingOrderTest
+    {
+        [Theory]
+        [InlineData(0, 1)]
+        [InlineData(10, 1.1)]
+        [InlineData(99, 1.99)]
+        [InlineData(100, 1)]
+        [InlineData(110, 1.1)]
+        [InlineData(200, 2)]
+        [InlineData(250, 2.5)]
+        public void TryGetPriceMultiplier_FollowsReadmeRules(double input, double expected)
+        {
+            Assert.True(ProductProcessingOptions.TryGetPriceMultiplier((decimal)input, out var multiplier));
+            Assert.Equal((decimal)expected, multiplier);
+        }
+
+        [Fact]
+        public void TryGetPriceMultiplier_Negative_ReturnsFalse() =>
+            Assert.False(ProductProcessingOptions.TryGetPriceMultiplier(-5, out _));
+
+        [Fact]
+        public void SortByOrder_UsesAttributeOrder_RemovesDuplicatesAndSave()
+        {
+            var increase = new IncreaseLike();
+            var sync = new SyncLike();
+            var save = new SaveLike();
+
+            var sorted = OperationTaskFactory.SortByOrder([increase, save, sync, sync]);
+
+            Assert.Equal<IExecuteOperation>([sync, increase], sorted);
+        }
+
+        [Fact]
+        public void CheckBoxChange_ToggleOffAndOn_KeepsSingleEntry()
+        {
+            var options = new ProductProcessingOptions();
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options);
+
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            Assert.Empty(vm.TasksToRun);
+            Assert.False(options.ShouldIncreasePrices);
+
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            Assert.Equal([nameof(ProductProcessingOptions.ShouldIncreasePrices)], vm.TasksToRun);
+            Assert.True(options.ShouldIncreasePrices);
+        }
+
+        [Fact]
+        public void CheckBoxChange_RoundPrices_IsOptionNotTask()
+        {
+            var options = new ProductProcessingOptions();
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options);
+
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
+
+            Assert.True(options.ShouldRoundPrices);
+            Assert.Empty(vm.TasksToRun);
+        }
+
+        private abstract class FakeOperation : IExecuteOperation
+        {
+            public List<string> Errors { get; } = [];
+            public Task Execute() => Task.CompletedTask;
+        }
+
+        [Task("Increase", 6)]
+        private sealed class IncreaseLike : FakeOperation;
+
+        [Task("Sync", 0)]
+        private sealed class SyncLike : FakeOperation;
+
+        [Task("SavePackages", int.MaxValue)]
+        private sealed class SaveLike : FakeOperation;
+    }
+}

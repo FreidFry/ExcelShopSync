@@ -16,7 +16,8 @@ namespace Business.Services.Operations
     public class FetchProductPriceList(
         IProductStorage productStorage,
         IShopStorage shopStorage,
-        ILogger logger
+        ILogger logger,
+        ProductProcessingOptions options
     ) : BaseProductImporter(shopStorage, logger), IFetchPriceListProduct
     {
         protected override void ProcessPage(IExcelSheet page)
@@ -106,21 +107,21 @@ namespace Business.Services.Operations
         )
         {
             var product = new Product { Article = article };
-            if (ProductProcessingOptions.ShouldSyncPrices && priceCol > 0)
+            if (options.ShouldSyncPrices && priceCol > 0)
             {
-                var val = ws.GetDecimal(row, priceCol);
+                var val = ws.GetDecimal(row, priceCol, options.ShouldRoundPrices);
                 if (val.HasValue)
                     product.Price = val.Value;
             }
 
-            if (ProductProcessingOptions.ShouldSyncQuantities && qtyCol > 0)
+            if (options.ShouldSyncQuantities && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
                 if (val.HasValue)
                     product.Quantity = val.Value;
             }
 
-            if (ProductProcessingOptions.ShouldSyncAvailability && availCol > 0)
+            if (options.ShouldSyncAvailability && availCol > 0)
             {
                 var unidentified = ws.GetString(row, availCol);
                 var val = IdentifyAvailability(unidentified);

@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using Core.Properties;
 using OfficeOpenXml;
 
 namespace Business.Extensions
@@ -26,17 +25,19 @@ namespace Business.Extensions
             return cell.Value?.ToString();
         }
 
-        public static decimal? GetDecimal(this ExcelWorksheet worksheet, int row, int needColumn)
+        public static decimal? GetDecimal(
+            this ExcelWorksheet worksheet,
+            int row,
+            int needColumn,
+            bool roundToInteger = false
+        )
         {
             var stringValue = worksheet.GetString(row, needColumn);
             if (string.IsNullOrEmpty(stringValue))
                 return null;
 
-            return GetDecimalWithString(stringValue);
+            return GetDecimalWithString(stringValue, roundToInteger);
         }
-
-        internal static decimal? GetDecimalWithString(string decimalString) =>
-            GetDecimalWithString(decimalString, ProductProcessingOptions.ShouldRoundPrices);
 
         internal static decimal? GetDecimalWithString(string decimalString, bool manualRound)
         {

@@ -61,12 +61,30 @@ namespace Ui
                 _configurationManager.OnSettingsApplied += ApplyRuntimeSettings;
                 _configurationManager.OnSettingsApplied += _ => InitializeDatabase();
 
-                StartHostedServicesAsync().GetAwaiter().GetResult();
-
                 var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
                 desktop.MainWindow = mainWindow;
+
+                // Раньше сервисы запускались блокирующим ожиданием в UI-потоке до появления
+                // окна. Теперь — асинхронно после открытия окна, и сообщения (например,
+                // «нет шаблонов магазинов») получают окно-владельца.
+                mainWindow.Opened += OnMainWindowOpened;
             }
             base.OnFrameworkInitializationCompleted();
+        }
+
+        private async void OnMainWindowOpened(object? sender, EventArgs e)
+        {
+            if (sender is MainWindow window)
+                window.Opened -= OnMainWindowOpened;
+
+            try
+            {
+                await StartHostedServicesAsync();
+            }
+            catch (Exception ex)
+            {
+                _serviceProvider.GetRequiredService<ILogger>().LogError($"Startup services failed: {ex}");
+            }
         }
 
         private async Task StartHostedServicesAsync()

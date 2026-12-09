@@ -75,4 +75,10 @@
     <data name="InvalidShopNameText" xml:space="preserve">
         <value>Имя «{0}» нельзя использовать. Оно не должно быть пустым, содержать символы \ / : * ? " &lt; &gt; | или совпадать с зарезервированным системным именем.</value>
     </data>
+    <data name="InvalidPercent" xml:space="preserve">
+        <value>Неверная наценка</value>
+    </data>
+    <data name="InvalidPercentText" xml:space="preserve">
+        <value>«{0}» — недопустимое значение наценки. Введите неотрицательное число, например 10 или 110.</value>
+    </data>
 </root>
