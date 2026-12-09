@@ -26,7 +26,12 @@ namespace Ui.Windows
             // Восстанавливаем после открытия: подписи файлов на карточках подписываются
             // на обновления только когда карточки уже в визуальном дереве.
             Opened += (_, _) => RestoreSelection(vm);
-            Closing += (_, _) => vm.SaveSession();
+            Closing += (_, _) =>
+            {
+                vm.SaveSession();
+                // Несохранённый запуск при закрытии окна останавливаем.
+                vm.StopRun();
+            };
         }
 
         private void RestoreSelection(IMainViewModel vm)

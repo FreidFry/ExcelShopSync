@@ -102,4 +102,31 @@
   <data name="ReportFailed" xml:space="preserve">
     <value>Could not write the report: {0}</value>
   </data>
+  <data name="RunStoppedTitle" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="RunStoppedText" xml:space="preserve">
+    <value>The run was stopped. Files were not saved.</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Loading files…</value>
+  </data>
+  <data name="ProgressPreparing" xml:space="preserve">
+    <value>Preparing…</value>
+  </data>
+  <data name="ProgressTask" xml:space="preserve">
+    <value>{0} ({1} of {2})</value>
+  </data>
+  <data name="ProgressRows" xml:space="preserve">
+    <value>row {0} of {1}</value>
+  </data>
+  <data name="ProgressReport" xml:space="preserve">
+    <value>Collecting changes…</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
 </root>

@@ -102,4 +102,31 @@
   <data name="ReportFailed" xml:space="preserve">
     <value>Не удалось записать отчёт: {0}</value>
   </data>
+  <data name="RunStoppedTitle" xml:space="preserve">
+    <value>Остановлено</value>
+  </data>
+  <data name="RunStoppedText" xml:space="preserve">
+    <value>Выполнение остановлено. Файлы не сохранены.</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Загрузка файлов…</value>
+  </data>
+  <data name="ProgressPreparing" xml:space="preserve">
+    <value>Подготовка…</value>
+  </data>
+  <data name="ProgressTask" xml:space="preserve">
+    <value>{0} ({1} из {2})</value>
+  </data>
+  <data name="ProgressRows" xml:space="preserve">
+    <value>строка {0} из {1}</value>
+  </data>
+  <data name="ProgressReport" xml:space="preserve">
+    <value>Сбор изменений…</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Сохранение…</value>
+  </data>
 </root>

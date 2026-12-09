@@ -26,12 +26,23 @@ public partial class TextBoxTaskRowControl : TaskRowControl
     [GenerateStyledProperty]
     private bool? isChecked;
 
+    [GenerateStyledProperty]
+    private bool hasError;
+
+    [GenerateStyledProperty]
+    private string? errorText;
+
     // IsChecked можно задать снаружи (восстановление прошлого выбора), флажок следует за ним.
     protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsCheckedProperty)
             TaskCheckBox.IsChecked = IsChecked;
+        else if (change.Property == HasErrorProperty || change.Property == ErrorTextProperty)
+        {
+            TaskTextBox.Classes.Set("error", HasError);
+            Avalonia.Controls.ToolTip.SetTip(TaskTextBox, HasError ? ErrorText : null);
+        }
     }
 
     public override void OnRowButtonClick(object? sender, RoutedEventArgs e)

@@ -56,7 +56,7 @@ namespace Business.Extensions
             var end = worksheet.Dimension.End.Row;
             var rows = end - start + 1;
 
-            return Enumerable.Range(start, rows);
+            return RunContext.Track(Enumerable.Range(start, Math.Max(rows, 0)), Math.Max(rows, 0));
         }
 
         public static Dictionary<string, int>? GetRowValueColumnMap(

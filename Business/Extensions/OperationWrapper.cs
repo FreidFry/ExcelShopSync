@@ -10,6 +10,11 @@ namespace Business.Extensions
             {
                 action();
             }
+            catch (OperationCanceledException)
+            {
+                // Остановка пользователем — не ошибка листа: прерываем весь запуск.
+                throw;
+            }
             catch (ShopDataException ex)
             {
                 var declaringType = action

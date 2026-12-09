@@ -67,6 +67,44 @@ namespace Tests.Factories
             Assert.Empty(vm.TasksToRun);
         }
 
+        [Theory]
+        [InlineData("10", 1.1)]
+        [InlineData("110", 1.1)]
+        [InlineData(" 15,5 ", 1.155)]
+        public void TryParsePercent_Valid(string text, decimal multiplier)
+        {
+            Assert.True(MainViewModel.TryParsePercent(text, out _, out var result));
+            Assert.Equal(multiplier, result);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("abc")]
+        [InlineData("-5")]
+        [InlineData(null)]
+        public void TryParsePercent_Invalid(string? text) =>
+            Assert.False(MainViewModel.TryParsePercent(text, out _, out _));
+
+        [Fact]
+        public void PercentInvalid_OnlyWhenIncreaseSelected()
+        {
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, new ProductProcessingOptions(), null!);
+            Assert.False(vm.IsPercentInvalid);
+            Assert.True(vm.CanRun);
+
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            Assert.True(vm.IsPercentInvalid);
+            Assert.False(vm.CanRun);
+
+            vm.IncreasePercentTextBox = "10";
+            Assert.False(vm.IsPercentInvalid);
+            Assert.True(vm.CanRun);
+
+            vm.IncreasePercentTextBox = "abc";
+            vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            Assert.False(vm.IsPercentInvalid);
+        }
+
         private abstract class FakeOperation : IExecuteOperation
         {
             public List<string> Errors { get; } = [];
