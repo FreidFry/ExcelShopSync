@@ -75,6 +75,7 @@
               Text="{local:Loc MainWindow.IncreasePricePercent}"
               Tag="ShouldIncreasePrices"
               Command="{Binding CheckBoxChanged}"
+              Value="{Binding IncreasePercentTextBox, Mode=TwoWay}"
             />
 
             <controls:CheckBoxTaskRowControl
