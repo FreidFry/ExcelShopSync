@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Avalonia.Styling;
 using Core.Enums;
@@ -17,9 +16,10 @@ public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
     public string LanguageCode
     {
         get => _languageCode;
-        set => _languageCode = value;
+        set => _languageCode = value ?? string.Empty;
     }
 
+    [JsonIgnore]
     public LanguaguesEnum.SupportedLanguagues Language
     {
         get
@@ -35,41 +35,45 @@ public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
                     : value.GetLangCode();
     }
 
-    public string DataBasePath { get; set; } = appPathsProvider?.AppStorageRootPath ?? string.Empty;
+    public string DataBasePath { get; set; } = DefaultDataBasePath(appPathsProvider);
 
     public bool CreateNewFileWhileSave { get; set; } = true;
 
     public bool AutoCheckUpdate { get; set; } = true;
     public DateTime LastUpdateCheck { get; set; } = DateTime.Now.Date;
-    public ThemeVariant ThemeVariant { get; set; }
+    public ThemeVariant ThemeVariant { get; set; } = ThemeVariant.Default;
 
     public event Action? SettingsChanged;
 
-    public void SaveSettings(IAppSettings settings)
+    /// <summary>
+    /// Копирует значения из <paramref name="other"/> и сообщает подписчикам об изменении.
+    /// Пустой путь к БД заменяется путём по умолчанию, тема приводится к встроенным значениям.
+    /// </summary>
+    public void CopyFrom(IAppSettings other)
     {
-        var json = JsonSerializer.Serialize(settings);
-        File.WriteAllText(appPathsProvider.SettingsFilePath, json);
-        Reload();
+        ArgumentNullException.ThrowIfNull(other);
+
+        LanguageCode = other.LanguageCode;
+        DataBasePath = string.IsNullOrWhiteSpace(other.DataBasePath)
+            ? DefaultDataBasePath(appPathsProvider)
+            : other.DataBasePath;
+        CreateNewFileWhileSave = other.CreateNewFileWhileSave;
+        AutoCheckUpdate = other.AutoCheckUpdate;
+        LastUpdateCheck = other.LastUpdateCheck;
+        ThemeVariant = NormalizeTheme(other.ThemeVariant);
+
         SettingsChanged?.Invoke();
     }
 
-    private void Reload()
-    {
-        if (!File.Exists(appPathsProvider.SettingsFilePath))
-            return;
+    private static string DefaultDataBasePath(IAppPathsProvider? paths) =>
+        paths?.AppStorageRootPath ?? string.Empty;
 
-        var json = File.ReadAllText(appPathsProvider.SettingsFilePath);
-        var loaded = JsonSerializer.Deserialize<AppSettings>(json);
-
-        if (loaded is not null)
+    // После чтения из JSON тема — новый объект с тем же ключом; возвращаем встроенный.
+    private static ThemeVariant NormalizeTheme(ThemeVariant? theme) =>
+        theme?.Key?.ToString() switch
         {
-            Language = loaded.Language;
-            DataBasePath = string.IsNullOrEmpty(loaded.DataBasePath)
-                ? appPathsProvider.AppStorageRootPath
-                : loaded.DataBasePath;
-            CreateNewFileWhileSave = loaded.CreateNewFileWhileSave;
-            AutoCheckUpdate = loaded.AutoCheckUpdate;
-            LastUpdateCheck = loaded.LastUpdateCheck;
-        }
-    }
+            nameof(ThemeVariant.Light) => ThemeVariant.Light,
+            nameof(ThemeVariant.Dark) => ThemeVariant.Dark,
+            _ => ThemeVariant.Default,
+        };
 }

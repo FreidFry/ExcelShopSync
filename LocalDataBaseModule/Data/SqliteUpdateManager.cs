@@ -11,7 +11,6 @@ namespace LocalDataBaseModule.Data;
 public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dialogService)
     : IDatabaseUpdateManager
 {
-    private readonly IDbCommandWrapper _cmd = dbContext.CreateCommand();
     private readonly object _lock = new();
     private readonly Dictionary<(int RowId, string Column), string> _pendingChanges = new();
     private Timer? _timer;
@@ -55,13 +54,11 @@ public class SqliteUpdateManager(ISqliteDbContext dbContext, IDialogService dial
             {
                 var updateQuery =
                     $"UPDATE \"{Enums.Tables.ProductShopMapping}\" SET \"{column.Replace("\"", "\"\"")}\" = @val WHERE Id = @id;";
-                _cmd.SetCommandText(updateQuery);
-
-                _cmd.ClearParameters();
-                _cmd.AddParametersWithValue("@val", value.Trim());
-                _cmd.AddParametersWithValue("@id", rowId);
-
-                _cmd.ExecuteNonQuery();
+                // Команда на каждую запись: соединение меняется при переносе базы.
+                using var cmd = dbContext.CreateCommand(updateQuery);
+                cmd.AddParametersWithValue("@val", value.Trim());
+                cmd.AddParametersWithValue("@id", rowId);
+                cmd.ExecuteNonQuery();
             }
             catch (SqliteException ex)
             {
