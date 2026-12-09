@@ -7,12 +7,12 @@ namespace Tests.Factories
     public class ExcelFileFactoryTest
     {
         [Theory]
-        [InlineData("Files\\shop1.xlsx")]
+        [InlineData("shop1.xlsx")]
         public void Create_ValidFile_ReturnsExcelPackage(string filePath)
         {
             // Arrange
             var provider = TestServices.Build();
-            var fullpath = Path.Combine(Environment.CurrentDirectory, filePath);
+            var fullpath = Path.Combine(AppContext.BaseDirectory, "Files", filePath);
 
             var factory = provider.GetRequiredService<IExcelFileFactory>();
 
