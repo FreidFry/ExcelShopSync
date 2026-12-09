@@ -55,6 +55,7 @@ namespace Ui.Windows
                     {
                         SkipReason.NotFoundInSource => L("ReasonNotFound"),
                         SkipReason.NotANumber => L("ReasonNotANumber"),
+                        SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
                         _ => s.Reason.ToString(),
                     }
                 ))

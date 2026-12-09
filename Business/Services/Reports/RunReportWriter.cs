@@ -117,6 +117,7 @@ namespace Business.Services.Reports
             {
                 SkipReason.NotFoundInSource => L("ReasonNotFound"),
                 SkipReason.NotANumber => L("ReasonNotANumber"),
+                SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
                 _ => reason.ToString(),
             };
 

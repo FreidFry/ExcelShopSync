@@ -243,6 +243,40 @@ namespace Tests.EndToEnd
             Assert.DoesNotContain(progress.Items, p => p.Stage == RunStage.Saving);
         }
 
+        [Fact]
+        public async Task FindMissing_HighlightsMissingArticleAndListsItInReport()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            AddPaths(provider);
+
+            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
+
+            using (var package = new ExcelPackage(new FileInfo(SavedPath)))
+            {
+                var sheet = package.Workbook.Worksheets.First();
+                Assert.Equal("FFFFC7CE", sheet.Cells[4, 1].Style.Fill.BackgroundColor.Rgb); // A3
+                Assert.NotEqual("FFFFC7CE", sheet.Cells[2, 1].Style.Fill.BackgroundColor.Rgb); // A1
+            }
+
+            var missing = Assert.Single(preview.Seen!.Skipped);
+            Assert.Equal("A3", missing.Article);
+            Assert.Single(Directory.GetFiles(_dir, "shopNew report *.xlsx"));
+        }
+
+        [Fact]
+        public async Task FindMissing_WithoutSource_ReportsErrorAndHighlightsNothing()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            AddPaths(provider, withSource: false);
+
+            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
+
+            Assert.Empty(preview.Seen!.Skipped);
+            Assert.Single(preview.Seen.Errors);
+        }
+
         private sealed class RecordingProgress(Action<RunProgress>? onReport = null) : IProgress<RunProgress>
         {
             private readonly Lock _sync = new();
