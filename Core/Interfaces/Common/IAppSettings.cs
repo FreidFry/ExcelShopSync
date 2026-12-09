@@ -5,7 +5,8 @@ namespace Core.Interfaces.Common;
 
 public interface IAppSettings
 {
-    void SaveSettings(IAppSettings settings);
+    /// <summary>Копирует значения из другого экземпляра и вызывает <see cref="SettingsChanged"/>.</summary>
+    void CopyFrom(IAppSettings other);
 
     string LanguageCode { get; set; }
 

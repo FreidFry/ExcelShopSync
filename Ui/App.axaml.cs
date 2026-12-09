@@ -57,9 +57,9 @@ namespace Ui
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                var initialSettings = _configurationManager.Load();
-                ApplyRuntimeSettings(initialSettings);
+                ApplyRuntimeSettings(_configurationManager.Current);
                 _configurationManager.OnSettingsApplied += ApplyRuntimeSettings;
+                _configurationManager.OnSettingsApplied += _ => InitializeDatabase();
 
                 StartHostedServicesAsync().GetAwaiter().GetResult();
 
@@ -76,6 +76,12 @@ namespace Ui
 
             // Таблица сопоставлений и колонки магазинов нужны синхронизации,
             // а не только окну БД. Магазины к этому моменту уже загружены.
+            InitializeDatabase();
+        }
+
+        // Вызывается и при смене папки БД в настройках: новая база может быть пустой.
+        private void InitializeDatabase()
+        {
             try
             {
                 _serviceProvider.GetRequiredService<IDataBaseInitializer>().InitializeDatabase();

@@ -40,7 +40,10 @@ namespace Tests
             services.AddSingleton<IProductStorage, ProductStorage>();
             services.AddSingleton<IShopStorage, ShopStorage>();
             services.AddSingleton<ISqliteDbContext, SqliteDbContext>();
-            services.AddSingleton<IAppSettings, AppSettings>();
+            // Один экземпляр настроек: его загружает и обновляет ConfigManager.
+            services.AddSingleton<IAppSettings>(sp =>
+                sp.GetRequiredService<IConfigurationManager>().Current
+            );
 
             #endregion
 

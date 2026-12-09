@@ -9,13 +9,17 @@ namespace LocalDataBaseModule.Persistance;
 public class SqliteDbContext : ISqliteDbContext, IDisposable
 {
     private SqliteConnection _connection = null!;
+    private const string DbFileName = "Products.db";
+
     private readonly IAppSettings _appSettings;
+    private readonly ILogger _logger;
     private readonly List<string> availableColumn = [];
 
-    public SqliteDbContext(IAppSettings appSettings)
+    public SqliteDbContext(IAppSettings appSettings, ILogger logger)
     {
         _appSettings = appSettings;
-        OpenConnection();
+        _logger = logger;
+        OpenConnection(Path.Combine(_appSettings.DataBasePath, DbFileName));
         _appSettings.SettingsChanged += MoveDb;
     }
 
@@ -66,11 +70,9 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
     private static string Quote(string identifier) =>
         $"\"{identifier.Replace("\"", "\"\"")}\"";
 
-    private void OpenConnection()
+    private void OpenConnection(string dbFile)
     {
-        var dbFile = Path.Combine(_appSettings.DataBasePath, "Products.db");
-        if (!Directory.Exists(_appSettings.DataBasePath))
-            Directory.CreateDirectory(_appSettings.DataBasePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(dbFile))!);
 
         _connection = new SqliteConnection($"Data Source={dbFile}");
         _connection.Open();
@@ -80,15 +82,48 @@ public class SqliteDbContext : ISqliteDbContext, IDisposable
         pragma.ExecuteNonQuery();
     }
 
+    /// <summary>
+    /// Переносит базу в новую папку из настроек. Если там уже есть Products.db,
+    /// она не перезаписывается: приложение переключается на неё.
+    /// При ошибке переноса остаётся открытой прежняя база.
+    /// </summary>
     private void MoveDb()
     {
-        var currentPath = _connection.DataSource;
-        var finalPath = Path.Combine(_appSettings.DataBasePath, "Products.db");
-        if (currentPath == finalPath)
+        var currentPath = Path.GetFullPath(_connection.DataSource);
+        var finalPath = Path.GetFullPath(Path.Combine(_appSettings.DataBasePath, DbFileName));
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+        if (string.Equals(currentPath, finalPath, comparison))
             return;
+
+        // Пул соединений держит файл открытым: без ClearPool перенос упадёт.
+        SqliteConnection.ClearPool(_connection);
         _connection.Dispose();
-        File.Move(currentPath, finalPath, true);
-        OpenConnection();
+        availableColumn.Clear();
+
+        try
+        {
+            if (File.Exists(finalPath))
+            {
+                _logger.LogWarning($"Database already exists at {finalPath}; switching to it without moving.");
+            }
+            else
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!);
+                File.Move(currentPath, finalPath);
+                _logger.LogInfo($"Database moved to {finalPath}.");
+            }
+            OpenConnection(finalPath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Cannot move database to {finalPath}: {ex.Message}");
+            OpenConnection(currentPath);
+            // Возвращаем прежний путь, чтобы в settings.json не попала папка без базы
+            // (ConfigManager записывает файл после этого обработчика).
+            _appSettings.DataBasePath = Path.GetDirectoryName(currentPath)!;
+        }
     }
 
     public IDbCommandWrapper CreateCommand() => new SqliteCommandWrapper(_connection);
