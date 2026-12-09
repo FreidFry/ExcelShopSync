@@ -1,5 +1,6 @@
 using Core.Entity;
 using Core.Enums;
+using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
@@ -53,7 +54,13 @@ namespace Business.Services.Storage
 
         public bool ShopExists(string shopName) => File.Exists(GetShopName(shopName));
 
-        private string GetShopName(string name) => Path.Combine(appPathsProvider.ShopDirectoryPath, $"{name}.json");
+        private string GetShopName(string name)
+        {
+            // Защита от выхода за папку магазинов (".." и разделители) и недопустимых имён файлов.
+            if (!ShopNameValidator.IsValid(name))
+                throw new ArgumentException($"Invalid shop name: \"{name}\"", nameof(name));
+            return Path.Combine(appPathsProvider.ShopDirectoryPath, $"{name}.json");
+        }
 
         private bool ReplaceShopWithName(string previousShop, ShopTemplate newShop)
         {
@@ -106,8 +113,9 @@ namespace Business.Services.Storage
 
         public void RemoveShop(string shopName)
         {
-            var shop = Shops.First(s => s.Name == shopName);
-            Shops.Remove(shop);
+            var shop = Shops.FirstOrDefault(s => s.Name == shopName);
+            if (shop != null)
+                Shops.Remove(shop);
             var path = GetShopName(shopName);
             File.Delete(path);
             ShopsChanged?.Invoke(shopName);

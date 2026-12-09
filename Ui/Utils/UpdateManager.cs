@@ -9,7 +9,7 @@ namespace Ui.Utils;
 
 public class UpdateManager(
     ILocalizationService localizationService,
-    IAppSettings appSettings,
+    IConfigurationManager configurationManager,
     ILogger logger,
     IDialogService dialogService
 )
@@ -27,7 +27,7 @@ public class UpdateManager(
                 "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest"
             );
             using var doc = JsonDocument.Parse(json);
-            GitVersion = doc.RootElement.GetProperty("tag_name").GetString()?.Replace("v", "");
+            GitVersion = doc.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v', 'V');
 #if  DEBUG
             return true;
 #endif
@@ -101,8 +101,9 @@ public class UpdateManager(
                 : $"ExShSy-{GitVersion}-linux-x64.tar.gz";
             var savePath = Path.Combine(Path.GetTempPath(), assetName);
 
-            var client = new HttpClient();
+            using var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
+            client.Timeout = TimeSpan.FromMinutes(10);
 
             var json = await client.GetStringAsync(
                 "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest"
@@ -170,10 +171,18 @@ public class UpdateManager(
 
             var fi = new FileInfo(updateArchive!);
 
-            appSettings.LastUpdateCheck = DateTime.Now.Date;
-            appSettings.SaveSettings(appSettings);
+            // Берём сохранённые настройки пользователя, а не значения по умолчанию,
+            // иначе обновление перезапишет settings.json.
+            var settings = configurationManager.Load();
+            settings.LastUpdateCheck = DateTime.Now.Date;
+            configurationManager.SaveSettings(settings);
             var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-            var curDir = Environment.CurrentDirectory;
+            // Папка программы, а не рабочая папка процесса (её меняет ярлык или запуск из консоли).
+            // Без завершающего разделителя: иначе "C:\App\" в аргументах экранирует кавычку.
+            var curDir = AppContext.BaseDirectory.TrimEnd(
+                Path.DirectorySeparatorChar,
+                Path.AltDirectorySeparatorChar
+            );
 
             var updaterAsm = Assembly.GetAssembly(typeof(Setup.Updater));
             var updName = updaterAsm!.GetName().Name;

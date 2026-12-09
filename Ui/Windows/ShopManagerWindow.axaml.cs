@@ -52,7 +52,7 @@ namespace Ui.Windows
         {
             var language = Thread.CurrentThread.CurrentCulture.Name;
             const string fileName = "Formats";
-            var fileDirectory = Path.Combine(Environment.CurrentDirectory, "Web", "DataFormats");
+            var fileDirectory = Path.Combine(AppContext.BaseDirectory, "Web", "DataFormats");
             var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");
             var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
 

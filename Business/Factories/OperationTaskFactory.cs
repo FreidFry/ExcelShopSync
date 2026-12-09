@@ -28,54 +28,22 @@ namespace Business.Factories
 
         public async Task ExecuteOperations(Visual parent)
         {
-            HashSet<string> errors = [];
-
             List<IExecuteOperation> tasksToRun = [];
             tasksToRun.AddOperationTask(parent, this);
-            logger.LogInfo(
-                "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
-            );
-            var saveTask = CreateTask("SavePackages");
-            if (saveTask != null)
-                tasksToRun.Add(saveTask);
-            foreach (var task in tasksToRun)
-            {
-                logger.LogInfo($"Start {task.GetType().Name}");
-                await task.Execute();
-                if (task.Errors.Count != 0)
-                    foreach (var error in task.Errors)
-                        errors.Add(error);
-
-                logger.LogInfo($"Finish {task.GetType().Name}");
-            }
-
-            if (errors.Count == 0)
-            {
-                logger.LogInfo("Finish without errors.");
-                var title = localizationService.GetMessageString("Finish");
-                var msg = localizationService.GetMessageString("FinishText");
-                await dialogService.ShowDefaultDialogAsync(title, msg);
-            }
-            else
-            {
-                logger.LogInfo("Finish with errors:");
-                var title = localizationService.GetMessageString("FinishWithProblems");
-                var msg = localizationService.GetMessageString("FinishWithProblemsText");
-                foreach (var error in errors)
-                    logger.LogWarning(error);
-                await dialogService.ShowDefaultDialogAsync(
-                    title,
-                    $"{msg}\n" + string.Join("\n", errors)
-                );
-            }
+            await RunAsync(tasksToRun);
         }
 
         public async Task ExecuteOperations(List<string> tasks)
         {
-            HashSet<string> errors = [];
-
             List<IExecuteOperation> tasksToRun = [];
             tasksToRun.AddOperationTask(tasks, this);
+            await RunAsync(tasksToRun);
+        }
+
+        private async Task RunAsync(List<IExecuteOperation> tasksToRun)
+        {
+            HashSet<string> errors = [];
+
             logger.LogInfo(
                 "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
             );
@@ -84,13 +52,26 @@ namespace Business.Factories
                 tasksToRun.Add(saveTask);
             foreach (var task in tasksToRun)
             {
-                logger.LogInfo($"Start {task.GetType().Name}");
-                await task.Execute();
-                if (task.Errors.Count != 0)
-                    foreach (var error in task.Errors)
-                        errors.Add(error);
+                var taskName = task.GetType().Name;
+                logger.LogInfo($"Start {taskName}");
 
-                logger.LogInfo($"Finish {task.GetType().Name}");
+                // Операции живут дольше одного запуска, поэтому ошибки прошлого
+                // запуска нужно сбросить, иначе они покажутся снова.
+                task.Errors.Clear();
+                try
+                {
+                    await task.Execute();
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError($"{taskName} failed: {ex}");
+                    task.Errors.Add($"[{taskName}] {ex.Message}");
+                }
+
+                foreach (var error in task.Errors)
+                    errors.Add(error);
+
+                logger.LogInfo($"Finish {taskName}");
             }
 
             if (errors.Count == 0)

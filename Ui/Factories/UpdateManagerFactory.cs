@@ -6,10 +6,10 @@ namespace Ui.Factories;
 
 public class UpdateManagerFactory(
     ILocalizationService localizationService,
-    IAppSettings appSettings,
+    IConfigurationManager configurationManager,
     ILogger logger,
     IDialogService dialogService
 ) : IUpdateManagerFactory
 {
-    public UpdateManager Create() => new(localizationService, appSettings, logger, dialogService);
+    public UpdateManager Create() => new(localizationService, configurationManager, logger, dialogService);
 }

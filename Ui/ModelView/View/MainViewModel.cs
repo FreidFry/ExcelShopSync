@@ -133,7 +133,7 @@ namespace Ui.ModelView.View
                 return;
 
             var updater = updateManagerFactory.Create();
-            if (await updater.CheckUpdateAsync(true))
+            if (!await updater.CheckUpdateAsync(true))
                 return;
             if (updater.CheckVersion())
             {
@@ -159,7 +159,7 @@ namespace Ui.ModelView.View
 
             var updater = updateManagerFactory.Create();
 
-            if (await updater.CheckUpdateAsync(false) && !updater.CheckVersion())
+            if (!await updater.CheckUpdateAsync(false) || !updater.CheckVersion())
                 return;
 
             var titleYes = localizationService.GetMessageString("UpdatesAvailableTitle");

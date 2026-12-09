@@ -6,34 +6,45 @@ namespace Business.Services.Logger
 {
     public class Logger : ILogger
     {
-        private readonly string _date = DateTime.Now.ToString("y-MM-dd HH-mm-ss");
+        private const int MaxLogFiles = 5;
+
+        private readonly object _writeLock = new();
         private readonly string _logFilePath;
 
-        public Logger()
+        public Logger(IAppPathsProvider appPathsProvider)
         {
-            _logFilePath = Init();
+            // Логи в папке пользователя: папка программы может быть недоступна для записи
+            // (Program Files), а текущая рабочая папка зависит от способа запуска.
+            _logFilePath = Init(Path.Combine(appPathsProvider.AppStorageRootPath, "Logs"));
         }
 
-        public string Init()
+        private static string Init(string logDirectory)
         {
-            var logDirectory = Path.Combine(Environment.CurrentDirectory, "Logs");
+            Directory.CreateDirectory(logDirectory);
 
-            if (!Path.Exists(logDirectory))
-                Directory.CreateDirectory(logDirectory);
-            var logPath = Path.Combine(logDirectory, "Log_" + _date + ".log");
-
-            using (new FileStream(logPath, FileMode.CreateNew, FileAccess.Write)) { }
-
+            // Удаляем старые логи по имени (в нём дата), оставляя место для нового.
             var logFiles = Directory
-                .GetFiles(logDirectory, "*.log")
-                .OrderBy(File.GetCreationTime)
+                .GetFiles(logDirectory, "Log_*.log")
+                .OrderBy(Path.GetFileName, StringComparer.Ordinal)
                 .ToList();
-
-            while (logFiles.Count >= 5)
+            while (logFiles.Count >= MaxLogFiles)
             {
-                File.Delete(logFiles[0]);
+                try
+                {
+                    File.Delete(logFiles[0]);
+                }
+                catch (IOException)
+                {
+                    // Файл занят другим экземпляром приложения: пропускаем.
+                }
                 logFiles.RemoveAt(0);
             }
+
+            // Два экземпляра, запущенные в одну секунду, раньше падали на FileMode.CreateNew.
+            var stamp = DateTime.Now.ToString("yy-MM-dd HH-mm-ss");
+            var logPath = Path.Combine(logDirectory, $"Log_{stamp}.log");
+            for (var i = 2; File.Exists(logPath); i++)
+                logPath = Path.Combine(logDirectory, $"Log_{stamp}_{i}.log");
 
             return logPath;
         }
@@ -44,7 +55,8 @@ namespace Business.Services.Logger
 
             try
             {
-                File.AppendAllText(_logFilePath, logEntry + Environment.NewLine, Encoding.UTF8);
+                lock (_writeLock)
+                    File.AppendAllText(_logFilePath, logEntry + Environment.NewLine, Encoding.UTF8);
             }
             catch (Exception ex)
             {

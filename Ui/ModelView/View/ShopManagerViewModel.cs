@@ -3,6 +3,8 @@ using Avalonia.Interactivity;
 using Business.Models;
 using Business.Services.Excel;
 using Core.Entity;
+using Core.Enums;
+using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Shop;
@@ -191,11 +193,15 @@ namespace Ui.ModelView.View
 
             try
             {
-                shopName = await _dialogService.RequiredReturnValueDialogAsync<string>(
-                    title,
-                    msg,
-                    buttons
-                );
+                shopName = (
+                    await _dialogService.RequiredReturnValueDialogAsync<string>(
+                        title,
+                        msg,
+                        buttons
+                    )
+                )?.Trim() ?? string.Empty;
+                if (!await EnsureValidShopNameAsync(shopName))
+                    return;
                 if (_shopStorage.ShopExists(shopName))
                     throw new IOException();
 
@@ -203,6 +209,7 @@ namespace Ui.ModelView.View
 
                 _shopStorage.SaveShopTemplate(shop);
                 _shopStorage.AddShop(shop.Name);
+                _sqliteDbContext.CreateColumn(shop.Name);
                 InitializeShopSelector();
             }
             catch (OperationCanceledException)
@@ -217,6 +224,21 @@ namespace Ui.ModelView.View
                 );
                 return;
             }
+        }
+
+        private async Task<bool> EnsureValidShopNameAsync(string shopName)
+        {
+            if (ShopNameValidator.IsValid(shopName))
+                return true;
+
+            _logger.LogWarning($"Invalid shop name entered: \"{shopName}\"");
+            var title = _localizationService.GetErrorString("InvalidShopName");
+            var msg = string.Format(
+                _localizationService.GetErrorString("InvalidShopNameText"),
+                shopName
+            );
+            await _dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
+            return false;
         }
 
         public AsyncRelayCommands RemoveShopCommand { get; }
@@ -277,11 +299,15 @@ namespace Ui.ModelView.View
             string newShopName = string.Empty;
             try
             {
-                newShopName = await _dialogService.RequiredReturnValueDialogAsync<string>(
-                    title,
-                    formattedMsg,
-                    buttons
-                );
+                newShopName = (
+                    await _dialogService.RequiredReturnValueDialogAsync<string>(
+                        title,
+                        formattedMsg,
+                        buttons
+                    )
+                )?.Trim() ?? string.Empty;
+                if (!await EnsureValidShopNameAsync(newShopName))
+                    return;
                 if (_shopStorage.ShopExists(newShopName))
                     throw new IOException();
 

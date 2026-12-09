@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Business.Extensions.Dependency;
 using Core.Interfaces;
 using Core.Interfaces.Common;
+using Core.Interfaces.DataBase;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Ui.AppConfigs;
@@ -28,6 +29,23 @@ namespace Ui
 
             _configurationManager = _serviceProvider.GetRequiredService<IConfigurationManager>();
             _localizationManager = _serviceProvider.GetRequiredService<ILocalizationManager>();
+
+            RegisterGlobalExceptionLogging();
+        }
+
+        // Необработанные исключения раньше завершали приложение без следа в логе.
+        private void RegisterGlobalExceptionLogging()
+        {
+            var logger = _serviceProvider.GetRequiredService<ILogger>();
+
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+                logger.LogError($"Unhandled exception (terminating: {e.IsTerminating}): {e.ExceptionObject}");
+
+            TaskScheduler.UnobservedTaskException += (_, e) =>
+            {
+                logger.LogError($"Unobserved task exception: {e.Exception}");
+                e.SetObserved();
+            };
         }
 
         public override void Initialize()
@@ -55,11 +73,33 @@ namespace Ui
         {
             foreach (var service in _serviceProvider.GetServices<IHostedService>())
                 await service.StartAsync(CancellationToken.None);
+
+            // Таблица сопоставлений и колонки магазинов нужны синхронизации,
+            // а не только окну БД. Магазины к этому моменту уже загружены.
+            try
+            {
+                _serviceProvider.GetRequiredService<IDataBaseInitializer>().InitializeDatabase();
+            }
+            catch (Exception ex)
+            {
+                _serviceProvider
+                    .GetRequiredService<ILogger>()
+                    .LogError($"Database initialization failed: {ex.Message}");
+            }
         }
 
         private void ApplyRuntimeSettings(IAppSettings settings)
         {
-            var culture = new CultureInfo(settings.LanguageCode);
+            CultureInfo culture;
+            try
+            {
+                culture = new CultureInfo(settings.LanguageCode ?? string.Empty);
+            }
+            catch (CultureNotFoundException)
+            {
+                // Повреждённый код языка в settings.json не должен ронять запуск.
+                culture = CultureInfo.InvariantCulture;
+            }
             _localizationManager.SetCulture(culture);
 
             if (settings.ThemeVariant != null)
