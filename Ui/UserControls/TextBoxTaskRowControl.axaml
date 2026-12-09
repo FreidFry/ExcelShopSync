@@ -2,6 +2,7 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="clr-namespace:Ui"
+  xmlns:controls="clr-namespace:Ui.UserControls"
   x:CompileBindings="False"
   x:Class="Ui.UserControls.TextBoxTaskRowControl"
 >
@@ -18,9 +19,11 @@
           Classes="taskRowBtn"
           HorizontalAlignment="Stretch"
           VerticalAlignment="Center"
+          Text="{Binding Value, RelativeSource={RelativeSource AncestorType=controls:TextBoxTaskRowControl}, Mode=TwoWay}"
         />
 
         <CheckBox
+          x:Name="TaskCheckBox"
           Classes="taskRowBtn"
           Width="50"
           HorizontalAlignment="Center"
