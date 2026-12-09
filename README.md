@@ -42,7 +42,7 @@ The program is intended for processing data from Excel files — synchronizing p
 
 - Follow the instructions below.
 - All Excel files must be **closed** before starting processing.
-- Use files in the formats: `.xlsx`, `.xls`.
+- Use files in the formats: `.xlsx`, `.xlsm`.
 - If errors occur, check the correctness of the headers and the presence of all necessary columns.
 
 ---
@@ -262,7 +262,7 @@ The program is intended for processing data from Excel files — synchronizing p
 
 > - All Excel files must be **closed** before starting processing.
 
-> - Use files in the formats: `.xlsx`, `.xls`.
+> - Use files in the formats: `.xlsx`, `.xlsm`.
 
 > - If errors occur, check the correctness of the headers and the presence of all necessary columns.
 

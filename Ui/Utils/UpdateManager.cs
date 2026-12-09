@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Core.Enums;
 using Core.Interfaces.Common;
@@ -99,7 +100,8 @@ public class UpdateManager(
             var assetName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
                 ? $"ExShSy-{GitVersion}-win-x64.zip"
                 : $"ExShSy-{GitVersion}-linux-x64.tar.gz";
-            var savePath = Path.Combine(Path.GetTempPath(), assetName);
+            // Случайное имя: заранее подложить файл по известному пути нельзя.
+            var savePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}-{assetName}");
 
             using var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
@@ -111,13 +113,14 @@ public class UpdateManager(
             using var doc = JsonDocument.Parse(json);
 
             string? downloadUrl = null;
+            string? checksumsUrl = null;
             foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
             {
-                if (asset.GetProperty("name").GetString() != assetName)
-                    continue;
-
-                downloadUrl = asset.GetProperty("browser_download_url").GetString();
-                break;
+                var name = asset.GetProperty("name").GetString();
+                if (name == assetName)
+                    downloadUrl = asset.GetProperty("browser_download_url").GetString();
+                else if (name == ChecksumsAssetName)
+                    checksumsUrl = asset.GetProperty("browser_download_url").GetString();
             }
 
             if (downloadUrl == null)
@@ -139,9 +142,15 @@ public class UpdateManager(
             );
             response.EnsureSuccessStatusCode();
 
-            await using var stream = await response.Content.ReadAsStreamAsync();
-            await using var file = File.Create(savePath);
-            await stream.CopyToAsync(file);
+            await using (var stream = await response.Content.ReadAsStreamAsync())
+            await using (var file = File.Create(savePath))
+                await stream.CopyToAsync(file);
+
+            if (!await VerifyChecksumAsync(client, checksumsUrl, assetName, savePath))
+            {
+                File.Delete(savePath);
+                return (false, null);
+            }
             return (true, savePath);
         }
         catch (Exception e)
@@ -149,6 +158,48 @@ public class UpdateManager(
             logger.LogError(e.Message);
             return (false, null);
         }
+    }
+
+    private const string ChecksumsAssetName = "SHA256SUMS.txt";
+
+    /// <summary>
+    /// Сверяет SHA-256 архива с файлом контрольных сумм из того же релиза.
+    /// Защищает от повреждённой или подменённой при загрузке копии; без файла сумм
+    /// обновление не ставится.
+    /// </summary>
+    private async Task<bool> VerifyChecksumAsync(
+        HttpClient client,
+        string? checksumsUrl,
+        string assetName,
+        string filePath
+    )
+    {
+        if (checksumsUrl == null)
+        {
+            logger.LogError($"Release has no {ChecksumsAssetName}; update refused.");
+            return false;
+        }
+
+        var checksums = await client.GetStringAsync(checksumsUrl);
+        var expected = checksums
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(line => line.Split(' ', 2, StringSplitOptions.TrimEntries))
+            .Where(parts => parts.Length == 2 && parts[1].TrimStart('*') == assetName)
+            .Select(parts => parts[0])
+            .FirstOrDefault();
+        if (expected == null)
+        {
+            logger.LogError($"{ChecksumsAssetName} has no entry for {assetName}; update refused.");
+            return false;
+        }
+
+        await using var file = File.OpenRead(filePath);
+        var actual = Convert.ToHexString(await SHA256.HashDataAsync(file));
+        if (string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        logger.LogError($"Checksum mismatch for {assetName}: expected {expected}, got {actual}.");
+        return false;
     }
 
     public async Task UpdateAppAsync()
@@ -208,7 +259,8 @@ public class UpdateManager(
             var psi = new ProcessStartInfo
             {
                 FileName = tempUpdater,
-                Arguments = $"\"{updateArchive}\" \"{updateDir}\" \"{finalFileName}\"",
+                // Последний аргумент: id процесса, обновлятор дождётся его завершения.
+                Arguments = $"\"{updateArchive}\" \"{updateDir}\" \"{finalFileName}\" {Environment.ProcessId}",
                 UseShellExecute = false,
             };
 

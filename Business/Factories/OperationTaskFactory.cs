@@ -6,17 +6,24 @@ using Business.Extensions;
 using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Business.Factories
 {
     public class OperationTaskFactory(
-        IEnumerable<IExecuteOperation> executeOperations,
+        IServiceScopeFactory scopeFactory,
         ILocalizationService localizationService,
         ILogger logger,
         IDialogService dialogService
     ) : IOperationTaskFactory
     {
-        private readonly Dictionary<string, IExecuteOperation> _tasksMap =
+        // Операции создаются заново в отдельном scope на каждый запуск, чтобы их
+        // состояние (Errors, кэши зависимостей) не переходило между запусками.
+        private Dictionary<string, IExecuteOperation>? _tasksMap;
+
+        private static Dictionary<string, IExecuteOperation> BuildTasksMap(
+            IEnumerable<IExecuteOperation> executeOperations
+        ) =>
             executeOperations
                 .Select(t => new { Task = t, Attr = t.GetType().GetCustomAttribute<TaskAttribute>() })
                 .Where(x => x.Attr != null)
@@ -24,20 +31,28 @@ namespace Business.Factories
                 .ToDictionary(x => x.Attr!.Name, x => x.Task);
 
         public IExecuteOperation? CreateTask(string taskName) =>
-            _tasksMap.TryGetValue(taskName, out var task) ? task : null;
+            _tasksMap != null && _tasksMap.TryGetValue(taskName, out var task) ? task : null;
 
-        public async Task ExecuteOperations(Visual parent)
-        {
-            List<IExecuteOperation> tasksToRun = [];
-            tasksToRun.AddOperationTask(parent, this);
-            await RunAsync(tasksToRun);
-        }
+        public Task ExecuteOperations(Visual parent) =>
+            RunInScopeAsync(tasksToRun => tasksToRun.AddOperationTask(parent, this));
 
-        public async Task ExecuteOperations(List<string> tasks)
+        public Task ExecuteOperations(List<string> tasks) =>
+            RunInScopeAsync(tasksToRun => tasksToRun.AddOperationTask(tasks, this));
+
+        private async Task RunInScopeAsync(Action<List<IExecuteOperation>> selectTasks)
         {
-            List<IExecuteOperation> tasksToRun = [];
-            tasksToRun.AddOperationTask(tasks, this);
-            await RunAsync(tasksToRun);
+            using var scope = scopeFactory.CreateScope();
+            _tasksMap = BuildTasksMap(scope.ServiceProvider.GetServices<IExecuteOperation>());
+            try
+            {
+                List<IExecuteOperation> tasksToRun = [];
+                selectTasks(tasksToRun);
+                await RunAsync(tasksToRun);
+            }
+            finally
+            {
+                _tasksMap = null;
+            }
         }
 
         private async Task RunAsync(List<IExecuteOperation> tasksToRun)
