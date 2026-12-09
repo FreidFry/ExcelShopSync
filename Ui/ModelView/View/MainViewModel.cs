@@ -6,6 +6,8 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
 using Core.Properties;
+using Ui.AppConfigs;
+using Ui.Extensions;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.Windows;
@@ -22,7 +24,8 @@ namespace Ui.ModelView.View
         IDialogService dialogService,
         IGuideService guideService,
         ILogger logger,
-        ProductProcessingOptions options
+        ProductProcessingOptions options,
+        SessionStateStore sessionStore
     ) : ViewModelBase, IMainViewModel
     {
         #region Commands
@@ -100,11 +103,62 @@ namespace Ui.ModelView.View
         public async Task GetTargetFilesAsync()
         {
             await fileManager.AddTargetPathAsync();
+            FileNameExtensions.SetLastPath(TargetStatusKey, fileManager.TargetPaths);
         }
 
         public async Task GetSourceFilesAsync()
         {
             await fileManager.AddSourcePathAsync();
+            FileNameExtensions.SetLastPath(SourceStatusKey, fileManager.SourcePaths);
+        }
+
+        // Ключи подписей с именами файлов на карточках главного окна (StatusKey в разметке).
+        private const string TargetStatusKey = "TargetLb";
+        private const string SourceStatusKey = "SourceLb";
+
+        public IReadOnlyCollection<string> RestoreSession()
+        {
+            var state = sessionStore.Load();
+
+            foreach (var task in state.Tasks.Distinct())
+                CheckBoxChange(true, task);
+
+            if (state.IncreasePercent != null)
+                IncreasePercentTextBox = state.IncreasePercent;
+
+            // Файлы, которые с тех пор удалили или переместили, просто пропускаем.
+            RestorePaths(state.TargetPaths, fileManager.TargetPaths, TargetStatusKey);
+            RestorePaths(state.SourcePaths, fileManager.SourcePaths, SourceStatusKey);
+
+            List<string> selected = [.. TasksToRun];
+            if (options.ShouldRoundPrices)
+                selected.Add(nameof(ProductProcessingOptions.ShouldRoundPrices));
+            return selected;
+        }
+
+        private static void RestorePaths(List<string> saved, List<string> current, string statusKey)
+        {
+            foreach (var path in saved.Where(File.Exists))
+                if (!current.Contains(path))
+                    current.Add(path);
+            FileNameExtensions.SetLastPath(statusKey, current);
+        }
+
+        public void SaveSession()
+        {
+            var tasks = new List<string>(TasksToRun);
+            if (options.ShouldRoundPrices)
+                tasks.Add(nameof(ProductProcessingOptions.ShouldRoundPrices));
+
+            sessionStore.Save(
+                new SessionState
+                {
+                    Tasks = tasks,
+                    IncreasePercent = IncreasePercentTextBox,
+                    TargetPaths = [.. fileManager.TargetPaths],
+                    SourcePaths = [.. fileManager.SourcePaths],
+                }
+            );
         }
 
         public async Task CheckForUpdates()
@@ -205,6 +259,8 @@ namespace Ui.ModelView.View
 
                 if (!await PreparePriceIncreaseAsync())
                     return;
+
+                SaveSession();
 
                 fileManager.InitializeAllFiles();
                 await taskFactory.ExecuteOperations(TasksToRun);
