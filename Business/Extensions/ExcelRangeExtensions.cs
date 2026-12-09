@@ -44,12 +44,17 @@ namespace Business.Extensions
             try
             {
                 var normalizedValue = decimalString.Replace(',', '.');
-                decimal.TryParse(
-                    normalizedValue,
-                    NumberStyles.Any,
-                    CultureInfo.InvariantCulture,
-                    out var value
-                );
+                // Текст, который не разбирается как число, — это «нет значения», а не 0:
+                // иначе, например, наценка записала бы 0 в колонку старой цены.
+                if (
+                    !decimal.TryParse(
+                        normalizedValue,
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out var value
+                    )
+                )
+                    return null;
                 if (value < 0)
                     return null;
 

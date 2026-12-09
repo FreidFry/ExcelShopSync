@@ -8,6 +8,10 @@ namespace Business.Models
         public ExcelPackage ExcelPackage { get; set; } = new ExcelPackage(new FileInfo(path));
         public new List<IExcelSheet<ExcelWorksheet>> SheetList { get; set; } = [];
 
+        // Без явной реализации IExcelFile.SheetList отдавал пустой список базового класса,
+        // и операции, работающие через IExcelFile, не видели ни одного листа.
+        IEnumerable<IExcelSheet> IExcelFile.SheetList => SheetList;
+
         public void Dispose()
         {
             ExcelPackage.Dispose();
