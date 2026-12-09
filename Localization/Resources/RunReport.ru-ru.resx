@@ -129,4 +129,10 @@
   <data name="ProgressSaving" xml:space="preserve">
     <value>Сохранение…</value>
   </data>
+  <data name="ReasonEmptyArticle" xml:space="preserve">
+    <value>Пустой артикул</value>
+  </data>
+  <data name="FindMissingNoSource" xml:space="preserve">
+    <value>Поиск отсутствующих: добавьте хотя бы один файл-источник для сравнения.</value>
+  </data>
 </root>

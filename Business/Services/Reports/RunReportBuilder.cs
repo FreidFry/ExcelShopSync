@@ -102,6 +102,25 @@ namespace Business.Services.Reports
             {
                 var localArticle = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
 
+                if (
+                    checkSource
+                    && articleColumn > 0
+                    && string.IsNullOrWhiteSpace(localArticle)
+                    && headers.Values.Any(c => c > 0 && c != articleColumn && !string.IsNullOrWhiteSpace(worksheet.GetString(row, c)))
+                )
+                    report.Skipped.Add(
+                        new SkippedRow(
+                            file.FileLocation,
+                            file.FileName,
+                            sheet.SheetName,
+                            row,
+                            null,
+                            null,
+                            null,
+                            SkipReason.EmptyArticle
+                        )
+                    );
+
                 if (checkSource && !string.IsNullOrWhiteSpace(localArticle) && file.ShopName != null)
                 {
                     var article = databaseSearcher.SearchProduct(file.ShopName, localArticle);

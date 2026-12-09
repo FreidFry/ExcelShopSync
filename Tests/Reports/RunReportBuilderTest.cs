@@ -106,6 +106,22 @@ namespace Tests.Reports
         }
 
         [Fact]
+        public void Build_RowWithDataButNoArticle_ReportedAsEmptyArticle()
+        {
+            _sheet.Cells[4, 2].Value = 70m; // строка 4: цена есть, артикула нет
+            _files.AddSource([new Core.Entity.ExcelFile("source.xlsx")]);
+            _products.AddProduct(new Product { Article = "A1" });
+            _products.AddProduct(new Product { Article = "A2" });
+            var builder = Builder();
+
+            var report = builder.Build(builder.Capture(), checkSource: true, []);
+
+            var skipped = Assert.Single(report.Skipped);
+            Assert.Equal(SkipReason.EmptyArticle, skipped.Reason);
+            Assert.Equal(4, skipped.Row);
+        }
+
+        [Fact]
         public void Build_CheckSourceWithoutSourceFiles_SkipsMissingCheck()
         {
             var builder = Builder();

@@ -1,99 +1,30 @@
-﻿using Business.Extensions;
 using Core.Attributes;
-using Core.Extensions;
 using Core.Interfaces.Common;
-using Core.Interfaces.DataBase;
-using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Properties;
 
 namespace Business.Services
 {
+    /// <summary>
+    /// «Найти отсутствующие». Сам поиск делает отчёт о запуске (артикулы, которых нет
+    /// в источниках, и строки без артикула попадают в предпросмотр и в отчёт .xlsx),
+    /// а при выбранной задаче такие артикулы ещё и подсвечиваются в файле магазина
+    /// (<see cref="Reports.MissingHighlighter"/>). Раньше результат писался в missing.txt
+    /// на рабочий стол.
+    /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldFindMissingProducts), 7)]
-    public class FindMissingProducts(
-        IProductStorage productStorage,
-        IFileStorage fileStorage,
-        IDatabaseSearcher searcher,
-        ILocalizationService localizationService
-    ) : IExecuteOperation
+    public class FindMissingProducts(IFileStorage fileStorage, ILocalizationService localizationService)
+        : IExecuteOperation
     {
-        private FileStream? _fileStream;
-        private StreamWriter? _writer;
-
-        private string? _shopName = string.Empty;
-
         public List<string> Errors { get; } = [];
 
-        public async Task Execute()
+        public Task Execute()
         {
-            var filePath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                "missing.txt"
-            );
-            _fileStream = new(filePath, FileMode.Create, FileAccess.Write);
-            _writer = new(_fileStream, leaveOpen: true);
-            foreach (var file in fileStorage.Target)
-            {
-                _writer.WriteLine(CenterText(file.FileName));
-                _shopName = file.ShopName;
-                ProcessFile(file);
-            }
-            _writer.Dispose();
-            _fileStream.Dispose();
-        }
-
-        private void ProcessFile(IExcelFile file)
-        {
-            if (file.SheetList.IsNullOrEmpty())
-            {
-                var msg = localizationService.GetErrorString("ErrorNoSheets");
-                var formatted = string.Format(msg, file.FileName);
-                Errors.Add(formatted);
-                return;
-            }
-            foreach (var page in file.SheetList)
-            {
-                _writer!.WriteLine(CenterText(page.SheetName));
-                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
-            }
-        }
-
-        private void ProcessPage(IExcelSheet page)
-        {
-            var worksheet = page.GetWorksheet();
-
-            var articleCol = page.InitialHeadersTuple();
-
-            if (articleCol == 0)
-                return;
-
-            var missing = new List<string>();
-            foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
-            {
-                var localArticle = worksheet.GetArticle(row, articleCol);
-                if (localArticle == null)
-                {
-                    missing.Add($"row: {row} - empty product");
-                    continue;
-                }
-
-                var article = searcher.SearchProduct(_shopName, localArticle);
-
-                if (productStorage.FindProduct(article) == null)
-                    missing.Add($"row: {row} - {localArticle} not found");
-            }
-            _writer!.WriteLine(string.Join(Environment.NewLine, missing));
-            var totalRow = worksheet.Dimension.Rows - 1;
-            _writer.WriteLine(CenterText($"{missing.Count}/{totalRow} not founded"));
-        }
-
-        private static string CenterText(string text, int totalWidth = 80, char filler = '-')
-        {
-            var padding = totalWidth - text.Length;
-            var padLeft = padding / 2;
-            var padRight = padding - padLeft;
-            return new string(filler, padLeft) + text + new string(filler, padRight);
+            // Без источников не с чем сравнивать: иначе все артикулы считались бы отсутствующими.
+            if (fileStorage.Source.Count == 0)
+                Errors.Add(localizationService.GetString("RunReport", "FindMissingNoSource"));
+            return Task.CompletedTask;
         }
     }
 }

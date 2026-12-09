@@ -20,6 +20,9 @@ namespace Core.Reports
 
         /// <summary>В числовой колонке не число (текст, лишние символы).</summary>
         NotANumber,
+
+        /// <summary>В строке есть данные, но артикул пустой: строку не с чем сопоставить.</summary>
+        EmptyArticle,
     }
 
     /// <summary>Строка или ячейка, которую операции пропустили.</summary>

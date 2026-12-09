@@ -129,4 +129,10 @@
   <data name="ProgressSaving" xml:space="preserve">
     <value>Saving…</value>
   </data>
+  <data name="ReasonEmptyArticle" xml:space="preserve">
+    <value>Empty article</value>
+  </data>
+  <data name="FindMissingNoSource" xml:space="preserve">
+    <value>Find missing: add at least one source file to compare with.</value>
+  </data>
 </root>

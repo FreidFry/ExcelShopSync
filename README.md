@@ -132,7 +132,9 @@ The program is intended for processing data from Excel files — synchronizing p
 ### Finding Missing Article Numbers
 - **Checkbox:** `Find Missing`
 - Allows finding article numbers that are in the Target files but are missing in the Source files.
-- The result is saved in the `missing.txt` file on the desktop.
+- Missing articles and rows with an empty article are listed in the preview before saving and in the run report (an `.xlsx` next to the saved file).
+- The article cells of missing products are highlighted in the target file.
+- Requires at least one source file.
 
 ---
 

@@ -170,6 +170,14 @@ namespace Business.Factories
                 return;
             }
 
+            // «Найти отсутствующие»: подсвечиваем такие артикулы прямо в файле перед сохранением.
+            if (report != null && tasksToRun.Any(t => t is FindMissingProducts))
+            {
+                var fileStorage = services.GetService<Core.Interfaces.Storage.IFileStorage>();
+                if (fileStorage != null)
+                    logger.LogInfo($"Highlighted missing: {MissingHighlighter.Apply(report, fileStorage.Target)}");
+            }
+
             var saveTask = CreateTask(SaveTaskName);
             Report(new RunProgress(RunStage.Saving));
             if (saveTask != null)
