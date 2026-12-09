@@ -6,6 +6,13 @@
   x:CompileBindings="False"
   x:Class="Ui.UserControls.TextBoxTaskRowControl"
 >
+  <UserControl.Styles>
+    <!-- Неверный процент: красная рамка, причина во всплывающей подсказке. -->
+    <Style Selector="TextBox.error /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="#E5484D" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
   <ui:TaskRowControl
     x:Name="TaskRow"
     HorizontalAlignment="Stretch"

@@ -39,9 +39,24 @@ namespace Business.Factories
             RunInScopeAsync(tasksToRun => tasksToRun.AddOperationTask(parent, this));
 
         public Task ExecuteOperations(List<string> tasks) =>
-            RunInScopeAsync(tasksToRun => tasksToRun.AddOperationTask(tasks, this));
+            ExecuteOperations(tasks, null, CancellationToken.None);
 
-        private async Task RunInScopeAsync(Action<List<IExecuteOperation>> selectTasks)
+        public Task ExecuteOperations(
+            List<string> tasks,
+            IProgress<RunProgress>? progress,
+            CancellationToken cancellationToken
+        ) =>
+            RunInScopeAsync(
+                tasksToRun => tasksToRun.AddOperationTask(tasks, this),
+                progress,
+                cancellationToken
+            );
+
+        private async Task RunInScopeAsync(
+            Action<List<IExecuteOperation>> selectTasks,
+            IProgress<RunProgress>? progress = null,
+            CancellationToken cancellationToken = default
+        )
         {
             using var scope = scopeFactory.CreateScope();
             _tasksMap = BuildTasksMap(scope.ServiceProvider.GetServices<IExecuteOperation>());
@@ -49,7 +64,7 @@ namespace Business.Factories
             {
                 List<IExecuteOperation> selected = [];
                 selectTasks(selected);
-                await RunAsync(SortByOrder(selected), scope.ServiceProvider);
+                await RunAsync(SortByOrder(selected), scope.ServiceProvider, progress, cancellationToken);
             }
             finally
             {
@@ -74,7 +89,12 @@ namespace Business.Factories
 
         private const string SaveTaskName = "SavePackages";
 
-        private async Task RunAsync(List<IExecuteOperation> tasksToRun, IServiceProvider services)
+        private async Task RunAsync(
+            List<IExecuteOperation> tasksToRun,
+            IServiceProvider services,
+            IProgress<RunProgress>? progress,
+            CancellationToken cancellationToken
+        )
         {
             HashSet<string> errors = [];
 
@@ -85,23 +105,60 @@ namespace Business.Factories
             // Отчёт и предпросмотр необязательны: без регистрации в DI запуск идёт как раньше.
             var reportBuilder = services.GetService<RunReportBuilder>();
             var preview = services.GetService<IRunPreviewService>();
-            var snapshot = Try(() => reportBuilder?.Capture(), "Snapshot");
 
-            foreach (var task in tasksToRun)
-                await RunTaskAsync(task, errors);
+            // Тяжёлая часть идёт вне UI-потока, чтобы окно не зависало и кнопка
+            // «Остановить» срабатывала. Сохранение остаётся в UI-потоке: оно показывает диалоги.
+            var stage = new RunProgress(RunStage.Preparing);
+            void Report(RunProgress value)
+            {
+                stage = value;
+                progress?.Report(value);
+            }
 
-            var report =
-                snapshot == null || reportBuilder == null
-                    ? null
-                    : Try(
-                        () =>
-                            reportBuilder.Build(
-                                snapshot,
-                                checkSource: tasksToRun.Any(t => t is not IncreasePricePercent),
-                                errors
-                            ),
-                        "Build report"
-                    );
+            RunReport? report;
+            try
+            {
+                using var context = RunContext.Begin(
+                    cancellationToken,
+                    (row, count) => progress?.Report(stage with { Row = row, RowCount = count })
+                );
+
+                Report(new RunProgress(RunStage.Preparing));
+                var snapshot = await Task.Run(() => Try(() => reportBuilder?.Capture(), "Snapshot"));
+
+                for (var i = 0; i < tasksToRun.Count; i++)
+                {
+                    var task = tasksToRun[i];
+                    Report(new RunProgress(RunStage.Task, GetAttribute(task)?.Name, i + 1, tasksToRun.Count));
+                    await Task.Run(() => RunTaskAsync(task, errors, cancellationToken));
+                }
+
+                Report(new RunProgress(RunStage.Report));
+                report =
+                    snapshot == null || reportBuilder == null
+                        ? null
+                        : await Task.Run(() =>
+                            Try(
+                                () =>
+                                    reportBuilder.Build(
+                                        snapshot,
+                                        checkSource: tasksToRun.Any(t => t is not IncreasePricePercent),
+                                        errors
+                                    ),
+                                "Build report"
+                            )
+                        );
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Файлы ещё не сохранены: изменения существуют только в памяти и отбрасываются.
+                logger.LogInfo("Run stopped by user before saving.");
+                await dialogService.ShowDefaultDialogAsync(
+                    localizationService.GetString(ReportResource, "RunStoppedTitle"),
+                    localizationService.GetString(ReportResource, "RunStoppedText")
+                );
+                return;
+            }
 
             if (report != null && preview != null && !await preview.ConfirmSaveAsync(report))
             {
@@ -114,8 +171,9 @@ namespace Business.Factories
             }
 
             var saveTask = CreateTask(SaveTaskName);
+            Report(new RunProgress(RunStage.Saving));
             if (saveTask != null)
-                await RunTaskAsync(saveTask, errors);
+                await RunTaskAsync(saveTask, errors, CancellationToken.None);
 
             var reportPaths = WriteReports(report, saveTask, services, errors);
 
@@ -142,7 +200,11 @@ namespace Business.Factories
 
         private const string ReportResource = "RunReport";
 
-        private async Task RunTaskAsync(IExecuteOperation task, HashSet<string> errors)
+        private async Task RunTaskAsync(
+            IExecuteOperation task,
+            HashSet<string> errors,
+            CancellationToken cancellationToken
+        )
         {
             var taskName = task.GetType().Name;
             logger.LogInfo($"Start {taskName}");
@@ -150,7 +212,13 @@ namespace Business.Factories
             task.Errors.Clear();
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 await task.Execute();
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                logger.LogInfo($"{taskName} stopped");
+                throw;
             }
             catch (Exception ex)
             {
@@ -204,6 +272,10 @@ namespace Business.Factories
             try
             {
                 return action();
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

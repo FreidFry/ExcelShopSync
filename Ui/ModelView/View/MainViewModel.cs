@@ -64,6 +64,9 @@ namespace Ui.ModelView.View
         public AsyncRelayCommands ExecuteTasksCommand =>
             _executeTasksCommand ??= new(async _ => await ExecuteTasks());
 
+        private RelayCommand? _stopCommand;
+        public RelayCommand StopCommand => _stopCommand ??= new(_ => StopRun());
+
         private RelayCommand? _checkBoxChanged;
         public RelayCommand CheckBoxChanged =>
             _checkBoxChanged ??= new(param =>
@@ -88,8 +91,72 @@ namespace Ui.ModelView.View
         public string IncreasePercentTextBox
         {
             get => _increasePercentTextBox;
-            set { SetProperty(ref _increasePercentTextBox, value); }
+            set
+            {
+                if (SetProperty(ref _increasePercentTextBox, value))
+                    UpdatePercentState();
+            }
         }
+
+        private bool _isRunning;
+        public bool IsRunning
+        {
+            get => _isRunning;
+            private set
+            {
+                if (SetProperty(ref _isRunning, value))
+                {
+                    OnPropertyChanged(nameof(IsIdle));
+                    OnPropertyChanged(nameof(CanRun));
+                }
+            }
+        }
+
+        public bool IsIdle => !IsRunning;
+
+        /// <summary>Можно ли нажать «Выполнить»: не идёт запуск и процент наценки корректен.</summary>
+        public bool CanRun => !IsRunning && !IsPercentInvalid;
+
+        private bool _isPercentInvalid;
+        public bool IsPercentInvalid
+        {
+            get => _isPercentInvalid;
+            private set
+            {
+                if (SetProperty(ref _isPercentInvalid, value))
+                    OnPropertyChanged(nameof(CanRun));
+            }
+        }
+
+        private string? _percentErrorText;
+        public string? PercentErrorText
+        {
+            get => _percentErrorText;
+            private set => SetProperty(ref _percentErrorText, value);
+        }
+
+        private string _progressText = string.Empty;
+        public string ProgressText
+        {
+            get => _progressText;
+            private set => SetProperty(ref _progressText, value);
+        }
+
+        private double _progressValue;
+        public double ProgressValue
+        {
+            get => _progressValue;
+            private set => SetProperty(ref _progressValue, value);
+        }
+
+        private bool _isProgressIndeterminate = true;
+        public bool IsProgressIndeterminate
+        {
+            get => _isProgressIndeterminate;
+            private set => SetProperty(ref _isProgressIndeterminate, value);
+        }
+
+        private CancellationTokenSource? _runCancellation;
         public List<string> TasksToRun
         {
             get => _tasksToRun;
@@ -243,10 +310,83 @@ namespace Ui.ModelView.View
             {
                 TasksToRun.Remove(propertyName);
             }
+
+            UpdatePercentState();
+        }
+
+        /// <summary>
+        /// Разбирает процент наценки: «10» и «110» означают +10%, «250» — +150% и т.д.
+        /// </summary>
+        public static bool TryParsePercent(string? text, out decimal input, out decimal multiplier)
+        {
+            multiplier = 1;
+            return decimal.TryParse(
+                    text?.Trim().Replace(',', '.'),
+                    NumberStyles.Number,
+                    CultureInfo.InvariantCulture,
+                    out input
+                ) && ProductProcessingOptions.TryGetPriceMultiplier(input, out multiplier);
+        }
+
+        // Ошибку показываем, только когда наценка выбрана: пустое поле без неё — норма.
+        private void UpdatePercentState()
+        {
+            var invalid = options.ShouldIncreasePrices && !TryParsePercent(IncreasePercentTextBox, out _, out _);
+            IsPercentInvalid = invalid;
+            PercentErrorText = invalid
+                ? string.Format(localizationService?.GetErrorString("InvalidPercentText") ?? "{0}", IncreasePercentTextBox)
+                : null;
+        }
+
+        public void StopRun() => _runCancellation?.Cancel();
+
+        private static readonly Dictionary<string, string> TaskLabelKeys = new()
+        {
+            [nameof(ProductProcessingOptions.ShouldSyncPrices)] = "SyncPrice",
+            [nameof(ProductProcessingOptions.ShouldIncreasePrices)] = "IncreasePricePercent",
+            [nameof(ProductProcessingOptions.ShouldSyncAvailability)] = "SyncAvailability",
+            [nameof(ProductProcessingOptions.ShouldSyncQuantities)] = "SyncQuantity",
+            [nameof(ProductProcessingOptions.ShouldSyncDiscounts)] = "SyncDiscount",
+            [nameof(ProductProcessingOptions.ShouldSyncDiscountDate)] = "DiscountDate",
+            [nameof(ProductProcessingOptions.ShouldFindMissingProducts)] = "FindMissing",
+        };
+
+        private void ShowProgress(RunProgress progress)
+        {
+            string R(string key) => localizationService.GetString("RunReport", key);
+
+            if (progress.Stage != RunStage.Task)
+            {
+                IsProgressIndeterminate = true;
+                ProgressText = progress.Stage switch
+                {
+                    RunStage.Loading => R("ProgressLoading"),
+                    RunStage.Preparing => R("ProgressPreparing"),
+                    RunStage.Report => R("ProgressReport"),
+                    _ => R("ProgressSaving"),
+                };
+                return;
+            }
+
+            var label = progress.TaskName != null && TaskLabelKeys.TryGetValue(progress.TaskName, out var key)
+                ? localizationService.GetString("MainWindow", key)
+                : progress.TaskName ?? string.Empty;
+            var text = string.Format(R("ProgressTask"), label, progress.TaskIndex, progress.TaskCount);
+            if (progress.RowCount > 0)
+                text += " — " + string.Format(R("ProgressRows"), progress.Row, progress.RowCount);
+            ProgressText = text;
+
+            // Доля: завершённые задачи плюс пройденная часть текущего листа.
+            var part = progress.RowCount > 0 ? (double)progress.Row / progress.RowCount : 0;
+            IsProgressIndeterminate = false;
+            ProgressValue = progress.TaskCount > 0 ? (progress.TaskIndex - 1 + part) / progress.TaskCount * 100 : 0;
         }
 
         public async Task ExecuteTasks()
         {
+            if (IsRunning)
+                return;
+
             try
             {
                 if (!taskFactory.HasCheckedCheckbox(ActiveExecutes))
@@ -261,14 +401,48 @@ namespace Ui.ModelView.View
                     return;
 
                 SaveSession();
-
-                fileManager.InitializeAllFiles();
-                await taskFactory.ExecuteOperations(TasksToRun);
-                fileManager.ClearAfterComplete();
+                await RunAsync();
             }
             catch (Exception exception)
             {
                 logger.LogError(exception.ToString());
+            }
+        }
+
+        private async Task RunAsync()
+        {
+            using var cancellation = new CancellationTokenSource();
+            _runCancellation = cancellation;
+            IsRunning = true;
+            var progress = new Progress<RunProgress>(ShowProgress);
+            ShowProgress(new RunProgress(RunStage.Loading));
+            try
+            {
+                // Загрузка файлов и прайсов тоже вне UI-потока и тоже останавливается.
+                await Task.Run(() =>
+                {
+                    using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
+                    fileManager.InitializeAllFiles();
+                });
+                await taskFactory.ExecuteOperations(TasksToRun, progress, cancellation.Token);
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+            {
+                logger.LogInfo("Run stopped by user while loading files.");
+                await dialogService.ShowDefaultDialogAsync(
+                    localizationService.GetString("RunReport", "RunStoppedTitle"),
+                    localizationService.GetString("RunReport", "RunStoppedText")
+                );
+            }
+            finally
+            {
+                // Раньше при ошибке файлы оставались загруженными и следующий запуск
+                // добавлял их ещё раз.
+                fileManager.ClearAfterComplete();
+                _runCancellation = null;
+                IsRunning = false;
+                ProgressText = string.Empty;
+                ProgressValue = 0;
             }
         }
 
@@ -282,11 +456,7 @@ namespace Ui.ModelView.View
             if (!options.ShouldIncreasePrices)
                 return true;
 
-            var text = IncreasePercentTextBox?.Trim().Replace(',', '.');
-            if (
-                !decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var input)
-                || !ProductProcessingOptions.TryGetPriceMultiplier(input, out var multiplier)
-            )
+            if (!TryParsePercent(IncreasePercentTextBox, out var input, out var multiplier))
             {
                 var title = localizationService.GetErrorString("InvalidPercent");
                 var msg = string.Format(localizationService.GetErrorString("InvalidPercentText"), IncreasePercentTextBox);

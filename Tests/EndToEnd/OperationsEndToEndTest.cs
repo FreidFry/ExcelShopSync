@@ -86,7 +86,15 @@ namespace Tests.EndToEnd
             return _provider;
         }
 
-        private static async Task RunAsync(IServiceProvider provider, params string[] tasks)
+        private static Task RunAsync(IServiceProvider provider, params string[] tasks) =>
+            RunAsync(provider, null, CancellationToken.None, tasks);
+
+        private static async Task RunAsync(
+            IServiceProvider provider,
+            IProgress<RunProgress>? progress,
+            CancellationToken token,
+            params string[] tasks
+        )
         {
             var options = provider.GetRequiredService<ProductProcessingOptions>();
             foreach (var task in tasks)
@@ -96,7 +104,9 @@ namespace Tests.EndToEnd
             files.InitializeAllFiles();
             try
             {
-                await provider.GetRequiredService<IOperationTaskFactory>().ExecuteOperations([.. tasks]);
+                await provider
+                    .GetRequiredService<IOperationTaskFactory>()
+                    .ExecuteOperations([.. tasks], progress, token);
             }
             finally
             {
@@ -195,6 +205,55 @@ namespace Tests.EndToEnd
             var reportPath = Assert.Single(Directory.GetFiles(_dir, "shopNew report *.xlsx"));
             using var package = new ExcelPackage(new FileInfo(reportPath));
             Assert.Equal(3, package.Workbook.Worksheets.Count);
+        }
+
+        [Fact]
+        public async Task Progress_ReportsStagesTaskAndRows()
+        {
+            var provider = Build();
+            AddPaths(provider);
+            var progress = new RecordingProgress();
+
+            await RunAsync(provider, progress, CancellationToken.None, nameof(ProductProcessingOptions.ShouldSyncPrices));
+
+            var stages = progress.Items.Select(p => p.Stage).Distinct().ToList();
+            Assert.Equal([RunStage.Preparing, RunStage.Task, RunStage.Report, RunStage.Saving], stages);
+            var task = progress.Items.Where(p => p.Stage == RunStage.Task).ToList();
+            Assert.All(task, p => Assert.Equal(nameof(ProductProcessingOptions.ShouldSyncPrices), p.TaskName));
+            Assert.Contains(task, p => p.RowCount == 3 && p.Row == 3);
+        }
+
+        [Fact]
+        public async Task StopDuringTask_NothingSavedAndNoReport()
+        {
+            var provider = Build(new FakePreview(confirm: true));
+            AddPaths(provider);
+            using var cancellation = new CancellationTokenSource();
+            // Останавливаем, как только началась задача: следующая строка прервёт её.
+            var progress = new RecordingProgress(p =>
+            {
+                if (p.Stage == RunStage.Task)
+                    cancellation.Cancel();
+            });
+
+            await RunAsync(provider, progress, cancellation.Token, nameof(ProductProcessingOptions.ShouldSyncPrices));
+
+            Assert.False(File.Exists(SavedPath));
+            Assert.Empty(Directory.GetFiles(_dir, "*report*"));
+            Assert.DoesNotContain(progress.Items, p => p.Stage == RunStage.Saving);
+        }
+
+        private sealed class RecordingProgress(Action<RunProgress>? onReport = null) : IProgress<RunProgress>
+        {
+            private readonly Lock _sync = new();
+            public List<RunProgress> Items { get; } = [];
+
+            public void Report(RunProgress value)
+            {
+                lock (_sync)
+                    Items.Add(value);
+                onReport?.Invoke(value);
+            }
         }
 
         private static void WriteWorkbook(string path, string[] headers, object?[][] rows)

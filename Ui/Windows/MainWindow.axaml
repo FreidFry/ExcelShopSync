@@ -16,7 +16,7 @@
   WindowStartupLocation="CenterScreen"
 >
   <DockPanel Classes="mainLayout">
-    <Menu DockPanel.Dock="Top" Classes="appMenu">
+    <Menu DockPanel.Dock="Top" Classes="appMenu" IsEnabled="{Binding IsIdle}">
       <MenuItem Header="{local:Loc MainWindow.Setting}" Command="{Binding ShowSettingsCommand}" />
       <MenuItem Header="{local:Loc MainWindow.About}">
         <MenuItem Header="{local:Loc MainWindow.AboutApp}" Command="{Binding ShowAboutCommand}" />
@@ -30,13 +30,36 @@
     </Menu>
 
     <DockPanel DockPanel.Dock="Bottom" Classes="footerPanel">
-      <Button
-        Classes="primary"
-        Content="{local:Loc MainWindow.ExecuteTasks}"
-        Command="{Binding ExecuteTasksCommand}"
-      />
+      <Grid>
+        <Button
+          Classes="primary"
+          Content="{local:Loc MainWindow.ExecuteTasks}"
+          Command="{Binding ExecuteTasksCommand}"
+          IsEnabled="{Binding CanRun}"
+          IsVisible="{Binding IsIdle}"
+        />
+
+        <!-- Во время запуска вместо «Выполнить»: ход выполнения и остановка. -->
+        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10" IsVisible="{Binding IsRunning}">
+          <StackPanel VerticalAlignment="Center" Spacing="4">
+            <TextBlock Text="{Binding ProgressText}" TextTrimming="CharacterEllipsis" />
+            <ProgressBar
+              Minimum="0"
+              Maximum="100"
+              Value="{Binding ProgressValue}"
+              IsIndeterminate="{Binding IsProgressIndeterminate}"
+            />
+          </StackPanel>
+          <Button
+            Grid.Column="1"
+            Content="{local:Loc RunReport.Stop}"
+            Command="{Binding StopCommand}"
+            Padding="24,10"
+          />
+        </Grid>
+      </Grid>
     </DockPanel>
-    <Grid RowDefinitions="Auto, *" Classes="mainContent gap">
+    <Grid RowDefinitions="Auto, *" Classes="mainContent gap" IsEnabled="{Binding IsIdle}">
       <Grid Grid.Row="0" ColumnDefinitions="*, *" Classes="filesContainer">
         <controls:FileContainerControl
           StatusKey="TargetLb"
@@ -76,6 +99,8 @@
               Tag="ShouldIncreasePrices"
               Command="{Binding CheckBoxChanged}"
               Value="{Binding IncreasePercentTextBox, Mode=TwoWay}"
+              HasError="{Binding IsPercentInvalid}"
+              ErrorText="{Binding PercentErrorText}"
             />
 
             <controls:CheckBoxTaskRowControl
