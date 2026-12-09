@@ -7,7 +7,14 @@
   x:Class="Ui.App"
 >
   <Application.Styles>
-    <FluentTheme />
+    <!-- Акцент Fluent (флажки, прогресс, фокус, выделение) — тот же зелёный, что и у кнопок;
+         оттенки для наведения и нажатия FluentTheme рассчитывает сам. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#1F7A4D" />
+        <ColorPaletteResources x:Key="Dark" Accent="#2FA36A" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Ui/Resources/Themes/Theme.axaml" />
   </Application.Styles>
 

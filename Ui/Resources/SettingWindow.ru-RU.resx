@@ -118,27 +118,63 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ApplyButton" xml:space="preserve">
-    <value>Принять</value>
+    <value>Применить</value>
   </data>
   <data name="Language" xml:space="preserve">
-    <value>Язык</value>
+    <value>Язык интерфейса</value>
   </data>
   <data name="Title" xml:space="preserve">
     <value>Настройки</value>
   </data>
   <data name="UserShopManager" xml:space="preserve">
-    <value>Открыть менеджер магазинов</value>
+    <value>Шаблоны магазинов</value>
   </data>
   <data name="SelectPath" xml:space="preserve">
-    <value>Выбрать путь</value>
+    <value>Изменить…</value>
   </data>
   <data name="SaveOnNewFileCheckBox" xml:space="preserve">
-    <value>Все изменения в новый файл</value>
+    <value>Сохранять изменения в новый файл</value>
   </data>
   <data name="DatabasePath" xml:space="preserve">
-    <value>Путь к дата базе</value>
+    <value>База связей товаров</value>
   </data>
   <data name="AutoCheckUpdate" xml:space="preserve">
-    <value>Авто-проверка обновлений</value>
+    <value>Автоматически проверять обновления</value>
+  </data>
+  <data name="CommonSettings" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="ShopSettings" xml:space="preserve">
+    <value>Магазины и данные</value>
+  </data>
+  <data name="SavingSettings" xml:space="preserve">
+    <value>Сохранение и обновления</value>
+  </data>
+  <data name="DatabasePathHint" xml:space="preserve">
+    <value>Файл, где хранятся связи артикулов</value>
+  </data>
+  <data name="UserShopManagerHint" xml:space="preserve">
+    <value>Какие колонки в файле каждого магазина</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="SaveOnNewFileHint" xml:space="preserve">
+    <value>Исходные файлы останутся нетронутыми</value>
+  </data>
+  <data name="AutoCheckUpdateHint" xml:space="preserve">
+    <value>Искать новую версию при запуске</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Тема оформления</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Тёмная</value>
   </data>
 </root>

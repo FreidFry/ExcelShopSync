@@ -82,7 +82,7 @@ The program is intended for processing data from Excel files — synchronizing p
 ## Operation Selection
 
 ### Price Transfer
-- **Checkbox:** `Transfer Prices`
+- **Checkbox:** `Copy prices`
 #### Required Fields:
 - `Article`, `Price`
 - Additionally: `ArticleComplect`, `PriceComplect` (in the price list)
@@ -91,7 +91,7 @@ The program is intended for processing data from Excel files — synchronizing p
 
 ---
 ### Availability Transfer
-- **Checkbox:** `Transfer Availability`
+- **Checkbox:** `Copy availability`
 #### Required Fields:
 - `Availability`
 - Additionally: `Availability Complect` (in the price list)
@@ -99,7 +99,7 @@ The program is intended for processing data from Excel files — synchronizing p
 ---
 
 ### Price Increase
-- **Checkbox:** `Increase Price (Pseudo Discount)`
+- **Checkbox:** `Markup`
 - Specify the markup percentage within the range from `1` to `200`.
 
 > **Details:** Treated as a percentage. 1 == 101%, 2 == 102%, 99 == 199%, 100 == 100%, 101 == 101%... 200 == 200%, 201 == 201%...  
@@ -110,7 +110,7 @@ The program is intended for processing data from Excel files — synchronizing p
 ---
 
 ### Discount Transfer
-- **Checkbox:** `Transfer Discount`
+- **Checkbox:** `Copy discount`
 #### Required Fields:
 - `Discount` (only from store to store)
 
@@ -119,7 +119,7 @@ The program is intended for processing data from Excel files — synchronizing p
 ---
 
 ### Discount Date Transfer
-- **Checkbox:** `Transfer Discount Date`
+- **Checkbox:** `Copy discount dates`
 #### Additional Fields:
 - `discount from/to` (only from store to store)
 
@@ -130,7 +130,7 @@ The program is intended for processing data from Excel files — synchronizing p
 ---
 
 ### Finding Missing Article Numbers
-- **Checkbox:** `Find Missing`
+- **Checkbox:** `Find missing products`
 - Allows finding article numbers that are in the Target files but are missing in the Source files.
 - Missing articles and rows with an empty article are listed in the preview before saving and in the run report (an `.xlsx` next to the saved file).
 - The article cells of missing products are highlighted in the target file.
@@ -159,10 +159,10 @@ The program is intended for processing data from Excel files — synchronizing p
 </details>
 
 <details>
-<summary> Store Manager </summary>
+<summary> Shop templates </summary>
 
-### Opening the Store Manager
-- `Settings` -> `Store Manager`
+### Opening the shop templates
+- `Settings` -> `Shop templates` -> `Open`
 
 ### Window Description
 - **Left:** list of stores with the ability to select for editing. (Unnecessary stores can be deleted)
@@ -191,7 +191,7 @@ The program is intended for processing data from Excel files — synchronizing p
 <summary>Product Link Table</summary>
 
 ### Opening the Product Link Table
-- `Product Link Table`
+- `Product links`
 
 ### Window Description
 - **Button: `Add New Product`**
@@ -307,7 +307,7 @@ The program is intended for processing data from Excel files — synchronizing p
 </details>
 
 <details>
-<summary>Store Manager</summary>
+<summary>Shop templates</summary>
 
 > **Mandatory:** since the program uses the list on the right (All Columns) to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
 > Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.

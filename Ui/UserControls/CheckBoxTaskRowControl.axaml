@@ -8,19 +8,12 @@
   <ui:TaskRowControl
     x:Name="TaskRow"
     HorizontalAlignment="Stretch"
-    Classes="transitions checkBoxRight"
     Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+    Description="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl}}"
+    RightContent="{Binding RightContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
   >
-    <ui:TaskRowControl.RightContent>
-      <CheckBox
-        x:Name="TaskCheckBox"
-        Classes="taskRowBtn"
-        Width="50"
-        HorizontalAlignment="Center"
-        VerticalAlignment="Center"
-        IsEnabled="False"
-        IsHitTestVisible="False"
-      />
-    </ui:TaskRowControl.RightContent>
+    <ui:TaskRowControl.LeftContent>
+      <CheckBox x:Name="TaskCheckBox" Classes="taskRowBtn" />
+    </ui:TaskRowControl.LeftContent>
   </ui:TaskRowControl>
 </UserControl>

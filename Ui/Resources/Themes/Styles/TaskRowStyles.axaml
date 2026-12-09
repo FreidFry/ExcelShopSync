@@ -2,46 +2,67 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
+  <!--
+    Строка задачи: вся строка — одна большая кнопка (флажок слева, название и пояснение,
+    справа — дополнительное поле). Разделителей нет: строки отделяет наведение и отступы.
+  -->
   <Style Selector=":is(Border).taskRow">
-    <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
-    <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
-    <Setter Property="Padding" Value="0,4" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="0,1" />
   </Style>
 
-  <Style Selector=":is(Border).taskRow :is(Button)">
-    <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+  <Style Selector=":is(Border).taskRow > Button">
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Transitions" Value="{x:Null}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions" Value="{x:Null}" />
   </Style>
 
-  <Style Selector=":is(Border).taskRow :is(Button):pressed /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector=":is(Border).taskRow > Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
+
+  <Style Selector=":is(Border).taskRow > Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBackground}" />
+  </Style>
+
+  <!-- Включённая задача слегка подсвечена — выбор видно издалека. -->
+  <Style Selector=":is(Control).checked Border.taskRow">
+    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+  </Style>
+
+  <Style Selector="Border.taskRow TextBlock.taskTitle">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="Border.taskRow TextBlock.taskDescription">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- Ошибка ввода показывается прямо в пояснении строки, а не только во всплывающей подсказке. -->
+  <Style Selector=":is(Control).hasError Border.taskRow TextBlock.taskDescription">
+    <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+  </Style>
+
+  <!-- Флажок только отображает состояние: щелчок обрабатывает вся строка. -->
+  <Style Selector="CheckBox.taskRowBtn">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
-
-  <Style Selector=":is(Border).taskRow :is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource HoverBackgroundColor}" />
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
-  <Style Selector=":is(CheckBox).taskRowBtn">
-    <Setter Property="Background" Value="Transparent" />
-  </Style>
-
-  <Style Selector=":is(Border).transitions">
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.1" />
-      </Transitions>
-    </Setter>
-  </Style>
-
-  <Style Selector="Border.taskRowLast">
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
-
-  <Style Selector="Border.taskRow TextBlock">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
     <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Focusable" Value="False" />
   </Style>
 </Styles>

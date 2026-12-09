@@ -6,43 +6,62 @@
   xmlns:w="clr-namespace:Ui.Windows"
   x:DataType="w:RunPreviewWindow"
   Title="{local:Loc RunReport.Title}"
-  Width="1000"
-  Height="620"
+  Width="1040"
+  Height="660"
   MinWidth="600"
   MinHeight="350"
   WindowStartupLocation="CenterOwner"
 >
   <Window.Styles>
     <Style Selector="Grid.tableRow > TextBlock">
-      <Setter Property="Margin" Value="6,3" />
+      <Setter Property="Margin" Value="8,4" />
+      <Setter Property="FontSize" Value="13" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
+    <Style Selector="Grid.tableHeader">
+      <Setter Property="Margin" Value="12,10,12,6" />
+    </Style>
     <Style Selector="Grid.tableHeader > TextBlock">
-      <Setter Property="Margin" Value="6,4" />
+      <Setter Property="Margin" Value="8,0" />
+      <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+    <Style Selector="ListBox.table">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="4,0,4,4" />
+    </Style>
+    <Style Selector="ListBox.table ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="TextBlock.big">
-      <Setter Property="Foreground" Value="#E5893A" />
+      <Setter Property="Foreground" Value="{DynamicResource Warning}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
   </Window.Styles>
 
   <DockPanel>
-    <DockPanel Classes="footerPanel" DockPanel.Dock="Bottom" HorizontalAlignment="Right">
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <Button Content="{local:Loc RunReport.Cancel}" Padding="30,10" Click="OnCancel" IsCancel="True" />
-        <Button Classes="primary" Content="{local:Loc RunReport.Save}" Padding="40,10" Click="OnSave" />
-      </StackPanel>
-    </DockPanel>
+    <Border Classes="footerBar" DockPanel.Dock="Bottom">
+      <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16">
+        <TextBlock Classes="hint" VerticalAlignment="Center" Text="{local:Loc RunReport.SortHint}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="cardBtn" MinWidth="120" Content="{local:Loc RunReport.Cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="primary" MinWidth="160" Content="{local:Loc RunReport.Save}" Click="OnSave" />
+        </StackPanel>
+      </Grid>
+    </Border>
 
-    <StackPanel DockPanel.Dock="Top" Margin="12,10,12,4" Spacing="2">
-      <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" FontWeight="SemiBold" />
-      <TextBlock Text="{local:Loc RunReport.SortHint}" TextWrapping="Wrap" Opacity="0.7" />
+    <StackPanel DockPanel.Dock="Top" Margin="20,16,20,4" Spacing="4">
+      <TextBlock Classes="pageTitle" Text="{local:Loc RunReport.Title}" />
+      <TextBlock Classes="hint" FontSize="13" Text="{Binding SummaryText}" />
     </StackPanel>
 
-    <TabControl Margin="8,0">
+    <TabControl Margin="12,0,12,12">
       <TabItem Header="{Binding ChangesHeader}">
+        <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
           <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="150,110,60,130,110,*,*,110">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColFile}" />
@@ -54,7 +73,7 @@
             <TextBlock Grid.Column="6" Text="{local:Loc RunReport.ColNew}" />
             <TextBlock Grid.Column="7" Text="{local:Loc RunReport.ColPercent}" HorizontalAlignment="Right" />
           </Grid>
-          <ListBox ItemsSource="{Binding Changes}">
+          <ListBox Classes="table" ItemsSource="{Binding Changes}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="w:ChangeRow">
                 <Grid Classes="tableRow" ColumnDefinitions="150,110,60,130,110,*,*,110">
@@ -72,9 +91,11 @@
             </ListBox.ItemTemplate>
           </ListBox>
         </DockPanel>
+        </Border>
       </TabItem>
 
       <TabItem Header="{Binding SkippedHeader}">
+        <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
           <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="150,110,60,130,110,*,*">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColFile}" />
@@ -85,7 +106,7 @@
             <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColValue}" />
             <TextBlock Grid.Column="6" Text="{local:Loc RunReport.ColReason}" />
           </Grid>
-          <ListBox ItemsSource="{Binding Skipped}">
+          <ListBox Classes="table" ItemsSource="{Binding Skipped}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="w:SkippedRowView">
                 <Grid Classes="tableRow" ColumnDefinitions="150,110,60,130,110,*,*">
@@ -101,16 +122,19 @@
             </ListBox.ItemTemplate>
           </ListBox>
         </DockPanel>
+        </Border>
       </TabItem>
 
       <TabItem Header="{Binding ErrorsHeader}">
-        <ListBox ItemsSource="{Binding Errors}">
+        <Border Classes="card" Padding="0" Margin="0,8,0,0">
+        <ListBox Classes="table" ItemsSource="{Binding Errors}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="x:String">
-              <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="6,3" />
+              <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="8,4" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        </Border>
       </TabItem>
     </TabControl>
   </DockPanel>

@@ -4,7 +4,7 @@
 >
   <!-- Control Gaps -->
 
-  <Style Selector=":is(Control).gap, :is(Control).card">
+  <Style Selector=":is(Control).gap">
     <Setter Property="Margin" Value="6" />
   </Style>
 

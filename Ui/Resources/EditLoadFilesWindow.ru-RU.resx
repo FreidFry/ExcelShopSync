@@ -118,10 +118,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AddFile" xml:space="preserve">
-    <value>Добавить новый файл</value>
+    <value>Добавить файлы</value>
   </data>
   <data name="Apply" xml:space="preserve">
-    <value>Сохранить</value>
+    <value>Применить</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Отмена</value>
@@ -130,22 +130,22 @@
     <value />
   </data>
   <data name="Delete" xml:space="preserve">
-    <value>Удалить</value>
+    <value>Убрать</value>
   </data>
   <data name="File" xml:space="preserve">
-    <value>Имя файла</value>
+    <value>Файл</value>
   </data>
   <data name="Info" xml:space="preserve">
-    <value>Инфо</value>
+    <value>Подробнее</value>
   </data>
   <data name="Sourcefiles" xml:space="preserve">
-    <value>Файлы источники</value>
+    <value>Источники данных</value>
   </data>
   <data name="TargetFiles" xml:space="preserve">
-    <value>Файлы для изменений</value>
+    <value>Файлы для обновления</value>
   </data>
   <data name="Title" xml:space="preserve">
-    <value>Редактирование загруженных файлов</value>
+    <value>Выбранные файлы</value>
   </data>
   <data name="CloseWarning_" xml:space="preserve">
     <value>Вы ходите закрыть это окно?</value>
@@ -158,5 +158,8 @@
   </data>
   <data name="DeleteWarningTitle_" xml:space="preserve">
     <value>Подтверждение удаления</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Отметьте файлы и нажмите «Убрать», чтобы исключить их из списка. Сами файлы на диске не меняются.</value>
   </data>
 </root>

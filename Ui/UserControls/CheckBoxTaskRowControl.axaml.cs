@@ -31,7 +31,11 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsCheckedProperty)
+        {
             TaskCheckBox.IsChecked = IsChecked;
+            // Класс подсвечивает включённую строку (см. TaskRowStyles).
+            TaskRow.Classes.Set("checked", IsChecked == true);
+        }
     }
 
     private void NotifyCommand(bool? isChecked)

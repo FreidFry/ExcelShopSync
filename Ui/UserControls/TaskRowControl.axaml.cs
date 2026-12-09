@@ -19,7 +19,13 @@ namespace Ui
         private ICommand command;
 
         [GenerateStyledProperty]
+        private string? description;
+
+        [GenerateStyledProperty]
         public object? rightContent;
+
+        [GenerateStyledProperty]
+        private object? leftContent;
 
         public event EventHandler<RoutedEventArgs>? RowButtonClick;
 

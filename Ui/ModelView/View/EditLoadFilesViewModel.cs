@@ -184,7 +184,8 @@ namespace Ui.ModelView.View
             if (sources.IsNullOrEmpty())
                 return;
             foreach (var file in sources.Where(file => items.All(item => item.FilePath != file)))
-                items.Add(new ExcelFileItem(file));
+                // Без команды кнопка «Подробнее» у только что добавленного файла не работала.
+                items.Add(new ExcelFileItem(file) { ShowInfoCommand = ShowInfoCommand });
         }
 
         private static async Task RemoveItems(ObservableCollection<ExcelFileItem> items)

@@ -6,39 +6,25 @@
   x:CompileBindings="False"
   x:Class="Ui.UserControls.TextBoxTaskRowControl"
 >
-  <UserControl.Styles>
-    <!-- Неверный процент: красная рамка, причина во всплывающей подсказке. -->
-    <Style Selector="TextBox.error /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#E5484D" />
-      <Setter Property="BorderThickness" Value="2" />
-    </Style>
-  </UserControl.Styles>
   <ui:TaskRowControl
     x:Name="TaskRow"
     HorizontalAlignment="Stretch"
-    Classes="transitions checkBoxRight"
     Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
   >
-    <ui:TaskRowControl.RightContent>
-      <StackPanel Orientation="Horizontal" Spacing="20">
-        <TextBox
-          x:Name="TaskTextBox"
-          Classes="taskRowBtn"
-          HorizontalAlignment="Stretch"
-          VerticalAlignment="Center"
-          Text="{Binding Value, RelativeSource={RelativeSource AncestorType=controls:TextBoxTaskRowControl}, Mode=TwoWay}"
-        />
+    <ui:TaskRowControl.LeftContent>
+      <CheckBox x:Name="TaskCheckBox" Classes="taskRowBtn" />
+    </ui:TaskRowControl.LeftContent>
 
-        <CheckBox
-          x:Name="TaskCheckBox"
-          Classes="taskRowBtn"
-          Width="50"
-          HorizontalAlignment="Center"
-          VerticalAlignment="Center"
-          IsEnabled="False"
-          IsHitTestVisible="False"
-        />
-      </StackPanel>
+    <ui:TaskRowControl.RightContent>
+      <TextBox
+        x:Name="TaskTextBox"
+        Classes="percentInput"
+        Text="{Binding Value, RelativeSource={RelativeSource AncestorType=controls:TextBoxTaskRowControl}, Mode=TwoWay}"
+      >
+        <TextBox.InnerRightContent>
+          <TextBlock Text="%" Classes="muted" VerticalAlignment="Center" Margin="0,0,10,0" />
+        </TextBox.InnerRightContent>
+      </TextBox>
     </ui:TaskRowControl.RightContent>
   </ui:TaskRowControl>
 </UserControl>

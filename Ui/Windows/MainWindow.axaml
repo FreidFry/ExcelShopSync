@@ -9,138 +9,254 @@
   xmlns:local="clr-namespace:Localization;assembly=Localization"
   xmlns:controls="clr-namespace:Ui.UserControls"
   x:DataType="vm:MainViewModel"
-  Title="ExcelShSy"
-  MinHeight="450"
-  MinWidth="600"
-  SizeToContent="WidthAndHeight"
+  Title="Excel Shop Synchronizer"
+  Width="980"
+  Height="800"
+  MinWidth="820"
+  MinHeight="580"
   WindowStartupLocation="CenterScreen"
 >
-  <DockPanel Classes="mainLayout">
-    <Menu DockPanel.Dock="Top" Classes="appMenu" IsEnabled="{Binding IsIdle}">
-      <MenuItem Header="{local:Loc MainWindow.Setting}" Command="{Binding ShowSettingsCommand}" />
-      <MenuItem Header="{local:Loc MainWindow.About}">
-        <MenuItem Header="{local:Loc MainWindow.AboutApp}" Command="{Binding ShowAboutCommand}" />
-        <MenuItem Header="{local:Loc MainWindow.Guid}" Command="{Binding ShowGuideCommand}" />
-        <MenuItem
-          Header="{local:Loc MainWindow.CheckUpdates}"
-          Command="{Binding CheckForUpdatesCommand}"
-        />
-      </MenuItem>
-      <MenuItem Header="{local:Loc MainWindow.Database}" Command="{Binding ShowDbManagerCommand}" />
-    </Menu>
+  <!--
+    Окно читается слева направо и сверху вниз, как порядок работы:
+    1) выбрать файлы → 2) отметить задачи → «Выполнить» внизу справа.
+  -->
+  <DockPanel>
+    <!-- ===== Шапка ===== -->
+    <Border DockPanel.Dock="Top" Classes="appHeader">
+      <Grid ColumnDefinitions="*, Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Classes="appLogo">
+            <PathIcon Data="{DynamicResource IconSync}" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="1">
+            <TextBlock Classes="appTitle" Text="Excel Shop Synchronizer" />
+            <TextBlock Classes="appSubtitle" Text="{local:Loc MainWindow.AppSubtitle}" />
+          </StackPanel>
+        </StackPanel>
 
-    <DockPanel DockPanel.Dock="Bottom" Classes="footerPanel">
-      <Grid>
-        <Button
-          Classes="primary"
-          Content="{local:Loc MainWindow.ExecuteTasks}"
-          Command="{Binding ExecuteTasksCommand}"
-          IsEnabled="{Binding CanRun}"
-          IsVisible="{Binding IsIdle}"
-        />
+        <StackPanel
+          Grid.Column="1"
+          Orientation="Horizontal"
+          Spacing="4"
+          VerticalAlignment="Center"
+          IsEnabled="{Binding IsIdle}"
+        >
+          <Button
+            Classes="ghost"
+            Command="{Binding ShowDbManagerCommand}"
+            AutomationProperties.Name="{local:Loc MainWindow.Database}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{DynamicResource IconDatabase}" />
+              <TextBlock Text="{local:Loc MainWindow.Database}" />
+            </StackPanel>
+          </Button>
+
+          <Button
+            Classes="ghost"
+            Command="{Binding ShowSettingsCommand}"
+            AutomationProperties.Name="{local:Loc MainWindow.Setting}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{DynamicResource IconSettings}" />
+              <TextBlock Text="{local:Loc MainWindow.Setting}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="ghost" AutomationProperties.Name="{local:Loc MainWindow.Help}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{DynamicResource IconHelp}" />
+              <TextBlock Text="{local:Loc MainWindow.Help}" />
+              <PathIcon Classes="small" Data="{DynamicResource IconChevronDown}" />
+            </StackPanel>
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{local:Loc MainWindow.Guid}" Command="{Binding ShowGuideCommand}" />
+                <MenuItem
+                  Header="{local:Loc MainWindow.CheckUpdates}"
+                  Command="{Binding CheckForUpdatesCommand}"
+                />
+                <Separator />
+                <MenuItem Header="{local:Loc MainWindow.AboutApp}" Command="{Binding ShowAboutCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ===== Нижняя панель: главное действие ===== -->
+    <Border DockPanel.Dock="Bottom" Classes="footerBar">
+      <Panel>
+        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16" IsVisible="{Binding IsIdle}">
+          <TextBlock
+            Classes="hint"
+            VerticalAlignment="Center"
+            Text="{local:Loc MainWindow.FooterHint}"
+          />
+          <Button
+            Grid.Column="1"
+            Classes="primary"
+            MinWidth="200"
+            Command="{Binding ExecuteTasksCommand}"
+            IsEnabled="{Binding CanRun}"
+            AutomationProperties.Name="{local:Loc MainWindow.ExecuteTasks}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <PathIcon Classes="small" Data="{DynamicResource IconPlay}" />
+              <TextBlock Text="{local:Loc MainWindow.ExecuteTasks}" />
+            </StackPanel>
+          </Button>
+        </Grid>
 
         <!-- Во время запуска вместо «Выполнить»: ход выполнения и остановка. -->
-        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10" IsVisible="{Binding IsRunning}">
-          <StackPanel VerticalAlignment="Center" Spacing="4">
-            <TextBlock Text="{Binding ProgressText}" TextTrimming="CharacterEllipsis" />
+        <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16" IsVisible="{Binding IsRunning}">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Text="{Binding ProgressText}" FontSize="13" TextTrimming="CharacterEllipsis" />
             <ProgressBar
               Minimum="0"
               Maximum="100"
+              Height="6"
+              MinHeight="6"
+              CornerRadius="3"
               Value="{Binding ProgressValue}"
               IsIndeterminate="{Binding IsProgressIndeterminate}"
             />
           </StackPanel>
           <Button
             Grid.Column="1"
-            Content="{local:Loc RunReport.Stop}"
+            Classes="cardBtn"
+            MinWidth="140"
             Command="{Binding StopCommand}"
-            Padding="24,10"
-          />
+            AutomationProperties.Name="{local:Loc RunReport.Stop}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <PathIcon Classes="small" Data="{DynamicResource IconStop}" />
+              <TextBlock Text="{local:Loc RunReport.Stop}" />
+            </StackPanel>
+          </Button>
         </Grid>
-      </Grid>
-    </DockPanel>
-    <Grid RowDefinitions="Auto, *" Classes="mainContent gap" IsEnabled="{Binding IsIdle}">
-      <Grid Grid.Row="0" ColumnDefinitions="*, *" Classes="filesContainer">
-        <controls:FileContainerControl
-          StatusKey="TargetLb"
-          CartTitle="{local:Loc MainWindow.TargetFile}"
-          GetFileContent="{local:Loc MainWindow.GetTargetFile}"
-          GetFileToolTip="{local:Loc MainWindow.GetTargetFile}"
-          GetFileCommand="{Binding GetTargetFilesCommand}"
-          HasEditButton="True"
-          EditContent="{local:Loc MainWindow.EditFiles}"
-          EditToolTip="{local:Loc MainWindow.EditFiles}"
-          EditCommand="{Binding ShowEditLoadFilesCommand}"
-        />
+      </Panel>
+    </Border>
 
-        <controls:FileContainerControl
-          Grid.Column="1"
-          StatusKey="SourceLb"
-          CartTitle="{local:Loc MainWindow.SourceFile}"
-          GetFileContent="{local:Loc MainWindow.GetSourceFile}"
-          GetFileToolTip="{local:Loc MainWindow.GetSourceFile}"
-          GetFileCommand="{Binding GetSourceFilesCommand}"
-        />
-      </Grid>
-
-      <Border Grid.Row="1" x:Name="TasksContainer" Classes="card tasksCard">
-        <ScrollViewer Classes="tasksScroll">
-          <StackPanel>
-            <TextBlock Classes="sectionTitle" Text="{local:Loc MainWindow.AvailableTasks}" />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.SyncPrice}"
-              Tag="ShouldSyncPrices"
-              Command="{Binding CheckBoxChanged}"
-            />
-
-            <controls:TextBoxTaskRowControl
-              Text="{local:Loc MainWindow.IncreasePricePercent}"
-              Tag="ShouldIncreasePrices"
-              Command="{Binding CheckBoxChanged}"
-              Value="{Binding IncreasePercentTextBox, Mode=TwoWay}"
-              HasError="{Binding IsPercentInvalid}"
-              ErrorText="{Binding PercentErrorText}"
-            />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.RoundUp}"
-              Tag="ShouldRoundPrices"
-              Command="{Binding CheckBoxChanged}"
-            />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.SyncAvailability}"
-              Tag="ShouldSyncAvailability"
-              Command="{Binding CheckBoxChanged}"
-            />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.SyncQuantity}"
-              Tag="ShouldSyncQuantities"
-              Command="{Binding CheckBoxChanged}"
-            />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.SyncDiscount}"
-              Tag="ShouldSyncDiscounts"
-              Command="{Binding CheckBoxChanged}"
-            />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.DiscountDate}"
-              Tag="ShouldSyncDiscountDate"
-              Command="{Binding CheckBoxChanged}"
-            />
-
-            <controls:CheckBoxTaskRowControl
-              Text="{local:Loc MainWindow.FindMissing}"
-              Tag="ShouldFindMissingProducts"
-              Command="{Binding CheckBoxChanged}"
-            />
+    <!-- ===== Содержимое ===== -->
+    <Grid
+      Classes="mainContent"
+      ColumnDefinitions="320, *"
+      ColumnSpacing="20"
+      IsEnabled="{Binding IsIdle}"
+    >
+      <!-- Шаг 1: файлы -->
+      <ScrollViewer Grid.Column="0" Classes="tasksScroll">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,0,0,2">
+            <Border Classes="stepBadge"><TextBlock Text="1" /></Border>
+            <TextBlock Classes="sectionTitle" Text="{local:Loc MainWindow.StepFiles}" VerticalAlignment="Center" />
           </StackPanel>
-        </ScrollViewer>
-      </Border>
+
+          <controls:FileContainerControl
+            StatusKey="TargetLb"
+            IconData="{DynamicResource IconPencil}"
+            CartTitle="{local:Loc MainWindow.TargetFile}"
+            CardHint="{local:Loc MainWindow.TargetFileHint}"
+            GetFileContent="{local:Loc MainWindow.AddFiles}"
+            GetFileToolTip="{local:Loc MainWindow.GetTargetFile}"
+            GetFileCommand="{Binding GetTargetFilesCommand}"
+            HasEditButton="True"
+            EditContent="{local:Loc MainWindow.EditFiles}"
+            EditToolTip="{local:Loc MainWindow.EditFiles}"
+            EditCommand="{Binding ShowEditLoadFilesCommand}"
+          />
+
+          <controls:FileContainerControl
+            StatusKey="SourceLb"
+            IconData="{DynamicResource IconFile}"
+            CartTitle="{local:Loc MainWindow.SourceFile}"
+            CardHint="{local:Loc MainWindow.SourceFileHint}"
+            GetFileContent="{local:Loc MainWindow.AddFiles}"
+            GetFileToolTip="{local:Loc MainWindow.GetSourceFile}"
+            GetFileCommand="{Binding GetSourceFilesCommand}"
+            HasEditButton="True"
+            EditContent="{local:Loc MainWindow.EditFiles}"
+            EditToolTip="{local:Loc MainWindow.EditFiles}"
+            EditCommand="{Binding ShowEditLoadFilesCommand}"
+          />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Шаг 2: задачи -->
+      <DockPanel Grid.Column="1">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="2,0,0,14">
+          <Border Classes="stepBadge"><TextBlock Text="2" /></Border>
+          <TextBlock Classes="sectionTitle" Text="{local:Loc MainWindow.AvailableTasks}" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <Border x:Name="TasksContainer" Classes="card" Padding="8,0,8,8">
+          <ScrollViewer Classes="tasksScroll">
+            <!-- Отступ справа — под полосу прокрутки, чтобы она не наезжала на поле процента. -->
+            <StackPanel Margin="0,0,12,0">
+              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupPrices}" />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.SyncPrice}"
+                Description="{local:Loc MainWindow.SyncPriceHint}"
+                Tag="ShouldSyncPrices"
+                Command="{Binding CheckBoxChanged}"
+              />
+              <controls:TextBoxTaskRowControl
+                Text="{local:Loc MainWindow.IncreasePricePercent}"
+                Description="{local:Loc MainWindow.IncreasePricePercentHint}"
+                Tag="ShouldIncreasePrices"
+                Command="{Binding CheckBoxChanged}"
+                Value="{Binding IncreasePercentTextBox, Mode=TwoWay}"
+                HasError="{Binding IsPercentInvalid}"
+                ErrorText="{Binding PercentErrorText}"
+              />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.RoundUp}"
+                Description="{local:Loc MainWindow.RoundUpHint}"
+                Tag="ShouldRoundPrices"
+                Command="{Binding CheckBoxChanged}"
+              />
+
+              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupStock}" />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.SyncAvailability}"
+                Description="{local:Loc MainWindow.SyncAvailabilityHint}"
+                Tag="ShouldSyncAvailability"
+                Command="{Binding CheckBoxChanged}"
+              />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.SyncQuantity}"
+                Description="{local:Loc MainWindow.SyncQuantityHint}"
+                Tag="ShouldSyncQuantities"
+                Command="{Binding CheckBoxChanged}"
+              />
+
+              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupDiscounts}" />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.SyncDiscount}"
+                Description="{local:Loc MainWindow.SyncDiscountHint}"
+                Tag="ShouldSyncDiscounts"
+                Command="{Binding CheckBoxChanged}"
+              />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.DiscountDate}"
+                Description="{local:Loc MainWindow.DiscountDateHint}"
+                Tag="ShouldSyncDiscountDate"
+                Command="{Binding CheckBoxChanged}"
+              />
+
+              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupCheck}" />
+              <controls:CheckBoxTaskRowControl
+                Text="{local:Loc MainWindow.FindMissing}"
+                Description="{local:Loc MainWindow.FindMissingHint}"
+                Tag="ShouldFindMissingProducts"
+                Command="{Binding CheckBoxChanged}"
+              />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </DockPanel>
     </Grid>
   </DockPanel>
 </Window>
