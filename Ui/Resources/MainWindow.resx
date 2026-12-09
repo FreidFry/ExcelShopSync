@@ -133,28 +133,28 @@
     <value>Save</value>
   </data>
   <data name="DiscountDate" xml:space="preserve">
-    <value>Migrate discount date</value>
+    <value>Copy discount dates</value>
   </data>
   <data name="IncreasePricePercent" xml:space="preserve">
-    <value>Increase price (fake discount)</value>
+    <value>Markup</value>
   </data>
   <data name="RoundUp" xml:space="preserve">
-    <value>Round up prices</value>
+    <value>Round prices</value>
   </data>
   <data name="SyncAvailability" xml:space="preserve">
-    <value>Migrate availability</value>
+    <value>Copy availability</value>
   </data>
   <data name="SyncDiscount" xml:space="preserve">
-    <value>Migrate discount</value>
+    <value>Copy discount</value>
   </data>
   <data name="SyncPrice" xml:space="preserve">
-    <value>Migrate prices</value>
+    <value>Copy prices</value>
   </data>
   <data name="SyncQuantity" xml:space="preserve">
-    <value>Migrate quantity</value>
+    <value>Copy quantity</value>
   </data>
   <data name="EditFiles" xml:space="preserve">
-    <value>Edit...</value>
+    <value>Edit file list</value>
   </data>
   <data name="Setting" xml:space="preserve">
     <value>Settings</value>
@@ -163,7 +163,7 @@
     <value>Last file</value>
   </data>
   <data name="FindMissing" xml:space="preserve">
-    <value>Find missing</value>
+    <value>Find missing products</value>
   </data>
   <data name="NoSetExecute_" xml:space="preserve">
     <value>Please, select any execute</value>
@@ -181,9 +181,78 @@
     <value>Instruction</value>
   </data>
   <data name="Database" xml:space="preserve">
-    <value>Products links table</value>
+    <value>Product links</value>
   </data>
   <data name="CheckUpdates" xml:space="preserve">
     <value>Check Updates</value>
+  </data>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>Sync prices and stock between Excel files</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="StepFiles" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="TargetFile" xml:space="preserve">
+    <value>Files to update</value>
+  </data>
+  <data name="TargetFileHint" xml:space="preserve">
+    <value>New prices and stock will be written here</value>
+  </data>
+  <data name="SourceFile" xml:space="preserve">
+    <value>Data sources</value>
+  </data>
+  <data name="SourceFileHint" xml:space="preserve">
+    <value>Price lists or other shops' files to take data from</value>
+  </data>
+  <data name="NoFilesSelected" xml:space="preserve">
+    <value>No files selected</value>
+  </data>
+  <data name="AddFiles" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="AvailableTasks" xml:space="preserve">
+    <value>What to do</value>
+  </data>
+  <data name="GroupPrices" xml:space="preserve">
+    <value>PRICES</value>
+  </data>
+  <data name="GroupStock" xml:space="preserve">
+    <value>STOCK</value>
+  </data>
+  <data name="GroupDiscounts" xml:space="preserve">
+    <value>DISCOUNTS</value>
+  </data>
+  <data name="GroupCheck" xml:space="preserve">
+    <value>CHECK</value>
+  </data>
+  <data name="SyncPriceHint" xml:space="preserve">
+    <value>Take prices from the sources by article</value>
+  </data>
+  <data name="IncreasePricePercentHint" xml:space="preserve">
+    <value>Under 100 — markup in %; 100 and above — % of the price</value>
+  </data>
+  <data name="RoundUpHint" xml:space="preserve">
+    <value>Prices become whole numbers, without kopecks</value>
+  </data>
+  <data name="SyncAvailabilityHint" xml:space="preserve">
+    <value>In stock, on order, out of stock — as in the shop template</value>
+  </data>
+  <data name="SyncQuantityHint" xml:space="preserve">
+    <value>Stock quantity from the sources</value>
+  </data>
+  <data name="SyncDiscountHint" xml:space="preserve">
+    <value>Discount amount from the sources</value>
+  </data>
+  <data name="DiscountDateHint" xml:space="preserve">
+    <value>Start and end dates of the promotion</value>
+  </data>
+  <data name="FindMissingHint" xml:space="preserve">
+    <value>Highlight articles that are not in any source</value>
+  </data>
+  <data name="FooterHint" xml:space="preserve">
+    <value>Before saving you will see every change and can cancel it</value>
   </data>
 </root>

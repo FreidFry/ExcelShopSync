@@ -133,10 +133,10 @@
     <value>Сохранить</value>
   </data>
   <data name="DiscountDate" xml:space="preserve">
-    <value>Перенести дату скидки</value>
+    <value>Перенести даты скидки</value>
   </data>
   <data name="IncreasePricePercent" xml:space="preserve">
-    <value>Увеличить цену (фальшивая скидка)</value>
+    <value>Наценка</value>
   </data>
   <data name="RoundUp" xml:space="preserve">
     <value>Округлить цены</value>
@@ -154,7 +154,7 @@
     <value>Перенести количество</value>
   </data>
   <data name="EditFiles" xml:space="preserve">
-    <value>Изменить...</value>
+    <value>Изменить список файлов</value>
   </data>
   <data name="Setting" xml:space="preserve">
     <value>Настройки</value>
@@ -163,7 +163,7 @@
     <value>Последний файл</value>
   </data>
   <data name="FindMissing" xml:space="preserve">
-    <value>Найти отсутствующие</value>
+    <value>Найти отсутствующие товары</value>
   </data>
   <data name="NoSetExecute_" xml:space="preserve">
     <value>Пожалуйста, выберите любую задачу</value>
@@ -181,9 +181,78 @@
     <value>Инструкция</value>
   </data>
   <data name="Database" xml:space="preserve">
-    <value>Таблица связей продуктов</value>
+    <value>Связи товаров</value>
   </data>
   <data name="CheckUpdates" xml:space="preserve">
     <value>Проверить обновления</value>
+  </data>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>Синхронизация цен и остатков между Excel-файлами</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Справка</value>
+  </data>
+  <data name="StepFiles" xml:space="preserve">
+    <value>Файлы</value>
+  </data>
+  <data name="TargetFile" xml:space="preserve">
+    <value>Файлы для обновления</value>
+  </data>
+  <data name="TargetFileHint" xml:space="preserve">
+    <value>Сюда будут записаны новые цены и остатки</value>
+  </data>
+  <data name="SourceFile" xml:space="preserve">
+    <value>Источники данных</value>
+  </data>
+  <data name="SourceFileHint" xml:space="preserve">
+    <value>Прайс-листы или файлы других магазинов, откуда берутся данные</value>
+  </data>
+  <data name="NoFilesSelected" xml:space="preserve">
+    <value>Файлы не выбраны</value>
+  </data>
+  <data name="AddFiles" xml:space="preserve">
+    <value>Добавить файлы</value>
+  </data>
+  <data name="AvailableTasks" xml:space="preserve">
+    <value>Что сделать</value>
+  </data>
+  <data name="GroupPrices" xml:space="preserve">
+    <value>ЦЕНЫ</value>
+  </data>
+  <data name="GroupStock" xml:space="preserve">
+    <value>НАЛИЧИЕ</value>
+  </data>
+  <data name="GroupDiscounts" xml:space="preserve">
+    <value>СКИДКИ</value>
+  </data>
+  <data name="GroupCheck" xml:space="preserve">
+    <value>ПРОВЕРКА</value>
+  </data>
+  <data name="SyncPriceHint" xml:space="preserve">
+    <value>Взять цены из источников по артикулу</value>
+  </data>
+  <data name="IncreasePricePercentHint" xml:space="preserve">
+    <value>До 100 — наценка в %, от 100 — процент от цены</value>
+  </data>
+  <data name="RoundUpHint" xml:space="preserve">
+    <value>Цены станут целыми, без копеек</value>
+  </data>
+  <data name="SyncAvailabilityHint" xml:space="preserve">
+    <value>В наличии, под заказ, нет — по шаблону магазина</value>
+  </data>
+  <data name="SyncQuantityHint" xml:space="preserve">
+    <value>Количество на складе из источников</value>
+  </data>
+  <data name="SyncDiscountHint" xml:space="preserve">
+    <value>Размер скидки из источников</value>
+  </data>
+  <data name="DiscountDateHint" xml:space="preserve">
+    <value>Даты начала и окончания акции</value>
+  </data>
+  <data name="FindMissingHint" xml:space="preserve">
+    <value>Подсветить артикулы, которых нет в источниках</value>
+  </data>
+  <data name="FooterHint" xml:space="preserve">
+    <value>Перед сохранением вы увидите все изменения и сможете их отменить</value>
   </data>
 </root>

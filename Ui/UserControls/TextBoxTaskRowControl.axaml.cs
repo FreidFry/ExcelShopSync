@@ -37,11 +37,21 @@ public partial class TextBoxTaskRowControl : TaskRowControl
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsCheckedProperty)
+        {
             TaskCheckBox.IsChecked = IsChecked;
-        else if (change.Property == HasErrorProperty || change.Property == ErrorTextProperty)
+            TaskRow.Classes.Set("checked", IsChecked == true);
+        }
+        else if (
+            change.Property == HasErrorProperty
+            || change.Property == ErrorTextProperty
+            || change.Property == DescriptionProperty
+        )
         {
             TaskTextBox.Classes.Set("error", HasError);
             Avalonia.Controls.ToolTip.SetTip(TaskTextBox, HasError ? ErrorText : null);
+            // Причина ошибки — на месте пояснения строки, чтобы её было видно без наведения.
+            TaskRow.Classes.Set("hasError", HasError);
+            TaskRow.Description = HasError && !string.IsNullOrEmpty(ErrorText) ? ErrorText : Description;
         }
     }
 

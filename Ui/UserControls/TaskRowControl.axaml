@@ -7,18 +7,31 @@
   <Border Classes="taskRow">
     <Button
       Click="OnRowButtonClick"
-      HorizontalAlignment="Stretch"
-      VerticalAlignment="Stretch"
-      Background="Transparent"
+      AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
     >
-      <Grid ColumnDefinitions="*, Auto" Margin="10,0">
-        <TextBlock
-          Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+      <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+        <ContentPresenter
+          Grid.Column="0"
           VerticalAlignment="Center"
+          Content="{Binding LeftContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
         />
 
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock
+            Classes="taskTitle"
+            Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+          />
+          <TextBlock
+            Classes="taskDescription"
+            Text="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            IsVisible="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl},
+                                Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+          />
+        </StackPanel>
+
         <ContentPresenter
-          Grid.Column="1"
+          Grid.Column="2"
+          VerticalAlignment="Center"
           Content="{Binding RightContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
         />
       </Grid>

@@ -1,6 +1,7 @@
 ﻿using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using GeneratorAttributes;
 using Ui.Events;
 
@@ -12,6 +13,14 @@ public partial class FileContainerControl : UserControl
     {
         InitializeComponent();
         UpdateEditButtonLayout();
+
+        // Подпись с файлами обновляется событием UpdateTextBlockEvents; по её тексту
+        // переключаем плашку между «файлы не выбраны» и списком файлов.
+        FileStatusText.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBlock.TextProperty)
+                UpdateFileChip();
+        };
     }
 
     [GenerateStyledProperty]
@@ -19,6 +28,12 @@ public partial class FileContainerControl : UserControl
         cartTitle,
         getFileContent,
         editContent;
+
+    [GenerateStyledProperty]
+    private string? cardHint;
+
+    [GenerateStyledProperty]
+    private Geometry? iconData;
 
     [GenerateStyledProperty]
     private object? getFileToolTip,
@@ -31,12 +46,19 @@ public partial class FileContainerControl : UserControl
     [GenerateStyledProperty]
     private bool hasEditButton;
 
+    private bool _registered;
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
 
-        if (!string.IsNullOrEmpty(statusKey))
+        // Подписываемся один раз: иначе при каждом повторном подключении к дереву
+        // добавлялся бы ещё один обработчик.
+        if (!_registered && !string.IsNullOrEmpty(statusKey))
+        {
             UpdateTextBlockEvents.RegistrationTextBlockEvent(statusKey, FileStatusText);
+            _registered = true;
+        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -47,10 +69,14 @@ public partial class FileContainerControl : UserControl
             UpdateEditButtonLayout();
     }
 
-    private void UpdateEditButtonLayout()
+    private void UpdateEditButtonLayout() => EditFileButton.IsVisible = hasEditButton;
+
+    private void UpdateFileChip()
     {
-        var hasEdit = hasEditButton;
-        EditFileButton.IsVisible = hasEdit;
-        Grid.SetColumnSpan(GetFileButton, hasEdit ? 1 : 2);
+        var hasFiles = !string.IsNullOrEmpty(FileStatusText.Text);
+        FileStatusText.IsVisible = hasFiles;
+        FilePlaceholder.IsVisible = !hasFiles;
+        FileChip.Classes.Set("empty", !hasFiles);
+        ToolTip.SetTip(FileChip, hasFiles ? FileStatusText.Text : null);
     }
 }

@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Core.Interfaces.ViewModels;
+using Ui.ModelView.View;
 
 namespace Ui.Windows
 {
@@ -17,5 +19,16 @@ namespace Ui.Windows
             InitializeComponent();
         }
 #endif
+
+        // Раньше «Применить» и «Отмена» не закрывали окно: пользователь закрывал его крестиком
+        // и не понимал, сохранился ли список. Теперь обе кнопки завершают работу с окном.
+        private async void OnApply(object? sender, RoutedEventArgs e)
+        {
+            if (DataContext is EditLoadFilesViewModel vm)
+                await vm.ApplyAsync();
+            Close();
+        }
+
+        private void OnCancel(object? sender, RoutedEventArgs e) => Close();
     }
 }

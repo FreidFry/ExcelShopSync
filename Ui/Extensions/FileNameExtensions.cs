@@ -16,7 +16,8 @@ namespace Ui.Extensions
                     UpdateTextBlockEvents.UpdateText(textBlockName, fileName);
                     break;
                 default:
-                    var normalizedFileName = $"[+ {pathList.Count - 1}] {fileName}";
+                    // Последний добавленный файл и сколько ещё выбрано: «Прайс (+2)».
+                    var normalizedFileName = $"{fileName} (+{pathList.Count - 1})";
                     UpdateTextBlockEvents.UpdateText(textBlockName, normalizedFileName);
                     break;
             }

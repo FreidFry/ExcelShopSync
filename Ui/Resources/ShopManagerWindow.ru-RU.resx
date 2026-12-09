@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AllColumnList" xml:space="preserve">
-    <value>Все колонки</value>
+    <value>Найденные колонки</value>
   </data>
   <data name="Article" xml:space="preserve">
     <value>Артикул</value>
@@ -133,25 +133,25 @@
     <value>Скидка</value>
   </data>
   <data name="DiscountEnd" xml:space="preserve">
-    <value>Дата начала скидки</value>
+    <value>Дата окончания скидки</value>
   </data>
   <data name="DiscountStart" xml:space="preserve">
-    <value>Дата конца скидки</value>
+    <value>Дата начала скидки</value>
   </data>
   <data name="Header" xml:space="preserve">
     <value>Конфигурация соответствий заголовков</value>
   </data>
   <data name="InStock" xml:space="preserve">
-    <value>Значение "в наличии"</value>
+    <value>В наличии</value>
   </data>
   <data name="OldPrice" xml:space="preserve">
-    <value>Предыдущая (старая) цена</value>
+    <value>Старая цена</value>
   </data>
   <data name="OnOrder" xml:space="preserve">
-    <value>Значение "под заказ"</value>
+    <value>Под заказ</value>
   </data>
   <data name="OutOfStock" xml:space="preserve">
-    <value>Значение "нет в наличии"</value>
+    <value>Нет в наличии</value>
   </data>
   <data name="Price" xml:space="preserve">
     <value>Цена</value>
@@ -160,16 +160,16 @@
     <value>Количество</value>
   </data>
   <data name="ReadyToGo" xml:space="preserve">
-    <value>Значение "готово к отправке"</value>
+    <value>Готово к отправке</value>
   </data>
   <data name="Save" xml:space="preserve">
     <value>Сохранить</value>
   </data>
   <data name="Title" xml:space="preserve">
-    <value>Редактор соответствий заголовков</value>
+    <value>Шаблоны магазинов</value>
   </data>
   <data name="CreateNewShop" xml:space="preserve">
-    <value>Создать новый магазин</value>
+    <value>Новый магазин</value>
   </data>
   <data name="CreateNewShopTitle" xml:space="preserve">
     <value>Создать новый магазин</value>
@@ -199,10 +199,10 @@
     <value>Вы уверены, что хотите сохранить изменения? После внесения изменений перезапустите программу.</value>
   </data>
   <data name="ShopEdit" xml:space="preserve">
-    <value>Редиктировать магазин</value>
+    <value>Магазины</value>
   </data>
   <data name="GetFirstLine" xml:space="preserve">
-    <value>Получить заголовки магазина</value>
+    <value>Загрузить заголовки из файла…</value>
   </data>
   <data name="DeleteShopTitle" xml:space="preserve">
     <value>Подтверждение удаления</value>
@@ -218,5 +218,20 @@
   </data>
   <data name="RenameShopText" xml:space="preserve">
     <value>Введите новое название для магазина {0}</value>
+  </data>
+  <data name="ShopListHint" xml:space="preserve">
+    <value>Правый клик по магазину — переименовать или удалить</value>
+  </data>
+  <data name="ColumnsSection" xml:space="preserve">
+    <value>Колонки в файле магазина</value>
+  </data>
+  <data name="ColumnsHint" xml:space="preserve">
+    <value>Укажите, в какой колонке лежит каждое значение. Сначала загрузите заголовки из файла магазина.</value>
+  </data>
+  <data name="AvailabilitySection" xml:space="preserve">
+    <value>Значения наличия</value>
+  </data>
+  <data name="AvailabilityHint" xml:space="preserve">
+    <value>Как этот магазин записывает статус наличия</value>
   </data>
 </root>

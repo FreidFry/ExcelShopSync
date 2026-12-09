@@ -51,6 +51,28 @@ namespace Ui.ModelView.View
             }
         }
 
+        /// <summary>Индекс темы для списка в окне: 0 — как в системе, 1 — светлая, 2 — тёмная.</summary>
+        public int SelectedThemeIndex
+        {
+            get =>
+                ThemeVariant?.Key?.ToString() switch
+                {
+                    nameof(ThemeVariant.Light) => 1,
+                    nameof(ThemeVariant.Dark) => 2,
+                    _ => 0,
+                };
+            set
+            {
+                ThemeVariant = value switch
+                {
+                    1 => ThemeVariant.Light,
+                    2 => ThemeVariant.Dark,
+                    _ => ThemeVariant.Default,
+                };
+                OnPropertyChanged(nameof(SelectedThemeIndex));
+            }
+        }
+
         public bool AutoCheckUpdate
         {
             get => _newSettings.AutoCheckUpdate;

@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AddFile" xml:space="preserve">
-    <value>Add new file</value>
+    <value>Add files</value>
   </data>
   <data name="Apply" xml:space="preserve">
     <value>Apply</value>
@@ -130,22 +130,22 @@
     <value>✓</value>
   </data>
   <data name="Delete" xml:space="preserve">
-    <value>Delete</value>
+    <value>Remove</value>
   </data>
   <data name="File" xml:space="preserve">
-    <value>File name</value>
+    <value>File</value>
   </data>
   <data name="Info" xml:space="preserve">
-    <value>Info</value>
+    <value>Details</value>
   </data>
   <data name="Sourcefiles" xml:space="preserve">
-    <value>Sources files</value>
+    <value>Data sources</value>
   </data>
   <data name="TargetFiles" xml:space="preserve">
-    <value>Target files</value>
+    <value>Files to update</value>
   </data>
   <data name="Title" xml:space="preserve">
-    <value>Edit Load Files</value>
+    <value>Selected files</value>
   </data>
   <data name="CloseWarning_" xml:space="preserve">
     <value>You really close this window?</value>
@@ -158,5 +158,8 @@
   </data>
   <data name="DeleteWarningTitle_" xml:space="preserve">
     <value>Confirm delete</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Tick files and press “Remove” to take them off the list. Files on disk are not changed.</value>
   </data>
 </root>

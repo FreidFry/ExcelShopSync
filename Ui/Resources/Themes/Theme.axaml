@@ -2,8 +2,33 @@
   xmlns="https://github.com/avaloniaui"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
+  <!--
+    Общая тема приложения. Принципы:
+    - одна шкала отступов (4 / 8 / 12 / 16 / 20 / 24) и скруглений (6 — поля, 8 — кнопки, 12 — карточки);
+    - три уровня текста: основной, вторичный (пояснения), приглушённый (подписи групп);
+    - один акцентный цвет только для главного действия и состояния «включено».
+  -->
+  <Styles.Resources>
+    <!-- Иконки (Material Design Icons, Apache 2.0). -->
+    <StreamGeometry x:Key="IconSync">M12,18A6,6 0 0,1 6,12C6,11 6.25,10.03 6.7,9.2L5.24,7.74C4.46,8.97 4,10.43 4,12A8,8 0 0,0 12,20V23L16,19L12,15M12,4V1L8,5L12,9V6A6,6 0 0,1 18,12C18,13 17.75,13.97 17.3,14.8L18.76,16.26C19.54,15.03 20,13.57 20,12A8,8 0 0,0 12,4Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSettings">M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z</StreamGeometry>
+    <StreamGeometry x:Key="IconHelp">M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z</StreamGeometry>
+    <StreamGeometry x:Key="IconDatabase">M12,3C7.58,3 4,4.79 4,7C4,9.21 7.58,11 12,11C16.42,11 20,9.21 20,7C20,4.79 16.42,3 12,3M4,9V12C4,14.21 7.58,16 12,16C16.42,16 20,14.21 20,12V9C20,11.21 16.42,13 12,13C7.58,13 4,11.21 4,9M4,14V17C4,19.21 7.58,21 12,21C16.42,21 20,19.21 20,17V14C20,16.21 16.42,18 12,18C7.58,18 4,16.21 4,14Z</StreamGeometry>
+    <StreamGeometry x:Key="IconFile">M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPencil">M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlus">M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlay">M8,5.14V19.14L19,12.14L8,5.14Z</StreamGeometry>
+    <StreamGeometry x:Key="IconTable">M5,4H19A2,2 0 0,1 21,6V18A2,2 0 0,1 19,20H5A2,2 0 0,1 3,18V6A2,2 0 0,1 5,4M5,8V12H11V8H5M13,8V12H19V8H13M5,14V18H11V14H5M13,14V18H19V14H13Z</StreamGeometry>
+    <StreamGeometry x:Key="IconInfo">M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z</StreamGeometry>
+    <StreamGeometry x:Key="IconDelete">M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z</StreamGeometry>
+    <StreamGeometry x:Key="IconStop">M18,18H6V6H18V18Z</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronDown">M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z</StreamGeometry>
+  </Styles.Resources>
+
   <StyleInclude Source="avares://Ui/Resources/Themes/Styles/Gaps.axaml" />
   <StyleInclude Source="avares://Ui/Resources/Themes/Styles/TaskRowStyles.axaml" />
+
+  <!-- ===== Основа ===== -->
 
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource AppBackground}" />
@@ -18,8 +43,58 @@
 
   <Style Selector="TextBox">
     <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="CornerRadius" Value="6" />
   </Style>
 
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <Style Selector="PathIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="PathIcon.small">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+  </Style>
+  <Style Selector="PathIcon.large">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+  </Style>
+
+  <!-- ===== Шапка окна ===== -->
+
+  <Style Selector="Border.appHeader">
+    <Setter Property="Background" Value="{DynamicResource HeaderBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="20,12" />
+  </Style>
+
+  <Style Selector="Border.appLogo">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+    <Style Selector="^ PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+    </Style>
+  </Style>
+
+  <Style Selector="TextBlock.appTitle">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TextBlock.appSubtitle">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+  </Style>
+
+  <!-- Старое меню — оставлено для совместимости других окон. -->
   <Style Selector="Menu.appMenu">
     <Setter Property="Background" Value="{DynamicResource MenuBackground}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
@@ -27,93 +102,51 @@
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="12,0" />
-    <Style Selector="^ MenuItem">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Padding" Value="10,6" />
-      <Setter Property="FontSize" Value="13" />
-
-      <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="{DynamicResource MenuHoverBackground}" />
-        <Setter Property="CornerRadius" Value="6" />
-      </Style>
-    </Style>
-    <Style Selector="^ /template/ ContentPresenter#PART_HeaderPresenter">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="^ MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
   </Style>
 
-  <Style Selector=":is(Control).mainContent">
-    <Setter Property="Margin" Value="24,14,24,0" />
-  </Style>
+  <!-- ===== Типографика ===== -->
 
-  <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource CardBackground}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Padding" Value=" 16,0" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
-  </Style>
-
-  <Style Selector="TextBlock">
-    <Style Selector="^.cardTitle">
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="Margin" Value="0,0,0,8" />
-    </Style>
-
-    <Style Selector="^.fileStatus">
-      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Margin" Value="0,0,0,14" />
-      <Setter Property="MinHeight" Value="18" />
-    </Style>
-  </Style>
-
-  <Style Selector="Button.cardBtn">
-    <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="Padding" Value="10,8" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
-
-    <Style Selector="^:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-    </Style>
+  <Style Selector="TextBlock.pageTitle">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
   <Style Selector="TextBlock.sectionTitle">
+    <Setter Property="FontSize" Value="15" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
+
+  <Style Selector="TextBlock.cardTitle">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="TextBlock.hint">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="LineHeight" Value="17" />
+  </Style>
+
+  <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
-    <Setter Property="Margin" Value="16,12,16,8" />
   </Style>
 
-  <Style Selector="ScrollViewer.tasksScroll">
-    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+  <!-- Подпись группы задач: мелко, приглушённо, с разрядкой — не спорит с самими задачами. -->
+  <Style Selector="TextBlock.groupTitle">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    <Setter Property="Margin" Value="12,14,12,4" />
   </Style>
 
-  <Style Selector="CheckBox.checkBoxRight">
-    <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="VerticalAlignment" Value="Center" />
+  <Style Selector="TextBlock.fieldLabel">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="Margin" Value="0,0,0,6" />
   </Style>
 
   <Style Selector="TextBlock.inputLabel">
@@ -121,52 +154,248 @@
     <Setter Property="Margin" Value="0,0,10,0" />
   </Style>
 
-  <Style Selector="TextBox.percentInput">
-    <Setter Property="TextWrapping" Value="NoWrap" />
-    <Setter Property="Width" Value="56" />
-    <Setter Property="MinHeight" Value="28" />
-    <Setter Property="Padding" Value="8,4" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Background" Value="{DynamicResource InputBackground}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
-    <Setter Property="CornerRadius" Value="6" />
+  <!-- Номер шага: «1», «2» — подсказывает порядок действий. -->
+  <Style Selector="Border.stepBadge">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+    <Style Selector="^ > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Style>
+
+  <!-- ===== Компоновка ===== -->
+
+  <Style Selector=":is(Control).mainContent">
+    <Setter Property="Margin" Value="20" />
   </Style>
 
   <Style Selector=":is(Control).footerPanel">
-    <Setter Property="Margin" Value="24,16,24,24" />
+    <Setter Property="Margin" Value="20,0,20,20" />
   </Style>
 
-  <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{DynamicResource AccentColor}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="Padding" Value="32,12" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
+  <Style Selector="Border.footerBar">
+    <Setter Property="Background" Value="{DynamicResource HeaderBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="20,14" />
   </Style>
 
-  <Style Selector=":is(Control).primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
   </Style>
 
   <Style Selector=":is(Border).verticalPadding">
     <Setter Property="Padding" Value="16" />
   </Style>
 
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Divider}" />
+  </Style>
+
   <Style Selector=":is(Grid) :is(StackPanel)">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="ScrollViewer.tasksScroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+  </Style>
+
+  <!-- ===== Файлы ===== -->
+
+  <Style Selector="Border.fileIcon">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+    <Style Selector="^ PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+  </Style>
+
+  <!-- Плашка с выбранными файлами: пустая — прозрачная и приглушённая, заполненная — спокойно. -->
+  <Style Selector="Border.fileChip">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="Background" Value="{DynamicResource AppBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.fileChip.empty">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="TextBlock.fileStatus">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- ===== Кнопки ===== -->
+
+  <!-- Общая основа: одинаковые скругления, высота и плавная смена фона у всех кнопок. -->
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <!-- Вторичная (контурная) кнопка. -->
+  <Style Selector="Button.cardBtn">
+    <Setter Property="Background" Value="{DynamicResource ButtonBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontSize" Value="13" />
+
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource PressedBackground}" />
+    </Style>
+  </Style>
+
+  <!-- Прозрачная кнопка с иконкой — для шапки и панелей инструментов. -->
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource PressedBackground}" />
+    </Style>
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </Style>
+
+  <!-- Текстовая кнопка-ссылка в цвет акцента. -->
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+    </Style>
+  </Style>
+
+  <!-- Главное действие окна. Одна такая кнопка на окно. -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="24,10" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="0" />
+
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentPressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+    </Style>
+    <!-- Недоступная — тот же цвет, но бледнее: видно, что это главная кнопка, просто пока нельзя. -->
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentColor}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+    </Style>
   </Style>
 
   <Style Selector=":is(Button).acentButton">
     <Setter Property="Background" Value="{DynamicResource AccentColor}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
+  </Style>
+
+  <!-- Маленькая круглая кнопка «i» со справкой. -->
+  <Style Selector="Button.iconButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+    </Style>
+  </Style>
+
+  <!-- ===== Поля ввода ===== -->
+
+  <Style Selector="TextBox.percentInput">
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="Width" Value="84" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+    <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+  </Style>
+
+  <Style Selector="TextBox.error /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+
+  <!-- ===== Строки настроек: подпись слева, элемент управления справа ===== -->
+
+  <Style Selector="Grid.settingRow">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Margin" Value="12,4" />
+    <Style Selector="^ > TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Style>
+
+  <!-- ===== Вкладки ===== -->
+
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+
+  <!-- ===== Списки и таблицы ===== -->
+
+  <Style Selector="DataGrid">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Divider}" />
   </Style>
 </Styles>
