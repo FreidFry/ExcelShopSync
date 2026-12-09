@@ -42,7 +42,7 @@ namespace Tests.Factories
         public void CheckBoxChange_ToggleOffAndOn_KeepsSingleEntry()
         {
             var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options);
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!);
 
             vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
             vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldIncreasePrices));
@@ -59,7 +59,7 @@ namespace Tests.Factories
         public void CheckBoxChange_RoundPrices_IsOptionNotTask()
         {
             var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options);
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!);
 
             vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
 
