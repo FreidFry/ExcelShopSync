@@ -1,6 +1,5 @@
 ﻿using Business.Extensions;
 using Core.Consts;
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -14,7 +13,6 @@ namespace Business.Services
     /// <summary>
     /// Synchronizes product availability values into target Excel files and maps them using shop-specific rules.
     /// </summary>
-    [Task(nameof(ProductProcessingOptions.ShouldSyncAvailability), 2)]
     public class SyncAvailability(
         IProductStorage productStorage,
         IFileStorage fileStorage,

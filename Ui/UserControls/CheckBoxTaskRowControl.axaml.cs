@@ -27,7 +27,8 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
         TaskRow.RowButtonClick += OnRowButtonClick;
     }
 
-    // Имя флага задачи берётся из встроенного Control.Tag (в XAML: Tag="ShouldXxx").
+    // Состояние можно получать двумя путями: привязкой IsChecked (список задач) или командой,
+    // которой передаётся имя из встроенного Control.Tag (окно настроек).
 
     public static readonly StyledProperty<bool?> IsCheckedProperty = AvaloniaProperty.Register<
         CheckBoxTaskRowControl,
@@ -40,7 +41,19 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
         set => SetValue(IsCheckedProperty, value);
     }
 
-    public static readonly StyledProperty<object?> SubContentProperty = AvaloniaProperty.Register<
+    public static readonly StyledProperty<bool> IsPartialProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        bool
+    >(nameof(IsPartial));
+
+    /// <summary>Задача включена, но не все её подпункты.</summary>
+    public bool IsPartial
+    {
+        get => GetValue(IsPartialProperty);
+        set => SetValue(IsPartialProperty, value);
+    }
+
+    public static readonly StyledProperty<object?> SubContentProperty= AvaloniaProperty.Register<
         CheckBoxTaskRowControl,
         object?
     >(nameof(SubContent));
@@ -117,13 +130,6 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
         RaiseEvent(new RoutedEventArgs(ActivatedEvent, this));
     }
 
-    // Подпункты лежат в панели этой строки: при их переключении меняется вид её флажка.
-    private CheckBoxTaskRowControl? ParentTask =>
-        this.GetVisualAncestors().OfType<CheckBoxTaskRowControl>().FirstOrDefault();
-
-    private IEnumerable<CheckBoxTaskRowControl> SubTasks =>
-        SubPanel.GetVisualDescendants().OfType<CheckBoxTaskRowControl>();
-
     private void OnExpandClick(object? sender, RoutedEventArgs e)
     {
         // Не даём щелчку дойти до кнопки строки: иначе он переключит задачу.
@@ -151,7 +157,6 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
             if (IsChecked != true)
                 IsExpanded = false;
             UpdateOptionsState();
-            ParentTask?.UpdateOptionsState();
         }
         else if (change.Property == IsExpandedProperty)
         {
@@ -160,7 +165,11 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
             Group.Classes.Set("expanded", expanded);
             ExpandButton.Classes.Set("expanded", expanded);
         }
-        else if (change.Property == SubContentProperty || change.Property == SummaryProperty)
+        else if (
+            change.Property == SubContentProperty
+            || change.Property == SummaryProperty
+            || change.Property == IsPartialProperty
+        )
         {
             UpdateOptionsState();
         }
@@ -181,9 +190,7 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
     private void UpdateOptionsState()
     {
         var on = IsChecked == true;
-        var subTasks = SubTasks.ToList();
-        var partial = on && subTasks.Count > 0 && subTasks.Any(t => t.IsChecked != true);
-        TaskCheckBox.IsChecked = partial ? null : on;
+        TaskCheckBox.IsChecked = on && IsPartial ? null : on;
 
         var hasSummary = on && !string.IsNullOrEmpty(Summary);
         ExpandButton.IsVisible = HasSubOptions;

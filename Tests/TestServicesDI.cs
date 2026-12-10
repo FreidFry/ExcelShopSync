@@ -1,3 +1,4 @@
+using Business.Extensions.Dependency;
 using Business.Factories;
 using Business.Services;
 using Business.Services.Common;
@@ -87,15 +88,7 @@ namespace Tests
 
             #region Executes
 
-            services.AddScoped<IExecuteOperation, SyncPrice>();
-            services.AddScoped<IExecuteOperation, SyncQuantity>();
-            services.AddScoped<IExecuteOperation, SyncAvailability>();
-            services.AddScoped<IExecuteOperation, SyncDiscount>();
-            services.AddScoped<IExecuteOperation, SyncDiscountDate>();
-            services.AddScoped<IExecuteOperation, IncreasePricePercent>();
-            services.AddScoped<IExecuteOperation, SavePackages>();
-            services.AddScoped<IExecuteOperation, FindMissingProducts>();
-            services.AddScoped<IExecuteOperation, ZeroMissingStock>();
+            services.AddOperations();
 
             // Отчёт о запуске (сбор изменений и запись .xlsx).
             services.AddScoped<Business.Services.Reports.RunReportBuilder>();

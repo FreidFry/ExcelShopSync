@@ -1,20 +1,19 @@
 ﻿using Business.Extensions;
 using Core.Consts;
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
+using Core.Operations;
 using Core.Properties;
 using static Business.Extensions.ExcelRangeExtensions;
 
 namespace Business.Services
 {
     /// <summary>
-    /// Наценка на цены целевых файлов. Идёт после переноса цен (порядок в <c>[Task]</c>),
+    /// Наценка на цены целевых файлов. Идёт после переноса цен (этап <c>RunPhase.Adjust</c>),
     /// чтобы наценка применялась к уже обновлённой цене. Множитель — <c>ProductProcessingOptions.PriceIncreaseMultiplier</c>.
     /// </summary>
-    [Task(nameof(ProductProcessingOptions.ShouldIncreasePrices), 6)]
     public class IncreasePricePercent(
         IFileStorage fileStorage,
         ILocalizationService localizationService,
@@ -58,14 +57,14 @@ namespace Business.Services
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
-                var price = worksheet.GetDecimal(row, headers.neededColumn, options.ShouldRoundPrices);
+                var price = worksheet.GetDecimal(row, headers.neededColumn, options.IsSelected(OperationIds.RoundPrices));
                 if (price == null)
                     continue;
                 var priceValue = (decimal)price * options.PriceIncreaseMultiplier;
 
                 priceValue = RoundDecimal(
                     priceValue,
-                    options.ShouldRoundPrices ? 0 : 2
+                    options.IsSelected(OperationIds.RoundPrices) ? 0 : 2
                 );
 
                 worksheet.WriteCell(row, oldPriceColumn, priceValue);

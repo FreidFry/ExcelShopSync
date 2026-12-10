@@ -1,8 +1,10 @@
 ﻿using Business.Factories;
+using Business.Services;
 using Business.Services.Excel;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
+using Core.Operations;
 using Microsoft.Extensions.DependencyInjection;
 using OfficeOpenXml;
 
@@ -19,6 +21,99 @@ namespace Business.Extensions.Dependency
             services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
             services.AddScoped<IExcelPageService, ExcelPageService>();
             services.AddScoped<IFileDetailsReader, FileDetailsReader>();
+        }
+
+        /// <summary>
+        /// Регистрирует операцию вместе с её описанием. Этого достаточно, чтобы она появилась
+        /// в списке задач и запускалась: ни окно, ни фабрику запуска править не нужно.
+        /// </summary>
+        public static void AddOperation<T>(this IServiceCollection services, OperationInfo info)
+            where T : class, IExecuteOperation
+        {
+            services.AddSingleton(info);
+            services.AddKeyedScoped<IExecuteOperation, T>(info.Id);
+        }
+
+        /// <summary>Встроенные операции. Порядок регистрации — порядок строк в окне.</summary>
+        public static void AddOperations(this IServiceCollection services)
+        {
+            const string prices = "MainWindow.GroupPrices";
+            const string stock = "MainWindow.GroupStock";
+            const string discounts = "MainWindow.GroupDiscounts";
+            const string check = "MainWindow.GroupCheck";
+
+            var round = new OperationOption(
+                OperationIds.RoundPrices,
+                "MainWindow.RoundUp",
+                "MainWindow.RoundUpHint",
+                "MainWindow.SummaryRounded"
+            );
+
+            services.AddSingleton<OperationCatalog>();
+
+            services.AddOperation<SyncPrice>(
+                new(OperationIds.SyncPrices, RunPhase.Transfer, "MainWindow.SyncPrice")
+                {
+                    DescriptionKey = "MainWindow.SyncPriceHint",
+                    GroupKey = prices,
+                    Options = [round],
+                }
+            );
+            services.AddOperation<IncreasePricePercent>(
+                new(OperationIds.IncreasePrices, RunPhase.Adjust, "MainWindow.IncreasePricePercent")
+                {
+                    DescriptionKey = "MainWindow.IncreasePriceRowHint",
+                    GroupKey = prices,
+                    Options = [round],
+                }
+            );
+            services.AddOperation<SyncAvailability>(
+                new(OperationIds.SyncAvailability, RunPhase.Transfer, "MainWindow.SyncAvailability")
+                {
+                    DescriptionKey = "MainWindow.SyncAvailabilityHint",
+                    GroupKey = stock,
+                }
+            );
+            services.AddOperation<SyncQuantity>(
+                new(OperationIds.SyncQuantities, RunPhase.Transfer, "MainWindow.SyncQuantity")
+                {
+                    DescriptionKey = "MainWindow.SyncQuantityHint",
+                    GroupKey = stock,
+                }
+            );
+            services.AddOperation<SyncDiscount>(
+                new(OperationIds.SyncDiscounts, RunPhase.Transfer, "MainWindow.SyncDiscount")
+                {
+                    DescriptionKey = "MainWindow.SyncDiscountHint",
+                    GroupKey = discounts,
+                }
+            );
+            services.AddOperation<SyncDiscountDate>(
+                new(OperationIds.SyncDiscountDate, RunPhase.Transfer, "MainWindow.DiscountDate")
+                {
+                    DescriptionKey = "MainWindow.DiscountDateHint",
+                    GroupKey = discounts,
+                }
+            );
+            services.AddOperation<FindMissingProducts>(
+                new(OperationIds.FindMissingProducts, RunPhase.Check, "MainWindow.FindMissing")
+                {
+                    DescriptionKey = "MainWindow.FindMissingHint",
+                    GroupKey = check,
+                }
+            );
+            services.AddOperation<ZeroMissingStock>(
+                new(OperationIds.ZeroMissingStock, RunPhase.Adjust, "MainWindow.ZeroMissingStock")
+                {
+                    DescriptionKey = "MainWindow.ZeroMissingStockHint",
+                    ParentId = OperationIds.FindMissingProducts,
+                    SubTitleKey = "MainWindow.ZeroMissingStockOption",
+                    SummaryKey = "MainWindow.SummaryOutOfStock",
+                }
+            );
+
+            // Сохранение — не задача: фабрика всегда выполняет его последним.
+            services.AddScoped<SavePackages>();
         }
     }
 }

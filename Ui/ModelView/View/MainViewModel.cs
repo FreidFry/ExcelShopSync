@@ -1,17 +1,15 @@
-using System.Diagnostics;
-using System.Globalization;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
-using Core.Properties;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.AppConfigs;
 using Ui.Extensions;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
+using Ui.ModelView.Models.Tasks;
 using Ui.Windows;
 
 namespace Ui.ModelView.View
@@ -26,7 +24,7 @@ namespace Ui.ModelView.View
         IDialogService dialogService,
         IGuideService guideService,
         ILogger logger,
-        ProductProcessingOptions options,
+        TaskList tasks,
         SessionStateStore sessionStore,
         IFileStorage fileStorage,
         IUnknownShopPrompt unknownShopPrompt
@@ -51,64 +49,12 @@ namespace Ui.ModelView.View
         [ReactiveCommand]
         private void ShowGuide() => guideService.Open();
 
-        [ReactiveCommand]
-        private void ToggleTask(TaskToggleParameter? toggle)
-        {
-            if (toggle != null)
-                CheckBoxChange(toggle.IsChecked, toggle.PropertyName);
-        }
-
-        #endregion
-
-        #region Fields
-
-        private string _increasePercentTextBox = string.Empty;
-
         #endregion
 
         #region Properties
 
-        private int ActiveExecutes => EffectiveTasks.Count;
-
-        /// <summary>
-        /// Задачи-подпункты и их основная задача: подпункт выполняется, только пока основная
-        /// включена, но его выбор запоминается и при выключенной основной.
-        /// </summary>
-        private static readonly Dictionary<string, string> SubTaskParents = new()
-        {
-            [nameof(ProductProcessingOptions.ShouldZeroMissingStock)] =
-                nameof(ProductProcessingOptions.ShouldFindMissingProducts),
-        };
-
-        /// <summary>Задачи, которые реально запустятся: без подпунктов выключенных задач.</summary>
-        public List<string> EffectiveTasks =>
-            [.. TasksToRun.Where(t => !SubTaskParents.TryGetValue(t, out var parent) || TasksToRun.Contains(parent))];
-
-        /// <summary>Сводка подпунктов «Перенести цены» для строки задачи.</summary>
-        [Reactive]
-        public partial string? PriceSummary { get; private set; }
-
-        /// <summary>Сводка подпунктов наценки: «+10% · округление».</summary>
-        [Reactive]
-        public partial string? MarkupSummary { get; private set; }
-
-        /// <summary>Сводка подпунктов «Найти отсутствующие».</summary>
-        [Reactive]
-        public partial string? MissingSummary { get; private set; }
-
-        // Свойства с побочным действием в сеттере оставлены ручными: так действие выполняется
-        // синхронно, сразу при изменении, без подписок WhenAnyValue и планировщиков Rx.
-        public string IncreasePercentTextBox
-        {
-            get => _increasePercentTextBox;
-            set
-            {
-                if (_increasePercentTextBox == value)
-                    return;
-                this.RaiseAndSetIfChanged(ref _increasePercentTextBox, value);
-                UpdatePercentState();
-            }
-        }
+        /// <summary>Список задач: что показать, что выбрано, можно ли запускать.</summary>
+        public TaskList Tasks => tasks;
 
         private bool _isRunning;
         public bool IsRunning
@@ -120,30 +66,10 @@ namespace Ui.ModelView.View
                     return;
                 this.RaiseAndSetIfChanged(ref _isRunning, value);
                 this.RaisePropertyChanged(nameof(IsIdle));
-                this.RaisePropertyChanged(nameof(CanRun));
             }
         }
 
         public bool IsIdle => !IsRunning;
-
-        /// <summary>Можно ли нажать «Выполнить»: не идёт запуск и процент наценки корректен.</summary>
-        public bool CanRun => !IsRunning && !IsPercentInvalid;
-
-        private bool _isPercentInvalid;
-        public bool IsPercentInvalid
-        {
-            get => _isPercentInvalid;
-            private set
-            {
-                if (_isPercentInvalid == value)
-                    return;
-                this.RaiseAndSetIfChanged(ref _isPercentInvalid, value);
-                this.RaisePropertyChanged(nameof(CanRun));
-            }
-        }
-
-        [Reactive]
-        public partial string? PercentErrorText { get; private set; }
 
         [Reactive]
         public partial string ProgressText { get; private set; } = string.Empty;
@@ -155,9 +81,6 @@ namespace Ui.ModelView.View
         public partial bool IsProgressIndeterminate { get; private set; } = true;
 
         private CancellationTokenSource? _runCancellation;
-
-        [Reactive]
-        public partial List<string> TasksToRun { get; set; } = [];
 
         #endregion
 
@@ -184,24 +107,14 @@ namespace Ui.ModelView.View
         private const string TargetStatusKey = "TargetLb";
         private const string SourceStatusKey = "SourceLb";
 
-        public IReadOnlyCollection<string> RestoreSession()
+        public void RestoreSession()
         {
             var state = sessionStore.Load();
-
-            foreach (var task in state.Tasks.Distinct())
-                CheckBoxChange(true, task);
-
-            if (state.IncreasePercent != null)
-                IncreasePercentTextBox = state.IncreasePercent;
+            Tasks.Restore(state);
 
             // Файлы, которые с тех пор удалили или переместили, просто пропускаем.
             RestorePaths(state.TargetPaths, fileManager.TargetPaths, TargetStatusKey);
             RestorePaths(state.SourcePaths, fileManager.SourcePaths, SourceStatusKey);
-
-            List<string> selected = [.. TasksToRun];
-            if (options.ShouldRoundPrices)
-                selected.Add(nameof(ProductProcessingOptions.ShouldRoundPrices));
-            return selected;
         }
 
         private static void RestorePaths(List<string> saved, List<string> current, string statusKey)
@@ -214,19 +127,13 @@ namespace Ui.ModelView.View
 
         public void SaveSession()
         {
-            var tasks = new List<string>(TasksToRun);
-            if (options.ShouldRoundPrices)
-                tasks.Add(nameof(ProductProcessingOptions.ShouldRoundPrices));
-
-            sessionStore.Save(
-                new SessionState
-                {
-                    Tasks = tasks,
-                    IncreasePercent = IncreasePercentTextBox,
-                    TargetPaths = [.. fileManager.TargetPaths],
-                    SourcePaths = [.. fileManager.SourcePaths],
-                }
-            );
+            var state = new SessionState
+            {
+                TargetPaths = [.. fileManager.TargetPaths],
+                SourcePaths = [.. fileManager.SourcePaths],
+            };
+            Tasks.Save(state);
+            sessionStore.Save(state);
         }
 
         [ReactiveCommand]
@@ -273,96 +180,8 @@ namespace Ui.ModelView.View
         }
         #endregion
 
-        public void CheckBoxChange(bool? isChecked, string? propertyName)
-        {
-            if (string.IsNullOrEmpty(propertyName) || !options.TrySetFlag(propertyName, isChecked == true))
-                return;
-
-            // Округление — параметр, а не отдельная задача.
-            if (propertyName == nameof(ProductProcessingOptions.ShouldRoundPrices))
-            {
-                UpdateSummaries();
-                return;
-            }
-
-            // Раньше имя добавлялось и при снятии флажка: задача запускалась, хотя была
-            // выключена, а повторное включение запускало её дважды (двойная наценка).
-            if (isChecked == true)
-            {
-                if (!TasksToRun.Contains(propertyName))
-                    TasksToRun.Add(propertyName);
-            }
-            else
-            {
-                TasksToRun.Remove(propertyName);
-            }
-
-            UpdatePercentState();
-        }
-
-        /// <summary>
-        /// Разбирает процент наценки: «10» и «110» означают +10%, «250» — +150% и т.д.
-        /// </summary>
-        public static bool TryParsePercent(string? text, out decimal input, out decimal multiplier)
-        {
-            multiplier = 1;
-            return decimal.TryParse(
-                    text?.Trim().Replace(',', '.'),
-                    NumberStyles.Number,
-                    CultureInfo.InvariantCulture,
-                    out input
-                ) && ProductProcessingOptions.TryGetPriceMultiplier(input, out multiplier);
-        }
-
-        // Ошибку показываем, только когда наценка выбрана: пустое поле без неё — норма.
-        private void UpdatePercentState()
-        {
-            var invalid = options.ShouldIncreasePrices && !TryParsePercent(IncreasePercentTextBox, out _, out _);
-            IsPercentInvalid = invalid;
-            PercentErrorText = invalid
-                ? string.Format(localizationService?.GetErrorString("InvalidPercentText") ?? "{0}", IncreasePercentTextBox)
-                : null;
-            UpdateSummaries();
-        }
-
-        // Сводки показываются справа от задачи и меняют вид её флажка (см. CheckBoxTaskRowControl).
-        private void UpdateSummaries()
-        {
-            string L(string key) => localizationService?.GetString("MainWindow", key) ?? key;
-            var rounded = options.ShouldRoundPrices ? L("SummaryRounded") : null;
-
-            PriceSummary = rounded;
-
-            string? percent = null;
-            if (TryParsePercent(IncreasePercentTextBox, out _, out var multiplier))
-                percent = "+" + ((multiplier - 1) * 100).ToString("0.##", CultureInfo.CurrentCulture) + "%";
-            MarkupSummary = Join(percent, rounded);
-
-            MissingSummary = TasksToRun.Contains(nameof(ProductProcessingOptions.ShouldZeroMissingStock))
-                ? L("SummaryOutOfStock")
-                : null;
-        }
-
-        private static string? Join(params string?[] parts)
-        {
-            var text = string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
-            return text.Length == 0 ? null : text;
-        }
-
         [ReactiveCommand]
         public void StopRun() => _runCancellation?.Cancel();
-
-        private static readonly Dictionary<string, string> TaskLabelKeys = new()
-        {
-            [nameof(ProductProcessingOptions.ShouldSyncPrices)] = "SyncPrice",
-            [nameof(ProductProcessingOptions.ShouldIncreasePrices)] = "IncreasePricePercent",
-            [nameof(ProductProcessingOptions.ShouldSyncAvailability)] = "SyncAvailability",
-            [nameof(ProductProcessingOptions.ShouldSyncQuantities)] = "SyncQuantity",
-            [nameof(ProductProcessingOptions.ShouldSyncDiscounts)] = "SyncDiscount",
-            [nameof(ProductProcessingOptions.ShouldSyncDiscountDate)] = "DiscountDate",
-            [nameof(ProductProcessingOptions.ShouldFindMissingProducts)] = "FindMissing",
-            [nameof(ProductProcessingOptions.ShouldZeroMissingStock)] = "ZeroMissingStock",
-        };
 
         private void ShowProgress(RunProgress progress)
         {
@@ -381,9 +200,7 @@ namespace Ui.ModelView.View
                 return;
             }
 
-            var label = progress.TaskName != null && TaskLabelKeys.TryGetValue(progress.TaskName, out var key)
-                ? localizationService.GetString("MainWindow", key)
-                : progress.TaskName ?? string.Empty;
+            var label = Tasks.GetTitle(progress.TaskName ?? string.Empty);
             var text = string.Format(R("ProgressTask"), label, progress.TaskIndex, progress.TaskCount);
             if (progress.RowCount > 0)
                 text += " — " + string.Format(R("ProgressRows"), progress.Row, progress.RowCount);
@@ -403,7 +220,7 @@ namespace Ui.ModelView.View
 
             try
             {
-                if (!taskFactory.HasCheckedCheckbox(ActiveExecutes))
+                if (Tasks.Effective.Count == 0)
                 {
                     var message = localizationService.GetString("MainWindow", "NoSetExecute_");
                     var title = localizationService.GetString("MainWindow", "NoSetExecuteTitle_");
@@ -411,7 +228,7 @@ namespace Ui.ModelView.View
                     return;
                 }
 
-                if (!await PreparePriceIncreaseAsync())
+                if (!await Tasks.PrepareRunAsync())
                     return;
 
                 SaveSession();
@@ -442,7 +259,7 @@ namespace Ui.ModelView.View
                 // файлы уже открыты со старым определением магазина — запуск надо повторить.
                 if (await unknownShopPrompt.CheckFilesAsync(fileStorage.Target))
                     return;
-                await taskFactory.ExecuteOperations(EffectiveTasks, progress, cancellation.Token);
+                await taskFactory.ExecuteOperations(Tasks.Effective, progress, cancellation.Token);
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {
@@ -462,40 +279,6 @@ namespace Ui.ModelView.View
                 ProgressText = string.Empty;
                 ProgressValue = 0;
             }
-        }
-
-        /// <summary>
-        /// Считает множитель наценки из поля ввода до запуска (раньше значение бралось
-        /// только после первого запуска, и первый запуск цену не менял).
-        /// </summary>
-        private async Task<bool> PreparePriceIncreaseAsync()
-        {
-            options.PriceIncreaseMultiplier = 1;
-            if (!options.ShouldIncreasePrices)
-                return true;
-
-            if (!TryParsePercent(IncreasePercentTextBox, out var input, out var multiplier))
-            {
-                var title = localizationService.GetErrorString("InvalidPercent");
-                var msg = string.Format(localizationService.GetErrorString("InvalidPercentText"), IncreasePercentTextBox);
-                await dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
-                return false;
-            }
-
-            if (input > ProductProcessingOptions.ConfirmIncreaseAbove)
-            {
-                var title = localizationService.GetMessageString("Confirm");
-                var msg = string.Format(
-                    localizationService.GetMessageString("ConfirmText"),
-                    input.ToString(CultureInfo.InvariantCulture)
-                );
-                // Раньше «Да» превращало наценку в ×0.01, то есть цены падали в 100 раз.
-                if (!await dialogService.QuestionDialogAsync(title, msg, MyIcon.Question))
-                    return false;
-            }
-
-            options.PriceIncreaseMultiplier = multiplier;
-            return true;
         }
     }
 }

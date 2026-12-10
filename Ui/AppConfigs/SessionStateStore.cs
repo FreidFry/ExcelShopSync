@@ -1,5 +1,7 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Core.Interfaces.Common;
+using Core.Operations;
 
 namespace Ui.AppConfigs
 {
@@ -7,7 +9,14 @@ namespace Ui.AppConfigs
     public sealed class SessionState
     {
         public List<string> Tasks { get; set; } = [];
+
+        /// <summary>Значения настроек задач (процент наценки и т.п.) по имени операции.</summary>
+        public Dictionary<string, string> TaskValues { get; set; } = [];
+
+        /// <summary>Прежнее место процента наценки: только для чтения файлов старых версий.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? IncreasePercent { get; set; }
+
         public List<string> TargetPaths { get; set; } = [];
         public List<string> SourcePaths { get; set; } = [];
     }
@@ -29,8 +38,12 @@ namespace Ui.AppConfigs
             {
                 if (!File.Exists(FilePath))
                     return new SessionState();
-                return JsonSerializer.Deserialize<SessionState>(File.ReadAllText(FilePath), JsonOptions)
+                var state =
+                    JsonSerializer.Deserialize<SessionState>(File.ReadAllText(FilePath), JsonOptions)
                     ?? new SessionState();
+                if (state.IncreasePercent != null)
+                    state.TaskValues.TryAdd(OperationIds.IncreasePrices, state.IncreasePercent);
+                return state;
             }
             catch (Exception ex)
             {

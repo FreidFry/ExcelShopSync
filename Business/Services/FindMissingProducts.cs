@@ -1,4 +1,3 @@
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
@@ -13,7 +12,6 @@ namespace Business.Services
     /// (<see cref="Reports.MissingHighlighter"/>). Раньше результат писался в missing.txt
     /// на рабочий стол.
     /// </summary>
-    [Task(nameof(ProductProcessingOptions.ShouldFindMissingProducts), 7)]
     public class FindMissingProducts(IFileStorage fileStorage, ILocalizationService localizationService)
         : IExecuteOperation
     {
