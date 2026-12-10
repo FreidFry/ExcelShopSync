@@ -4,6 +4,10 @@ using static LocalDataBaseModule.Persistance.Enums;
 
 namespace LocalDataBaseModule.Data
 {
+    /// <summary>
+    /// Создаёт таблицу связей и колонки магазинов. Колонка на каждый магазин: в строке — один товар
+    /// (основной артикул) и его артикулы в разных магазинах.
+    /// </summary>
     public class DbCreateManager(IShopStorage shopStorage, ISqliteDbContext sqliteDbContext)
         : IDataBaseInitializer
     {

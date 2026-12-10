@@ -13,6 +13,7 @@ namespace Business.Services.Common
             ["en"] = [.. "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"],
         };
 
+        // Буквы, которые есть только в одном из языков: по ним язык ясен сразу, без подсчёта.
         private readonly HashSet<char> _ukrainianMarkers = [.. "ґєіїҐЄІЇ"];
         private readonly HashSet<char> _russianMarkers = [.. "ыъэёЫЪЭЁ"];
 
@@ -51,6 +52,8 @@ namespace Business.Services.Common
                 if (_russianMarkers.Contains(ch)) return "ru";
             }
 
+            // Маркеров нет — язык, букв которого в тексте больше. Кириллица ru/uk почти совпадает,
+            // поэтому без маркеров выигрывает первый в словаре (ru).
             var bestLang = string.Empty;
             var maxCount = 0;
 

@@ -1,5 +1,4 @@
-using System.Globalization;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.Common;
 using Core.Reports;
@@ -28,51 +27,34 @@ namespace Ui.Windows
         {
             string L(string key) => localization.GetString(Resource, key);
 
-            Changes = report
-                .Changes.OrderByDescending(c => c.PercentChange.HasValue ? Math.Abs(c.PercentChange.Value) : -1)
-                .Select(c => new ChangeRow(
-                    c.FileName,
-                    c.SheetName,
-                    c.Row,
-                    c.Article,
-                    c.Column,
-                    c.OldValue,
-                    c.NewValue,
-                    c.PercentChange is { } p ? p.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture) : string.Empty,
-                    c.PercentChange is { } big && Math.Abs(big) >= BigChangePercent
-                ))
-                .ToList();
+            PreviewLabels Labels(string countKey) =>
+                new(L("GroupFile"), L("GroupSheet"), L("GroupArticle"), L("NoArticle"), L(countKey), L("GroupMax"));
 
-            Skipped = report
-                .Skipped.Select(s => new SkippedRowView(
-                    s.FileName,
-                    s.SheetName,
-                    s.Row,
-                    s.Article,
-                    s.Column,
-                    s.Value,
-                    s.Reason switch
-                    {
-                        SkipReason.NotFoundInSource => L("ReasonNotFound"),
-                        SkipReason.NotANumber => L("ReasonNotANumber"),
-                        SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
-                        _ => s.Reason.ToString(),
-                    }
-                ))
-                .ToList();
+            Changes = PreviewTree.ForChanges(report.Changes, Labels("GroupChanges"));
+            Skipped = PreviewTree.ForSkipped(
+                report.Skipped,
+                reason => reason switch
+                {
+                    SkipReason.NotFoundInSource => L("ReasonNotFound"),
+                    SkipReason.NotANumber => L("ReasonNotANumber"),
+                    SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
+                    _ => reason.ToString(),
+                },
+                Labels("GroupSkipped")
+            );
 
             Errors = report.Errors;
 
-            SummaryText = string.Format(L("Summary"), Changes.Count, Skipped.Count, Errors.Count);
-            ChangesHeader = $"{L("TabChanges")} ({Changes.Count})";
-            SkippedHeader = $"{L("TabSkipped")} ({Skipped.Count})";
+            SummaryText = string.Format(L("Summary"), report.Changes.Count, report.Skipped.Count, Errors.Count);
+            ChangesHeader = $"{L("TabChanges")} ({report.Changes.Count})";
+            SkippedHeader = $"{L("TabSkipped")} ({report.Skipped.Count})";
             ErrorsHeader = $"{L("TabErrors")} ({Errors.Count})";
 
             DataContext = this;
         }
 
-        public List<ChangeRow> Changes { get; } = [];
-        public List<SkippedRowView> Skipped { get; } = [];
+        public PreviewTree Changes { get; } = new();
+        public PreviewTree Skipped { get; } = new();
         public List<string> Errors { get; } = [];
         public string SummaryText { get; } = string.Empty;
         public string ChangesHeader { get; } = string.Empty;
@@ -90,26 +72,4 @@ namespace Ui.Windows
 
         private void OnCancel(object? sender, RoutedEventArgs e) => Close(false);
     }
-
-    public sealed record ChangeRow(
-        string File,
-        string Sheet,
-        int Row,
-        string? Article,
-        string Column,
-        string? Old,
-        string? New,
-        string Percent,
-        bool IsBig
-    );
-
-    public sealed record SkippedRowView(
-        string File,
-        string Sheet,
-        int Row,
-        string? Article,
-        string? Column,
-        string? Value,
-        string Reason
-    );
 }

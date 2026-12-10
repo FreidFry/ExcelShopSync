@@ -31,6 +31,7 @@ namespace Core.Helpers
             return attr?.Code ?? string.Empty;
         }
 
+        /// <summary>Разбирает строку в значение; при ошибке возвращает значение по умолчанию.</summary>
         public static T GetEnumValue<T>(string value)
         {
             Enum.TryParse(typeof(T), value, out var result);
@@ -50,6 +51,7 @@ namespace Core.Helpers
             return default!;
         }
 
+        /// <summary>Язык по коду культуры; неизвестный или пустой код даёт <c>Automatic</c>.</summary>
         public static LanguaguesEnum.SupportedLanguagues GetEnumValueFromAttribute(string value)
         {
             if (!string.IsNullOrWhiteSpace(value))

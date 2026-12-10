@@ -8,6 +8,7 @@
 
         void InitializeAllFiles();
 
+        /// <summary>После запуска очищает загруженные товары и открытые книги (выбранные пути остаются).</summary>
         void ClearAfterComplete();
 
         Task AddSourcePathAsync();

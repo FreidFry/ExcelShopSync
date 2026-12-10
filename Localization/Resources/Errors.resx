@@ -88,4 +88,25 @@ Close the file if it is open and press OK to retry, or Cancel to skip it.</value
     <data name="InvalidPercentText" xml:space="preserve">
         <value>"{0}" is not a valid price increase. Enter a non-negative number, for example 10 or 110.</value>
     </data>
+    <data name="UpdateDownloadFailedTitle" xml:space="preserve">
+        <value>Update Failed</value>
+    </data>
+    <data name="UpdateDownloadFailedText" xml:space="preserve">
+        <value>Could not download or verify the update. Please try again later.</value>
+    </data>
+    <data name="UpdateNoWriteAccessTitle" xml:space="preserve">
+        <value>No Write Access</value>
+    </data>
+    <data name="UpdateNoWriteAccessText" xml:space="preserve">
+        <value>The program cannot update itself: there is no permission to write to its folder. Move the program to a folder you own (for example, in your user folder).</value>
+    </data>
+    <data name="UpdateFailedTitle" xml:space="preserve">
+        <value>Update Not Installed</value>
+    </data>
+    <data name="UpdateFailedText" xml:space="preserve">
+        <value>The update could not be installed, so the previous version was kept. Details are in update-error.old.log in the program folder.</value>
+    </data>
+    <data name="UpdateManualDownloadPrompt" xml:space="preserve">
+        <value>Open the download page to install the new version manually?</value>
+    </data>
 </root>

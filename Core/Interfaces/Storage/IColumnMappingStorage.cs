@@ -2,6 +2,10 @@
 
 namespace Core.Interfaces.Storage
 {
+    /// <summary>
+    /// Словарь «логическая колонка → варианты заголовков». Начальные варианты — из прайс-листов,
+    /// к ним добавляются названия колонок из шаблонов магазинов.
+    /// </summary>
     public interface IColumnMappingStorage
     {
         public Dictionary<string, List<string>> Columns { get; }

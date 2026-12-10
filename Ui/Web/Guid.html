@@ -4,807 +4,487 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ExcelShopSync</title>
+    <title>Excel Shop Synchronizer — user guide</title>
     <link rel="stylesheet" href="Style.css" />
 </head>
 
 <body>
 <div class="root">
-    <h1 align="center">ExcelShopSync</h1>
-    
-    <h3>Other languages</h3>
-    <ul>
-        <li><a href="Guid.uk-UA.html">Українська</a></li>
-        <li><a href="Guid.ru-RU.html">Русский</a></li>
-    </ul>
+    <h1 align="center">Excel Shop Synchronizer</h1>
 
-    <p class="MainInfo">
-        This program is designed to simplify and partially automate the process of updating price lists and product availability on marketplaces and in online stores. It helps to quickly and efficiently synchronize data between different sources, minimizing manual labor and reducing the likelihood of human errors.
+    <p class="lang-switch">
+        <b>English</b> · <a href="Guid.ru-RU.html">Русский</a> · <a href="Guid.uk-UA.html">Українська</a>
     </p>
 
-    <h2>The provided functionality allows:</h2>
+    <p class="lead">
+        The program copies prices, availability, quantities and discounts from supplier price lists and other shops'
+        files into the Excel files of your shop or marketplace — matched by article number, no manual copying.
+    </p>
+
+    <div class="toc">
+        <b>Contents</b>
+        <ol>
+            <li><a href="#quick">Quick start</a></li>
+            <li><a href="#terms">Key terms</a></li>
+            <li><a href="#files">Step 1. Files</a></li>
+            <li><a href="#tasks">Step 2. What to do</a></li>
+            <li><a href="#run">Step 3. Running and preview</a></li>
+            <li><a href="#pricelist">How to format a price list</a></li>
+            <li><a href="#shops">Shop templates</a></li>
+            <li><a href="#links">Product links</a></li>
+            <li><a href="#settings">Settings</a></li>
+            <li><a href="#problems">Troubleshooting</a></li>
+            <li><a href="#contacts">Contacts</a></li>
+        </ol>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="quick">Quick start</h1>
+
+    <ol class="steps">
+        <li><b>Set up a shop template once</b> — tell the program which column of your file holds the article,
+            price, availability and so on: <span class="ui">Settings → Shop templates → Open</span>
+            (<a href="#shops">details</a>). Restart the program after saving.</li>
+        <li><b>Close the files in Excel</b> and make backups.</li>
+        <li>In the <span class="ui">Files to update</span> card click <span class="ui">Add files</span>
+            and choose your shop's file(s).</li>
+        <li>In the <span class="ui">Data sources</span> card add a supplier price list or another shop's file.</li>
+        <li>Under <span class="ui">What to do</span> tick the tasks you need (for example <span class="ui">Copy prices</span>
+            and <span class="ui">Copy availability</span>).</li>
+        <li>Click <span class="ui">Execute</span>. Review the changes in the preview window and click
+            <span class="ui">Save</span> — or <span class="ui">Cancel</span> if something looks wrong.</li>
+    </ol>
+
+    <div class="Note Tip">
+        <p>The program remembers the selected tasks, the markup percent and the file list between launches.</p>
+    </div>
+
+    <div class="Note Danger">
+        <p><b>The main rule:</b> products are matched <b>by article, character for character</b>. Latin
+            <code>K</code> and Cyrillic <code>К</code>, an extra space or different letter case make different articles.
+            If one product has different articles in different files, link them in <a href="#links">Product links</a>.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="terms">Key terms</h1>
+
     <ul>
-        <li>Transferring by article numbers:
+        <li><b>File to update</b> — your shop's file; the program <i>writes</i> new values into it.</li>
+        <li><b>Data source</b> — a file the values are <i>taken</i> from. The program never changes sources.
+            There are two kinds of sources:
             <ul>
-                <li>Product prices</li>
-                <li>Product availability and quantity</li>
-                <li>Discounts (with dates and without)</li>
-                <li>Product statuses (e.g., "Ready to ship")</li>
+                <li><b>price list</b> — a supplier file with standard headers (<a href="#pricelist">requirements</a>);</li>
+                <li><b>shop file</b> — another shop's export that has a shop template.</li>
             </ul>
         </li>
-        <li>Increasing prices by a certain percentage.</li>
-        <li>Specifying links for different article numbers to a product.</li>
-        <li>Working with multiple files simultaneously.</li>
+        <li><b>Shop template</b> — a description of a particular shop's file: where the article, price and availability
+            are, how availability statuses are written, which date format is used. The program uses templates to
+            recognise which shop a file belongs to.</li>
+        <li><b>Product link</b> — a record saying "this article in the price list = that article in shop X".</li>
     </ul>
 
-    <div class="Split"></div>
-
-    <h1>Program Usage Instructions</h1>
-
-    <p class="MainInfo">
-        The program is intended for processing data from Excel files — synchronizing prices, availability, discounts, and other parameters between price lists and marketplaces.
-    </p>
-
-    <p class="MainInfo Warning">
-        <b>Important:</b> The program works <b>by article numbers</b>, exact match is mandatory unless a link is specified. Even a difference in one character (e.g., `K` and `К`) is critical.
-    </p>
-
-    <h2>Preface:</h2>
-    <ul>
-        <li>It is recommended to create backup copies of files before processing.</li>
-        <li>The program does not support macros and complex formulas in Excel files.</li>
-        <li>Processing large files may take some time, please be patient.</li>
-        <li>The program is not intended for processing password-protected files.</li>
-        <li>If you encounter problems or have questions, please contact the details at the end of the instructions.</li>
-    </ul>
-
-    <h2>Recommendations before starting</h2>
-    <div class="Attention">
-        <ul>
-            <li>Follow the instructions below.</li>
-            <li>All Excel files must be <b>closed</b> before starting processing.</li>
-            <li>Use files in the formats: `.xlsx`, `.xlsm`.</li>
-            <li>If errors occur, check the correctness of the headers and the presence of all necessary columns.</li>
-        </ul>
-    </div>
-
-    <h2>Description of subsequent terms:</h2>
-    <div class="Attention">
-        <ul>
-            <li><b>Target</b> — the file(s) where changes will be made.</li>
-            <li><b>Source</b> — the file(s) from which data for changes will be taken.</li>
-            <li><b>Article Number</b> — a unique product identifier used for matching between Target and Source.</li>
-            <li><b>Price List</b> — the Source file containing current product prices.</li>
-            <li><b>Required fields</b> — columns that must be present in the files for the program to work correctly.</li>
-            <li><b>Additional fields</b> — columns that can be used for extended functionality but are not mandatory.</li>
-        </ul>
-    </div>
-
-    <h1>Usage</h1>
-
-    <h2>Main Window</h2>
-
-    <h3>1. Loading Target Files</h3>
-    <ul>
-        <li>Button: <b>Add File for Changes</b></li>
-        <li>Used for making changes.</li>
-    </ul>
-
-    <h3>2. Loading Source Files</h3>
-    <ul>
-        <li>Button: <b>Add Source File</b></li>
-        <li>Used as data sources.</li>
-    </ul>
-
-    <div class="Warning">
-        <h3>Recommendation:</h3>
-        <p>use a minimal number of Source files with duplicate article numbers to avoid conflicts.</p>
-        <p><b>Reason:</b> if the same article number appears in several Source files, the value from the first found product with this article number will be used.</p>
-    </div>
-
-    <div class="Attention">
-        <h3>Tip:</h3>
-        <p>if you have several price lists <b>WITH THE SAME PRODUCTS</b>, merge them into one file before processing to get the expected result.</p>
-        <p>If you have no matching article numbers between files, then you can use multiple Source files.</p>
-    </div>
-
-    <h2>Operation Selection</h2>
-
-    <h3>Price Transfer</h3>
-    <ul>
-        <li><b>Checkbox:</b> `Transfer Prices`</li>
-    </ul>
-    <div class="Warning">
-        <h3>Required Fields:</h3>
-        <ul>
-            <li>`Article`, `Price`</li>
-            <li>Additionally: `ArticleComplect`, `PriceComplect` (in the price list)</li>
-        </ul>
-    </div>
-    <p class="CriticalAttention">
-        <b>Mandatory:</b> if you are transferring values from a price list, the values must be <b>under the corresponding columns</b>.
-    </p>
-
-    <h3>Availability Transfer</h3>
-    <ul>
-        <li><b>Checkbox:</b> `Transfer Availability`</li>
-    </ul>
-    <div class="Warning">
-        <h3>Required Fields:</h3>
-        <ul>
-            <li>`Availability`</li>
-            <li>Additionally: `Availability Complect` (in the price list)</li>
-        </ul>
-    </div>
-
-    <h3>Price Increase</h3>
-    <ul>
-        <li><b>Checkbox:</b> `Increase Price (Pseudo Discount)`</li>
-        <li>Specify the markup percentage within the range from `1` to `200`.</li>
-    </ul>
-    <div class="Attention">
-        <h3>Details:</h3>
-        <p>Treated as a percentage. 1 == 101%, 2 == 102%, 99 == 199%, 100 == 100%, 101 == 101%... 200 == 200%, 201 == 201%...</p>
-        <p>entering `0` or `100` - the price will not change.</p>
-    </div>
-    <p class="CriticalAttention">
-        <b>Hint:</b> if you want to increase the price by 10%, enter `10` or `110`. But if you enter more than 200, you will be asked for confirmation.
-    </p>
-
-    <h3>Discount Transfer</h3>
-    <ul>
-        <li><b>Checkbox:</b> `Transfer Discount`</li>
-    </ul>
-    <div class="Warning">
-        <h3>Required Fields:</h3>
-        <ul>
-            <li>`Discount` (only from store to store)</li>
-        </ul>
-    </div>
-    <p class="CriticalAttention">
-        <b>Important:</b> the transfer of discount percentages works in such a way that it <b>does not convert 110% to 10%</b>, but simply <b>copies the value from one column to another.</b> Be careful when using.
-    </p>
-
-    <h3>Discount Date Transfer</h3>
-    <ul>
-        <li><b>Checkbox:</b> `Transfer Discount Date`</li>
-    </ul>
-    <div class="Attention">
-        <h3>Additional Fields:</h3>
-        <ul>
-            <li>`discount from/to` (only from store to store)</li>
-        </ul>
-    </div>
-    <p class="CriticalAttention">
-        <b>Mandatory:</b> The store settings must specify the `Date Format` column.
-        `Discount End Date` and `Discount Start Date` are used only if they are present in the store.
-        There is actually no such field as "Discount Date". The date is taken from a column in one store and transferred to a column in another store if it is present.
-    </p>
-
-    <h3>Finding Missing Article Numbers</h3>
-    <ul>
-        <li><b>Checkbox:</b> `Find Missing`</li>
-        <li>Allows finding article numbers that are in the Target files but are missing in the Source files.</li>
-        <li>Missing articles and rows with an empty article are listed in the preview before saving and in the run report (an `.xlsx` next to the saved file).</li>
-        <li>The article cells of missing products are highlighted in the target file.</li>
-        <li>Requires at least one source file.</li>
-    </ul>
-
-    <h3>Launch</h3>
-    <ul>
-        <li>Button: <b>Start</b></li>
-        <li>Make sure files are loaded</li>
-        <li>Set parameters</li>
-        <li>Click "Start"</li>
-        <li>Wait for the `Done` message</li>
-    </ul>
-
-    <h2>Mandatory Conditions</h2>
-    <div class="Warning">
-        <h3>Column names must be correct (If it's a price list):</h3>
-        <ul>
-            <li><b>Article Number:</b> `Article`, `Артикул`, `ArticleComplect`</li>
-            <li><b>Price:</b> `Price`, `Ціна`, `Price Complect`</li>
-            <li><b>Availability:</b> `Availability`, `Наличие`, `Availability Complect`</li>
-        </ul>
-        <p class="CriticalAttention">❗All headers must be written <b>exactly</b>, without extra characters, spaces, or errors.</p>
+    <div class="Note">
+        <p><code>.xlsx</code> and <code>.xlsm</code> files are supported. Password-protected files and the old
+            <code>.xls</code> format are not. Formulas are not recalculated and macros are not run.</p>
     </div>
 
     <div class="Split"></div>
 
-    <h1>Store Manager</h1>
+    <!-- ============================================================ -->
+    <h1 id="files">Step 1. Files</h1>
 
-    <h3>Opening the Store Manager</h3>
+    <p>The left part of the main window has two cards:</p>
+    <table class="Ref">
+        <tr><th>Card</th><th>What to add</th></tr>
+        <tr>
+            <td><span class="ui">Files to update</span></td>
+            <td>Your shop's files. Each needs a <a href="#shops">shop template</a>, otherwise the program does not
+                know which columns to write to.</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Data sources</span></td>
+            <td>Supplier price lists and/or other shops' files.</td>
+        </tr>
+    </table>
+
     <ul>
-        <li>`Settings` -> `Store Manager`</li>
+        <li><span class="ui">Add files</span> — pick one or several files.</li>
+        <li><span class="ui">Edit file list</span> — open the list of selected files, tick the ones you don't need and
+            click <span class="ui">Remove</span>. The files on disk are not touched.</li>
     </ul>
 
-    <h3>Window Description</h3>
+    <div class="Note Warn">
+        <p><b>One article — one source.</b> If an article appears in several sources, the value is taken from the
+            one where it was found first. If you have several price lists with the same products, merge them into
+            one file beforehand. Sources with different products can be added in any number.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="tasks">Step 2. What to do</h1>
+
+    <p>Tick one or more tasks. The order of the ticks doesn't matter — tasks always run in the right sequence:
+        copying prices, stock and discounts first, then the markup, and finding missing products last.</p>
+
+    <table class="Ref">
+        <tr><th>Task</th><th>What it does</th><th>Data comes from</th></tr>
+        <tr><th colspan="3">PRICES</th></tr>
+        <tr>
+            <td><span class="ui">Copy prices</span></td>
+            <td>Writes the source price into the "Price" column of the file to update.</td>
+            <td>Price list or shop file</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Markup</span></td>
+            <td>Raises prices in the file to update by the given percent (<a href="#markup">how it is calculated</a>).</td>
+            <td>Prices of the file to update itself</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Round prices</span></td>
+            <td>Prices become whole numbers, no cents (standard rounding: 10.5 → 11).
+                Applies to copied prices and to the markup.</td>
+            <td>—</td>
+        </tr>
+        <tr><th colspan="3">STOCK</th></tr>
+        <tr>
+            <td><span class="ui">Copy availability</span></td>
+            <td>Copies the status — "In stock", "On order", "Out of stock", "Ready to ship" — and writes it the way your
+                shop expects (using the template's <a href="#shops">availability values</a>).</td>
+            <td>Price list or shop file</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Copy quantity</span></td>
+            <td>Copies the quantity in stock.</td>
+            <td>Shop file only ("Quantity" column in its template)</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Mark missing as out of stock</span></td>
+            <td>Products whose articles are not in any source get "Out of stock" and quantity <code>0</code>.
+                Only the columns present in the shop template are changed.</td>
+            <td>Articles of all sources</td>
+        </tr>
+        <tr><th colspan="3">DISCOUNTS</th></tr>
+        <tr>
+            <td><span class="ui">Copy discount</span></td>
+            <td>Copies the discount value as is.</td>
+            <td>Shop file only</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Copy discount dates</span></td>
+            <td>Copies the promotion start and end dates.</td>
+            <td>Shop file only</td>
+        </tr>
+        <tr><th colspan="3">CHECK</th></tr>
+        <tr>
+            <td><span class="ui">Find missing products</span></td>
+            <td>Finds articles that are not in the sources and highlights their cells in pink in the saved file.</td>
+            <td>Articles of all sources</td>
+        </tr>
+    </table>
+
+    <h2 id="markup">Markup</h2>
+    <p>Type a number into the field next to the <span class="ui">Markup</span> task. Below 100 it is a markup
+        percent; 100 and above it is a percent of the current price:</p>
+    <table class="Ref">
+        <tr><th>You enter</th><th>Price 1000 becomes</th><th>Meaning</th></tr>
+        <tr><td><code>10</code></td><td>1100</td><td>+10%</td></tr>
+        <tr><td><code>110</code></td><td>1100</td><td>110% of the price (same thing)</td></tr>
+        <tr><td><code>50</code></td><td>1500</td><td>+50%</td></tr>
+        <tr><td><code>150</code></td><td>1500</td><td>150% of the price</td></tr>
+        <tr><td><code>0</code> or <code>100</code></td><td>1000</td><td>price unchanged</td></tr>
+        <tr><td><code>250</code></td><td>2500</td><td>above 200 — the program asks for confirmation</td></tr>
+    </table>
+    <div class="Note">
+        <p>If both <span class="ui">Copy prices</span> and <span class="ui">Markup</span> are ticked, the markup is
+            applied to the copied prices. Negative numbers and text are rejected — the field turns red.</p>
+    </div>
+
+    <h2>Availability and "Mark missing as out of stock"</h2>
     <ul>
-        <li><b>Left:</b> list of stores with the ability to select for editing. (Unnecessary stores can be deleted)</li>
-        <li><b>Button bottom-left:</b> Allows adding stores.</li>
-        <li><b>Right:</b> list of available columns from the loaded file.</li>
-        <li><b>Center:</b> Fields for column names corresponding to various parameters (values are taken from the column on the right).</li>
+        <li>In a price list the status must be written with one of the recognised values
+            (<a href="#availability-values">list</a>). Other values (for example <code>+</code> or <code>yes</code>)
+            are skipped.</li>
+        <li><span class="ui">Mark missing as out of stock</span> needs at least one source — otherwise every product
+            would be "missing", so the program changes nothing and shows a warning.</li>
+        <li>If the "Out of stock" value is empty in your shop template, only the quantity is set to zero and the
+            program shows a warning.</li>
     </ul>
 
-    <p class="CriticalAttention">
-        <b>Mandatory:</b> since the program uses the list on the right (All Columns) to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.
-        Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.
-    </p>
-
-    <h3>Purpose</h3>
+    <h2>Discounts and discount dates</h2>
     <ul>
-        <li>Allows saving column settings for various stores.</li>
-        <li>You can add, delete, and edit stores.</li>
+        <li>The discount is <b>copied as is</b>: the program does not convert it (for example, 110% is not turned into 10%).
+            Make sure both shops write the discount the same way.</li>
+        <li>To copy dates, the shop templates must have the date columns and the <span class="ui">Date Format</span>
+            field filled in. Each date is copied only if its column exists in both shops.</li>
     </ul>
 
-    <div class="Attention">
-        <p><b>Please note:</b> When saving, <b>changes will be available on the next program launch.</b></p>
-    </div>
-
-    <h3>Adding a Store</h3>
+    <h2>Find missing products</h2>
     <ul>
-        <li>Button: `Add Store`</li>
-        <li>Enter the store name.</li>
-        <li>Click the `Get Store Headers` button</li>
-        <li>Specify the column names for the article number, price, availability, and other parameters present in the store.</li>
+        <li>At least one source is required.</li>
+        <li>Missing articles and rows with an empty article are listed in the preview on the
+            <span class="ui">Skipped</span> tab (reasons "Not found in source files" and "Empty article") and in the report.</li>
+        <li>After saving, the cells of those articles are highlighted in pink in the file to update.</li>
     </ul>
 
     <div class="Split"></div>
 
-    <h1>Product Link Table</h1>
+    <!-- ============================================================ -->
+    <h1 id="run">Step 3. Running and preview</h1>
 
-    <h3>Opening the Product Link Table</h3>
+    <ol class="steps">
+        <li>Click <span class="ui">Execute</span> in the bottom right corner. If no task is selected, the program will
+            remind you. While the markup percent is invalid, the button is disabled.</li>
+        <li>The bottom bar shows which task is running and how many rows are done. <span class="ui">Stop</span>
+            interrupts the run — the files are <b>not saved</b>.</li>
+        <li>The <span class="ui">Preview changes</span> window opens. No file is changed until you click
+            <span class="ui">Save</span>.
+            <ul>
+                <li><span class="ui">Changes</span> — every changed cell: file, sheet, row, article, "Old" → "New"
+                    and the change in %. The largest changes come first; changes of 50% or more are highlighted — check them.</li>
+                <li><span class="ui">Skipped</span> — rows that could not be processed, with a reason
+                    (not in sources, empty article, not a number).</li>
+                <li><span class="ui">Errors</span> — problems with files and sheets.</li>
+            </ul>
+        </li>
+        <li><span class="ui">Save</span> writes the files; <span class="ui">Cancel</span> discards all changes.</li>
+        <li>A <b>run report</b> (<code>.xlsx</code>) appears next to the saved file, with the same
+            "Changes", "Skipped" and "Errors" sheets — handy to keep or send.</li>
+    </ol>
+
+    <div class="Note Warn">
+        <p>A file that is open in Excel cannot be saved — the program will ask you to close it and <b>retry</b>,
+            or to <b>skip</b> that file.</p>
+    </div>
+
+    <div class="Note">
+        <p>Whether to overwrite the original file or save to a new one is set in <a href="#settings">Settings</a>.
+            A new file is named <code>Name New.xlsx</code> (then <code>Name New (2).xlsx</code>, and so on).</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="pricelist">How to format a price list</h1>
+
+    <p>A price list needs no template: the program finds the header row by standard column names.
+        Headers must match <b>exactly</b> — no extra spaces or characters, same letter case.</p>
+
+    <table class="Ref">
+        <tr><th>Value</th><th>Accepted headers</th></tr>
+        <tr><td>Article</td><td><code>Article</code>, <code>Артикул</code></td></tr>
+        <tr><td>Price</td><td><code>Price</code>, <code>Цена</code>, <code>Ціна</code></td></tr>
+        <tr><td>Availability</td><td><code>Availability</code>, <code>Наличие</code>, <code>Наявність</code></td></tr>
+        <tr><td>Set article</td><td><code>ArticleComplect</code>, <code>Артикул комплекта</code>, <code>Артикул комплекту</code></td></tr>
+        <tr><td>Set price</td><td><code>PriceComplect</code>, <code>Цена комплекта</code>, <code>Ціна комплекту</code></td></tr>
+        <tr><td>Set availability</td><td><code>AvailabilityComplect</code>, <code>Наличие комплекта</code>, <code>Наявність комплекту</code></td></tr>
+    </table>
+
+    <h3 id="availability-values">Availability values in a price list</h3>
+    <table class="Ref">
+        <tr><th>Status</th><th>What to write in the cell</th></tr>
+        <tr><td>In stock</td><td><code>InStock</code>, <code>В наличии</code>, <code>У наявності</code></td></tr>
+        <tr><td>On order</td><td><code>OnOrder</code>, <code>Под заказ</code>, <code>Під замовлення</code></td></tr>
+        <tr><td>Out of stock</td><td><code>OutOfStock</code>, <code>Нет в наличии</code>, <code>Немає у наявності</code></td></tr>
+        <tr><td>Ready to ship</td><td><code>ReadyToGo</code>, <code>Готов к отправке</code>, <code>Готове до відправки</code></td></tr>
+    </table>
+
+    <h2>Rules</h2>
     <ul>
-        <li>`Product Link Table`</li>
+        <li>Values must be <b>in the same column</b> as their header.</li>
+        <li>Columns can be in any order; extra columns don't hurt.</li>
+        <li>One header row must not contain two columns with the same meaning (for example <code>Article</code>
+            and <code>Артикул</code>) — the program will use only one of them.</li>
+        <li>Headers may repeat further down the sheet (for example, each section has its own). Each new header row
+            applies to the rows below it until the next one.</li>
+        <li>A set (bundle) is a second product in the same row. It needs its own columns: <code>ArticleComplect</code>
+            and <code>PriceComplect</code> / <code>AvailabilityComplect</code>.</li>
     </ul>
 
-    <h3>Window Description</h3>
+    <h2>Examples</h2>
+
+    <h3>✅ Correct: a simple price list</h3>
+    <table class="Correct">
+        <tr><td>Article</td><td>Name</td><td>Price</td><td>Availability</td></tr>
+        <tr><td>A-001</td><td>Kettle</td><td>1200</td><td>InStock</td></tr>
+        <tr><td>A-002</td><td>Toaster</td><td>900</td><td>OnOrder</td></tr>
+    </table>
+    <p class="result">Result → A-001: price 1200, in stock; A-002: price 900, on order.</p>
+
+    <h3>❌ Wrong: two headers with the same meaning</h3>
+    <table class="NotCorrect">
+        <tr><td>Артикул</td><td>Article</td><td>Price</td></tr>
+        <tr><td>A-001</td><td></td><td>1200</td></tr>
+    </table>
+    <p class="result">Result → the program may use the empty <code>Article</code> column, and A-001 will not be found.</p>
+
+    <h3>✅ Correct: sections with their own headers</h3>
+    <table class="Correct">
+        <tr><td>Article</td><td>Price</td><td>Availability</td><td>…</td></tr>
+        <tr><td>A-001</td><td>200</td><td>InStock</td><td>…</td></tr>
+        <tr><td>…</td><td>Article</td><td>Availability</td><td>Price</td></tr>
+        <tr><td>…</td><td>B-002</td><td>InStock</td><td>300</td></tr>
+        <tr><td>…</td><td>B-003</td><td>OutOfStock</td><td>700</td></tr>
+    </table>
+    <p class="result">Result → A-001: 200; B-002: 300; B-003: 700, out of stock.</p>
+
+    <h3>❌ Wrong: a row not under its headers</h3>
+    <table class="NotCorrect">
+        <tr><td>Article</td><td>Price</td><td>Availability</td><td>…</td></tr>
+        <tr><td>A-001</td><td>200</td><td>InStock</td><td>…</td></tr>
+        <tr><td>…</td><td>Article</td><td>Availability</td><td>Price</td></tr>
+        <tr><td>B-003</td><td>700</td><td>InStock</td><td>…</td></tr>
+    </table>
+    <p class="result">Result → the B-003 row is read with the second header row: the article becomes <code>700</code>,
+        and B-003 is ignored.</p>
+
+    <h3>✅ Correct: a product and a set in one row</h3>
+    <table class="Correct">
+        <tr><td>Article</td><td>Price</td><td>ArticleComplect</td><td>PriceComplect</td></tr>
+        <tr><td>A-001</td><td>200</td><td>A-001-SET</td><td>350</td></tr>
+    </table>
+    <p class="result">Result → A-001: 200; A-001-SET: 350.</p>
+
+    <h3>❌ Wrong: a set without its own price</h3>
+    <table class="NotCorrect">
+        <tr><td>Article</td><td>Price</td><td>ArticleComplect</td></tr>
+        <tr><td>A-001</td><td>200</td><td>A-001-SET</td></tr>
+    </table>
+    <p class="result">Result → A-001: 200; A-001-SET has no price, so its price is not changed.</p>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="shops">Shop templates</h1>
+
+    <p>A template describes the file of a specific shop or marketplace. It is required for every
+        <b>file to update</b> and for every <b>source that is not a price list</b>.</p>
+    <p>Open it via <span class="ui">Settings → Shop templates → Open</span>.</p>
+
+    <h2>Creating a template</h2>
+    <ol class="steps">
+        <li>Click <span class="ui">New shop</span> and enter a name (spaces become <code>_</code>, letters become
+            upper case).</li>
+        <li>Click <span class="ui">Load headers from file…</span> and choose a typical file of this shop.
+            Its headers appear in the <span class="ui">Columns found</span> list.</li>
+        <li><b>Clean up the "Columns found" list</b>: keep only the columns present in <b>every</b> file of this shop.
+            Remove columns that depend on the product category (<code>Color</code>, <code>Size</code>,
+            <code>Material|45234</code>, etc.).</li>
+        <li>In <span class="ui">Columns in the shop file</span> specify which column holds each value:
+            Article, Price, Old price, Quantity, Availability, Discount, Discount start/end date.
+            Fill in only what the file has.</li>
+        <li>In <span class="ui">Availability values</span> enter how this shop writes the statuses:
+            <span class="ui">In stock</span>, <span class="ui">On order</span>, <span class="ui">Out of stock</span>,
+            <span class="ui">Ready to ship</span> (for example <code>+</code>, <code>-</code>, <code>&amp;</code>).</li>
+        <li>If you copy discount dates, fill in <span class="ui">Date Format</span> the way dates are written in the file
+            (for example <code>dd.MM.yyyy</code>).</li>
+        <li>Click <span class="ui">Save</span> and <b>restart the program</b> — template changes take effect after
+            a restart.</li>
+    </ol>
+
+    <p>Right-click a shop in the list to <span class="ui">Rename</span> or <span class="ui">Remove</span> it.</p>
+
+    <div class="Note Warn">
+        <p><b>How the program recognises a shop.</b> The file's headers are compared with the "Columns found" list of
+            each template: a template that matches completely wins; if there is none, the one with the most matches
+            is chosen. That's why extra or "floating" columns in the list cause a file to be unrecognised or
+            recognised as another shop.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="links">Product links</h1>
+
+    <p>Needed when the same product has different articles in the price list and in a shop.
+        Open them with the <span class="ui">Product links</span> button at the top of the main window.</p>
+
     <ul>
-        <li><b>Button: `Add New Product`</b></li>
-        <li>Table with columns:</li>
+        <li><b>Master article</b> — the article from the price list (source).</li>
+        <li><b>Shop columns</b> — the article of the same product in that shop. The column name is the shop name.</li>
+        <li><span class="ui">Add new product</span> adds a link row; the search field helps to find one.</li>
     </ul>
-    <div class="Attention">
-        <p><b>Master</b> - the main product article number to which other article numbers will be linked. <b>(article number from the price list)</b></p>
-        <p><b>Linked Article</b> - the article number that will be linked to the main one. <b>(article number from the store)</b> The column name is the store where this article number is used.</p>
+
+    <div class="Note">
+        <p>A link is needed only where the articles <b>differ</b>. If the article in some shop matches the price list,
+            leave that shop's column empty.</p>
     </div>
 
-    <p class="CriticalAttention">
-        <b>Attention:</b> if you have multiple stores, then for each store there should be its own column with the store name.
-        If your article number in the store matches the article number in the price list - you do not need to add a link.
-        If your article number in a specific store matches the article number in the price list - add links only for those stores where the article number differs. (but you can add for all stores if you wish)
-    </p>
+    <p>The links database file can be moved: <span class="ui">Settings → Product links database</span>.</p>
 
     <div class="Split"></div>
 
-    <h1>Examples</h1>
+    <!-- ============================================================ -->
+    <h1 id="settings">Settings</h1>
 
-    <!-- Example 1: General structure -->
-    <div>
-        <h2>General file structure</h2>
+    <table class="Ref">
+        <tr><th>Option</th><th>What it does</th></tr>
+        <tr><td><span class="ui">Interface language</span></td><td>English, Russian or Ukrainian.</td></tr>
+        <tr><td><span class="ui">Theme</span></td><td>System, light or dark.</td></tr>
+        <tr><td><span class="ui">Shop templates</span></td><td>Opens the <a href="#shops">template</a> editor.</td></tr>
+        <tr><td><span class="ui">Product links database</span></td><td>Where the <a href="#links">article links</a> file is stored.</td></tr>
+        <tr><td><span class="ui">Save changes to a new file</span></td><td>On — original files stay untouched and the result
+            is saved next to them as <code>Name New.xlsx</code>. Off — files are overwritten.</td></tr>
+        <tr><td><span class="ui">Check for updates automatically</span></td><td>Look for a new version on start-up.
+            Manually — <span class="ui">Help → Check Updates</span>.</td></tr>
+    </table>
+    <p>Changes are applied with the <span class="ui">Apply</span> button.</p>
 
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>Price</td>
-                <td>Stock</td>
-                <td>some column</td>
-                <td>some column</td>
-                <td>some column</td>
-            </tr>
-            <tr>
-                <td>product1</td>
-                <td>200</td>
-                <td>+</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-            <tr>
-                <td>some column</td>
-                <td>SKU</td>
-                <td>Stock</td>
-                <td>some column</td>
-                <td>Price</td>
-                <td>some column</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>product2</td>
-                <td>+</td>
-                <td>...</td>
-                <td>300</td>
-                <td>...</td>
-            </tr>
-            <tr>
-                <td>product3</td>
-                <td>700</td>
-                <td>+</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with price 200 in stock, Product2 with price 300 in stock, product3 - ignored</p>
+    <div class="Split"></div>
 
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Price</td>
-                <td>Stock</td>
-                <td>some column</td>
-                <td>some column</td>
-                <td>some column</td>
-            </tr>
-            <tr>
-                <td>product1</td>
-                <td>200</td>
-                <td>+</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-            <tr>
-                <td>some column</td>
-                <td>SKU</td>
-                <td>Stock</td>
-                <td>some column</td>
-                <td>Price</td>
-                <td>some column</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>product2</td>
-                <td>+</td>
-                <td>...</td>
-                <td>300</td>
-                <td>...</td>
-            </tr>
-            <tr>
-                <td>product3</td>
-                <td>700</td>
-                <td>+</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with price 200 in stock, Product2 with price 300 in stock</p>
+    <!-- ============================================================ -->
+    <h1 id="problems">Troubleshooting</h1>
+
+    <table class="Ref">
+        <tr><th>Situation</th><th>What to check</th></tr>
+        <tr>
+            <td>The product is in both files, but "Skipped" says "Not found in source files"</td>
+            <td>The articles differ: spaces, Cyrillic vs Latin (<code>К</code>/<code>K</code>, <code>О</code>/<code>O</code>),
+                letter case. Fix the article or add a <a href="#links">link</a>.</td>
+        </tr>
+        <tr>
+            <td>Nothing was copied from the price list</td>
+            <td>Are the headers written exactly as in the <a href="#pricelist">table</a>? Are the values under their
+                headers? Are there two columns with the same meaning?</td>
+        </tr>
+        <tr>
+            <td>Availability from the price list is not copied</td>
+            <td>Cells must contain recognised values (<a href="#availability-values">list</a>), not <code>+</code>
+                or <code>yes</code>.</td>
+        </tr>
+        <tr>
+            <td>A shop file is not recognised, or recognised as another shop</td>
+            <td>Clean up the "Columns found" list in the template and restart the program.</td>
+        </tr>
+        <tr>
+            <td>Quantity, discounts or dates are not copied</td>
+            <td>These values come only from shop files. The columns must be set in the templates of both shops; for dates,
+                <span class="ui">Date Format</span> too.</td>
+        </tr>
+        <tr>
+            <td>A file cannot be saved</td>
+            <td>Close it in Excel and choose "retry" in the dialog.</td>
+        </tr>
+        <tr>
+            <td>Prices changed unexpectedly much</td>
+            <td>Check the <a href="#markup">markup</a> percent and the rows highlighted in the preview (changes of 50%+).
+                When in doubt, click <span class="ui">Cancel</span>.</td>
+        </tr>
+    </table>
+
+    <div class="Note Tip">
+        <p>Always review the preview before saving and keep backups of your files.</p>
     </div>
 
     <div class="Split"></div>
 
-    <!-- Example 2: Price transfer -->
-    <div>
-        <h2>Price transfer</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>Price</td>
-                <td>SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>200</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product2 with price 200</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Price</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>200</td>
-            </tr>
-            <tr>
-                <td>Product2</td>
-                <td>300</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with price 200, Product2 with price 300</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 3: Bundle SKUs -->
-    <div>
-        <h2>Working with bundle SKUs</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>Price</td>
-                <td>Bundle SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>200</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with price 200. And product 2 will be ignored</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Price</td>
-                <td>Bundle SKU</td>
-                <td>Bundle Price</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>200</td>
-                <td>Product2</td>
-                <td>300</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with price 200 and Product2 with price 300</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 4: Different column arrangement options -->
-    <div>
-        <h2>Different column arrangement options</h2>
-
-        <h3>✅ Option 1</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Bundle SKU</td>
-                <td>Price</td>
-                <td>Bundle Price</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>Product2</td>
-                <td>200</td>
-                <td>300</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-
-        <h3>✅ Option 2</h3>
-        <table class="Correct">
-            <tr>
-                <td>Price</td>
-                <td>Bundle Price</td>
-                <td>SKU</td>
-                <td>Bundle SKU</td>
-            </tr>
-            <tr>
-                <td>200</td>
-                <td>300</td>
-                <td>Product1</td>
-                <td>Product2</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 5: Stock status transfer -->
-    <div>
-        <h2>Stock status transfer</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>Stock</td>
-                <td>SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>+</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product2 in stock. Product1 unchanged</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Stock</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>+</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 in stock.</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 6: Bundle stock status -->
-    <div>
-        <h2>Bundle stock status</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>Stock</td>
-                <td>Bundle SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>+</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 in stock. And product 2 will be ignored</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Stock</td>
-                <td>Bundle SKU</td>
-                <td>Bundle Stock</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>+</td>
-                <td>Product2</td>
-                <td>+</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 in stock product2 in stock</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 7: Quantity transfer -->
-    <div>
-        <h2>Quantity transfer</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>quantity</td>
-                <td>SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>50</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product2 with quantity 50. Product1 unchanged</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>quantity</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>50</td>
-            </tr>
-            <tr>
-                <td>Product2</td>
-                <td>30</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with quantity 50. Product2 with quantity 30</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 8: Bundle quantity -->
-    <div>
-        <h2>Bundle quantity</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>Quantity</td>
-                <td>Bundle SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>50</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with quantity 50. And product 2 will be ignored</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Stock</td>
-                <td>Bundle SKU</td>
-                <td>Bundle Stock</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>50</td>
-                <td>Product2</td>
-                <td>30</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 with quantity 50. product2 with quantity 30</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <!-- Example 9: Finding missing items -->
-    <div>
-        <h2>Finding missing products</h2>
-
-        <h3>❌ Incorrect</h3>
-        <table class="NotCorrect">
-            <tr>
-                <td>SKU</td>
-                <td>SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>Product2</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 ignored. product2 will be included in the search calculation</p>
-
-        <h3>✅ Correct</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-            </tr>
-            <tr>
-                <td>Product2</td>
-            </tr>
-            <tr>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 and product2 will be included in the search calculation</p>
-
-        <h3>✅ Correct with bundles</h3>
-        <table class="Correct">
-            <tr>
-                <td>SKU</td>
-                <td>Bundle SKU</td>
-            </tr>
-            <tr>
-                <td>Product1</td>
-                <td>Product2</td>
-            </tr>
-            <tr>
-                <td>...</td>
-                <td>...</td>
-            </tr>
-        </table>
-        <p>Output will be → Product1 and product2 will be included in the search calculation</p>
-    </div>
-
-    <div class="Split"></div>
-
-    <h1>Reiteration of Important Points</h1>
-
-    <h2>General</h2>
-    <div class="Attention">
-        <ul>
-            <li>Double-check the results after processing.</li>
-            <li>Follow the instructions below.</li>
-            <li>All Excel files must be <b>closed</b> before starting processing.</li>
-            <li>Use files in the formats: `.xlsx`, `.xlsm`.</li>
-            <li>If errors occur, check the correctness of the headers and the presence of all necessary columns.</li>
-            <li>The program works <b>by article numbers</b>, exact match is mandatory unless a link is specified. Even a difference in one character (e.g., `K` and `К`) is critical.</li>
-            <li>It is recommended to create backup copies of files before processing.</li>
-            <li>The program does not support macros and complex formulas in Excel files.</li>
-            <li>Processing large files may take some time, please be patient.</li>
-        </ul>
-    </div>
-
-    <h2>Operations</h2>
-    <div class="Attention">
-        <p><b>Recommendation:</b> use a minimal number of Source files with duplicate article numbers to avoid conflicts.</p>
-        <p><b>Reason:</b> if the same article number appears in several Source files, the value from the first found product with this article number will be used.</p>
-
-        <p><b>Tip:</b> if you have several price lists <b>WITH THE SAME PRODUCTS</b>, merge them into one file before processing to get the expected result.</p>
-        <p>If you have no matching article numbers between files, then you can use multiple Source files.</p>
-
-        <p class="CriticalAttention"><b>Mandatory:</b> if you are transferring values from a price list, the values must be <b>under the corresponding columns</b>. (relevant for price lists, stores usually adhere to the standard anyway)</p>
-    </div>
-
-    <h3>Price Increase</h3>
-    <div class="Attention">
-        <p><b>Details:</b> Treated as a percentage. 1 == 101%, 2 == 102%, 99 == 199%, 100 == 100%, 101 == 101%... 200 == 200%, 201 == 201%...</p>
-        <p>entering `0` or `100` - the price will not change.</p>
-        <p><b>Hint:</b> if you want to increase the price by 10%, enter `10` or `110`. But if you enter more than 200, you will be asked for confirmation.</p>
-    </div>
-
-    <h3>Discount Transfer</h3>
-    <p class="CriticalAttention">
-        <b>Important:</b> the transfer of discount percentages works in such a way that it <b>does not convert 110% to 10%</b>, but simply <b>copies the value from one column to another.</b> Be careful when using.
-    </p>
-
-    <h3>Discount Date Transfer</h3>
-    <p class="CriticalAttention">
-        <b>Mandatory:</b> The store settings must specify the `Date Format` column.
-        `Discount End Date` and `Discount Start Date` are used only if they are present in the store.
-        There is actually no such field as "Discount Date". The date is taken from a column in one store and transferred to a column in another store if it is present.
-    </p>
-
-    <h2>Store Manager</h2>
-    <p class="CriticalAttention">
-        <b>Mandatory:</b> since the program uses the list on the right (All Columns) to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.
-        Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.
-    </p>
-
-    <h2>Product Link Table</h2>
-    <p class="CriticalAttention">
-        <b>Attention:</b> if you have multiple stores, then for each store there should be its own column with the store name.
-        If your article number in the store matches the article number in the price list - you do not need to add a link.
-        If your article number in a specific store matches the article number in the price list - add links only for those stores where the article number differs. (but you can add for all stores if you wish)
-    </p>
-
-    <div class="Split"></div>
-
-    <h1>Contacts</h1>
-    <p>Questions/Suggestions? Write to:</p>
+    <!-- ============================================================ -->
+    <h1 id="contacts">Contacts</h1>
+    <p>Questions and suggestions:</p>
     <ul>
         <li><a href="https://t.me/Freid4">Telegram</a></li>
         <li><a href="mailto:f4labs.study@gmail.com">Email</a></li>
@@ -812,9 +492,11 @@
 
     <div class="Split"></div>
 
-    <h1>Disclaimer:</h1>
+    <h2>Disclaimer</h2>
     <p class="MainInfo Warning">
-        Use of this program is at your own risk. The author is not responsible for any losses or damages arising from the use of the program. Any errors or problems encountered during the use of the program cannot be presented to the author as claims or demands for compensation. Furthermore, the author does not guarantee that the program will work without failures or errors and is not responsible for any consequences arising from the use of the program. Errors in the program may be fixed in future versions, but the author is not obligated to provide support or updates for the program. Users must independently assess the risks and take precautions when using the program. Any errors related to incorrect results are the result of your inattention and cannot be used against the author.
+        The program is provided "as is" and you use it at your own risk. The author is not liable for any loss or damage
+        resulting from its use and does not guarantee error-free operation. Check the results before publishing them
+        and keep backups of your files. The author is not obliged to provide support or updates.
     </p>
 </div>
 </body>

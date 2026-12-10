@@ -94,6 +94,7 @@ namespace Tests
             services.AddScoped<IExecuteOperation, IncreasePricePercent>();
             services.AddScoped<IExecuteOperation, SavePackages>();
             services.AddScoped<IExecuteOperation, FindMissingProducts>();
+            services.AddScoped<IExecuteOperation, ZeroMissingStock>();
 
             // Отчёт о запуске (сбор изменений и запись .xlsx).
             services.AddScoped<Business.Services.Reports.RunReportBuilder>();
@@ -112,6 +113,7 @@ namespace Tests
             services.AddScoped<IDialogService, DialogTest>();
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
+            services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();
             services.AddTransient<DataBaseViewer>();
 
             #endregion

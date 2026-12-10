@@ -107,6 +107,28 @@ jobs:
         sha256sum */ExShSy-${{ env.APP_VERSION }}-* | sed 's#  .*/#  #' > ../SHA256SUMS.txt
         cat ../SHA256SUMS.txt
 
+    - uses: actions/checkout@v4
+      with:
+        path: src
+        sparse-checkout: Ui/Assets
+
+    # Подпись файла сумм закрытым ключом из секрета. Приложение без подписи, сходящейся
+    # с вшитым открытым ключом, обновление не ставит, поэтому без ключа релиз не выпускаем.
+    - name: Sign checksums
+      env:
+        UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+      run: |
+        if [ -z "$UPDATE_SIGNING_KEY" ]; then
+          echo "::error::Secret UPDATE_SIGNING_KEY is not set"
+          exit 1
+        fi
+        KEY_FILE="$RUNNER_TEMP/update-signing.pem"
+        printf '%s\n' "$UPDATE_SIGNING_KEY" > "$KEY_FILE"
+        openssl dgst -sha256 -sign "$KEY_FILE" -out SHA256SUMS.txt.sig SHA256SUMS.txt
+        rm -f "$KEY_FILE"
+        # Ключ в секрете должен соответствовать открытому ключу в приложении.
+        openssl dgst -sha256 -verify src/Ui/Assets/update-signing.pub.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v1
       with:
@@ -116,5 +138,6 @@ jobs:
           ./artifacts/ExShSy-${{ env.APP_VERSION }}-win-x64/ExShSy-${{ env.APP_VERSION }}-win-x64.zip
           ./artifacts/ExShSy-${{ env.APP_VERSION }}-linux-x64/ExShSy-${{ env.APP_VERSION }}-linux-x64.tar.gz
           ./SHA256SUMS.txt
+          ./SHA256SUMS.txt.sig
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -41,6 +41,11 @@ namespace Business.Extensions
             return result;
         }
 
+        /// <summary>
+        /// Для прайс-листов: заголовки могут встречаться не только в первой строке, а повторяться
+        /// перед каждым блоком. Если в строке <paramref name="range"/> найден заголовок колонки —
+        /// возвращает новый номер и выставляет <paramref name="isHeader"/>, иначе оставляет прежний.
+        /// </summary>
         public static int GetColumnFromRange(
             this int oldVal,
             Dictionary<string, int>? range,

@@ -5,6 +5,10 @@ using Core.Interfaces.Shop;
 
 namespace Core.Abstracts
 {
+    /// <summary>
+    /// Общий каркас загрузки товаров из файла-источника: определяет шаблон магазина по имени файла
+    /// и отдаёт каждый лист наследнику. Шаблон живёт только на время одного файла.
+    /// </summary>
     public abstract class BaseProductImporter(IShopStorage shopStorage, ILogger logger)
     {
         protected ShopTemplate? ShopTemplate;

@@ -1,4 +1,4 @@
-namespace Core.Interfaces.Common;
+﻿namespace Core.Interfaces.Common;
 
 public interface ILocalizationService
 {

@@ -1,7 +1,11 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 
 namespace Ui.Interfaces;
 
+/// <summary>
+/// Создание окон через DI и показ поверх активного окна. Показанные окна регистрируются
+/// в <see cref="IWindowProvider"/>, чтобы диалоги знали своего владельца.
+/// </summary>
 public interface IWindowPresenter
 {
     TWindow Create<TWindow>()

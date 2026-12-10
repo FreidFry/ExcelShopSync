@@ -252,7 +252,28 @@
   <data name="FindMissingHint" xml:space="preserve">
     <value>Подсветить артикулы, которых нет в источниках</value>
   </data>
+  <data name="ZeroMissingStock" xml:space="preserve">
+    <value>Снять с наличия отсутствующие</value>
+  </data>
+  <data name="ZeroMissingStockHint" xml:space="preserve">
+    <value>Наличие «нет в наличии» и количество 0</value>
+  </data>
   <data name="FooterHint" xml:space="preserve">
     <value>Перед сохранением вы увидите все изменения и сможете их отменить</value>
+  </data>
+  <data name="IncreasePriceRowHint" xml:space="preserve">
+    <value>Поднять цены на процент</value>
+  </data>
+  <data name="MarkupPercent" xml:space="preserve">
+    <value>Процент наценки</value>
+  </data>
+  <data name="ZeroMissingStockOption" xml:space="preserve">
+    <value>Ещё и снять их с наличия</value>
+  </data>
+  <data name="SummaryRounded" xml:space="preserve">
+    <value>округление</value>
+  </data>
+  <data name="SummaryOutOfStock" xml:space="preserve">
+    <value>+ снять с наличия</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-using Core.Enums;
+﻿using Core.Enums;
 using Core.Interfaces.Common;
 using MsBox.Avalonia.Base;
 using MsBox.Avalonia.Dto;
@@ -7,6 +7,10 @@ using Ui.Interfaces;
 
 namespace Ui.Services
 {
+    /// <summary>
+    /// Диалоги MsBox.Avalonia. Модальны к активному окну приложения; если активного нет
+    /// (например, приложение свёрнуто), показываются отдельным окном.
+    /// </summary>
     public class DialogService : IDialogService
     {
         private readonly IWindowProvider _windowProvider;
@@ -56,6 +60,7 @@ namespace Ui.Services
             return (T)Convert.ChangeType(renamedShop, typeof(T));
         }
 
+        // Так же, как ShopTemplate.Name, — чтобы введённое имя совпало с ключом шаблона.
         private static string? NormalizeShopName(string? shopName) =>
             shopName?.Trim().Replace(" ", "_").ToUpper();
 

@@ -1,4 +1,4 @@
-namespace Core.Interfaces.Operations
+﻿namespace Core.Interfaces.Operations
 {
     public enum RunStage
     {

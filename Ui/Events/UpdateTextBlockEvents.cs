@@ -2,6 +2,10 @@
 
 namespace Ui.Events
 {
+    /// <summary>
+    /// Обновление текста TextBlock по ключу из любого места кода (например, имя выбранного файла),
+    /// без ссылки на сам контрол.
+    /// </summary>
     public static class UpdateTextBlockEvents
     {
         public static event Action<string, string>? OnTextUpdate;

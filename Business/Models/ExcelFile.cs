@@ -1,8 +1,9 @@
-using Core.Interfaces.Excel;
+﻿using Core.Interfaces.Excel;
 using OfficeOpenXml;
 
 namespace Business.Models
 {
+    /// <summary>Файл вместе с открытой книгой EPPlus. Книга держит файл открытым — освобождать через <see cref="Dispose"/>.</summary>
     public class ExcelFile(string path) : Core.Entity.ExcelFile(path), IExcelFile<ExcelPackage, ExcelWorksheet>, IDisposable
     {
         public ExcelPackage ExcelPackage { get; set; } = new ExcelPackage(new FileInfo(path));

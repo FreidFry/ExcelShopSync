@@ -10,6 +10,10 @@ using static Business.Extensions.ExcelRangeExtensions;
 
 namespace Business.Services
 {
+    /// <summary>
+    /// Наценка на цены целевых файлов. Идёт после переноса цен (порядок в <c>[Task]</c>),
+    /// чтобы наценка применялась к уже обновлённой цене. Множитель — <c>ProductProcessingOptions.PriceIncreaseMultiplier</c>.
+    /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldIncreasePrices), 6)]
     public class IncreasePricePercent(
         IFileStorage fileStorage,
@@ -48,6 +52,7 @@ namespace Business.Services
                 return;
 
             var oldPriceColumn = page.InitialNeedColumn(ConstColumn.PriceOld);
+            // Новая цена пишется в колонку старой цены, если она есть, иначе — в колонку цены.
             if (oldPriceColumn == 0)
                 oldPriceColumn = page.InitialNeedColumn(ConstColumn.Price);
 

@@ -25,7 +25,7 @@
     <value>Змінено клітинок: {0}. Пропущено: {1}. Помилок: {2}. Доки не натиснуто «Зберегти», файли не змінюються.</value>
   </data>
   <data name="SortHint" xml:space="preserve">
-    <value>Спочатку найбільші зміни; зміни від 50% виділено.</value>
+    <value>Сірим і закреслено — було, жирним — стало: ▲ зеленим — зросло, ▼ червоним — зменшилось. Зміни від 50% виділено плашкою.</value>
   </data>
   <data name="TabChanges" xml:space="preserve">
     <value>Зміни</value>
@@ -134,5 +134,32 @@
   </data>
   <data name="FindMissingNoSource" xml:space="preserve">
     <value>Пошук відсутніх: додайте хоча б один файл-джерело для порівняння.</value>
+  </data>
+  <data name="ZeroMissingNoSource" xml:space="preserve">
+    <value>Зняти з наявності відсутні: додайте хоча б один файл-джерело, інакше відсутніми виявляться всі товари. Нічого не змінено.</value>
+  </data>
+  <data name="ZeroMissingNoOutOfStock" xml:space="preserve">
+    <value>Зняти з наявності відсутні: у карті наявності магазину "{1}" не задано значення «Немає в наявності», тому наявність у "{0}" не змінено.</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>(без артикула)</value>
+  </data>
+  <data name="GroupFile" xml:space="preserve">
+    <value>ФАЙЛ</value>
+  </data>
+  <data name="GroupSheet" xml:space="preserve">
+    <value>АРКУШ</value>
+  </data>
+  <data name="GroupArticle" xml:space="preserve">
+    <value>АРТИКУЛ</value>
+  </data>
+  <data name="GroupChanges" xml:space="preserve">
+    <value>змін: {0}</value>
+  </data>
+  <data name="GroupSkipped" xml:space="preserve">
+    <value>пропущено: {0}</value>
+  </data>
+  <data name="GroupMax" xml:space="preserve">
+    <value>макс. {0}</value>
   </data>
 </root>

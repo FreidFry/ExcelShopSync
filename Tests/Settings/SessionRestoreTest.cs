@@ -14,7 +14,7 @@ namespace Tests.Settings
             var options = new ProductProcessingOptions();
             var files = new FileManager(null!, null!, null!, null!, null!);
             var store = new SessionStateStore(_paths, new NullLogger());
-            var vm = new MainViewModel(files, null!, null!, null!, null!, null!, null!, null!, null!, options, store);
+            var vm = new MainViewModel(files, null!, null!, null!, null!, null!, null!, null!, null!, options, store, null!, null!);
             return (vm, options, files);
         }
 

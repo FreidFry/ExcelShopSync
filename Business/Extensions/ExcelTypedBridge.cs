@@ -1,8 +1,12 @@
-using Core.Interfaces.Excel;
+﻿using Core.Interfaces.Excel;
 using OfficeOpenXml;
 
 namespace Business.Extensions
 {
+    /// <summary>
+    /// Переход от библиотеко-независимых интерфейсов Core к объектам EPPlus.
+    /// Приведение безопасно: все файлы и листы создаются фабриками Business.
+    /// </summary>
     internal static class ExcelTypedBridge
     {
         internal static ExcelWorksheet AsWorksheet(this IExcelSheet sheet) =>

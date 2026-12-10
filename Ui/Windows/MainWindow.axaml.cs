@@ -20,6 +20,9 @@ namespace Ui.Windows
             InitializeComponent();
             DataContext = vm;
 
+            // Раскрытыми могут быть подпункты только одной задачи.
+            TaskAccordion.Attach(TasksContainer);
+
             windowProvider.RegisterWindow(this);
             Closed += (_, _) => windowProvider.UnregisterWindow(this);
 
@@ -37,18 +40,9 @@ namespace Ui.Windows
         private void RestoreSelection(IMainViewModel vm)
         {
             var selected = vm.RestoreSession();
-            foreach (var row in this.GetVisualDescendants())
-            {
-                switch (row)
-                {
-                    case CheckBoxTaskRowControl box:
-                        box.IsChecked = selected.Contains(box.Tag?.ToString() ?? string.Empty);
-                        break;
-                    case TextBoxTaskRowControl text:
-                        text.IsChecked = selected.Contains(text.Tag?.ToString() ?? string.Empty);
-                        break;
-                }
-            }
+            // Подпункты в свёрнутых панелях тоже в визуальном дереве, поэтому восстанавливаются вместе с задачами.
+            foreach (var row in this.GetVisualDescendants().OfType<CheckBoxTaskRowControl>())
+                row.IsChecked = selected.Contains(row.Tag?.ToString() ?? string.Empty);
         }
     }
 }

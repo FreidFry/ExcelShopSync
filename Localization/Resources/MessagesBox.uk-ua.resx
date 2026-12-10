@@ -41,4 +41,13 @@
     <data name="UpdatesAvailableText" xml:space="preserve">
         <value>Доступна нова версія програми. Бажаєте оновити зараз?</value>
     </data>
+    <data name="UnknownShopTitle" xml:space="preserve">
+        <value>Магазин не визначено</value>
+    </data>
+    <data name="UnknownShopText" xml:space="preserve">
+        <value>Не вдалося визначити магазин для файлу «{0}»: жоден шаблон магазину не підходить до його заголовків, тому дані в цей файл не перенесуться.</value>
+    </data>
+    <data name="UnknownShopCreate" xml:space="preserve">
+        <value>Створити шаблон магазину за заголовками цього файлу? Потім вкажіть, яка колонка — артикул, ціна тощо, збережіть шаблон і запустіть знову.</value>
+    </data>
 </root>

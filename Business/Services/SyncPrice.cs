@@ -66,6 +66,7 @@ namespace Business.Services
                 if (localArticle == null)
                     continue;
 
+                // Артикул целевого магазина → основной артикул по связям, под ним товар лежит в хранилище.
                 var article = databaseSearcher.SearchProduct(_shopName, localArticle);
 
                 var product = productStorage.FindProduct(article);

@@ -48,4 +48,13 @@
     <data name="UpdatesAvailableText" xml:space="preserve">
         <value>A new version of the application is available. Would you like to update now?</value>
     </data>
+    <data name="UnknownShopTitle" xml:space="preserve">
+        <value>Shop not detected</value>
+    </data>
+    <data name="UnknownShopText" xml:space="preserve">
+        <value>Could not detect the shop for "{0}": none of the shop templates matches its column headers, so no data will be transferred to this file.</value>
+    </data>
+    <data name="UnknownShopCreate" xml:space="preserve">
+        <value>Create a shop template from this file's headers? After that, specify which column is the article, price and so on, save the template and run again.</value>
+    </data>
 </root>

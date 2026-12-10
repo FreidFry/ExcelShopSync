@@ -2,6 +2,9 @@
 
 namespace Core.Interfaces.Shop
 {
+    /// <summary>
+    /// Шаблоны магазинов в памяти и на диске. Ключ — нормализованное имя (см. <c>ShopTemplate.Name</c>).
+    /// </summary>
     public interface IShopStorage
     {
         ShopTemplate? GetShopMapping(string shopName);

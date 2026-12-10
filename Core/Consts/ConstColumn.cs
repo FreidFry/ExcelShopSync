@@ -1,8 +1,13 @@
 ﻿namespace Core.Consts
 {
+    /// <summary>
+    /// Логические имена колонок, к которым сводятся заголовки файлов (см. <c>ColumnMappingPriceList</c>).
+    /// <c>Complect*</c> — второй блок колонок прайс-листа (комплекты), читается отдельно от основного.
+    /// </summary>
     public static class ConstColumn
     {
         public const string Article = "Article";
+        // Значения — внутренние ключи (в файлы и шаблоны не попадают), так что опечатка «Compect» ни на что не влияет.
         public const string ComplectArticle = "CompectArticle";
         public const string Price = "Price";
         public const string ComplectPrice = "CompectPrice";

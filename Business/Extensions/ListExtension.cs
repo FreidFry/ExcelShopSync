@@ -30,6 +30,7 @@ namespace Business.Extensions
                         if (task != null)
                             tasksToRun.Add(task);
                     }
+                    // Неизвестный Tag (не задача) просто пропускаем.
                     catch { }
                 }
 

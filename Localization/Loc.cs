@@ -1,9 +1,13 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
 
 namespace Localization;
 
+/// <summary>
+/// Источник строк для XAML (<c>{local:Loc Файл.Ключ}</c>). Один экземпляр: при смене языка
+/// <see cref="Refresh"/> заставляет все привязки перечитать строки.
+/// </summary>
 public class Loc : INotifyPropertyChanged
 {
     private readonly Dictionary<string, ResourceManager> _cache = new();
@@ -26,6 +30,7 @@ public class Loc : INotifyPropertyChanged
 
             return rm.GetString(parts[1], CultureInfo.CurrentUICulture)
                 ?? rm.GetString(parts[1], CultureInfo.InvariantCulture)
+                // Ключ в скобках вместо пустоты — чтобы потерянную строку было видно в интерфейсе.
                 ?? $"[{parts[1]}]";
         }
     }

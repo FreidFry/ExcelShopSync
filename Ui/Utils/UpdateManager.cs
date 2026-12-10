@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Core.Enums;
 using Core.Interfaces.Common;
+using Setup;
 
 namespace Ui.Utils;
 
@@ -15,20 +15,57 @@ public class UpdateManager(
     IDialogService dialogService
 )
 {
+    private const string LatestReleaseUrl =
+        "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest";
+
+    /// <summary>Страница последнего релиза: туда отправляем, если обновиться само не может.</summary>
+    public const string DownloadPageUrl = "https://github.com/FreidFry/ExcelShopSync/releases/latest";
+    private const string ChecksumsAssetName = "SHA256SUMS.txt";
+    private const string SignatureAssetName = ChecksumsAssetName + ".sig";
+
     private string? GitVersion;
+
+    /// <summary>Ссылки на файлы последнего релиза: имя → адрес загрузки.</summary>
+    private readonly Dictionary<string, string> _assets = [];
+
+    private enum DownloadResult
+    {
+        Success,
+        NoAssetForPlatform,
+        Failed,
+    }
+
+    // Папка программы, а не рабочая папка процесса (её меняет ярлык или запуск из консоли).
+    // Без завершающего разделителя: иначе "C:\App\" в аргументах экранирует кавычку.
+    private static string AppDirectory =>
+        AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+    private static bool IsWindows => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
+    private static string ExeExtension => IsWindows ? ".exe" : "";
+
+    private static string UpdaterName => typeof(Updater).Assembly.GetName().Name!;
+
+    private static string TempUpdaterPath =>
+        Path.Combine(AppDirectory, UpdaterName + UpdateInstaller.TempUpdaterSuffix + ExeExtension);
 
     public async Task<bool> CheckUpdateAsync(bool withErrorsMessage)
     {
         try
         {
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
-            client.Timeout = TimeSpan.FromSeconds(10);
-            var json = await client.GetStringAsync(
-                "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest"
-            );
+            using var client = CreateClient(TimeSpan.FromSeconds(10));
+            var json = await client.GetStringAsync(LatestReleaseUrl);
             using var doc = JsonDocument.Parse(json);
             GitVersion = doc.RootElement.GetProperty("tag_name").GetString()?.TrimStart('v', 'V');
+
+            _assets.Clear();
+            foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
+            {
+                var name = asset.GetProperty("name").GetString();
+                var url = asset.GetProperty("browser_download_url").GetString();
+                if (name != null && url != null)
+                    _assets[name] = url;
+            }
 #if  DEBUG
             return true;
 #endif
@@ -38,33 +75,14 @@ public class UpdateManager(
         {
             logger.LogError(e.Message);
             if (withErrorsMessage)
-            {
-                var title = localizationService.GetErrorString("NetworkErrorTitle");
-                var msg = localizationService.GetErrorString("NetworkErrorText");
-                await dialogService.ShowStandardDialogAsWindowAsync(
-                    title,
-                    msg,
-                    MyButtonEnum.Ok,
-                    MyIcon.Error
-                );
-            }
+                await ShowErrorAsync("NetworkErrorTitle", "NetworkErrorText");
             return false;
         }
         catch (Exception e)
         {
             logger.LogError(e.Message);
             if (withErrorsMessage)
-            {
-                var title = localizationService.GetErrorString("UnknownErrorTitle");
-                var msg =
-                    localizationService.GetErrorString("UnknownErrorText") + $"\n\n{e.Message}";
-                await dialogService.ShowStandardDialogAsWindowAsync(
-                    title,
-                    msg,
-                    MyButtonEnum.Ok,
-                    MyIcon.Error
-                );
-            }
+                await ShowErrorAsync("UnknownErrorTitle", "UnknownErrorText", e.Message);
             return false;
         }
     }
@@ -93,174 +111,186 @@ public class UpdateManager(
         }
     }
 
-    private async Task<(bool isSuccess, string? filePath)> DownloadAsync()
+    /// <summary>
+    /// Автопроверка при запуске: не чаще раза в день и только если она включена в настройках.
+    /// Ошибки сети молча пропускаются — пользователь сейчас не просил обновляться.
+    /// </summary>
+    public async Task CheckOnStartupAsync()
+    {
+#if DEBUG
+        // В отладке CheckVersion всегда «находит» обновление, а установка перезаписала бы bin.
+        return;
+#endif
+        var settings = configurationManager.Current;
+        if (!settings.AutoCheckUpdate || settings.LastUpdateCheck >= DateTime.Now.Date)
+            return;
+
+        if (!await CheckUpdateAsync(false))
+            return;
+
+        var draft = configurationManager.Load();
+        draft.LastUpdateCheck = DateTime.Now.Date;
+        configurationManager.SaveSettings(draft);
+
+        if (!CheckVersion())
+            return;
+
+        var title = localizationService.GetMessageString("UpdatesAvailableTitle");
+        var msg = localizationService.GetMessageString("UpdatesAvailableText");
+        if (await dialogService.QuestionDialogAsync(title, msg))
+            await UpdateAppAsync();
+    }
+
+    /// <summary>
+    /// Уборка после прошлого обновления: временная копия обновлятора и сообщение,
+    /// если установка не удалась и обновлятор вернул прежнюю версию.
+    /// </summary>
+    public async Task ReportPreviousUpdateAsync()
     {
         try
         {
-            var assetName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-                ? $"ExShSy-{GitVersion}-win-x64.zip"
-                : $"ExShSy-{GitVersion}-linux-x64.tar.gz";
-            // Случайное имя: заранее подложить файл по известному пути нельзя.
-            var savePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}-{assetName}");
+            if (File.Exists(TempUpdaterPath))
+                File.Delete(TempUpdaterPath);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Обновлятор ещё не успел завершиться: удалим при следующем запуске.
+        }
 
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
-            client.Timeout = TimeSpan.FromMinutes(10);
+        var errorLog = Path.Combine(AppDirectory, UpdateInstaller.ErrorLogFileName);
+        if (!File.Exists(errorLog))
+            return;
 
-            var json = await client.GetStringAsync(
-                "https://api.github.com/repos/FreidFry/ExcelShopSync/releases/latest"
-            );
-            using var doc = JsonDocument.Parse(json);
+        try
+        {
+            // Переименовываем, чтобы сообщение показалось один раз, а подробности остались.
+            File.Move(errorLog, Path.ChangeExtension(errorLog, ".old.log"), overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(e.Message);
+            return;
+        }
+        await ShowManualDownloadAsync("UpdateFailedTitle", "UpdateFailedText");
+    }
 
-            string? downloadUrl = null;
-            string? checksumsUrl = null;
-            foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
+    private async Task<(DownloadResult result, string? filePath)> DownloadAsync()
+    {
+        var assetName = IsWindows
+            ? $"ExShSy-{GitVersion}-win-x64.zip"
+            : $"ExShSy-{GitVersion}-linux-x64.tar.gz";
+        if (!_assets.TryGetValue(assetName, out var downloadUrl))
+            return (DownloadResult.NoAssetForPlatform, null);
+
+        // Случайное имя: заранее подложить файл по известному пути нельзя.
+        var savePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}-{assetName}");
+        try
+        {
+            using var client = CreateClient(TimeSpan.FromMinutes(10));
+
+            // Сначала подпись и суммы: если релиз не подписан, большой архив не качаем.
+            var expected = await GetVerifiedChecksumAsync(client, assetName);
+            if (expected == null)
+                return (DownloadResult.Failed, null);
+
+            using (var response = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead))
             {
-                var name = asset.GetProperty("name").GetString();
-                if (name == assetName)
-                    downloadUrl = asset.GetProperty("browser_download_url").GetString();
-                else if (name == ChecksumsAssetName)
-                    checksumsUrl = asset.GetProperty("browser_download_url").GetString();
-            }
-
-            if (downloadUrl == null)
-            {
-                var title = localizationService.GetErrorString("UnsupportedOSUpdateTitle");
-                var msg = localizationService.GetErrorString("UnsupportedOSUpdateText");
-                await dialogService.ShowStandardDialogAsWindowAsync(
-                    title,
-                    msg,
-                    MyButtonEnum.Ok,
-                    MyIcon.Error
-                );
-                return (false, null);
-            }
-
-            using var response = await client.GetAsync(
-                downloadUrl,
-                HttpCompletionOption.ResponseHeadersRead
-            );
-            response.EnsureSuccessStatusCode();
-
-            await using (var stream = await response.Content.ReadAsStreamAsync())
-            await using (var file = File.Create(savePath))
+                response.EnsureSuccessStatusCode();
+                await using var stream = await response.Content.ReadAsStreamAsync();
+                await using var file = File.Create(savePath);
                 await stream.CopyToAsync(file);
-
-            if (!await VerifyChecksumAsync(client, checksumsUrl, assetName, savePath))
-            {
-                File.Delete(savePath);
-                return (false, null);
             }
-            return (true, savePath);
+
+            if (!await UpdateVerifier.FileMatchesChecksumAsync(savePath, expected))
+            {
+                logger.LogError($"Checksum mismatch for {assetName}; update refused.");
+                File.Delete(savePath);
+                return (DownloadResult.Failed, null);
+            }
+            return (DownloadResult.Success, savePath);
         }
         catch (Exception e)
         {
             logger.LogError(e.Message);
-            return (false, null);
+            if (File.Exists(savePath))
+                File.Delete(savePath);
+            return (DownloadResult.Failed, null);
         }
     }
 
-    private const string ChecksumsAssetName = "SHA256SUMS.txt";
-
     /// <summary>
-    /// Сверяет SHA-256 архива с файлом контрольных сумм из того же релиза.
-    /// Защищает от повреждённой или подменённой при загрузке копии; без файла сумм
-    /// обновление не ставится.
+    /// Сумма архива из подписанного файла сумм. <c>null</c>, если подписи нет, она не сходится
+    /// или в сборке нет открытого ключа: без проверенной подписи обновление не ставится.
     /// </summary>
-    private async Task<bool> VerifyChecksumAsync(
-        HttpClient client,
-        string? checksumsUrl,
-        string assetName,
-        string filePath
-    )
+    private async Task<string?> GetVerifiedChecksumAsync(HttpClient client, string assetName)
     {
-        if (checksumsUrl == null)
+        var publicKey = UpdateVerifier.LoadEmbeddedPublicKey();
+        if (publicKey == null)
         {
-            logger.LogError($"Release has no {ChecksumsAssetName}; update refused.");
-            return false;
+            logger.LogError("Build has no update signing public key; update refused.");
+            return null;
+        }
+        if (!_assets.TryGetValue(ChecksumsAssetName, out var checksumsUrl)
+            || !_assets.TryGetValue(SignatureAssetName, out var signatureUrl))
+        {
+            logger.LogError($"Release has no {ChecksumsAssetName} or {SignatureAssetName}; update refused.");
+            return null;
         }
 
-        var checksums = await client.GetStringAsync(checksumsUrl);
-        var expected = checksums
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(line => line.Split(' ', 2, StringSplitOptions.TrimEntries))
-            .Where(parts => parts.Length == 2 && parts[1].TrimStart('*') == assetName)
-            .Select(parts => parts[0])
-            .FirstOrDefault();
+        var checksums = await client.GetByteArrayAsync(checksumsUrl);
+        var signature = await client.GetByteArrayAsync(signatureUrl);
+        if (!UpdateVerifier.VerifySignature(checksums, signature, publicKey))
+        {
+            logger.LogError($"{SignatureAssetName} does not match; update refused.");
+            return null;
+        }
+
+        var expected = UpdateVerifier.FindChecksum(System.Text.Encoding.UTF8.GetString(checksums), assetName);
         if (expected == null)
-        {
             logger.LogError($"{ChecksumsAssetName} has no entry for {assetName}; update refused.");
-            return false;
-        }
-
-        await using var file = File.OpenRead(filePath);
-        var actual = Convert.ToHexString(await SHA256.HashDataAsync(file));
-        if (string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        logger.LogError($"Checksum mismatch for {assetName}: expected {expected}, got {actual}.");
-        return false;
+        return expected;
     }
 
     public async Task UpdateAppAsync()
     {
         try
         {
-            var (success, updateArchive) = await DownloadAsync();
-            if (!success)
+            // Проверяем до загрузки: программа в папке без прав на запись (например,
+            // Program Files) иначе закрылась бы, а обновлятор ничего не смог бы поменять.
+            if (!CanWriteToAppDirectory())
             {
-                var title = localizationService.GetErrorString("UnsupportedOSUpdateTitle");
-                var msg = localizationService.GetErrorString("UnsupportedOSUpdateText");
-                await dialogService.ShowStandardDialogAsWindowAsync(
-                    title,
-                    msg,
-                    MyButtonEnum.Ok,
-                    MyIcon.Error
-                );
+                await ShowManualDownloadAsync("UpdateNoWriteAccessTitle", "UpdateNoWriteAccessText", AppDirectory);
                 return;
             }
 
-            var fi = new FileInfo(updateArchive!);
+            var (result, updateArchive) = await DownloadAsync();
+            switch (result)
+            {
+                case DownloadResult.NoAssetForPlatform:
+                    await ShowManualDownloadAsync("UnsupportedOSUpdateTitle", "UnsupportedOSUpdateText");
+                    return;
+                case DownloadResult.Failed:
+                    await ShowManualDownloadAsync("UpdateDownloadFailedTitle", "UpdateDownloadFailedText");
+                    return;
+            }
 
             // Берём сохранённые настройки пользователя, а не значения по умолчанию,
             // иначе обновление перезапишет settings.json.
             var settings = configurationManager.Load();
             settings.LastUpdateCheck = DateTime.Now.Date;
             configurationManager.SaveSettings(settings);
-            var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-            // Папка программы, а не рабочая папка процесса (её меняет ярлык или запуск из консоли).
-            // Без завершающего разделителя: иначе "C:\App\" в аргументах экранирует кавычку.
-            var curDir = AppContext.BaseDirectory.TrimEnd(
-                Path.DirectorySeparatorChar,
-                Path.AltDirectorySeparatorChar
-            );
 
-            var updaterAsm = Assembly.GetAssembly(typeof(Setup.Updater));
-            var updName = updaterAsm!.GetName().Name;
-            var updPath = Path.Combine(
-                curDir,
-                $"{updName}{SetupWindowsOrLinuxExtension(isWindows)}"
-            );
+            // Обновлятор запускается из копии: сам Updater тоже есть в архиве и будет заменён.
+            var updaterPath = Path.Combine(AppDirectory, UpdaterName + ExeExtension);
+            File.Copy(updaterPath, TempUpdaterPath, true);
 
-            var tempUpdater = Path.Combine(
-                curDir,
-                Path.GetFileNameWithoutExtension(updPath) + "_tmp" + Path.GetExtension(updPath)
-            );
-
-            File.Copy(updPath, tempUpdater, true);
-
-            var finalFileName = Path.Combine(
-                curDir,
-                $"{Assembly.GetEntryAssembly().GetName().Name}{SetupWindowsOrLinuxExtension(isWindows)}"
-            );
-
-            var updateDir = Path.Combine(curDir);
+            var appFileName = Assembly.GetEntryAssembly()!.GetName().Name + ExeExtension;
 
             var psi = new ProcessStartInfo
             {
-                FileName = tempUpdater,
+                FileName = TempUpdaterPath,
                 // Последний аргумент: id процесса, обновлятор дождётся его завершения.
-                Arguments = $"\"{updateArchive}\" \"{updateDir}\" \"{finalFileName}\" {Environment.ProcessId}",
+                Arguments = $"\"{updateArchive}\" \"{AppDirectory}\" \"{appFileName}\" {Environment.ProcessId}",
                 UseShellExecute = false,
             };
 
@@ -270,18 +300,62 @@ public class UpdateManager(
         catch (HttpRequestException e)
         {
             logger.LogError(e.Message);
-            await ShowErrorAsync("NetworkErrorTitle", "NetworkErrorText");
+            await ShowManualDownloadAsync("NetworkErrorTitle", "NetworkErrorText");
         }
         catch (Exception e)
         {
             logger.LogError(e.Message);
-            await ShowErrorAsync("UnknownErrorTitle", "UnknownErrorText", e.Message);
+            await ShowManualDownloadAsync("UnknownErrorTitle", "UnknownErrorText", e.Message);
         }
     }
 
-    private static string SetupWindowsOrLinuxExtension(bool check)
+    private static bool CanWriteToAppDirectory()
     {
-        return check ? ".exe" : "";
+        var probe = Path.Combine(AppDirectory, $".write-test-{Guid.NewGuid():N}");
+        try
+        {
+            File.WriteAllBytes(probe, []);
+            File.Delete(probe);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static HttpClient CreateClient(TimeSpan timeout)
+    {
+        var client = new HttpClient { Timeout = timeout };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("request");
+        return client;
+    }
+
+    /// <summary>
+    /// Ошибка установки обновления: сообщение и предложение открыть страницу загрузки,
+    /// чтобы пользователь мог поставить новую версию вручную. Ссылка видна в тексте,
+    /// чтобы её можно было скопировать, если браузер не откроется.
+    /// </summary>
+    private async Task ShowManualDownloadAsync(string titleKey, string msgKey, string? extra = null)
+    {
+        var title = localizationService.GetErrorString(titleKey);
+        var msg = localizationService.GetErrorString(msgKey);
+        if (extra != null)
+            msg += $"\n\n{extra}";
+        msg += $"\n\n{localizationService.GetErrorString("UpdateManualDownloadPrompt")}\n{DownloadPageUrl}";
+
+        if (!await dialogService.QuestionDialogAsync(title, msg, MyIcon.Error))
+            return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = DownloadPageUrl, UseShellExecute = true });
+        }
+        catch (Exception e)
+        {
+            // Браузер не открылся: ссылка уже показана в тексте сообщения.
+            logger.LogError(e.Message);
+        }
     }
 
     private async Task ShowErrorAsync(string titleKey, string msgKey, string? extra = null)

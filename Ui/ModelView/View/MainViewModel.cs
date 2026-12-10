@@ -25,7 +25,9 @@ namespace Ui.ModelView.View
         IGuideService guideService,
         ILogger logger,
         ProductProcessingOptions options,
-        SessionStateStore sessionStore
+        SessionStateStore sessionStore,
+        IFileStorage fileStorage,
+        IUnknownShopPrompt unknownShopPrompt
     ) : ViewModelBase, IMainViewModel
     {
         #region Commands
@@ -87,7 +89,45 @@ namespace Ui.ModelView.View
 
         #region Properties
 
-        private int ActiveExecutes => TasksToRun.Count;
+        private int ActiveExecutes => EffectiveTasks.Count;
+
+        /// <summary>
+        /// Задачи-подпункты и их основная задача: подпункт выполняется, только пока основная
+        /// включена, но его выбор запоминается и при выключенной основной.
+        /// </summary>
+        private static readonly Dictionary<string, string> SubTaskParents = new()
+        {
+            [nameof(ProductProcessingOptions.ShouldZeroMissingStock)] =
+                nameof(ProductProcessingOptions.ShouldFindMissingProducts),
+        };
+
+        /// <summary>Задачи, которые реально запустятся: без подпунктов выключенных задач.</summary>
+        public List<string> EffectiveTasks =>
+            [.. TasksToRun.Where(t => !SubTaskParents.TryGetValue(t, out var parent) || TasksToRun.Contains(parent))];
+
+        private string? _priceSummary;
+        /// <summary>Сводка подпунктов «Перенести цены» для строки задачи.</summary>
+        public string? PriceSummary
+        {
+            get => _priceSummary;
+            private set => SetProperty(ref _priceSummary, value);
+        }
+
+        private string? _markupSummary;
+        /// <summary>Сводка подпунктов наценки: «+10% · округление».</summary>
+        public string? MarkupSummary
+        {
+            get => _markupSummary;
+            private set => SetProperty(ref _markupSummary, value);
+        }
+
+        private string? _missingSummary;
+        /// <summary>Сводка подпунктов «Найти отсутствующие».</summary>
+        public string? MissingSummary
+        {
+            get => _missingSummary;
+            private set => SetProperty(ref _missingSummary, value);
+        }
         public string IncreasePercentTextBox
         {
             get => _increasePercentTextBox;
@@ -169,8 +209,11 @@ namespace Ui.ModelView.View
 
         public async Task GetTargetFilesAsync()
         {
+            var before = fileManager.TargetPaths.ToList();
             await fileManager.AddTargetPathAsync();
             FileNameExtensions.SetLastPath(TargetStatusKey, fileManager.TargetPaths);
+            // Сразу говорим, если магазин файла не узнан, — а не после запуска, который ничего не изменит.
+            await unknownShopPrompt.CheckPathsAsync([.. fileManager.TargetPaths.Except(before)]);
         }
 
         public async Task GetSourceFilesAsync()
@@ -271,25 +314,6 @@ namespace Ui.ModelView.View
         }
         #endregion
 
-        private async Task UpdateCheckAsync()
-        {
-#if RELEASE
-            //if (!_appSettings.AutoCheckUpdate
-            //    || _appSettings.LastUpdateCheck >= DateTime.Now.Date || !await checkConnectionFactory.Create().CheckGitHubConnection()) return;
-#endif
-
-            var updater = updateManagerFactory.Create();
-
-            if (!await updater.CheckUpdateAsync(false) || !updater.CheckVersion())
-                return;
-
-            var titleYes = localizationService.GetMessageString("UpdatesAvailableTitle");
-            var msgYes = localizationService.GetMessageString("UpdatesAvailableText");
-            var result = await dialogService.QuestionDialogAsync(titleYes, msgYes);
-            if (result)
-                await updater.UpdateAppAsync();
-        }
-
         public void CheckBoxChange(bool? isChecked, string? propertyName)
         {
             if (string.IsNullOrEmpty(propertyName) || !options.TrySetFlag(propertyName, isChecked == true))
@@ -297,7 +321,10 @@ namespace Ui.ModelView.View
 
             // Округление — параметр, а не отдельная задача.
             if (propertyName == nameof(ProductProcessingOptions.ShouldRoundPrices))
+            {
+                UpdateSummaries();
                 return;
+            }
 
             // Раньше имя добавлялось и при снятии флажка: задача запускалась, хотя была
             // выключена, а повторное включение запускало её дважды (двойная наценка).
@@ -336,6 +363,31 @@ namespace Ui.ModelView.View
             PercentErrorText = invalid
                 ? string.Format(localizationService?.GetErrorString("InvalidPercentText") ?? "{0}", IncreasePercentTextBox)
                 : null;
+            UpdateSummaries();
+        }
+
+        // Сводки показываются справа от задачи и меняют вид её флажка (см. CheckBoxTaskRowControl).
+        private void UpdateSummaries()
+        {
+            string L(string key) => localizationService?.GetString("MainWindow", key) ?? key;
+            var rounded = options.ShouldRoundPrices ? L("SummaryRounded") : null;
+
+            PriceSummary = rounded;
+
+            string? percent = null;
+            if (TryParsePercent(IncreasePercentTextBox, out _, out var multiplier))
+                percent = "+" + ((multiplier - 1) * 100).ToString("0.##", CultureInfo.CurrentCulture) + "%";
+            MarkupSummary = Join(percent, rounded);
+
+            MissingSummary = TasksToRun.Contains(nameof(ProductProcessingOptions.ShouldZeroMissingStock))
+                ? L("SummaryOutOfStock")
+                : null;
+        }
+
+        private static string? Join(params string?[] parts)
+        {
+            var text = string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
+            return text.Length == 0 ? null : text;
         }
 
         public void StopRun() => _runCancellation?.Cancel();
@@ -349,6 +401,7 @@ namespace Ui.ModelView.View
             [nameof(ProductProcessingOptions.ShouldSyncDiscounts)] = "SyncDiscount",
             [nameof(ProductProcessingOptions.ShouldSyncDiscountDate)] = "DiscountDate",
             [nameof(ProductProcessingOptions.ShouldFindMissingProducts)] = "FindMissing",
+            [nameof(ProductProcessingOptions.ShouldZeroMissingStock)] = "ZeroMissingStock",
         };
 
         private void ShowProgress(RunProgress progress)
@@ -424,7 +477,11 @@ namespace Ui.ModelView.View
                     using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
                     fileManager.InitializeAllFiles();
                 });
-                await taskFactory.ExecuteOperations(TasksToRun, progress, cancellation.Token);
+                // Файлы могли выбрать в прошлой сессии, до появления шаблона. Если шаблон создали сейчас,
+                // файлы уже открыты со старым определением магазина — запуск надо повторить.
+                if (await unknownShopPrompt.CheckFilesAsync(fileStorage.Target))
+                    return;
+                await taskFactory.ExecuteOperations(EffectiveTasks, progress, cancellation.Token);
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {

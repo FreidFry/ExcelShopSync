@@ -10,6 +10,10 @@ using static LocalDataBaseModule.Persistance.Enums;
 
 namespace LocalDataBaseModule;
 
+/// <summary>
+/// Окно редактирования связей артикулов. Правки ячеек пишутся в БД не сразу, а пачкой
+/// (<see cref="IDatabaseUpdateManager"/>); перед добавлением строки и закрытием окна — принудительно.
+/// </summary>
 public partial class DataBaseViewer : Window
 {
     private IDatabaseUpdateManager? _updateManager;
@@ -55,6 +59,7 @@ public partial class DataBaseViewer : Window
 
     private void AddNewProduct_Click(object? sender, RoutedEventArgs e)
     {
+        // Новая строка перечитывается из БД — сначала дописываем отложенные правки.
         _updateManager?.FlushNow();
         _gridBuilder?.AddNewProductRow(Table, Rows, ref _productCounter);
     }

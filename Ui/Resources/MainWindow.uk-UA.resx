@@ -252,7 +252,28 @@
   <data name="FindMissingHint" xml:space="preserve">
     <value>Підсвітити артикули, яких немає в джерелах</value>
   </data>
+  <data name="ZeroMissingStock" xml:space="preserve">
+    <value>Зняти з наявності відсутні</value>
+  </data>
+  <data name="ZeroMissingStockHint" xml:space="preserve">
+    <value>Наявність «немає в наявності» і кількість 0</value>
+  </data>
   <data name="FooterHint" xml:space="preserve">
     <value>Перед збереженням ви побачите всі зміни й зможете їх скасувати</value>
+  </data>
+  <data name="IncreasePriceRowHint" xml:space="preserve">
+    <value>Підняти ціни на відсоток</value>
+  </data>
+  <data name="MarkupPercent" xml:space="preserve">
+    <value>Відсоток націнки</value>
+  </data>
+  <data name="ZeroMissingStockOption" xml:space="preserve">
+    <value>Ще й зняти їх з наявності</value>
+  </data>
+  <data name="SummaryRounded" xml:space="preserve">
+    <value>округлення</value>
+  </data>
+  <data name="SummaryOutOfStock" xml:space="preserve">
+    <value>+ зняти з наявності</value>
   </data>
 </root>

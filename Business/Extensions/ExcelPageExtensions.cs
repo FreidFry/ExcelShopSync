@@ -6,6 +6,10 @@ namespace Business.Extensions
 {
     public static class ExcelPageExtensions
     {
+        /// <summary>
+        /// Определяет магазин листа по совпадению заголовков с шаблонами. Полное совпадение — сразу ответ,
+        /// иначе шаблон с наибольшим числом общих заголовков; пустая строка — ничего не подошло.
+        /// </summary>
         public static string GetShop(this IExcelSheet? page, IShopStorage shopStorage)
         {
             var headers = page?.UnmappedHeaders;
@@ -45,6 +49,10 @@ namespace Business.Extensions
             this ExcelWorksheet? worksheet
         ) => worksheet.GetFullRowRange(skipFirstRow: true);
 
+        /// <summary>
+        /// Номера строк листа. Обход идёт через <see cref="RunContext.Track"/>: там проверяется отмена
+        /// и отправляется прогресс, поэтому операции должны перебирать строки только так.
+        /// </summary>
         public static IEnumerable<int> GetFullRowRange(
             this ExcelWorksheet? worksheet,
             bool skipFirstRow = false
@@ -59,6 +67,10 @@ namespace Business.Extensions
             return RunContext.Track(Enumerable.Range(start, Math.Max(rows, 0)), Math.Max(rows, 0));
         }
 
+        /// <summary>
+        /// Значения строки → номер колонки (повторяющееся значение — первая колонка).
+        /// <c>null</c> для пустой строки — так вызывающий отличает её от строки без подходящих заголовков.
+        /// </summary>
         public static Dictionary<string, int>? GetRowValueColumnMap(
             this ExcelWorksheet worksheet,
             int fromRow

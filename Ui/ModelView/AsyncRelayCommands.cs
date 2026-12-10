@@ -20,6 +20,7 @@ namespace Ui.ModelView
 
         public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
 
+        // async void неизбежен: ICommand.Execute синхронный. Исключения должен ловить сам делегат.
         public async void Execute(object? parameter) => await _execute(parameter);
     }
 }

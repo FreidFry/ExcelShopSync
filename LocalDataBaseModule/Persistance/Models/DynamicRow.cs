@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace LocalDataBaseModule.Persistance.Models;
 
@@ -6,6 +6,7 @@ public class DynamicRow : INotifyPropertyChanged
 {
     public int Id { get; init; }
 
+    // Плоский список значений — для поиска по всем колонкам без перебора словаря.
     public readonly List<string?> Values = [];
 
     private readonly Dictionary<string, string?> _values = new();

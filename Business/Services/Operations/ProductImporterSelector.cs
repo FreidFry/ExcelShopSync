@@ -4,6 +4,10 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services.Operations
 {
+    /// <summary>
+    /// Выбирает загрузчик для каждого источника: файл без распознанного магазина считается прайс-листом,
+    /// файл известного магазина читается по его шаблону.
+    /// </summary>
     public class ProductImporterSelector(
         IFileStorage fileStorage,
         IFetchPriceListProduct fromPrice,

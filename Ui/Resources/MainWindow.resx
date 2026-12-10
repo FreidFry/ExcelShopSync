@@ -252,7 +252,28 @@
   <data name="FindMissingHint" xml:space="preserve">
     <value>Highlight articles that are not in any source</value>
   </data>
+  <data name="ZeroMissingStock" xml:space="preserve">
+    <value>Mark missing as out of stock</value>
+  </data>
+  <data name="ZeroMissingStockHint" xml:space="preserve">
+    <value>Availability "out of stock" and quantity 0</value>
+  </data>
   <data name="FooterHint" xml:space="preserve">
     <value>Before saving you will see every change and can cancel it</value>
+  </data>
+  <data name="IncreasePriceRowHint" xml:space="preserve">
+    <value>Raise prices by a percentage</value>
+  </data>
+  <data name="MarkupPercent" xml:space="preserve">
+    <value>Markup percent</value>
+  </data>
+  <data name="ZeroMissingStockOption" xml:space="preserve">
+    <value>Also mark them out of stock</value>
+  </data>
+  <data name="SummaryRounded" xml:space="preserve">
+    <value>rounded</value>
+  </data>
+  <data name="SummaryOutOfStock" xml:space="preserve">
+    <value>+ out of stock</value>
   </data>
 </root>

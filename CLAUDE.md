@@ -1,0 +1,92 @@
+# ExcelShopSync (ESS)
+
+Десктопное приложение (Avalonia 12, .NET 10) для синхронизации Excel-файлов магазинов и маркетплейсов
+по артикулам: перенос цен, наличия, количества, скидок и дат скидок из прайс-листов/других магазинов,
+наценка в процентах, поиск отсутствующих артикулов. Продукт: «Excel Shop Synchronizer», компания F4Labs.
+Пользовательская документация — `README.md` (+ `README_ru.md`, `README_ua.md`, держать все три в синхроне).
+
+## Команды
+
+```powershell
+dotnet build ExcelShopSync.sln
+dotnet test Tests/Tests.csproj
+dotnet run --project Ui/Ui.csproj
+```
+
+- Тесты: xunit v3 (`Tests` — `OutputType=Exe`, так нужно для v3). CI (`.github/workflows/Build.yml`) гоняет тесты на ubuntu
+  на каждый PR; публикация win-x64/linux-x64 и релиз — только по тегу `v*.*.*`.
+- Обновление: CI подписывает `SHA256SUMS.txt` ключом ECDSA P-256 из секрета `UPDATE_SIGNING_KEY` (`SHA256SUMS.txt.sig`);
+  приложение проверяет подпись открытым ключом `Ui/Assets/update-signing.pub.pem` (`UpdateVerifier`) и без неё не обновляется.
+- Версия задаётся в одном месте — `Directory.Build.props` (`Version`/`AssemblyVersion`/`FileVersion`), CI берёт её оттуда.
+- В Debug определена константа `DESIGNER`.
+
+## Проекты
+
+| Проект | Назначение |
+|---|---|
+| `Core` | Интерфейсы, сущности (`Product`, `ShopTemplate`, `ExcelFile/Sheet`), константы колонок (`ConstColumn`, `ConstAvailability`), `ProductProcessingOptions`, `AppPathsProvider`, атрибут `[Task]`. Без бизнес-логики. |
+| `Business` | Операции синхронизации, работа с Excel (EPPlus 4.5.3.3), хранилища, фабрики, отчёт о запуске. |
+| `LocalDataBaseModule` | SQLite: сопоставления артикулов («связи»), `DatabaseSearcher`, окно просмотра БД. |
+| `Localization` | `.resx` (en / ru / uk) + `LocalizationService` (`GetString(file, key)`, `GetErrorString`, `GetMessageString`). |
+| `Ui` | Avalonia-приложение (точка входа, MVVM, окна, контролы, DI-регистрация, `ConfigManager`, `SessionStateStore`). |
+| `Setup` | Отдельный exe `Updater` (без UI, trimmed) — обновлятор; копируется рядом с `Ui` при publish (таргет `CopyUpdater`). `UpdateInstaller` ставит архив с откатом и удаляет устаревшие файлы по манифесту `.update-manifest`. |
+| `SourceGenerators` + `GeneratorAttributes` | Roslyn-генератор StyledProperty для полей с `[GenerateStyledProperty]` в UserControls. netstandard2.0. |
+| `WPFAboutF4Labs` | Окно «О программе» (несмотря на имя — Avalonia). |
+| `Themes` | Пустой/заготовка. |
+| `Tests` | Юнит- и end-to-end тесты; ссылается на `Ui`, поэтому видит всё. |
+
+Зависимости: `Core` ← `Localization`, `Business`, `LocalDataBaseModule` ← `Ui` ← `Tests`.
+
+## Архитектура и ключевые потоки
+
+- **DI**: всё регистрируется в `Ui/AppConfigs/DependencyInjection.cs` + `Business/Extensions/Dependency/DependencyCollentions.cs`.
+  В тестах — **отдельная копия** регистрации `Tests/TestServicesDI.cs`: при добавлении сервиса обновлять обе.
+- **Старт** (`Ui/App.axaml.cs`): строится ServiceProvider, применяются язык/тема из настроек; hosted-сервисы
+  (`ShopStorageHostedService` — загрузка шаблонов магазинов) и инициализация БД запускаются асинхронно после
+  открытия главного окна.
+- **Настройки**: `ConfigManager` — единственный владелец `IAppSettings` (`settings.json`). Пути — `AppPathsProvider`:
+  данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`), `UserData/` рядом с exe.
+  Состояние сессии (выбранные задачи, наценка, файлы) — `SessionStateStore`.
+- **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `FindMissingProducts`, `SavePackages`):
+  реализуют `IExecuteOperation`, помечены `[Task(name, order)]`, где `name` = имя флага в `ProductProcessingOptions`
+  (совпадает с `Tag` чекбокса в окне). Порядок выполнения — по `Order`, не по порядку галочек
+  (наценка идёт после переноса цен). `SavePackages` всегда последний и выполняется отдельно.
+- **Запуск** (`Business/Factories/OperationTaskFactory.cs`): новый DI-scope на каждый запуск →
+  снимок книг (`RunReportBuilder.Capture`) → операции в `Task.Run` → построение `RunReport` →
+  предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) → подсветка отсутствующих
+  (`MissingHighlighter`) → сохранение (в UI-потоке, т.к. там диалоги) → запись отчёта `.xlsx` рядом с файлом.
+- **Отмена/прогресс**: `RunContext` (AsyncLocal). Все операции перебирают строки через
+  `ExcelPageExtensions.GetFullRowRange*` — там же проверка отмены и отчёт о строках. Новые операции должны
+  перебирать строки так же, иначе кнопка «Остановить» и прогресс не работают.
+- **Ошибки в операциях**: обработку листа оборачивать в `OperationWrapper.Try(..., Errors, file.FileName)`;
+  ошибки — локализованные строки в `Errors` (не исключения наружу). `OperationCanceledException` всегда пробрасывать.
+- **Поиск товара**: артикул из целевого файла → `IDatabaseSearcher.SearchProduct(shopName, article)` (учёт связей из БД)
+  → `IProductStorage.FindProduct`. Совпадение артикулов строгое (кириллица/латиница различаются).
+- **Шаблоны магазинов** (`ShopTemplate`): сопоставление колонок магазина с логическими (`Article`, `Price`, ...),
+  карта наличия, формат даты. Имя нормализуется: пробелы → `_`, upper-case.
+- Наценка: `ProductProcessingOptions.TryGetPriceMultiplier` (<100 — процент наценки, ≥100 — процент от цены;
+  >200 требует подтверждения).
+
+## Добавление новой операции
+
+1. Флаг `ShouldXxx` в `ProductProcessingOptions` + ветка в `TrySetFlag`.
+2. Класс в `Business/Services` с `[Task(nameof(ProductProcessingOptions.ShouldXxx), order)]`, `IExecuteOperation`.
+3. Регистрация `AddScoped<IExecuteOperation, Xxx>()` в **обоих** DI (`Ui` и `Tests`).
+4. Строка задачи в главном окне (`Tag` = имя флага), строки локализации в 3 языках.
+5. Тест (см. `Tests/Factories/ProcessingOrderTest.cs`, `Tests/EndToEnd/OperationsEndToEndTest.cs`).
+
+## Соглашения
+
+- Комментарии в коде — на русском, объясняют «почему». Сообщения коммитов — на английском, в повелительном наклонении
+  (`Fix ...`, `Add ...`, `Move ...`), одна строка-заголовок.
+- Primary constructors используются для сервисов, но IDE0290 отключён — не навязывать их.
+- `Nullable` включён глобально; `ImplicitUsings` включены.
+- Любой текст для пользователя — только через `.resx` в трёх культурах: `""` (en), `ru-RU`, `uk-UA`.
+  В `Localization/Resources` файлы названы `*.ru-ru.resx` / `*.uk-ua.resx` (нижний регистр — так прописано в csproj,
+  важно для Linux). В остальных проектах — `ru-RU`/`uk-UA`.
+- Avalonia: compiled bindings по умолчанию (`x:DataType` обязателен). Темы/цвета в `Ui/Resources` подключены как
+  `AvaloniaResource`, не `AvaloniaXaml`.
+- HTML-гайды пользователя (`Ui/Web/*.html`, также в 3 языках) копируются в output.
+- Excel-библиотека — EPPlus **4.5.3.3** (последняя LGPL-версия); не обновлять до 5+ (другая лицензия и API).
+- Тестовые книги — `Tests/Files/*.xlsx` (CopyToOutputDirectory). E2E-тесты создают книги во временной папке
+  (`TempAppPaths`) и используют in-memory SQLite.
