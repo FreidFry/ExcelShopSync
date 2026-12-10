@@ -138,9 +138,6 @@
   <data name="DiscountStart" xml:space="preserve">
     <value>Discount start date</value>
   </data>
-  <data name="Header" xml:space="preserve">
-    <value>Custom Header Mapping</value>
-  </data>
   <data name="InStock" xml:space="preserve">
     <value>In stock</value>
   </data>
@@ -192,12 +189,6 @@
   <data name="RemoveButton" xml:space="preserve">
     <value>Remove</value>
   </data>
-  <data name="ConfirmSaveTitle" xml:space="preserve">
-    <value>Confirm Save</value>
-  </data>
-  <data name="ConfirmSaveText" xml:space="preserve">
-    <value>Are you sure you want to save the changes? After changes please, restart program</value>
-  </data>
   <data name="ShopEdit" xml:space="preserve">
     <value>Shops</value>
   </data>
@@ -206,9 +197,6 @@
   </data>
   <data name="DeleteShopTitle" xml:space="preserve">
     <value>Confirmation of deletion</value>
-  </data>
-  <data name="DeleteShopText" xml:space="preserve">
-    <value>Are you sure you want to delete this store? (Its data will not be saved.)</value>
   </data>
   <data name="RenameButton" xml:space="preserve">
     <value>Rename</value>
@@ -219,19 +207,64 @@
   <data name="RenameShopText" xml:space="preserve">
     <value>Enter a new name for the store {0}</value>
   </data>
-  <data name="ShopListHint" xml:space="preserve">
-    <value>Right-click a shop to rename or remove it</value>
-  </data>
   <data name="ColumnsSection" xml:space="preserve">
     <value>Columns in the shop file</value>
-  </data>
-  <data name="ColumnsHint" xml:space="preserve">
-    <value>Choose which column holds each value. Load the headers from a shop file first.</value>
   </data>
   <data name="AvailabilitySection" xml:space="preserve">
     <value>Availability values</value>
   </data>
   <data name="AvailabilityHint" xml:space="preserve">
     <value>How this shop writes the stock status</value>
+  </data>
+  <data name="NotUsed" xml:space="preserve">
+    <value>— not used —</value>
+  </data>
+  <data name="ArticleRequired" xml:space="preserve">
+    <value>Choose the article column: without it the file cannot be processed</value>
+  </data>
+  <data name="HeaderMissing" xml:space="preserve">
+    <value>This column is not in the list of found columns</value>
+  </data>
+  <data name="DiscountSection" xml:space="preserve">
+    <value>Discounts</value>
+  </data>
+  <data name="DiscountHint" xml:space="preserve">
+    <value>Fill in if the shop keeps discounts in its file</value>
+  </data>
+  <data name="HeadersHint" xml:space="preserve">
+    <value>The program recognises the shop file by these headers. Keep only the columns present in every file of this shop.</value>
+  </data>
+  <data name="HeadersEmpty" xml:space="preserve">
+    <value>No headers yet. Load them from a shop file.</value>
+  </data>
+  <data name="DatePreview" xml:space="preserve">
+    <value>Today would be: {0}</value>
+  </data>
+  <data name="DateInvalid" xml:space="preserve">
+    <value>This format cannot be used</value>
+  </data>
+  <data name="Unsaved" xml:space="preserve">
+    <value>There are unsaved changes</value>
+  </data>
+  <data name="SavedNote" xml:space="preserve">
+    <value>Saved. The changes take effect after the program restarts.</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Columns filled in: {0} of {1}</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>No shops yet</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>A template tells the program which column of the shop file holds the article, price and stock. Click “New shop” on the left.</value>
+  </data>
+  <data name="ColumnsHint" xml:space="preserve">
+    <value>Choose which column holds each value. Fill in only what the file has.</value>
+  </data>
+  <data name="DeleteShopText" xml:space="preserve">
+    <value>Delete the shop “{0}”? Its template and product links will be lost.</value>
   </data>
 </root>

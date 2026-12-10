@@ -1,6 +1,7 @@
 using Business.Factories;
 using Business.Services;
 using Business.Services.Common;
+using Business.Services.Excel;
 using Business.Services.Logger;
 using Business.Services.Operations;
 using Business.Services.Storage;
@@ -12,7 +13,6 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Services;
-using LocalDataBaseModule;
 using LocalDataBaseModule.Data;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Services;
@@ -78,7 +78,8 @@ namespace Tests
 
             #region DataBase
 
-            services.AddScoped<IDatabaseUpdateManager, SqliteUpdateManager>();
+            services.AddScoped<IProductLinkStore, ProductLinkStore>();
+            services.AddScoped<IFileDetailsReader, FileDetailsReader>();
             services.AddScoped<IDataReaderWrapper, SqliteDataReaderWrapper>();
             services.AddScoped<IDatabaseSearcher, DatabaseSearcher>();
 
@@ -114,7 +115,7 @@ namespace Tests
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
             services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();
-            services.AddTransient<DataBaseViewer>();
+            services.AddTransient<IFileDetailsService, FileDetailsService>();
 
             #endregion
         }

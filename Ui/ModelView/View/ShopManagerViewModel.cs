@@ -1,104 +1,41 @@
 ﻿using System.Collections.ObjectModel;
-using Avalonia.Interactivity;
-using Business.Models;
+using System.Windows.Input;
 using Business.Services.Excel;
 using Core.Entity;
 using Core.Enums;
 using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
+using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
-using DynamicData;
 using LocalDataBaseModule.Persistance;
 using Microsoft.Data.Sqlite;
-using Ui.Interfaces;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
+using Ui.Extensions;
 using Ui.ModelView.Base;
-using Ui.Windows;
+using Ui.ModelView.Models.ShopManager;
 
 namespace Ui.ModelView.View
 {
-    public class ShopManagerViewModel : ViewModelBase, IShopManagerViewModel
+    public partial class ShopManagerViewModel : ViewModelBase, IShopManagerViewModel
     {
+        private const string Resource = "ShopManagerWindow";
+
         private readonly IShopStorage _shopStorage;
         private readonly ILogger _logger;
         private readonly IFileProvider _fileProvider;
         private readonly ILocalizationService _localizationService;
         private readonly ISqliteDbContext _sqliteDbContext;
         private readonly IDialogService _dialogService;
-        private readonly IWindowProvider _windowProvider;
         private readonly IExcelPageService _excelPageService;
 
-        #region Fields
+        private string? _selectedShop;
 
-        private bool _shopChanged;
-        private bool _isInitialized;
-        private bool _shouldShowMessage;
-        private string? _previousShopName;
-        private string? _selectedShopName;
-
-        private ShopTemplate? _currentShop;
-        private readonly ObservableCollection<string?> _shopHeaders = [];
-        private readonly ObservableCollection<string> _allShopList = [];
-
-        #endregion
-
-        #region Properties
-        private string WindowName { get; }
-
-        public ObservableCollection<string> AllShopList
-        {
-            get => _allShopList;
-        }
-
-        public ObservableCollection<string?> ShopHeaders
-        {
-            get => _shopHeaders;
-        }
-
-        public bool ShopChanged
-        {
-            get => _shopChanged;
-            set => SetProperty(ref _shopChanged, value);
-        }
-
-        public bool IsInitialized
-        {
-            get => _isInitialized;
-            set => SetProperty(ref _isInitialized, value);
-        }
-
-        public bool ShouldShowMessage
-        {
-            get => _shouldShowMessage;
-            set => SetProperty(ref _shouldShowMessage, value);
-        }
-
-        public string? PreviousShop
-        {
-            get => _previousShopName;
-            set => SetProperty(ref _previousShopName, value);
-        }
-
-        public string? SelectedShop
-        {
-            get => _selectedShopName;
-            set
-            {
-                PreviousShop = _selectedShopName;
-                if (SetProperty(ref _selectedShopName, value))
-                    ShopChange(value);
-            }
-        }
-
-        public ShopTemplate? CurrentShop
-        {
-            get => _currentShop;
-            private set => SetProperty(ref _currentShop, value);
-        }
-
-        #endregion
+        // Правка списка магазинов сбрасывает в нём выделение — это не выбор пользователя.
+        private bool _updatingList;
 
         public ShopManagerViewModel(
             IShopStorage shopStorage,
@@ -106,7 +43,6 @@ namespace Ui.ModelView.View
             IFileProvider fileProvider,
             ILocalizationService localizationService,
             ISqliteDbContext sqliteDbContext,
-            IWindowProvider windowProvider,
             IDialogService dialogService,
             IExcelPageService excelPageService
         )
@@ -117,344 +53,260 @@ namespace Ui.ModelView.View
             _localizationService = localizationService;
             _sqliteDbContext = sqliteDbContext;
             _dialogService = dialogService;
-            _windowProvider = windowProvider;
             _excelPageService = excelPageService;
 
-            // Строки окна лежат в ShopManagerWindow.resx — имя файла выводим из имени модели.
-            WindowName = GetType()
-                .Name.Replace("viewmodel", "Window", StringComparison.OrdinalIgnoreCase);
-
-            #region Initialize Commands
-
-            CreateShopCommand = new AsyncRelayCommands(async _ => await CreateShopAsync());
-            RenameShopCommand = new AsyncRelayCommands(async _ => await RenameShopAsync());
-            RemoveShopCommand = new AsyncRelayCommands(async _ => await DropShopAsync());
-            SaveShopCommand = new AsyncRelayCommands(async _ => await SaveShopAsync());
-            LoadShopCommand = new AsyncRelayCommands(async param =>
-            {
-                if (param is not string shopName)
-                    return;
-                await LoadShopAsync(shopName);
-            });
-            RemoveSelectedHeadersCommand = new AsyncRelayCommands(async param =>
-            {
-                if (param is not IList<object> needRemove)
-                    return;
-                var needRemoveStrings = needRemove.OfType<string>().ToArray();
-                await RemoveSelectedHeadersAsync(needRemoveStrings);
-            });
-
-            #endregion
-
-            InitializeShopSelector();
+            Shops.AddRange(_shopStorage.GetShopNames());
+            _selectedShop = Shops.FirstOrDefault();
+            OpenShop(_selectedShop);
         }
 
-        private void InitializeShopSelector()
-        {
-            AllShopList.Clear();
-            AllShopList.AddRange(_shopStorage.GetShopNames());
-        }
+        public ObservableCollection<string> Shops { get; } = [];
 
-        public async Task<bool> TryCloseAsync()
+        public string? SelectedShop
         {
-            if (ShopChanged)
-                await SaveShopAsync();
-
-            if (ShouldShowMessage)
+            get => _selectedShop;
+            set
             {
-                var title = _localizationService.GetString(WindowName, "ConfirmSaveTitle");
-                var msg = _localizationService.GetString(WindowName, "ConfirmSaveText");
-
-                var confirmClose = await _dialogService.QuestionDialogAsync(title, msg);
-                if (!confirmClose)
-                    return false;
-                ShouldShowMessage = false;
+                if (_updatingList || _selectedShop == value)
+                    return;
+                this.RaiseAndSetIfChanged(ref _selectedShop, value);
+                // Ошибку (например, при сохранении прежнего шаблона) команда сама отдаёт общему обработчику.
+                ((ICommand)SwitchShopCommand).Execute(value);
             }
+        }
+
+        /// <summary>Открытый шаблон; <c>null</c> — магазинов ещё нет.</summary>
+        [Reactive]
+        public partial ShopTemplateEditor? Editor { get; private set; }
+
+        [Reactive]
+        public partial bool HasChanges { get; private set; }
+
+        /// <summary>Изменения шаблонов действуют после перезапуска — напоминаем об этом внизу окна.</summary>
+        [Reactive]
+        public partial bool IsSaved { get; private set; }
+
+        public async Task OfferSaveAsync()
+        {
+            if (!HasChanges)
+                return;
+            if (await _dialogService.QuestionDialogAsync(L("UnsavedChanges"), L("UnsavedChangesText")))
+                await SaveAsync();
+            HasChanges = false;
+        }
+
+        [ReactiveCommand]
+        private async Task SwitchShopAsync(string? shopName)
+        {
+            await OfferSaveAsync();
+            OpenShop(shopName);
+        }
+
+        #region Список магазинов
+
+        [ReactiveCommand]
+        private Task CreateShopAsync() => CreateShopFromHeadersAsync([]);
+
+        public async Task<bool> CreateShopFromHeadersAsync(IReadOnlyCollection<string> headers)
+        {
+            var name = await AskShopNameAsync("CreateNewShopTitle", L("CreateNewShopText"), "CreateButton");
+            if (name == null)
+                return false;
+
+            // Заголовки файла сразу попадают в шаблон: по ним файл этого магазина будет узнаваться.
+            var shop = new ShopTemplate { Name = name, UnmappedHeaders = [.. headers] };
+            _shopStorage.SaveShopTemplate(shop);
+            _shopStorage.AddShop(shop.Name);
+            _sqliteDbContext.CreateColumn(shop.Name);
+
+            UpdateList(() => Shops.Add(shop.Name));
+            SelectedShop = shop.Name;
             return true;
         }
 
-        #region Relay Commands
-
-        public AsyncRelayCommands CreateShopCommand { get; }
-
-        public Task CreateShopAsync() => CreateShopWithHeadersAsync(null);
-
-        public Task<bool> CreateShopFromHeadersAsync(IReadOnlyCollection<string> headers) =>
-            CreateShopWithHeadersAsync(headers);
-
-        private async Task<bool> CreateShopWithHeadersAsync(IReadOnlyCollection<string>? headers)
+        [ReactiveCommand]
+        private async Task RenameShopAsync()
         {
-            string shopName = string.Empty;
-            #region Initialize Message
+            if (Editor == null)
+                return;
 
-            var buttons = new[]
-            {
-                _localizationService.GetString(WindowName, "CreateButton"),
-                _localizationService.GetString(WindowName, "CancelButton"),
-            };
-            var title = _localizationService.GetString(WindowName, "CreateNewShopTitle");
-            var msg = _localizationService.GetString(WindowName, "CreateNewShopText");
+            var previousName = Editor.Name;
+            var message = string.Format(L("RenameShopText"), previousName);
+            var newName = await AskShopNameAsync("RenameShopTitle", message, "RenameButton");
+            if (newName == null)
+                return;
 
-            #endregion
+            _shopStorage.RenameShop(previousName, newName);
+            // Файла шаблона могло не оказаться на диске — об этом хранилище уже сообщило.
+            if (!_shopStorage.GetShopNames().Contains(newName))
+                return;
+
+            Editor.Name = newName;
+            UpdateList(() => Shops[Shops.IndexOf(previousName)] = newName);
+            _selectedShop = newName;
+            this.RaisePropertyChanged(nameof(SelectedShop));
 
             try
             {
-                shopName = (
-                    await _dialogService.RequiredReturnValueDialogAsync<string>(
-                        title,
-                        msg,
-                        buttons
-                    )
-                )?.Trim() ?? string.Empty;
-                if (!await EnsureValidShopNameAsync(shopName))
-                    return false;
-                if (_shopStorage.ShopExists(shopName))
-                    throw new IOException();
-
-                // Заголовки файла сразу попадают в шаблон: по ним файл этого магазина будет узнаваться.
-                var shop = new ShopTemplate { Name = shopName, UnmappedHeaders = [.. headers ?? []] };
-
-                _shopStorage.SaveShopTemplate(shop);
-                _shopStorage.AddShop(shop.Name);
-                _sqliteDbContext.CreateColumn(shop.Name);
-                InitializeShopSelector();
-                if (headers != null)
-                    SelectedShop = shop.Name;
-                return true;
+                _sqliteDbContext.RenameColumn($"{Enums.Tables.ProductShopMapping}", previousName, newName);
             }
-            catch (OperationCanceledException)
+            catch (SqliteException ex)
             {
-                _logger.LogInfo($"New shop creation ({shopName}) canceled by user.");
-                return false;
+                // Колонки в базе связей может ещё не быть (или новая уже есть) — шаблону это не мешает.
+                _logger.LogWarning($"Link column not renamed ({previousName} -> {newName}): {ex.Message}");
             }
-            catch (IOException)
+        }
+
+        [ReactiveCommand]
+        private async Task DropShopAsync()
+        {
+            if (Editor == null)
+                return;
+
+            var name = Editor.Name;
+            var question = string.Format(L("DeleteShopText"), name);
+            if (!await _dialogService.QuestionDialogAsync(L("DeleteShopTitle"), question, MyIcon.Warning))
+                return;
+
+            _shopStorage.RemoveShop(name);
+            try
             {
-                _logger.LogError(
-                    $"Error creating new shop template file. This name exist ({shopName!})"
+                _sqliteDbContext.DropColumn($"{Enums.Tables.ProductShopMapping}", name);
+            }
+            catch (SqliteException ex)
+            {
+                _logger.LogWarning($"Link column not cleared ({name}): {ex.Message}");
+            }
+
+            HasChanges = false;
+            var index = Shops.IndexOf(name);
+            UpdateList(() => Shops.Remove(name));
+            // Открываем соседа, чтобы окно не оставалось пустым, пока магазины ещё есть.
+            SelectedShop = Shops.Count == 0 ? null : Shops[Math.Clamp(index, 0, Shops.Count - 1)];
+        }
+
+        /// <returns>Проверенное и свободное имя или <c>null</c>, если пользователь отказался.</returns>
+        private async Task<string?> AskShopNameAsync(string titleKey, string message, string buttonKey)
+        {
+            string name;
+            try
+            {
+                var answer = await _dialogService.RequiredReturnValueDialogAsync<string>(
+                    L(titleKey),
+                    message,
+                    [L(buttonKey), L("CancelButton")]
                 );
-                return false;
-            }
-        }
-
-        private async Task<bool> EnsureValidShopNameAsync(string shopName)
-        {
-            if (ShopNameValidator.IsValid(shopName))
-                return true;
-
-            _logger.LogWarning($"Invalid shop name entered: \"{shopName}\"");
-            var title = _localizationService.GetErrorString("InvalidShopName");
-            var msg = string.Format(
-                _localizationService.GetErrorString("InvalidShopNameText"),
-                shopName
-            );
-            await _dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
-            return false;
-        }
-
-        public AsyncRelayCommands RemoveShopCommand { get; }
-
-        public async Task DropShopAsync()
-        {
-            if (CurrentShop == null)
-            {
-                _logger.LogWarning("Remove shop error \"CurrentShop\" is null. ");
-                return;
-            }
-            string shopName = CurrentShop.Name;
-
-            #region Initialize Message
-
-            var title = _localizationService.GetString(WindowName, "DeleteShopTitle");
-            var msg = _localizationService.GetString(WindowName, "DeleteShopText");
-
-            #endregion
-
-            try
-            {
-                var confirm = await _dialogService.QuestionDialogAsync(title, msg);
-                if (!confirm)
-                    return;
-                _shopStorage.RemoveShop(shopName);
-                _sqliteDbContext.DropColumn($"{Enums.Tables.ProductShopMapping}", shopName);
-                InitializeShopSelector();
+                name = answer?.Trim() ?? string.Empty;
             }
             catch (OperationCanceledException)
             {
-                _logger.LogInfo($"Remove shop ({shopName}) canceled by user.");
-                return;
-            }
-            catch (SqliteException)
-            {
-                InitializeShopSelector();
-            }
-        }
-
-        public AsyncRelayCommands RenameShopCommand { get; }
-
-        public async Task RenameShopAsync()
-        {
-            #region Initialize Message
-
-            var buttons = new[]
-            {
-                _localizationService.GetString(WindowName, "RenameButton"),
-                _localizationService.GetString(WindowName, "CancelButton"),
-            };
-            var title = _localizationService.GetString(WindowName, "RenameShopTitle");
-            var msg = _localizationService.GetString(WindowName, "RenameShopText");
-            var formattedMsg = string.Format(msg, SelectedShop);
-
-            #endregion
-
-            string newShopName = string.Empty;
-            try
-            {
-                newShopName = (
-                    await _dialogService.RequiredReturnValueDialogAsync<string>(
-                        title,
-                        formattedMsg,
-                        buttons
-                    )
-                )?.Trim() ?? string.Empty;
-                if (!await EnsureValidShopNameAsync(newShopName))
-                    return;
-                if (_shopStorage.ShopExists(newShopName))
-                    throw new IOException();
-
-                var previousName = CurrentShop.Name;
-                _shopStorage.RenameShop(previousName, newShopName);
-                CurrentShop.Name = newShopName;
-                try
-                {
-                    _sqliteDbContext.RenameColumn(
-                        $"{Enums.Tables.ProductShopMapping}",
-                        previousName,
-                        newShopName
-                    );
-                }
-                catch (SqliteException ex) when (ex.SqliteErrorCode == 1)
-                {
-                    _logger.LogWarning(
-                        $"Error renaming column in database. This name does not exist ({newShopName})"
-                    );
-                    return;
-                }
-                InitializeShopSelector();
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogInfo($"Rename shop ({newShopName}) canceled by user.");
-                return;
-            }
-            catch (IOException)
-            {
-                _logger.LogError(
-                    $"Error creating new shop template file. This name exist ({newShopName})"
-                );
-                return;
-            }
-        }
-
-        public AsyncRelayCommands SaveShopCommand { get; }
-
-        public async Task SaveShopAsync()
-        {
-            if (CurrentShop?.Name == null)
-            {
-                var msg = $"Shop save error \"CurrentShop\" is null ";
-                _logger.LogError(msg);
-                return;
+                return null;
             }
 
-            CurrentShop.UnmappedHeaders = [.. ShopHeaders];
-            await _shopStorage.UpdateShopAsync(CurrentShop);
-            _shopStorage.SaveShopTemplate(CurrentShop);
-            _sqliteDbContext.CreateColumn(CurrentShop.Name);
-            _shopChanged = false;
-            _shouldShowMessage = true;
-        }
+            // Диалог закрыли крестиком.
+            if (name.Length == 0)
+                return null;
 
-        public AsyncRelayCommands LoadShopCommand { get; }
-
-        public async Task LoadShopAsync(string shopName)
-        {
-            var shopTemplate = _shopStorage.GetShopMapping(shopName);
-            if (shopTemplate == null)
+            if (!ShopNameValidator.IsValid(name))
             {
-                var msg = $"Shop load error. Shop template is null ({shopName})";
-                _logger.LogError(msg);
+                _logger.LogWarning($"Invalid shop name entered: \"{name}\"");
                 await _dialogService.ShowDefaultDialogAsync(
-                    _localizationService.GetErrorString("Error"),
-                    _localizationService.GetErrorString("ShopLoadErrorMessage")
+                    _localizationService.GetErrorString("InvalidShopName"),
+                    string.Format(_localizationService.GetErrorString("InvalidShopNameText"), name),
+                    MyIcon.Error
                 );
-                return;
+                return null;
             }
-            CurrentShop = shopTemplate;
-            ShopHeaders.Clear();
-            ShopHeaders.AddRange(CurrentShop.UnmappedHeaders);
-            ShopChanged = false;
+
+            if (_shopStorage.ShopExists(name))
+            {
+                await _dialogService.ShowDefaultDialogAsync(
+                    _localizationService.GetErrorString("ShopExist"),
+                    _localizationService.GetErrorString("ShopExistText"),
+                    MyIcon.Error
+                );
+                return null;
+            }
+
+            return name;
         }
 
-        public AsyncRelayCommands RemoveSelectedHeadersCommand { get; }
-
-        public async Task RemoveSelectedHeadersAsync(IList<string> needRemove)
+        private void UpdateList(Action update)
         {
-            ShopHeaders.Remove(needRemove);
-        }
-
-        public AsyncRelayCommands LoadHeadersFromFileCommand =>
-            new(async _ => await GetHeadersWithFileAsync());
-
-        public async Task GetHeadersWithFileAsync()
-        {
-            var paths = await _fileProvider.PickExcelFilePaths();
-            if (paths == null)
-                return;
-            var file = _fileProvider.FetchExcelFile(paths.Last());
-
-            var worksheet = file.SheetList.FirstOrDefault();
-            if (worksheet == null)
-                return;
-
-            var headers = _excelPageService.GetWorksheetHeaders(worksheet);
-
-            ShopHeaders.Clear();
-            ShopHeaders.AddRange(headers);
-            _shopChanged = true;
+            _updatingList = true;
+            try
+            {
+                update();
+            }
+            finally
+            {
+                _updatingList = false;
+            }
         }
 
         #endregion
 
-        // Контролы шлют события изменения и при первом заполнении окна — правками считаем только то, что после OnLoaded.
-        public void OnChanged(object sender, RoutedEventArgs e)
+        #region Открытый шаблон
+
+        [ReactiveCommand]
+        private async Task SaveAsync()
         {
-            if (_isInitialized)
-                _shopChanged = true;
+            if (Editor == null)
+                return;
+
+            var shop = Editor.Build();
+            await _shopStorage.UpdateShopAsync(shop);
+            _shopStorage.SaveShopTemplate(shop);
+            _sqliteDbContext.CreateColumn(shop.Name);
+            HasChanges = false;
+            IsSaved = true;
         }
 
-        public void OnLoaded()
-        {
-            _isInitialized = true;
-        }
+        [ReactiveCommand]
+        private void Revert() => OpenShop(Editor?.Name);
 
-        private async Task ShopChange(string shopName)
+        [ReactiveCommand]
+        private async Task LoadHeadersAsync()
         {
-            if (_shopChanged && shopName != PreviousShop)
+            var path = (await _fileProvider.PickExcelFilePaths())?.LastOrDefault();
+            if (path == null || Editor == null)
+                return;
+
+            var file = _fileProvider.FetchExcelFile(path);
+            try
             {
-                const string windowName = nameof(ShopManagerWindow);
-                var title = _localizationService.GetString(windowName, "UnsavedChanges");
-                var msg = _localizationService.GetString(windowName, "UnsavedChangesText");
-
-                var result = await _dialogService.QuestionDialogAsync(title, msg);
-                if (!result)
-                    return;
+                // Первый лист может оказаться пустым (обложка, инструкция) — берём первый с заголовками.
+                var headers = file.SheetList
+                    .Select(_excelPageService.GetWorksheetHeaders)
+                    .FirstOrDefault(h => h.Length > 0);
+                if (headers != null)
+                    Editor.ReplaceHeaders(headers);
             }
-            var shop = _shopStorage.GetShopMapping(shopName);
-            ShopHeaders.Clear();
-            ShopHeaders.Add(null);
-            ShopHeaders.AddRange(shop?.UnmappedHeaders);
-            CurrentShop = shop;
-            _shopChanged = false;
+            finally
+            {
+                // Открытая книга держит файл.
+                (file as IDisposable)?.Dispose();
+            }
         }
+
+        [ReactiveCommand]
+        private void RemoveHeader(string header) => Editor?.RemoveHeader(header);
+
+        private void OpenShop(string? shopName)
+        {
+            var shop = shopName == null ? null : _shopStorage.GetShopMapping(shopName);
+            Editor = shop == null ? null : new ShopTemplateEditor(shop, L, OnEdited);
+            HasChanges = false;
+        }
+
+        private void OnEdited()
+        {
+            HasChanges = true;
+            IsSaved = false;
+        }
+
+        #endregion
+
+        private string L(string key) => _localizationService.GetString(Resource, key);
     }
 }

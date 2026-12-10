@@ -177,10 +177,10 @@ The program is intended for processing data from Excel files — synchronizing p
 ### Window Description
 - **Left:** list of stores with the ability to select for editing. (Unnecessary stores can be deleted)
 - **Button bottom-left:** Allows adding stores.
-- **Right:** list of available columns from the loaded file.
-- **Center:** Fields for column names corresponding to various parameters (values are taken from the column on the right).
+- **Top right:** the columns found in the loaded file. Remove the extra ones with the cross.
+- **Below:** Fields for column names corresponding to various parameters (values are taken from the columns found).
 
-> **Mandatory:** since the program uses the list on the right (All Columns) to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
+> **Mandatory:** since the program uses the "Columns found" list to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
 > Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.
 
 ### Purpose
@@ -190,9 +190,9 @@ The program is intended for processing data from Excel files — synchronizing p
 > **Please note:** When saving, **changes will be available on the next program launch.**
 
 ### Adding a Store
-- Button: `Add Store`
+- Button: `New shop`
 - Enter the store name.
-- Click the `Get Store Headers` button
+- Click the `Load headers from file…` button
 - Specify the column names for the article number, price, availability, and other parameters present in the store.
 
 </details>
@@ -319,7 +319,7 @@ The program is intended for processing data from Excel files — synchronizing p
 <details>
 <summary>Shop templates</summary>
 
-> **Mandatory:** since the program uses the list on the right (All Columns) to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
+> **Mandatory:** since the program uses the "Columns found" list to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
 > Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.
 
 </details>

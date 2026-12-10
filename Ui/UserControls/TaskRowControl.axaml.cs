@@ -1,7 +1,7 @@
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using GeneratorAttributes;
 
 namespace Ui
 {
@@ -12,20 +12,60 @@ namespace Ui
             InitializeComponent();
         }
 
-        [GenerateStyledProperty]
-        private string text;
+        public static readonly StyledProperty<string?> TextProperty = AvaloniaProperty.Register<
+            TaskRowControl,
+            string?
+        >(nameof(Text));
 
-        [GenerateStyledProperty]
-        private ICommand command;
+        public string? Text
+        {
+            get => GetValue(TextProperty);
+            set => SetValue(TextProperty, value);
+        }
 
-        [GenerateStyledProperty]
-        private string? description;
+        public static readonly StyledProperty<ICommand?> CommandProperty = AvaloniaProperty.Register<
+            TaskRowControl,
+            ICommand?
+        >(nameof(Command));
 
-        [GenerateStyledProperty]
-        public object? rightContent;
+        public ICommand? Command
+        {
+            get => GetValue(CommandProperty);
+            set => SetValue(CommandProperty, value);
+        }
 
-        [GenerateStyledProperty]
-        private object? leftContent;
+        public static readonly StyledProperty<string?> DescriptionProperty = AvaloniaProperty.Register<
+            TaskRowControl,
+            string?
+        >(nameof(Description));
+
+        public string? Description
+        {
+            get => GetValue(DescriptionProperty);
+            set => SetValue(DescriptionProperty, value);
+        }
+
+        public static readonly StyledProperty<object?> RightContentProperty = AvaloniaProperty.Register<
+            TaskRowControl,
+            object?
+        >(nameof(RightContent));
+
+        public object? RightContent
+        {
+            get => GetValue(RightContentProperty);
+            set => SetValue(RightContentProperty, value);
+        }
+
+        public static readonly StyledProperty<object?> LeftContentProperty = AvaloniaProperty.Register<
+            TaskRowControl,
+            object?
+        >(nameof(LeftContent));
+
+        public object? LeftContent
+        {
+            get => GetValue(LeftContentProperty);
+            set => SetValue(LeftContentProperty, value);
+        }
 
         public event EventHandler<RoutedEventArgs>? RowButtonClick;
 
@@ -35,8 +75,7 @@ namespace Ui
             if (e.Handled)
                 return;
 
-            // CommandProperty — статическое поле и никогда не null; проверять нужно сам Command:
-            // у строки без команды (например, строка наценки) клик ронял приложение.
+            // У строки без команды (например, строка наценки) клик не должен ничего делать.
             if (Command?.CanExecute(null) == true)
                 Command.Execute(null);
         }

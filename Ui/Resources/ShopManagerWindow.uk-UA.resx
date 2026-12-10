@@ -138,9 +138,6 @@
   <data name="DiscountStart" xml:space="preserve">
     <value>Дата початку знижки</value>
   </data>
-  <data name="Header" xml:space="preserve">
-    <value>Конфігурація відповідностей заголовків</value>
-  </data>
   <data name="InStock" xml:space="preserve">
     <value>В наявності</value>
   </data>
@@ -192,12 +189,6 @@
   <data name="RemoveButton" xml:space="preserve">
     <value>Видалити</value>
   </data>
-  <data name="ConfirmSaveTitle" xml:space="preserve">
-    <value>Підтвердити збереження</value>
-  </data>
-  <data name="ConfirmSaveText" xml:space="preserve">
-    <value>Ви впевнені, що хочете зберегти зміни? Після внесення змін перезапустіть програму.</value>
-  </data>
   <data name="ShopEdit" xml:space="preserve">
     <value>Магазини</value>
   </data>
@@ -206,9 +197,6 @@
   </data>
   <data name="DeleteShopTitle" xml:space="preserve">
     <value>Підтвердження видалення</value>
-  </data>
-  <data name="DeleteShopText" xml:space="preserve">
-    <value>Ви дійсно хочете видалити цей магазин. (дані про нього не збережуться)</value>
   </data>
   <data name="RenameButton" xml:space="preserve">
     <value>Перейменувати</value>
@@ -219,19 +207,64 @@
   <data name="RenameShopText" xml:space="preserve">
     <value>Введіть нову назву для магазину {0}</value>
   </data>
-  <data name="ShopListHint" xml:space="preserve">
-    <value>Правий клік по магазину — перейменувати або видалити</value>
-  </data>
   <data name="ColumnsSection" xml:space="preserve">
     <value>Колонки у файлі магазину</value>
-  </data>
-  <data name="ColumnsHint" xml:space="preserve">
-    <value>Вкажіть, у якій колонці лежить кожне значення. Спочатку завантажте заголовки з файлу магазину.</value>
   </data>
   <data name="AvailabilitySection" xml:space="preserve">
     <value>Значення наявності</value>
   </data>
   <data name="AvailabilityHint" xml:space="preserve">
     <value>Як цей магазин записує статус наявності</value>
+  </data>
+  <data name="NotUsed" xml:space="preserve">
+    <value>— не використовується —</value>
+  </data>
+  <data name="ArticleRequired" xml:space="preserve">
+    <value>Вкажіть колонку артикула — без неї файл не обробити</value>
+  </data>
+  <data name="HeaderMissing" xml:space="preserve">
+    <value>Цієї колонки немає серед знайдених</value>
+  </data>
+  <data name="DiscountSection" xml:space="preserve">
+    <value>Знижки</value>
+  </data>
+  <data name="DiscountHint" xml:space="preserve">
+    <value>Заповніть, якщо магазин веде знижки у файлі</value>
+  </data>
+  <data name="HeadersHint" xml:space="preserve">
+    <value>За цими заголовками програма впізнає файл магазину. Залиште лише ті, що є в кожному його файлі.</value>
+  </data>
+  <data name="HeadersEmpty" xml:space="preserve">
+    <value>Заголовків поки немає — завантажте їх із файлу магазину.</value>
+  </data>
+  <data name="DatePreview" xml:space="preserve">
+    <value>Сьогодні буде: {0}</value>
+  </data>
+  <data name="DateInvalid" xml:space="preserve">
+    <value>Такий формат використати не можна</value>
+  </data>
+  <data name="Unsaved" xml:space="preserve">
+    <value>Є незбережені зміни</value>
+  </data>
+  <data name="SavedNote" xml:space="preserve">
+    <value>Збережено. Зміни набудуть чинності після перезапуску програми.</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Скасувати зміни</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Заповнено колонок: {0} із {1}</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>Магазинів поки немає</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>Шаблон підказує програмі, у якій колонці файлу магазину лежать артикул, ціна й наявність. Натисніть «Новий магазин» ліворуч.</value>
+  </data>
+  <data name="ColumnsHint" xml:space="preserve">
+    <value>Вкажіть, у якій колонці лежить кожне значення. Заповнюйте лише те, що є у файлі.</value>
+  </data>
+  <data name="DeleteShopText" xml:space="preserve">
+    <value>Видалити магазин «{0}»? Його шаблон і звʼязки товарів буде втрачено.</value>
   </data>
 </root>

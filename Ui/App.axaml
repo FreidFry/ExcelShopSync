@@ -15,6 +15,8 @@
         <ColorPaletteResources x:Key="Dark" Accent="#2FA36A" />
       </FluentTheme.Palettes>
     </FluentTheme>
+    <!-- Без своей темы DataGrid не рисуется вовсе — таблица остаётся пустой. -->
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     <StyleInclude Source="avares://Ui/Resources/Themes/Theme.axaml" />
   </Application.Styles>
 

@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Product links</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>If a product has different articles in the price list and in a shop, link them here. Where they match, leave the cell empty. Changes are saved at once.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add new product</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteRows" xml:space="preserve">
+    <value>Delete rows</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search…</value>
+  </data>
+  <data name="Master" xml:space="preserve">
+    <value>Master article</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear cell</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Products: {0}</value>
+  </data>
+  <data name="CountFiltered" xml:space="preserve">
+    <value>Shown: {0} of {1}</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>No links yet. Click “Add new product”.</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Nothing found</value>
+  </data>
+  <data name="NoShops" xml:space="preserve">
+    <value>There is nothing to link yet: create a shop template in the settings first.</value>
+  </data>
+  <data name="NewRowHint" xml:space="preserve">
+    <value>Enter the master article — the row will be saved then</value>
+  </data>
+  <data name="MasterRequired" xml:space="preserve">
+    <value>The master article cannot be empty</value>
+  </data>
+  <data name="MasterExists" xml:space="preserve">
+    <value>The master article “{0}” is already in the table</value>
+  </data>
+  <data name="DuplicateLink" xml:space="preserve">
+    <value>“{0}” is already linked to “{1}”: only one of the links will work</value>
+  </data>
+  <data name="SaveError" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Delete links</value>
+  </data>
+  <data name="DeleteOneText" xml:space="preserve">
+    <value>Delete the links of “{0}”?</value>
+  </data>
+  <data name="DeleteManyText" xml:space="preserve">
+    <value>Delete the selected rows ({0})?</value>
+  </data>
+</root>

@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Звʼязки товарів</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Якщо артикул товару в прайс-листі та в магазині відрізняється, звʼяжіть їх тут. Де збігається — залиште клітинку порожньою. Зміни зберігаються одразу.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Додати новий товар</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="DeleteRows" xml:space="preserve">
+    <value>Видалити рядки</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Пошук…</value>
+  </data>
+  <data name="Master" xml:space="preserve">
+    <value>Основний артикул</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копіювати</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Очистити клітинку</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Товарів: {0}</value>
+  </data>
+  <data name="CountFiltered" xml:space="preserve">
+    <value>Показано: {0} із {1}</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Звʼязків поки немає. Натисніть «Додати новий товар».</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Нічого не знайдено</value>
+  </data>
+  <data name="NoShops" xml:space="preserve">
+    <value>Звʼязувати поки нема з чим: спершу створіть шаблон магазину в налаштуваннях.</value>
+  </data>
+  <data name="NewRowHint" xml:space="preserve">
+    <value>Введіть основний артикул — після цього рядок збережеться</value>
+  </data>
+  <data name="MasterRequired" xml:space="preserve">
+    <value>Основний артикул не може бути порожнім</value>
+  </data>
+  <data name="MasterExists" xml:space="preserve">
+    <value>Основний артикул «{0}» уже є в таблиці</value>
+  </data>
+  <data name="DuplicateLink" xml:space="preserve">
+    <value>«{0}» уже повʼязано з «{1}» — спрацює лише один зі звʼязків</value>
+  </data>
+  <data name="SaveError" xml:space="preserve">
+    <value>Не вдалося зберегти: {0}</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Видалення звʼязків</value>
+  </data>
+  <data name="DeleteOneText" xml:space="preserve">
+    <value>Видалити звʼязки товару «{0}»?</value>
+  </data>
+  <data name="DeleteManyText" xml:space="preserve">
+    <value>Видалити вибрані рядки ({0})?</value>
+  </data>
+</root>

@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>File details</value>
+  </data>
+  <data name="Shop" xml:space="preserve">
+    <value>Shop: {0}</value>
+  </data>
+  <data name="ShopUnknown" xml:space="preserve">
+    <value>Shop not recognised</value>
+  </data>
+  <data name="OpenTemplate" xml:space="preserve">
+    <value>Shop template…</value>
+  </data>
+  <data name="CreateTemplate" xml:space="preserve">
+    <value>Create template…</value>
+  </data>
+  <data name="Sheets" xml:space="preserve">
+    <value>Sheets</value>
+  </data>
+  <data name="SheetSummary" xml:space="preserve">
+    <value>Rows: {0} · columns: {1}</value>
+  </data>
+  <data name="SheetEmpty" xml:space="preserve">
+    <value>Empty sheet</value>
+  </data>
+  <data name="TabColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="TabData" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Column in the file</value>
+  </data>
+  <data name="ColSample" xml:space="preserve">
+    <value>Example</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>not found</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>The article column was not found, so the program cannot use this sheet. Check the shop template.</value>
+  </data>
+  <data name="OtherColumns" xml:space="preserve">
+    <value>Other columns</value>
+  </data>
+  <data name="OtherColumnsHint" xml:space="preserve">
+    <value>The program does not read or change them.</value>
+  </data>
+  <data name="Complect" xml:space="preserve">
+    <value>{0} (set)</value>
+  </data>
+  <data name="DataHint" xml:space="preserve">
+    <value>The first {0} rows of the sheet</value>
+  </data>
+  <data name="OpenFailedTitle" xml:space="preserve">
+    <value>Cannot open the file</value>
+  </data>
+  <data name="OpenFailedText" xml:space="preserve">
+    <value>“{0}” could not be opened: {1}</value>
+  </data>
+</root>

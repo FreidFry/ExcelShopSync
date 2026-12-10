@@ -2,7 +2,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Business.Extensions.Dependency;
+using Core.Enums;
 using Core.Interfaces;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
@@ -47,6 +49,34 @@ namespace Ui
                 logger.LogError($"Unobserved task exception: {e.Exception}");
                 e.SetObserved();
             };
+        }
+
+        /// <summary>Ошибка внутри команды: пишем в лог и сообщаем пользователю, приложение продолжает работать.</summary>
+        public void HandleCommandError(Exception exception)
+        {
+            // Отмена диалога или запуска — не ошибка.
+            if (exception is OperationCanceledException)
+                return;
+
+            _serviceProvider.GetRequiredService<ILogger>().LogError($"Command failed: {exception}");
+            Dispatcher.UIThread.Post(async () =>
+            {
+                try
+                {
+                    var localization = _serviceProvider.GetRequiredService<ILocalizationService>();
+                    await _serviceProvider
+                        .GetRequiredService<IDialogService>()
+                        .ShowDefaultDialogAsync(
+                            localization.GetErrorString("UnknownErrorTitle"),
+                            localization.GetErrorString("UnknownErrorText"),
+                            MyIcon.Error
+                        );
+                }
+                catch (Exception ex)
+                {
+                    _serviceProvider.GetRequiredService<ILogger>().LogError($"Command error dialog failed: {ex}");
+                }
+            });
         }
 
         public override void Initialize()

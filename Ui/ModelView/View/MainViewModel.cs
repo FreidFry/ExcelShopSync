@@ -6,6 +6,8 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
 using Core.Properties;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 using Ui.AppConfigs;
 using Ui.Extensions;
 using Ui.Interfaces;
@@ -14,7 +16,7 @@ using Ui.Windows;
 
 namespace Ui.ModelView.View
 {
-    public class MainViewModel(
+    public partial class MainViewModel(
         IFileManager fileManager,
         IOperationTaskFactory taskFactory,
         IMainWindowNavigation mainWindowNavigation,
@@ -32,58 +34,35 @@ namespace Ui.ModelView.View
     {
         #region Commands
 
-        private RelayCommand? _showDbManagerCommand;
-        public RelayCommand ShowDbManagerCommand =>
-            _showDbManagerCommand ??= new(_ => mainWindowNavigation.ShowDatabaseViewer());
+        // Команды генерирует [ReactiveCommand]: метод Xxx (или XxxAsync) даёт свойство XxxCommand.
 
-        private RelayCommand? _showAboutCommand;
-        public RelayCommand ShowAboutCommand =>
-            _showAboutCommand ??= new(_ => mainWindowNavigation.ShowAbout());
+        [ReactiveCommand]
+        private void ShowDbManager() => mainWindowNavigation.ShowDatabaseViewer();
 
-        private RelayCommand? _showEditLoadFilesCommand;
-        public RelayCommand ShowEditLoadFilesCommand =>
-            _showEditLoadFilesCommand ??= new(_ => mainWindowNavigation.ShowEditLoadFiles());
+        [ReactiveCommand]
+        private void ShowAbout() => mainWindowNavigation.ShowAbout();
 
-        private RelayCommand? _showSettingsCommand;
-        public RelayCommand ShowSettingsCommand =>
-            _showSettingsCommand ??= new(_ => mainWindowNavigation.ShowSettings());
-        private RelayCommand? _showGuideCommand;
-        public RelayCommand ShowGuideCommand => _showGuideCommand ??= new(_ => guideService.Open());
+        [ReactiveCommand]
+        private void ShowEditLoadFiles() => mainWindowNavigation.ShowEditLoadFiles();
 
-        private AsyncRelayCommands? _getTargetFilesCommand;
-        public AsyncRelayCommands GetTargetFilesCommand =>
-            _getTargetFilesCommand ??= new(async _ => await GetTargetFilesAsync());
+        [ReactiveCommand]
+        private void ShowSettings() => mainWindowNavigation.ShowSettings();
 
-        private AsyncRelayCommands? _getSourceFilesCommand;
-        public AsyncRelayCommands GetSourceFilesCommand =>
-            _getSourceFilesCommand ??= new(async _ => await GetSourceFilesAsync());
+        [ReactiveCommand]
+        private void ShowGuide() => guideService.Open();
 
-        private AsyncRelayCommands? _checkForUpdatesCommand;
-        public AsyncRelayCommands CheckForUpdatesCommand =>
-            _checkForUpdatesCommand ??= new(async _ => await CheckForUpdates());
-
-        private AsyncRelayCommands? _executeTasksCommand;
-        public AsyncRelayCommands ExecuteTasksCommand =>
-            _executeTasksCommand ??= new(async _ => await ExecuteTasks());
-
-        private RelayCommand? _stopCommand;
-        public RelayCommand StopCommand => _stopCommand ??= new(_ => StopRun());
-
-        private RelayCommand? _checkBoxChanged;
-        public RelayCommand CheckBoxChanged =>
-            _checkBoxChanged ??= new(param =>
-            {
-                if (param is not TaskToggleParameter toggle)
-                    return;
+        [ReactiveCommand]
+        private void ToggleTask(TaskToggleParameter? toggle)
+        {
+            if (toggle != null)
                 CheckBoxChange(toggle.IsChecked, toggle.PropertyName);
-            });
+        }
 
         #endregion
 
         #region Fields
 
         private string _increasePercentTextBox = string.Empty;
-        private List<string> _tasksToRun = [];
 
         #endregion
 
@@ -105,36 +84,29 @@ namespace Ui.ModelView.View
         public List<string> EffectiveTasks =>
             [.. TasksToRun.Where(t => !SubTaskParents.TryGetValue(t, out var parent) || TasksToRun.Contains(parent))];
 
-        private string? _priceSummary;
         /// <summary>Сводка подпунктов «Перенести цены» для строки задачи.</summary>
-        public string? PriceSummary
-        {
-            get => _priceSummary;
-            private set => SetProperty(ref _priceSummary, value);
-        }
+        [Reactive]
+        public partial string? PriceSummary { get; private set; }
 
-        private string? _markupSummary;
         /// <summary>Сводка подпунктов наценки: «+10% · округление».</summary>
-        public string? MarkupSummary
-        {
-            get => _markupSummary;
-            private set => SetProperty(ref _markupSummary, value);
-        }
+        [Reactive]
+        public partial string? MarkupSummary { get; private set; }
 
-        private string? _missingSummary;
         /// <summary>Сводка подпунктов «Найти отсутствующие».</summary>
-        public string? MissingSummary
-        {
-            get => _missingSummary;
-            private set => SetProperty(ref _missingSummary, value);
-        }
+        [Reactive]
+        public partial string? MissingSummary { get; private set; }
+
+        // Свойства с побочным действием в сеттере оставлены ручными: так действие выполняется
+        // синхронно, сразу при изменении, без подписок WhenAnyValue и планировщиков Rx.
         public string IncreasePercentTextBox
         {
             get => _increasePercentTextBox;
             set
             {
-                if (SetProperty(ref _increasePercentTextBox, value))
-                    UpdatePercentState();
+                if (_increasePercentTextBox == value)
+                    return;
+                this.RaiseAndSetIfChanged(ref _increasePercentTextBox, value);
+                UpdatePercentState();
             }
         }
 
@@ -144,11 +116,11 @@ namespace Ui.ModelView.View
             get => _isRunning;
             private set
             {
-                if (SetProperty(ref _isRunning, value))
-                {
-                    OnPropertyChanged(nameof(IsIdle));
-                    OnPropertyChanged(nameof(CanRun));
-                }
+                if (_isRunning == value)
+                    return;
+                this.RaiseAndSetIfChanged(ref _isRunning, value);
+                this.RaisePropertyChanged(nameof(IsIdle));
+                this.RaisePropertyChanged(nameof(CanRun));
             }
         }
 
@@ -163,50 +135,35 @@ namespace Ui.ModelView.View
             get => _isPercentInvalid;
             private set
             {
-                if (SetProperty(ref _isPercentInvalid, value))
-                    OnPropertyChanged(nameof(CanRun));
+                if (_isPercentInvalid == value)
+                    return;
+                this.RaiseAndSetIfChanged(ref _isPercentInvalid, value);
+                this.RaisePropertyChanged(nameof(CanRun));
             }
         }
 
-        private string? _percentErrorText;
-        public string? PercentErrorText
-        {
-            get => _percentErrorText;
-            private set => SetProperty(ref _percentErrorText, value);
-        }
+        [Reactive]
+        public partial string? PercentErrorText { get; private set; }
 
-        private string _progressText = string.Empty;
-        public string ProgressText
-        {
-            get => _progressText;
-            private set => SetProperty(ref _progressText, value);
-        }
+        [Reactive]
+        public partial string ProgressText { get; private set; } = string.Empty;
 
-        private double _progressValue;
-        public double ProgressValue
-        {
-            get => _progressValue;
-            private set => SetProperty(ref _progressValue, value);
-        }
+        [Reactive]
+        public partial double ProgressValue { get; private set; }
 
-        private bool _isProgressIndeterminate = true;
-        public bool IsProgressIndeterminate
-        {
-            get => _isProgressIndeterminate;
-            private set => SetProperty(ref _isProgressIndeterminate, value);
-        }
+        [Reactive]
+        public partial bool IsProgressIndeterminate { get; private set; } = true;
 
         private CancellationTokenSource? _runCancellation;
-        public List<string> TasksToRun
-        {
-            get => _tasksToRun;
-            set { SetProperty(ref _tasksToRun, value); }
-        }
+
+        [Reactive]
+        public partial List<string> TasksToRun { get; set; } = [];
 
         #endregion
 
         #region Relay Commands
 
+        [ReactiveCommand]
         public async Task GetTargetFilesAsync()
         {
             var before = fileManager.TargetPaths.ToList();
@@ -216,6 +173,7 @@ namespace Ui.ModelView.View
             await unknownShopPrompt.CheckPathsAsync([.. fileManager.TargetPaths.Except(before)]);
         }
 
+        [ReactiveCommand]
         public async Task GetSourceFilesAsync()
         {
             await fileManager.AddSourcePathAsync();
@@ -271,6 +229,7 @@ namespace Ui.ModelView.View
             );
         }
 
+        [ReactiveCommand]
         public async Task CheckForUpdates()
         {
             var process = true;
@@ -390,6 +349,7 @@ namespace Ui.ModelView.View
             return text.Length == 0 ? null : text;
         }
 
+        [ReactiveCommand]
         public void StopRun() => _runCancellation?.Cancel();
 
         private static readonly Dictionary<string, string> TaskLabelKeys = new()
@@ -435,6 +395,7 @@ namespace Ui.ModelView.View
             ProgressValue = progress.TaskCount > 0 ? (progress.TaskIndex - 1 + part) / progress.TaskCount * 100 : 0;
         }
 
+        [ReactiveCommand]
         public async Task ExecuteTasks()
         {
             if (IsRunning)

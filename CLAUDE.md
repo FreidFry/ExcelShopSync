@@ -26,11 +26,10 @@ dotnet run --project Ui/Ui.csproj
 |---|---|
 | `Core` | Интерфейсы, сущности (`Product`, `ShopTemplate`, `ExcelFile/Sheet`), константы колонок (`ConstColumn`, `ConstAvailability`), `ProductProcessingOptions`, `AppPathsProvider`, атрибут `[Task]`. Без бизнес-логики. |
 | `Business` | Операции синхронизации, работа с Excel (EPPlus 4.5.3.3), хранилища, фабрики, отчёт о запуске. |
-| `LocalDataBaseModule` | SQLite: сопоставления артикулов («связи»), `DatabaseSearcher`, окно просмотра БД. |
+| `LocalDataBaseModule` | SQLite: сопоставления артикулов («связи») — `DatabaseSearcher` (поиск), `ProductLinkStore` (чтение и правка). Без UI. |
 | `Localization` | `.resx` (en / ru / uk) + `LocalizationService` (`GetString(file, key)`, `GetErrorString`, `GetMessageString`). |
 | `Ui` | Avalonia-приложение (точка входа, MVVM, окна, контролы, DI-регистрация, `ConfigManager`, `SessionStateStore`). |
 | `Setup` | Отдельный exe `Updater` (без UI, trimmed) — обновлятор; копируется рядом с `Ui` при publish (таргет `CopyUpdater`). `UpdateInstaller` ставит архив с откатом и удаляет устаревшие файлы по манифесту `.update-manifest`. |
-| `SourceGenerators` + `GeneratorAttributes` | Roslyn-генератор StyledProperty для полей с `[GenerateStyledProperty]` в UserControls. netstandard2.0. |
 | `WPFAboutF4Labs` | Окно «О программе» (несмотря на имя — Avalonia). |
 | `Themes` | Пустой/заготовка. |
 | `Tests` | Юнит- и end-to-end тесты; ссылается на `Ui`, поэтому видит всё. |
@@ -84,8 +83,18 @@ dotnet run --project Ui/Ui.csproj
 - Любой текст для пользователя — только через `.resx` в трёх культурах: `""` (en), `ru-RU`, `uk-UA`.
   В `Localization/Resources` файлы названы `*.ru-ru.resx` / `*.uk-ua.resx` (нижний регистр — так прописано в csproj,
   важно для Linux). В остальных проектах — `ru-RU`/`uk-UA`.
-- Avalonia: compiled bindings по умолчанию (`x:DataType` обязателен). Темы/цвета в `Ui/Resources` подключены как
-  `AvaloniaResource`, не `AvaloniaXaml`.
+- Avalonia: compiled bindings по умолчанию (`x:DataType` обязателен). Свойства UserControl'ов — обычные
+  `StyledProperty` (`AvaloniaProperty.Register` + обёртка `GetValue`/`SetValue`), без генераторов.
+  Темы/цвета в `Ui/Resources` подключены как `AvaloniaResource`, не `AvaloniaXaml`.
+- ViewModel'и наследуют `ViewModelBase : ReactiveObject` (ReactiveUI, только в `Ui`). Простые свойства —
+  `[Reactive] public partial T X { get; set; }` (ReactiveUI.SourceGenerators, класс `partial`); свойство с действием
+  в сеттере или зависимыми свойствами — вручную через `this.RaiseAndSetIfChanged` / `this.RaisePropertyChanged`.
+- Команды ViewModel'ей — `[ReactiveCommand]` на методе: `Xxx`/`XxxAsync` даёт свойство `XxxCommand`. Параметр команды
+  строго типизирован: значение другого типа из XAML — исключение при клике, а `null` приходит как `default`.
+  ReactiveUI настраивается в `Program` (`UseReactiveUI`), в тестах — в `Tests/ReactiveUiSetup.cs`. Необработанные
+  ошибки команд ловит `App.HandleCommandError` (лог + диалог).
+- `DataGrid` рисуется только со своей темой (подключена в `App.axaml`). Колонки с привязкой по индексу (`Cells[0]`)
+  работают с `List<T>`, а не с `IReadOnlyList<T>` из выражения `[...]` — у того нет индексатора для привязки.
 - HTML-гайды пользователя (`Ui/Web/*.html`, также в 3 языках) копируются в output.
 - Excel-библиотека — EPPlus **4.5.3.3** (последняя LGPL-версия); не обновлять до 5+ (другая лицензия и API).
 - Тестовые книги — `Tests/Files/*.xlsx` (CopyToOutputDirectory). E2E-тесты создают книги во временной папке

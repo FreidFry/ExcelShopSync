@@ -66,7 +66,7 @@ namespace Business.Services.Storage
 
         /// <summary>
         /// Старые версии сохраняли шаблоны в корень папки приложения, а читали из Shops.
-        /// Переносим такие файлы в Shops, не трогая settings.json и уже существующие шаблоны.
+        /// Переносим такие файлы в Shops, не трогая settings.json, session.json и уже существующие шаблоны.
         /// </summary>
         private void MigrateLegacyShopTemplates()
         {
@@ -79,7 +79,10 @@ namespace Business.Services.Storage
             foreach (var legacyPath in Directory.GetFiles(rootPath, "*.json"))
             {
                 var fileName = Path.GetFileName(legacyPath);
-                if (string.Equals(fileName, settingsFileName, StringComparison.OrdinalIgnoreCase))
+                // session.json — выбор задач и файлов главного окна (SessionStateStore), а не шаблон:
+                // иначе он превращается в «магазин» SESSION.
+                if (string.Equals(fileName, settingsFileName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(fileName, "session.json", StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 var target = Path.Combine(appPathsProvider.ShopDirectoryPath, fileName);

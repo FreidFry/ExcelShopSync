@@ -13,7 +13,6 @@ using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
 using Core.Services;
-using LocalDataBaseModule;
 using LocalDataBaseModule.Data;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Services;
@@ -89,7 +88,7 @@ namespace Ui.AppConfigs
 
             #region DataBase
 
-            services.AddScoped<IDatabaseUpdateManager, SqliteUpdateManager>();
+            services.AddScoped<IProductLinkStore, ProductLinkStore>();
             services.AddScoped<IDataReaderWrapper, SqliteDataReaderWrapper>();
             services.AddScoped<IDatabaseSearcher, DatabaseSearcher>();
 
@@ -124,11 +123,13 @@ namespace Ui.AppConfigs
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
             services.AddTransient<IMainWindowNavigation, MainWindowNavigation>();
             services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();
+            services.AddTransient<IFileDetailsService, FileDetailsService>();
 
             services.AddTransient<ISettingViewModel, SettingViewModel>();
             services.AddTransient<IEditLoadFilesModel, EditLoadFilesViewModel>();
             services.AddTransient<IShopManagerViewModel, ShopManagerViewModel>();
             services.AddTransient<IMainViewModel, MainViewModel>();
+            services.AddTransient<ProductLinksViewModel>();
 
             #region UI
             services.AddTransient<ILocalizationManager, LocalizationManager>();
@@ -138,7 +139,7 @@ namespace Ui.AppConfigs
             services.AddTransient<SettingWindow>();
             services.AddTransient<MainWindow>();
             services.AddTransient<ShopManagerWindow>();
-            services.AddTransient<DataBaseViewer>();
+            services.AddTransient<ProductLinksWindow>();
             #endregion
         }
     }

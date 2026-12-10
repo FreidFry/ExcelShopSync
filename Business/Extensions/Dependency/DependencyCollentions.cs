@@ -1,6 +1,5 @@
 ﻿using Business.Factories;
 using Business.Services.Excel;
-using Business.Services.Interfaces;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
@@ -19,7 +18,7 @@ namespace Business.Extensions.Dependency
             services.AddTransient<IOperationTaskFactory, OperationTaskFactory>();
             services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
             services.AddScoped<IExcelPageService, ExcelPageService>();
-            services.AddScoped<IExcelService, ExcelService>();
+            services.AddScoped<IFileDetailsReader, FileDetailsReader>();
         }
     }
 }
