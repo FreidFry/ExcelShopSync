@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Windows.Input;
 using Avalonia;
 using Core.Reports;
-using Ui.ModelView;
+using ReactiveUI;
 
 namespace Ui.Windows
 {
@@ -27,7 +27,6 @@ namespace Ui.Windows
             Children = children;
             _isExpanded = isExpanded;
             _toggled = toggled;
-            ToggleCommand = new RelayCommand(_ => IsExpanded = !IsExpanded);
         }
 
         public int Level { get; }
@@ -59,7 +58,8 @@ namespace Ui.Windows
         // Название файла и листа занимает всю ширину до процента; у артикула — только свою колонку.
         public int TitleSpan => Level < 2 ? 5 : 1;
 
-        public ICommand ToggleCommand { get; }
+        // Создаётся при первом показе строки: групп бывают тысячи, а на экране — десятки.
+        public ICommand ToggleCommand => field ??= ReactiveCommand.Create(() => { IsExpanded = !IsExpanded; });
 
         public bool IsExpanded
         {

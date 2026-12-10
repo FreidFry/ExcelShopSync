@@ -136,14 +136,14 @@
               Text="{local:Loc SettingWindow.SaveOnNewFileCheckBox}"
               Description="{local:Loc SettingWindow.SaveOnNewFileHint}"
               Tag="CreateNewFileWhileSave"
-              Command="{Binding CheckBoxChanged}"
+              Command="{Binding ToggleSettingCommand}"
             />
             <controls:CheckBoxTaskRowControl
               x:Name="AutoCheckUpdateRow"
               Text="{local:Loc SettingWindow.AutoCheckUpdate}"
               Description="{local:Loc SettingWindow.AutoCheckUpdateHint}"
               Tag="AutoCheckUpdate"
-              Command="{Binding CheckBoxChanged}"
+              Command="{Binding ToggleSettingCommand}"
             />
           </StackPanel>
         </Border>

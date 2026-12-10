@@ -1,74 +1,47 @@
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 using Business.Extensions;
-using Business.Services.Interfaces;
 using Core.Enums;
 using Core.Interfaces.Common;
-using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
+using ReactiveUI.SourceGenerators;
 using Ui.Events;
 using Ui.Extensions;
+using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.ModelView.Models.EditLoadFiles;
 
 namespace Ui.ModelView.View
 {
-    public class EditLoadFilesViewModel : ViewModelBase, IEditLoadFilesModel
+    public partial class EditLoadFilesViewModel : ViewModelBase, IEditLoadFilesModel
     {
         #region Dependency Injections
 
         private readonly IFileManager _fileManager;
         private readonly IFileProvider _fileProvider;
-        private readonly IExcelFileFactory _excelFileFactory;
         private readonly ILocalizationService _localizationService;
         private readonly IDialogService _dialogService;
-        private readonly IExcelService _excelService;
+        private readonly IFileDetailsService _fileDetailsService;
 
         #endregion
 
         public EditLoadFilesViewModel(
             IFileManager fileManager,
             IFileProvider fileProvider,
-            IExcelFileFactory fileFactory,
             ILocalizationService localizationService,
             IDialogService dialogService,
-            IExcelService excelService
+            IFileDetailsService fileDetailsService
         )
         {
             _fileManager = fileManager;
             _fileProvider = fileProvider;
-            _excelFileFactory = fileFactory;
             _localizationService = localizationService;
             _dialogService = dialogService;
-            _excelService = excelService;
+            _fileDetailsService = fileDetailsService;
 
-            #region Initialize Commands
-
-            ApplyAsyncCommand = new AsyncRelayCommands(async _ => await ApplyAsync());
-            ShowInfoCommand = new AsyncRelayCommands(async path =>
-            {
-                if (path is not string filePath)
-                    return;
-                await ShowInfoFromPath(filePath);
-            });
-            AddFileCommand = new AsyncRelayCommands(async e =>
-            {
-                if (e is not FileTagEnum tag)
-                    return;
-                await AddFile(tag);
-            });
-            RemoveFileCommand = new AsyncRelayCommands(async e =>
-            {
-                if (e is not FileTagEnum tag)
-                    return;
-                await RemoveFile(tag);
-            });
-            CancelCommand = new AsyncRelayCommands(async _ => await Cancel());
-
-            #endregion
-
-            LoadFiles(TargetFiles, _fileManager.TargetPaths, ShowInfoCommand);
-            LoadFiles(SourceFiles, _fileManager.SourcePaths, ShowInfoCommand);
+            LoadFiles(TargetFiles, _fileManager.TargetPaths, ShowInfoFromPathCommand);
+            LoadFiles(SourceFiles, _fileManager.SourcePaths, ShowInfoFromPathCommand);
         }
 
         #region Fields
@@ -83,7 +56,7 @@ namespace Ui.ModelView.View
         private static void LoadFiles(
             ObservableCollection<ExcelFileItem> observableCollection,
             IEnumerable<string> list,
-            AsyncRelayCommands showInfoCommand
+            ICommand showInfoCommand
         )
         {
             foreach (var filePath in list)
@@ -98,8 +71,7 @@ namespace Ui.ModelView.View
 
         #region Relay Commands
 
-        public AsyncRelayCommands ApplyAsyncCommand { get; }
-
+        [ReactiveCommand]
         public async Task ApplyAsync()
         {
             var targetList = TargetFiles.Select(i => i.FilePath).ToList();
@@ -121,16 +93,10 @@ namespace Ui.ModelView.View
             }
         }
 
-        public AsyncRelayCommands ShowInfoCommand { get; }
+        [ReactiveCommand]
+        public Task ShowInfoFromPath(string excelFilePath) => _fileDetailsService.ShowAsync(excelFilePath);
 
-        public async Task ShowInfoFromPath(string excelFilePath)
-        {
-            var file = _excelFileFactory.Create(excelFilePath);
-            await _excelService.ShowFileDetails(file);
-        }
-
-        public AsyncRelayCommands AddFileCommand { get; }
-
+        [ReactiveCommand]
         public async Task AddFile(FileTagEnum tag)
         {
             switch (tag)
@@ -144,8 +110,7 @@ namespace Ui.ModelView.View
             }
         }
 
-        public AsyncRelayCommands RemoveFileCommand { get; }
-
+        [ReactiveCommand]
         public async Task RemoveFile(FileTagEnum tag)
         {
             var message = _localizationService.GetString("EditLoadFilesWindow", "DeleteWarning_");
@@ -167,8 +132,7 @@ namespace Ui.ModelView.View
             }
         }
 
-        public AsyncRelayCommands CancelCommand { get; }
-
+        [ReactiveCommand]
         public async Task Cancel()
         {
             var message = _localizationService.GetString("EditLoadFilesWindow", "CloseWarning_");
@@ -185,7 +149,7 @@ namespace Ui.ModelView.View
                 return;
             foreach (var file in sources.Where(file => items.All(item => item.FilePath != file)))
                 // Без команды кнопка «Подробнее» у только что добавленного файла не работала.
-                items.Add(new ExcelFileItem(file) { ShowInfoCommand = ShowInfoCommand });
+                items.Add(new ExcelFileItem(file) { ShowInfoCommand = ShowInfoFromPathCommand });
         }
 
         private static async Task RemoveItems(ObservableCollection<ExcelFileItem> items)

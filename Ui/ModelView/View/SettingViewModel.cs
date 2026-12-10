@@ -4,13 +4,15 @@ using Core.Enums;
 using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.ViewModels;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.Windows;
 
 namespace Ui.ModelView.View
 {
-    public class SettingViewModel(
+    public partial class SettingViewModel(
         IConfigurationManager configurationManager,
         ILogger logger,
         IWindowPresenter windowPresenter,
@@ -35,7 +37,7 @@ namespace Ui.ModelView.View
                 if (_newSettings.CreateNewFileWhileSave == value)
                     return;
                 _newSettings.CreateNewFileWhileSave = value;
-                OnPropertyChanged(nameof(CreateNewFileWhileSave));
+                this.RaisePropertyChanged(nameof(CreateNewFileWhileSave));
             }
         }
 
@@ -47,7 +49,7 @@ namespace Ui.ModelView.View
                 if (_newSettings.ThemeVariant == value)
                     return;
                 _newSettings.ThemeVariant = value;
-                OnPropertyChanged(nameof(ThemeVariant));
+                this.RaisePropertyChanged(nameof(ThemeVariant));
             }
         }
 
@@ -69,7 +71,7 @@ namespace Ui.ModelView.View
                     2 => ThemeVariant.Dark,
                     _ => ThemeVariant.Default,
                 };
-                OnPropertyChanged(nameof(SelectedThemeIndex));
+                this.RaisePropertyChanged(nameof(SelectedThemeIndex));
             }
         }
 
@@ -81,7 +83,7 @@ namespace Ui.ModelView.View
                 if (_newSettings.AutoCheckUpdate == value)
                     return;
                 _newSettings.AutoCheckUpdate = value;
-                OnPropertyChanged(nameof(AutoCheckUpdate));
+                this.RaisePropertyChanged(nameof(AutoCheckUpdate));
             }
         }
 
@@ -96,7 +98,7 @@ namespace Ui.ModelView.View
                 if (_newSettings.Language == value)
                     return;
                 _newSettings.Language = value;
-                OnPropertyChanged(nameof(SelectedLanguage));
+                this.RaisePropertyChanged(nameof(SelectedLanguage));
             }
         }
 
@@ -108,7 +110,7 @@ namespace Ui.ModelView.View
                 if (_newSettings.DataBasePath == value)
                     return;
                 _newSettings.DataBasePath = value;
-                OnPropertyChanged(nameof(DataBasePath));
+                this.RaisePropertyChanged(nameof(DataBasePath));
             }
         }
 
@@ -116,31 +118,18 @@ namespace Ui.ModelView.View
 
         #region Relay Commands
 
-        private AsyncRelayCommands? _selectDataBasePathCommand;
-        public AsyncRelayCommands SelectDataBasePathCommand =>
-            _selectDataBasePathCommand ??= new(async _ => await SelectDataBasePathAsync());
-
-        private AsyncRelayCommands? _openShopManagerCommand;
-        public AsyncRelayCommands OpenShopManagerCommand =>
-            _openShopManagerCommand ??= new(async _ => await OpenShopManagerAsync());
-
-        private AsyncRelayCommands? _applyCommand;
-        public AsyncRelayCommands ApplyCommand =>
-            _applyCommand ??= new(async _ => await ApplyAsync());
-
-        private RelayCommand? _checkBoxChanged;
-        public RelayCommand CheckBoxChanged =>
-            _checkBoxChanged ??= new(param =>
-            {
-                if (param is not TaskToggleParameter toggle)
-                    return;
+        [ReactiveCommand]
+        private void ToggleSetting(TaskToggleParameter? toggle)
+        {
+            if (toggle != null)
                 ApplySettingToggle(toggle.IsChecked, toggle.PropertyName);
-            });
+        }
 
         #endregion
 
         #region Methods
 
+        [ReactiveCommand]
         private async Task SelectDataBasePathAsync()
         {
             if (_storageProvider == null)
@@ -163,12 +152,14 @@ namespace Ui.ModelView.View
             }
         }
 
+        [ReactiveCommand]
         private async Task OpenShopManagerAsync()
         {
             var shopManagerWindow = windowPresenter.Create<ShopManagerWindow>();
             await windowPresenter.ShowDialogAsync(shopManagerWindow);
         }
 
+        [ReactiveCommand]
         private async Task ApplyAsync()
         {
             configurationManager.SaveSettings(_newSettings);

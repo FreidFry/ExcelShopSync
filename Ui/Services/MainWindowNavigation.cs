@@ -1,4 +1,3 @@
-using LocalDataBaseModule;
 using Ui.Interfaces;
 using Ui.Windows;
 using WPFAboutF4Labs;
@@ -13,7 +12,7 @@ public class MainWindowNavigation(IWindowPresenter windowPresenter) : IMainWindo
         windowPresenter.Show(windowPresenter.Create<EditLoadFilesWindow>());
 
     public void ShowDatabaseViewer() =>
-        windowPresenter.Show(windowPresenter.Create<DataBaseViewer>());
+        windowPresenter.Show(windowPresenter.Create<ProductLinksWindow>());
 
     public void ShowAbout() => windowPresenter.Show(windowPresenter.Create<F4LabsAboutWindow>());
 }

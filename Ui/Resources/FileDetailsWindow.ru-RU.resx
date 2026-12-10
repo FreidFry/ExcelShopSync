@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Сведения о файле</value>
+  </data>
+  <data name="Shop" xml:space="preserve">
+    <value>Магазин: {0}</value>
+  </data>
+  <data name="ShopUnknown" xml:space="preserve">
+    <value>Магазин не определён</value>
+  </data>
+  <data name="OpenTemplate" xml:space="preserve">
+    <value>Шаблон магазина…</value>
+  </data>
+  <data name="CreateTemplate" xml:space="preserve">
+    <value>Создать шаблон…</value>
+  </data>
+  <data name="Sheets" xml:space="preserve">
+    <value>Листы</value>
+  </data>
+  <data name="SheetSummary" xml:space="preserve">
+    <value>Строк: {0} · колонок: {1}</value>
+  </data>
+  <data name="SheetEmpty" xml:space="preserve">
+    <value>Пустой лист</value>
+  </data>
+  <data name="TabColumns" xml:space="preserve">
+    <value>Колонки</value>
+  </data>
+  <data name="TabData" xml:space="preserve">
+    <value>Данные</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Колонка в файле</value>
+  </data>
+  <data name="ColSample" xml:space="preserve">
+    <value>Пример</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>не найдена</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>Колонка артикула не найдена — программа не сможет использовать этот лист. Проверьте шаблон магазина.</value>
+  </data>
+  <data name="OtherColumns" xml:space="preserve">
+    <value>Остальные колонки</value>
+  </data>
+  <data name="OtherColumnsHint" xml:space="preserve">
+    <value>Программа их не читает и не меняет.</value>
+  </data>
+  <data name="Complect" xml:space="preserve">
+    <value>{0} (комплект)</value>
+  </data>
+  <data name="DataHint" xml:space="preserve">
+    <value>Первые {0} строк листа</value>
+  </data>
+  <data name="OpenFailedTitle" xml:space="preserve">
+    <value>Не удалось открыть файл</value>
+  </data>
+  <data name="OpenFailedText" xml:space="preserve">
+    <value>«{0}» не открылся: {1}</value>
+  </data>
+</root>

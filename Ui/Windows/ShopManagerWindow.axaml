@@ -4,82 +4,106 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:loc="clr-namespace:Localization;assembly=Localization"
   xmlns:view="using:Ui.ModelView.View"
+  xmlns:models="using:Ui.ModelView.Models.ShopManager"
   x:DataType="view:ShopManagerViewModel"
   Title="{loc:Loc ShopManagerWindow.Title}"
   WindowStartupLocation="CenterOwner"
-  Width="1120"
-  Height="720"
-  MinWidth="960"
-  MinHeight="560"
+  Width="1000"
+  Height="760"
+  MinWidth="800"
+  MinHeight="520"
 >
-  <Window.Resources>
-    <ContextMenu x:Key="ShopListContextMenu">
-      <MenuItem
-        Header="{loc:Loc ShopManagerWindow.RenameButton}"
-        Command="{Binding RenameShopCommand}"
-      />
-      <MenuItem
-        Header="{loc:Loc ShopManagerWindow.RemoveButton}"
-        Command="{Binding RemoveShopCommand}"
-      />
-    </ContextMenu>
-
-    <ContextMenu x:Key="AllColumnListContextMenu">
-      <MenuItem
-        Header="{loc:Loc ShopManagerWindow.RemoveButton}"
-        Command="{Binding RemoveSelectedHeadersCommand}"
-        CommandParameter="{Binding SelectedItems, ElementName=AllColumnList}"
-      />
-    </ContextMenu>
-  </Window.Resources>
-
   <Window.Styles>
     <Style Selector="ListBox.plain">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Padding" Value="0" />
     </Style>
     <Style Selector="ListBox.plain ListBoxItem">
-      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Padding" Value="10,8" />
       <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="ComboBox, TextBox">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
+    <Style Selector="TextBlock.fieldHint">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+    </Style>
   </Window.Styles>
 
-  <DockPanel>
-    <!-- Действия с шаблоном — внизу, как в остальных окнах. -->
-    <Border Classes="footerBar" DockPanel.Dock="Bottom">
-      <Grid ColumnDefinitions="*, Auto" ColumnSpacing="8">
-        <Button
-          Classes="cardBtn"
-          HorizontalAlignment="Left"
-          Command="{Binding LoadHeadersFromFileCommand}"
-          AutomationProperties.Name="{loc:Loc ShopManagerWindow.GetFirstLine}"
+  <Window.DataTemplates>
+    <DataTemplate x:DataType="models:ColumnField">
+      <StackPanel>
+        <TextBlock Classes="fieldLabel" Text="{Binding Label}" />
+        <ComboBox
+          ItemsSource="{Binding Options}"
+          SelectedItem="{Binding Selected, Mode=TwoWay}"
+          AutomationProperties.Name="{Binding Label}"
         >
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <PathIcon Classes="small" Data="{DynamicResource IconTable}" />
-            <TextBlock Text="{loc:Loc ShopManagerWindow.GetFirstLine}" />
-          </StackPanel>
-        </Button>
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="models:HeaderOption">
+              <TextBlock Classes.muted="{Binding IsNone}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock
+          Classes="fieldHint"
+          Text="{Binding Hint}"
+          IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}"
+        />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="models:StatusField">
+      <StackPanel>
+        <TextBlock Classes="fieldLabel" Text="{Binding Label}" />
+        <TextBox Text="{Binding Value, Mode=TwoWay}" AutomationProperties.Name="{Binding Label}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <DockPanel>
+    <Border Classes="footerBar" DockPanel.Dock="Bottom">
+      <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="8">
+        <Panel VerticalAlignment="Center">
+          <TextBlock
+            Classes="hint"
+            Foreground="{DynamicResource Warning}"
+            IsVisible="{Binding HasChanges}"
+            Text="{loc:Loc ShopManagerWindow.Unsaved}"
+          />
+          <TextBlock Classes="hint" IsVisible="{Binding IsSaved}" Text="{loc:Loc ShopManagerWindow.SavedNote}" />
+        </Panel>
         <Button
           Grid.Column="1"
-          Classes="primary"
-          MinWidth="160"
-          Content="{loc:Loc ShopManagerWindow.Save}"
-          Command="{Binding SaveShopCommand}"
+          Classes="cardBtn"
+          Content="{loc:Loc ShopManagerWindow.Revert}"
+          Command="{Binding RevertCommand}"
+          IsVisible="{Binding HasChanges}"
         />
+        <Panel Grid.Column="2" IsEnabled="{Binding HasChanges}">
+          <Button
+            Classes="primary"
+            MinWidth="160"
+            Content="{loc:Loc ShopManagerWindow.Save}"
+            Command="{Binding SaveCommand}"
+          />
+        </Panel>
       </Grid>
     </Border>
 
-    <Grid Classes="mainContent" ColumnDefinitions="250, *, 230" ColumnSpacing="16">
+    <Grid Classes="mainContent" ColumnDefinitions="220, *" ColumnSpacing="16">
       <!-- ===== Магазины ===== -->
       <Border Classes="card" Padding="12">
         <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="4,0,4,10">
-            <TextBlock Classes="cardTitle" Text="{loc:Loc ShopManagerWindow.ShopEdit}" />
-            <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.ShopListHint}" />
-          </StackPanel>
+          <TextBlock
+            DockPanel.Dock="Top"
+            Classes="cardTitle"
+            Margin="4,0,4,10"
+            Text="{loc:Loc ShopManagerWindow.ShopEdit}"
+          />
           <Button
             DockPanel.Dock="Bottom"
             Classes="cardBtn"
@@ -93,84 +117,171 @@
               <TextBlock Text="{loc:Loc ShopManagerWindow.CreateNewShop}" />
             </StackPanel>
           </Button>
-          <ListBox
-            x:Name="MagazineSelector"
-            Classes="plain"
-            ContextMenu="{StaticResource ShopListContextMenu}"
-            ItemsSource="{Binding AllShopList}"
-            SelectedItem="{Binding SelectedShop, Mode=TwoWay}"
-          />
+          <ListBox Classes="plain" ItemsSource="{Binding Shops}" SelectedItem="{Binding SelectedShop, Mode=TwoWay}" />
         </DockPanel>
       </Border>
 
-      <!-- ===== Шаблон выбранного магазина ===== -->
-      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="16">
-          <Border Classes="card" Padding="20">
-            <StackPanel Spacing="16">
-              <StackPanel Spacing="2">
-                <TextBlock Classes="cardTitle" Text="{loc:Loc ShopManagerWindow.ColumnsSection}" />
-                <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.ColumnsHint}" />
+      <!-- ===== Магазинов ещё нет ===== -->
+      <Border
+        Grid.Column="1"
+        Classes="card"
+        IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNull}}"
+      >
+        <StackPanel Spacing="8" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Classes="cardTitle" HorizontalAlignment="Center" Text="{loc:Loc ShopManagerWindow.EmptyTitle}" />
+          <TextBlock Classes="hint" TextAlignment="Center" Text="{loc:Loc ShopManagerWindow.EmptyHint}" />
+        </StackPanel>
+      </Border>
+
+      <!-- ===== Открытый магазин ===== -->
+      <DockPanel Grid.Column="1" IsVisible="{Binding Editor, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*, Auto, Auto" ColumnSpacing="4" Margin="4,0,0,14">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Classes="pageTitle" Text="{Binding Editor.Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="hint" Text="{Binding Editor.Summary}" />
+          </StackPanel>
+          <Button
+            Grid.Column="1"
+            Classes="ghost"
+            Command="{Binding RenameShopCommand}"
+            AutomationProperties.Name="{loc:Loc ShopManagerWindow.RenameButton}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Classes="small" Data="{DynamicResource IconPencil}" />
+              <TextBlock Text="{loc:Loc ShopManagerWindow.RenameButton}" />
+            </StackPanel>
+          </Button>
+          <Button
+            Grid.Column="2"
+            Classes="ghost"
+            Command="{Binding DropShopCommand}"
+            AutomationProperties.Name="{loc:Loc ShopManagerWindow.RemoveButton}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Classes="small" Data="{DynamicResource IconDelete}" />
+              <TextBlock Text="{loc:Loc ShopManagerWindow.RemoveButton}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16" Margin="0,0,14,0">
+            <!-- Заголовки — первыми: из них выбираются колонки во всех полях ниже. -->
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="cardTitle" Text="{Binding Editor.HeadersTitle}" />
+                    <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.HeadersHint}" />
+                  </StackPanel>
+                  <Button
+                    Grid.Column="1"
+                    Classes="cardBtn"
+                    VerticalAlignment="Top"
+                    Command="{Binding LoadHeadersCommand}"
+                    AutomationProperties.Name="{loc:Loc ShopManagerWindow.GetFirstLine}"
+                  >
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Classes="small" Data="{DynamicResource IconTable}" />
+                      <TextBlock Text="{loc:Loc ShopManagerWindow.GetFirstLine}" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <TextBlock
+                  Classes="muted"
+                  IsVisible="{Binding !Editor.HasHeaders}"
+                  Text="{loc:Loc ShopManagerWindow.HeadersEmpty}"
+                />
+                <!-- У магазина бывает сотня колонок: список прокручивается сам, не отодвигая поля. -->
+                <ScrollViewer
+                  MaxHeight="150"
+                  IsVisible="{Binding Editor.HasHeaders}"
+                  HorizontalScrollBarVisibility="Disabled"
+                >
+                  <ItemsControl ItemsSource="{Binding Editor.Headers}" Margin="0,0,14,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Classes="fileChip" Padding="10,2,2,2">
+                          <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock
+                              Text="{Binding}"
+                              FontSize="12"
+                              MaxWidth="260"
+                              VerticalAlignment="Center"
+                              TextTrimming="CharacterEllipsis"
+                              ToolTip.Tip="{Binding}"
+                            />
+                            <Button
+                              Classes="iconButton"
+                              Command="{Binding $parent[ItemsControl].((view:ShopManagerViewModel)DataContext).RemoveHeaderCommand}"
+                              CommandParameter="{Binding}"
+                              ToolTip.Tip="{loc:Loc ShopManagerWindow.RemoveButton}"
+                              AutomationProperties.Name="{Binding}"
+                            >
+                              <PathIcon Width="9" Height="9" Data="{DynamicResource IconClose}" />
+                            </Button>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
               </StackPanel>
+            </Border>
 
-              <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto" ColumnSpacing="16" RowSpacing="14">
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="cardTitle" Text="{loc:Loc ShopManagerWindow.ColumnsSection}" />
+                  <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.ColumnsHint}" />
+                </StackPanel>
                 <!-- Артикул — главное поле, по нему ищутся товары; поэтому на всю ширину. -->
-                <StackPanel Grid.Row="0" Grid.ColumnSpan="2">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.Article}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.Article, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
+                <ContentControl HorizontalContentAlignment="Stretch" Content="{Binding Editor.Article}" />
+                <ItemsControl ItemsSource="{Binding Editor.Columns}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Columns="2" ColumnSpacing="16" RowSpacing="14" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
 
-                <StackPanel Grid.Row="1" Grid.Column="0">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.Price}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.Price, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="cardTitle" Text="{loc:Loc ShopManagerWindow.AvailabilitySection}" />
+                  <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.AvailabilityHint}" />
                 </StackPanel>
+                <ItemsControl ItemsSource="{Binding Editor.Statuses}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Columns="2" ColumnSpacing="16" RowSpacing="14" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
 
-                <StackPanel Grid.Row="1" Grid.Column="1">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.OldPrice}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.OldPrice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
+            <Border Classes="card" Padding="20">
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="cardTitle" Text="{loc:Loc ShopManagerWindow.DiscountSection}" />
+                  <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.DiscountHint}" />
                 </StackPanel>
-
-                <StackPanel Grid.Row="2" Grid.Column="0">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.Availability}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.Availability, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <StackPanel Grid.Row="2" Grid.Column="1">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.Quantity}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <StackPanel Grid.Row="3" Grid.Column="0">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.Discount}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.Discount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <!-- Формат даты — рядом со скидкой, к датам которой он относится. -->
-                <StackPanel Grid.Row="3" Grid.Column="1">
+                <ItemsControl ItemsSource="{Binding Editor.Discounts}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Columns="3" ColumnSpacing="16" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="2">
                     <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.DataFormat}" />
                     <Button
@@ -183,98 +294,25 @@
                       <PathIcon Classes="small" Data="{DynamicResource IconInfo}" />
                     </Button>
                   </StackPanel>
-                  <TextBox
-                    Watermark="dd.MM.yyyy"
-                    Text="{Binding CurrentShop.DataFormat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    TextChanged="IsChanged_Changed"
-                  />
+                  <Grid ColumnDefinitions="220, *" ColumnSpacing="16">
+                    <TextBox
+                      PlaceholderText="dd.MM.yyyy"
+                      Classes.error="{Binding Editor.IsDateInvalid, FallbackValue=False}"
+                      Text="{Binding Editor.DateFormat, Mode=TwoWay}"
+                    />
+                    <TextBlock
+                      Grid.Column="1"
+                      Classes="hint"
+                      VerticalAlignment="Center"
+                      Text="{Binding Editor.DatePreview}"
+                    />
+                  </Grid>
                 </StackPanel>
-
-                <StackPanel Grid.Row="4" Grid.Column="0">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.DiscountStart}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.DiscountDateStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <StackPanel Grid.Row="4" Grid.Column="1">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.DiscountEnd}" />
-                  <ComboBox
-                    ItemsSource="{Binding ShopHeaders}"
-                    SelectedItem="{Binding CurrentShop.DiscountDateEnd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    SelectionChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-              </Grid>
-            </StackPanel>
-          </Border>
-
-          <Border Classes="card" Padding="20">
-            <StackPanel Spacing="16">
-              <StackPanel Spacing="2">
-                <TextBlock Classes="cardTitle" Text="{loc:Loc ShopManagerWindow.AvailabilitySection}" />
-                <TextBlock Classes="hint" Text="{loc:Loc ShopManagerWindow.AvailabilityHint}" />
               </StackPanel>
-
-              <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto" ColumnSpacing="16" RowSpacing="14">
-                <StackPanel Grid.Row="0" Grid.Column="0">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.InStock}" />
-                  <TextBox
-                    Text="{Binding CurrentShop.AvailabilityMap[InStock], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    TextChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <StackPanel Grid.Row="0" Grid.Column="1">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.OnOrder}" />
-                  <TextBox
-                    Text="{Binding CurrentShop.AvailabilityMap[OnOrder], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    TextChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <StackPanel Grid.Row="1" Grid.Column="0">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.OutOfStock}" />
-                  <TextBox
-                    Text="{Binding CurrentShop.AvailabilityMap[OutOfStock], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    TextChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-
-                <StackPanel Grid.Row="1" Grid.Column="1">
-                  <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.ReadyToGo}" />
-                  <TextBox
-                    Text="{Binding CurrentShop.AvailabilityMap[ReadyToGo], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    TextChanged="IsChanged_Changed"
-                  />
-                </StackPanel>
-              </Grid>
-            </StackPanel>
-          </Border>
-        </StackPanel>
-      </ScrollViewer>
-
-      <!-- ===== Колонки, найденные в файле магазина ===== -->
-      <Border Grid.Column="2" Classes="card" Padding="12">
-        <DockPanel>
-          <TextBlock
-            DockPanel.Dock="Top"
-            Classes="cardTitle"
-            Margin="4,0,4,10"
-            Text="{loc:Loc ShopManagerWindow.AllColumnList}"
-          />
-          <ListBox
-            x:Name="AllColumnList"
-            Classes="plain"
-            FontSize="12"
-            SelectionMode="Multiple"
-            ItemsSource="{Binding ShopHeaders}"
-            ContextMenu="{StaticResource AllColumnListContextMenu}"
-          />
-        </DockPanel>
-      </Border>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
     </Grid>
   </DockPanel>
 </Window>

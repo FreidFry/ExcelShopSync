@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using GeneratorAttributes;
 using Ui.ModelView;
 
 namespace Ui.UserControls;
@@ -28,28 +27,75 @@ public partial class CheckBoxTaskRowControl : TaskRowControl
         TaskRow.RowButtonClick += OnRowButtonClick;
     }
 
-    [GenerateStyledProperty]
-    private string tag;
+    // Имя флага задачи берётся из встроенного Control.Tag (в XAML: Tag="ShouldXxx").
 
-    [GenerateStyledProperty]
-    private bool? isChecked;
+    public static readonly StyledProperty<bool?> IsCheckedProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        bool?
+    >(nameof(IsChecked));
+
+    public bool? IsChecked
+    {
+        get => GetValue(IsCheckedProperty);
+        set => SetValue(IsCheckedProperty, value);
+    }
+
+    public static readonly StyledProperty<object?> SubContentProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        object?
+    >(nameof(SubContent));
 
     /// <summary>Подпункты задачи; null — подпунктов нет.</summary>
-    [GenerateStyledProperty]
-    private object? subContent;
+    public object? SubContent
+    {
+        get => GetValue(SubContentProperty);
+        set => SetValue(SubContentProperty, value);
+    }
 
-    [GenerateStyledProperty]
-    private bool isExpanded;
+    public static readonly StyledProperty<bool> IsExpandedProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        bool
+    >(nameof(IsExpanded));
+
+    public bool IsExpanded
+    {
+        get => GetValue(IsExpandedProperty);
+        set => SetValue(IsExpandedProperty, value);
+    }
+
+    public static readonly StyledProperty<string?> SummaryProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        string?
+    >(nameof(Summary));
 
     /// <summary>Краткая сводка включённых подпунктов («+10% · округление»); пусто — ничего не включено.</summary>
-    [GenerateStyledProperty]
-    private string? summary;
+    public string? Summary
+    {
+        get => GetValue(SummaryProperty);
+        set => SetValue(SummaryProperty, value);
+    }
 
-    [GenerateStyledProperty]
-    private bool hasError;
+    public static readonly StyledProperty<bool> HasErrorProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        bool
+    >(nameof(HasError));
 
-    [GenerateStyledProperty]
-    private string? errorText;
+    public bool HasError
+    {
+        get => GetValue(HasErrorProperty);
+        set => SetValue(HasErrorProperty, value);
+    }
+
+    public static readonly StyledProperty<string?> ErrorTextProperty = AvaloniaProperty.Register<
+        CheckBoxTaskRowControl,
+        string?
+    >(nameof(ErrorText));
+
+    public string? ErrorText
+    {
+        get => GetValue(ErrorTextProperty);
+        set => SetValue(ErrorTextProperty, value);
+    }
 
     public bool HasSubOptions => SubContent != null;
 

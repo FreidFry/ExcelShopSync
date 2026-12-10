@@ -138,9 +138,6 @@
   <data name="DiscountStart" xml:space="preserve">
     <value>Дата начала скидки</value>
   </data>
-  <data name="Header" xml:space="preserve">
-    <value>Конфигурация соответствий заголовков</value>
-  </data>
   <data name="InStock" xml:space="preserve">
     <value>В наличии</value>
   </data>
@@ -192,12 +189,6 @@
   <data name="RemoveButton" xml:space="preserve">
     <value>Удалить</value>
   </data>
-  <data name="ConfirmSaveTitle" xml:space="preserve">
-    <value>Подтвердить сохранение</value>
-  </data>
-  <data name="ConfirmSaveText" xml:space="preserve">
-    <value>Вы уверены, что хотите сохранить изменения? После внесения изменений перезапустите программу.</value>
-  </data>
   <data name="ShopEdit" xml:space="preserve">
     <value>Магазины</value>
   </data>
@@ -206,9 +197,6 @@
   </data>
   <data name="DeleteShopTitle" xml:space="preserve">
     <value>Подтверждение удаления</value>
-  </data>
-  <data name="DeleteShopText" xml:space="preserve">
-    <value>Вы дейсвительно хотите удалить этот магазин. (данные про него не сохранятся)</value>
   </data>
   <data name="RenameButton" xml:space="preserve">
     <value>Переименовать</value>
@@ -219,19 +207,64 @@
   <data name="RenameShopText" xml:space="preserve">
     <value>Введите новое название для магазина {0}</value>
   </data>
-  <data name="ShopListHint" xml:space="preserve">
-    <value>Правый клик по магазину — переименовать или удалить</value>
-  </data>
   <data name="ColumnsSection" xml:space="preserve">
     <value>Колонки в файле магазина</value>
-  </data>
-  <data name="ColumnsHint" xml:space="preserve">
-    <value>Укажите, в какой колонке лежит каждое значение. Сначала загрузите заголовки из файла магазина.</value>
   </data>
   <data name="AvailabilitySection" xml:space="preserve">
     <value>Значения наличия</value>
   </data>
   <data name="AvailabilityHint" xml:space="preserve">
     <value>Как этот магазин записывает статус наличия</value>
+  </data>
+  <data name="NotUsed" xml:space="preserve">
+    <value>— не используется —</value>
+  </data>
+  <data name="ArticleRequired" xml:space="preserve">
+    <value>Укажите колонку артикула — без неё файл не обработать</value>
+  </data>
+  <data name="HeaderMissing" xml:space="preserve">
+    <value>Этой колонки нет среди найденных</value>
+  </data>
+  <data name="DiscountSection" xml:space="preserve">
+    <value>Скидки</value>
+  </data>
+  <data name="DiscountHint" xml:space="preserve">
+    <value>Заполните, если магазин ведёт скидки в файле</value>
+  </data>
+  <data name="HeadersHint" xml:space="preserve">
+    <value>По этим заголовкам программа узнаёт файл магазина. Оставьте только те, что есть в каждом его файле.</value>
+  </data>
+  <data name="HeadersEmpty" xml:space="preserve">
+    <value>Заголовков пока нет — загрузите их из файла магазина.</value>
+  </data>
+  <data name="DatePreview" xml:space="preserve">
+    <value>Сегодня будет: {0}</value>
+  </data>
+  <data name="DateInvalid" xml:space="preserve">
+    <value>Такой формат использовать нельзя</value>
+  </data>
+  <data name="Unsaved" xml:space="preserve">
+    <value>Есть несохранённые изменения</value>
+  </data>
+  <data name="SavedNote" xml:space="preserve">
+    <value>Сохранено. Изменения вступят в силу после перезапуска программы.</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Отменить изменения</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Заполнено колонок: {0} из {1}</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>Магазинов пока нет</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>Шаблон подсказывает программе, в какой колонке файла магазина лежат артикул, цена и наличие. Нажмите «Новый магазин» слева.</value>
+  </data>
+  <data name="ColumnsHint" xml:space="preserve">
+    <value>Укажите, в какой колонке лежит каждое значение. Заполняйте только то, что есть в файле.</value>
+  </data>
+  <data name="DeleteShopText" xml:space="preserve">
+    <value>Удалить магазин «{0}»? Его шаблон и связи товаров пропадут.</value>
   </data>
 </root>

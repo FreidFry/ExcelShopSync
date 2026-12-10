@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Відомості про файл</value>
+  </data>
+  <data name="Shop" xml:space="preserve">
+    <value>Магазин: {0}</value>
+  </data>
+  <data name="ShopUnknown" xml:space="preserve">
+    <value>Магазин не визначено</value>
+  </data>
+  <data name="OpenTemplate" xml:space="preserve">
+    <value>Шаблон магазину…</value>
+  </data>
+  <data name="CreateTemplate" xml:space="preserve">
+    <value>Створити шаблон…</value>
+  </data>
+  <data name="Sheets" xml:space="preserve">
+    <value>Аркуші</value>
+  </data>
+  <data name="SheetSummary" xml:space="preserve">
+    <value>Рядків: {0} · колонок: {1}</value>
+  </data>
+  <data name="SheetEmpty" xml:space="preserve">
+    <value>Порожній аркуш</value>
+  </data>
+  <data name="TabColumns" xml:space="preserve">
+    <value>Колонки</value>
+  </data>
+  <data name="TabData" xml:space="preserve">
+    <value>Дані</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Колонка у файлі</value>
+  </data>
+  <data name="ColSample" xml:space="preserve">
+    <value>Приклад</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>не знайдена</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>Колонку артикула не знайдено — програма не зможе використати цей аркуш. Перевірте шаблон магазину.</value>
+  </data>
+  <data name="OtherColumns" xml:space="preserve">
+    <value>Інші колонки</value>
+  </data>
+  <data name="OtherColumnsHint" xml:space="preserve">
+    <value>Програма їх не читає і не змінює.</value>
+  </data>
+  <data name="Complect" xml:space="preserve">
+    <value>{0} (комплект)</value>
+  </data>
+  <data name="DataHint" xml:space="preserve">
+    <value>Перші {0} рядків аркуша</value>
+  </data>
+  <data name="OpenFailedTitle" xml:space="preserve">
+    <value>Не вдалося відкрити файл</value>
+  </data>
+  <data name="OpenFailedText" xml:space="preserve">
+    <value>«{0}» не відкрився: {1}</value>
+  </data>
+</root>

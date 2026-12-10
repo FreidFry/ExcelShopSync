@@ -7,6 +7,8 @@ namespace Ui.Windows
 {
     public partial class ShopManagerWindow : Window
     {
+        private bool _closing;
+
 #if DESIGNER
         public ShopManagerWindow()
         {
@@ -18,35 +20,24 @@ namespace Ui.Windows
         {
             InitializeComponent();
             DataContext = vm;
-            Closing += OnClosing;
         }
 
-        #region Initialization
-
-        private async void OnClosing(object? sender, WindowClosingEventArgs e)
+        // Окно не ждёт асинхронный обработчик, поэтому закрытие отменяем сразу,
+        // а после ответа пользователя закрываем окно ещё раз.
+        protected override async void OnClosing(WindowClosingEventArgs e)
         {
-            if (DataContext is IShopManagerViewModel vm)
-            {
-                var canClose = await vm.TryCloseAsync();
-                if (!canClose)
-                {
-                    e.Cancel = true;
-                    return;
-                }
-            }
+            base.OnClosing(e);
+            if (_closing || e.Cancel || DataContext is not IShopManagerViewModel { HasChanges: true } vm)
+                return;
+
+            e.Cancel = true;
+            await vm.OfferSaveAsync();
+            _closing = true;
+            Close();
         }
 
-        #endregion
-
-        private void ShowDataFormatTooltip(object? sender, RoutedEventArgs e)
-        {
-            var psi = new ProcessStartInfo()
-            {
-                FileName = SelectGuidePage(),
-                UseShellExecute = true,
-            };
-            Process.Start(psi);
-        }
+        private void ShowDataFormatTooltip(object? sender, RoutedEventArgs e) =>
+            Process.Start(new ProcessStartInfo { FileName = SelectGuidePage(), UseShellExecute = true });
 
         private static string SelectGuidePage()
         {
@@ -57,24 +48,6 @@ namespace Ui.Windows
             var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
 
             return File.Exists(path) ? path : baseFile;
-        }
-
-        private void IsChanged_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            if (DataContext is IShopManagerViewModel vm)
-            {
-                if (vm.IsInitialized)
-                    vm.ShopChanged = true;
-            }
-        }
-
-        private void IsChanged_Changed(object sender, TextChangedEventArgs e)
-        {
-            if (DataContext is IShopManagerViewModel vm)
-            {
-                if (vm.IsInitialized)
-                    vm.ShopChanged = true;
-            }
         }
     }
 }
