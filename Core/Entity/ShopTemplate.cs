@@ -1,4 +1,5 @@
-﻿using static Core.Consts.ConstAvailability;
+﻿using Core.Consts;
+using static Core.Consts.ConstAvailability;
 
 namespace Core.Entity
 {
@@ -49,6 +50,27 @@ namespace Core.Entity
         public string? Discount { get; set; }
         public string? DiscountDateStart { get; set; }
         public string? DiscountDateEnd { get; set; }
+
+        /// <summary>Логическая колонка → её заголовок в файле магазина; только указанные в шаблоне.</summary>
+        public Dictionary<string, string> GetColumns()
+        {
+            Dictionary<string, string> columns = [];
+            Add(ConstColumn.Article, Article);
+            Add(ConstColumn.Price, Price);
+            Add(ConstColumn.PriceOld, OldPrice);
+            Add(ConstColumn.Quantity, Quantity);
+            Add(ConstColumn.Availability, Availability);
+            Add(ConstColumn.Discount, Discount);
+            Add(ConstColumn.DiscountFrom, DiscountDateStart);
+            Add(ConstColumn.DiscountTo, DiscountDateEnd);
+            return columns;
+
+            void Add(string column, string? header)
+            {
+                if (!string.IsNullOrWhiteSpace(header))
+                    columns[column] = header;
+            }
+        }
 
         /// <summary>Глубокая копия — чтобы правки в окне шаблонов не меняли общий экземпляр до сохранения.</summary>
         public ShopTemplate Clone()

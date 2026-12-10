@@ -143,7 +143,7 @@ The program is intended for processing data from Excel files — synchronizing p
 - Products of the Target file whose article is not in any Source file get "out of stock" availability and quantity `0`.
 - Only the columns that the shop has are changed (`Availability` and/or `Quantity`).
 - The "out of stock" value is taken from the shop's availability map; if it is not set, only the quantity is zeroed and a warning is shown.
-- Requires at least one source file, otherwise nothing is changed.
+- Requires at least one source file, and products must be read from every source file; otherwise nothing is changed.
 - Runs after the availability and quantity transfer.
 
 ---

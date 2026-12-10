@@ -138,6 +138,12 @@
   <data name="ZeroMissingNoSource" xml:space="preserve">
     <value>Зняти з наявності відсутні: додайте хоча б один файл-джерело, інакше відсутніми виявляться всі товари. Нічого не змінено.</value>
   </data>
+  <data name="ZeroMissingEmptySource" xml:space="preserve">
+    <value>Зняти з наявності відсутні: з файлу {0} не прочитано жодного товару. Перевірте його заголовки, інакше товари з нього виявляться відсутніми. Нічого не змінено.</value>
+  </data>
+  <data name="AvailabilityNotMapped" xml:space="preserve">
+    <value>Перенесення наявності: у карті наявності магазину "{1}" не задано значення «{2}», тому такі клітинки в "{0}" не змінено.</value>
+  </data>
   <data name="ZeroMissingNoOutOfStock" xml:space="preserve">
     <value>Зняти з наявності відсутні: у карті наявності магазину "{1}" не задано значення «Немає в наявності», тому наявність у "{0}" не змінено.</value>
   </data>

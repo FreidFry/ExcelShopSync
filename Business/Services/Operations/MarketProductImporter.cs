@@ -1,4 +1,5 @@
 ﻿using Business.Extensions;
+using Business.Persistence.ShopData.Mappings;
 using Core.Consts;
 using Core.Abstracts;
 using Core.Entity;
@@ -111,7 +112,9 @@ namespace Business.Services.Operations
                 if (!string.IsNullOrEmpty(val))
                     product.Availability =
                         ShopTemplate?.AvailabilityMap.FirstOrDefault(a => a.Value == val).Key
-                        // Значение, которого нет в карте наличия магазина, считается «под заказ».
+                        // В карте магазина значения нет: пробуем стандартные названия («Нет в наличии» и т. п.),
+                        // остальное считается «под заказ».
+                        ?? AvailabilityMappingPriceList.Identify(val)
                         ?? ConstAvailability.OnOrder;
             }
 

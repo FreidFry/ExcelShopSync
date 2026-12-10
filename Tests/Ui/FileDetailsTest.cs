@@ -27,7 +27,6 @@ namespace Tests.Ui
 
             var shop = new ShopTemplate { Name = "SHOP", Article = "Код", Price = "Ціна", UnmappedHeaders = ["Код", "Ціна", "Колір"] };
             _provider.GetRequiredService<IShopStorage>().AddShop(shop);
-            _provider.GetRequiredService<IColumnMappingStorage>().AddColumn(shop);
         }
 
         private FileDetails Read(Action<ExcelWorksheet> fill)
@@ -61,6 +60,63 @@ namespace Tests.Ui
             Assert.Equal([ConstColumn.Article, null, ConstColumn.Price], sheet.Columns.Select(c => c.LogicalColumn));
             Assert.Equal(["A", "B", "C"], sheet.Columns.Select(c => c.Letter));
             Assert.Equal(["A2", "", "20"], sheet.Preview[1]);
+        }
+
+        // Раньше правка шаблона действовала только после перезапуска программы.
+        [Fact]
+        public async Task ChangedTemplate_WorksWithoutRestart()
+        {
+            var shops = _provider.GetRequiredService<IShopStorage>();
+            var shop = shops.GetShopMapping("SHOP")!;
+            shop.Price = "Опт";
+            shop.Quantity = "Ціна";
+            await shops.UpdateShopAsync(shop);
+
+            var details = Read(s => Write(s, ["Код", "Опт", "Ціна"], ["A1", 10, 3]));
+
+            Assert.Equal(
+                [ConstColumn.Article, ConstColumn.Price, ConstColumn.Quantity],
+                Assert.Single(details.Sheets).Columns.Select(c => c.LogicalColumn)
+            );
+
+            Directory.CreateDirectory(_paths.ShopDirectoryPath);
+            shops.RemoveShop("SHOP");
+            details = Read(s => Write(s, ["Код", "Опт", "Ціна"], ["A1", 10, 3]));
+            Assert.Null(details.ShopName);
+            Assert.All(Assert.Single(details.Sheets).Columns, c => Assert.Null(c.LogicalColumn));
+        }
+
+        // Два шаблона подходят одинаково: угадывать магазин нельзя.
+        [Fact]
+        public void TwoEquallyMatchingTemplates_ShopIsUnknown()
+        {
+            _provider.GetRequiredService<IShopStorage>().AddShop(
+                new ShopTemplate { Name = "TWIN", Article = "Код", Price = "Колір", UnmappedHeaders = ["Код", "Ціна", "Колір"] }
+            );
+
+            Assert.Null(Read(s => Write(s, ["Код", "Ціна", "Колір"], ["A1", 10, "red"])).ShopName);
+        }
+
+        // Новый магазин: сначала появляется пустой шаблон, колонки в нём указывают и сохраняют потом.
+        [Fact]
+        public async Task NewTemplate_WorksWithoutRestart()
+        {
+            var shops = _provider.GetRequiredService<IShopStorage>();
+            Directory.CreateDirectory(_paths.ShopDirectoryPath);
+            var shop = new ShopTemplate { Name = "NEW", UnmappedHeaders = ["Ключ", "Сума"] };
+            shops.SaveShopTemplate(shop);
+            shops.AddShop("NEW");
+
+            shop.Article = "Ключ";
+            shop.Price = "Сума";
+            await shops.UpdateShopAsync(shop);
+
+            var details = Read(s => Write(s, ["Ключ", "Сума"], ["A1", 10]));
+            Assert.Equal("NEW", details.ShopName);
+            Assert.Equal(
+                [ConstColumn.Article, ConstColumn.Price],
+                Assert.Single(details.Sheets).Columns.Select(c => c.LogicalColumn)
+            );
         }
 
         [Fact]

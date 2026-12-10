@@ -172,7 +172,7 @@
     <value>Create new shop</value>
   </data>
   <data name="CreateNewShopText" xml:space="preserve">
-    <value>Enter shop name. After changes please, restart program</value>
+    <value>Enter shop name</value>
   </data>
   <data name="CancelButton" xml:space="preserve">
     <value>Cancel</value>
@@ -247,7 +247,7 @@
     <value>There are unsaved changes</value>
   </data>
   <data name="SavedNote" xml:space="preserve">
-    <value>Saved. The changes take effect after the program restarts.</value>
+    <value>Saved.</value>
   </data>
   <data name="Revert" xml:space="preserve">
     <value>Discard changes</value>

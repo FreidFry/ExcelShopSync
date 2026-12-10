@@ -19,7 +19,7 @@ namespace LocalDataBaseModule.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
-            modelBuilder.Entity("LocalDataBaseModule.Entities.LinkedProduct", b =>
+            modelBuilder.Entity("Core.Entity.LinkedProduct", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -37,7 +37,7 @@ namespace LocalDataBaseModule.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("LocalDataBaseModule.Entities.LinkedShop", b =>
+            modelBuilder.Entity("Core.Entity.LinkedShop", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -55,7 +55,7 @@ namespace LocalDataBaseModule.Migrations
                     b.ToTable("Shops");
                 });
 
-            modelBuilder.Entity("LocalDataBaseModule.Entities.ShopArticle", b =>
+            modelBuilder.Entity("Core.Entity.ShopArticle", b =>
                 {
                     b.Property<int>("ProductId")
                         .HasColumnType("INTEGER");
@@ -74,15 +74,15 @@ namespace LocalDataBaseModule.Migrations
                     b.ToTable("ShopArticles");
                 });
 
-            modelBuilder.Entity("LocalDataBaseModule.Entities.ShopArticle", b =>
+            modelBuilder.Entity("Core.Entity.ShopArticle", b =>
                 {
-                    b.HasOne("LocalDataBaseModule.Entities.LinkedProduct", "Product")
+                    b.HasOne("Core.Entity.LinkedProduct", "Product")
                         .WithMany("ShopArticles")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("LocalDataBaseModule.Entities.LinkedShop", "Shop")
+                    b.HasOne("Core.Entity.LinkedShop", "Shop")
                         .WithMany("ShopArticles")
                         .HasForeignKey("ShopId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -93,12 +93,12 @@ namespace LocalDataBaseModule.Migrations
                     b.Navigation("Shop");
                 });
 
-            modelBuilder.Entity("LocalDataBaseModule.Entities.LinkedProduct", b =>
+            modelBuilder.Entity("Core.Entity.LinkedProduct", b =>
                 {
                     b.Navigation("ShopArticles");
                 });
 
-            modelBuilder.Entity("LocalDataBaseModule.Entities.LinkedShop", b =>
+            modelBuilder.Entity("Core.Entity.LinkedShop", b =>
                 {
                     b.Navigation("ShopArticles");
                 });

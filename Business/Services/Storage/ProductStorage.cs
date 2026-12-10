@@ -14,8 +14,13 @@ namespace Business.Services.Storage
 
         public List<Product> Collisions { get; set; } = [];
 
+        public List<string> EmptySources { get; } = [];
+
+        public int AddedCount { get; private set; }
+
         public void AddProduct(Product product)
         {
+            AddedCount++;
             if (!Products.TryAdd(product.Article, product))
                 Collisions.Add(product);
         }
@@ -31,6 +36,8 @@ namespace Business.Services.Storage
             Products.Clear();
 
             Collisions.Clear();
+            EmptySources.Clear();
+            AddedCount = 0;
         }
 
         // Заготовка отчёта о повторах: пока не реализована и не вызывается.

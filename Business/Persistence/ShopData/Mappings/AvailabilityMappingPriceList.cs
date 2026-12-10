@@ -32,5 +32,9 @@ namespace Business.Persistence.ShopData.Mappings
                     "InStock"
                 ],
             };
+
+        /// <summary>Статус по стандартному названию или <c>null</c>, если оно неизвестно.</summary>
+        public static string? Identify(string? value) =>
+            value == null ? null : Template.FirstOrDefault(x => x.Value.Contains(value)).Key;
     }
 }

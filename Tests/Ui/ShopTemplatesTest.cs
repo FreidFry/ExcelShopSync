@@ -20,7 +20,7 @@ namespace Tests.Ui
         public ShopTemplatesTest()
         {
             Directory.CreateDirectory(_paths.ShopDirectoryPath);
-            _storage = new ShopStorage(new ColumnMappingStorage(), new LocalizationService(), _dialogs, _paths, new ShopProvider());
+            _storage = new ShopStorage(new LocalizationService(), _dialogs, _paths, new ShopProvider());
         }
 
         private static ShopTemplate Template(string name = "SHOP")
@@ -113,7 +113,7 @@ namespace Tests.Ui
             await File.WriteAllTextAsync(session, "{\"Tasks\":[]}", TestContext.Current.CancellationToken);
 
             await new ShopStorageHostedService(
-                new LocalizationService(), _dialogs, new ColumnMappingStorage(), _paths, new ShopProvider(), _storage, new NullLogger()
+                new LocalizationService(), _dialogs, _paths, new ShopProvider(), _storage, new NullLogger()
             ).StartAsync(CancellationToken.None);
 
             Assert.True(File.Exists(session));

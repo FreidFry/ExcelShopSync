@@ -11,19 +11,24 @@ namespace Business.Services.Operations
     public class ProductImporterSelector(
         IFileStorage fileStorage,
         IFetchPriceListProduct fromPrice,
-        IFetchMarketProduct fromSources
+        IFetchMarketProduct fromSources,
+        IProductStorage productStorage
     ) : IGetProductManager
     {
         public void FetchAllProducts()
         {
             foreach (var file in fileStorage.Source)
             {
+                var before = productStorage.AddedCount;
+
                 if (file.ShopName == string.Empty)
-                {
                     fromPrice.FetchAllProducts(file);
-                    continue;
-                }
-                fromSources.FetchAllProducts(file);
+                else
+                    fromSources.FetchAllProducts(file);
+
+                // Обычно это значит, что не узнаны заголовки: такому файлу нельзя верить, что товаров «нет».
+                if (productStorage.AddedCount == before)
+                    productStorage.EmptySources.Add(file.FileName);
             }
         }
     }

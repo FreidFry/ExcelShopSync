@@ -80,7 +80,7 @@ namespace Ui.ModelView.View
         [Reactive]
         public partial bool HasChanges { get; private set; }
 
-        /// <summary>Изменения шаблонов действуют после перезапуска — напоминаем об этом внизу окна.</summary>
+        /// <summary>Правки сохранены — сообщаем об этом внизу окна.</summary>
         [Reactive]
         public partial bool IsSaved { get; private set; }
 

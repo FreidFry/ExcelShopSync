@@ -94,12 +94,16 @@ namespace Business.Extensions
                 if (string.IsNullOrEmpty(stringValue))
                     return null;
                 var normalizedValue = stringValue.Replace(',', '.');
-                decimal.TryParse(
-                    normalizedValue,
-                    NumberStyles.Any,
-                    CultureInfo.InvariantCulture,
-                    out var value
-                );
+                // Текст вместо числа («много», «>10») — «нет значения»: иначе товар обнулился бы.
+                if (
+                    !decimal.TryParse(
+                        normalizedValue,
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out var value
+                    )
+                )
+                    return null;
                 return RoundDecimal(value, 2);
             }
             catch

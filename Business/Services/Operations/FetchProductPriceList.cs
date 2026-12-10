@@ -133,24 +133,12 @@ namespace Business.Services.Operations
             if (options.IsSelected(OperationIds.SyncAvailability) && availCol > 0)
             {
                 var unidentified = ws.GetString(row, availCol);
-                var val = IdentifyAvailability(unidentified);
+                var val = AvailabilityMappingPriceList.Identify(unidentified);
                 if (!string.IsNullOrEmpty(val))
                     product.Availability = val;
             }
 
             productStorage.AddProduct(product);
-        }
-
-        private static string? IdentifyAvailability(string? availability)
-        {
-            if (availability == null)
-                return null;
-            var result = AvailabilityMappingPriceList
-                .Template.FirstOrDefault(x => x.Value.Contains(availability))
-                .Key;
-            if (result == null)
-                return null;
-            return result;
         }
     }
 }
