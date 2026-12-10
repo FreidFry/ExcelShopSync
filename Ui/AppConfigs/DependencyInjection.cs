@@ -14,10 +14,7 @@ using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
 using Core.Services;
-using LocalDataBaseModule.Data;
-using LocalDataBaseModule.Persistance;
-using LocalDataBaseModule.Services;
-using LocalDataBaseModule.Wrappers;
+using LocalDataBaseModule;
 using Localization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -46,7 +43,6 @@ namespace Ui.AppConfigs
             services.AddSingleton<IFileManager, FileManager>();
             services.AddSingleton<IProductStorage, ProductStorage>();
             services.AddSingleton<IShopStorage, ShopStorage>();
-            services.AddSingleton<ISqliteDbContext, SqliteDbContext>();
             // Один экземпляр настроек: его загружает и обновляет ConfigManager.
             services.AddSingleton<IAppSettings>(sp =>
                 sp.GetRequiredService<IConfigurationManager>().Current
@@ -61,8 +57,6 @@ namespace Ui.AppConfigs
             services.AddSingleton<IWindowProvider, WindowProvider>();
             services.AddSingleton<IAppPathsProvider, AppPathsProvider>();
             services.AddSingleton<IShopProvider, ShopProvider>();
-
-            services.AddSingleton<IDataBaseInitializer, DbCreateManager>();
 
             services.AddSingleton<ILogger, Logger>();
 
@@ -90,9 +84,7 @@ namespace Ui.AppConfigs
 
             #region DataBase
 
-            services.AddScoped<IProductLinkStore, ProductLinkStore>();
-            services.AddScoped<IDataReaderWrapper, SqliteDataReaderWrapper>();
-            services.AddScoped<IDatabaseSearcher, DatabaseSearcher>();
+            services.AddProductLinks();
 
             #endregion
 

@@ -8,29 +8,6 @@ using Ui.ModelView.Base;
 
 namespace Ui.ModelView.View
 {
-    /// <summary>Строка «значение → колонка файла». <c>Header == null</c> — колонка не найдена.</summary>
-    public record RecognizedColumn(string Label, string? Header, string? Letter, string? Sample)
-    {
-        public bool IsFound => Header is not null;
-    }
-
-    /// <summary>Колонка таблицы с данными; <c>Label</c> — чем её считает программа.</summary>
-    public record PreviewColumn(string Header, string? Label);
-
-    public record SheetView(
-        string Name,
-        string Summary,
-        bool IsEmpty,
-        bool IsArticleMissing,
-        IReadOnlyList<RecognizedColumn> Recognized,
-        IReadOnlyList<string> Others,
-        IReadOnlyList<PreviewColumn> Columns,
-        IReadOnlyList<List<string>> Rows
-    )
-    {
-        public bool HasOthers => Others.Count > 0;
-    }
-
     /// <summary>Сведения о выбранном файле: магазин, листы и то, как программа поняла их колонки.</summary>
     public partial class FileDetailsViewModel : ViewModelBase
     {

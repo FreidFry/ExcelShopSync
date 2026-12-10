@@ -1,11 +1,13 @@
 using System.Collections;
 using System.Collections.ObjectModel;
+using System.Data.Common;
 using Avalonia.Collections;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Shop;
-using Microsoft.Data.Sqlite;
+using Core.Interfaces.Storage;
+using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.Extensions;
@@ -23,6 +25,8 @@ namespace Ui.ModelView.View
         private const string Resource = "ProductLinksWindow";
 
         private readonly IProductLinkStore _store;
+        private readonly IProductLinkImporter _importer;
+        private readonly IFileProvider _fileProvider;
         private readonly IDialogService _dialogService;
         private readonly ILocalizationService _localization;
         private readonly ILogger _logger;
@@ -33,29 +37,24 @@ namespace Ui.ModelView.View
             IDataBaseInitializer dataBaseInitializer,
             IShopStorage shopStorage,
             IProductLinkStore store,
+            IProductLinkImporter importer,
+            IFileProvider fileProvider,
             IDialogService dialogService,
             ILocalizationService localization,
             ILogger logger
         )
         {
             _store = store;
+            _importer = importer;
+            _fileProvider = fileProvider;
             _dialogService = dialogService;
             _localization = localization;
             _logger = logger;
 
-            // Колонки магазинов, добавленных после запуска, в базе может ещё не быть.
+            // При запуске база могла не открыться — без таблиц окну показывать нечего.
             dataBaseInitializer.InitializeDatabase();
             Shops = shopStorage.GetShopNames();
-            Rows.AddRange(
-                _store
-                    .Load(Shops)
-                    .Select(link => new LinkRow(
-                        link.Id,
-                        link.MasterArticle,
-                        Shops.Select(shop => (shop, link.ShopArticles[shop])),
-                        OnEdited
-                    ))
-            );
+            LoadRows();
             View = new DataGridCollectionView(Rows) { Filter = IsVisible };
             Refresh();
         }
@@ -156,6 +155,55 @@ namespace Ui.ModelView.View
             Refresh();
         }
 
+        /// <summary>Добавляет связи из файла прежней версии программы.</summary>
+        [ReactiveCommand]
+        private async Task ImportAsync()
+        {
+            var path = await _fileProvider.PickDatabaseFilePath();
+            if (path == null)
+                return;
+
+            // Недописанную правку надо сохранить: строки сейчас перечитаются из базы.
+            RowsChanging?.Invoke();
+            try
+            {
+                var result = await Task.Run(() => _importer.ImportFile(path));
+                if (result == null)
+                {
+                    Status = L("ImportNothing");
+                    return;
+                }
+                Rows.Clear();
+                LoadRows();
+                View.Refresh();
+                Refresh();
+                Status = string.Format(
+                    L(result.Conflicts == 0 ? "Imported" : "ImportedWithConflicts"),
+                    result.Products,
+                    result.Articles,
+                    result.Conflicts
+                );
+            }
+            catch (Exception ex) when (IsDatabaseError(ex))
+            {
+                var message = ex.GetBaseException().Message;
+                _logger.LogError($"Product links not imported: {message}");
+                Status = string.Format(L("ImportError"), message);
+            }
+        }
+
+        private void LoadRows() =>
+            Rows.AddRange(
+                _store
+                    .Load(Shops)
+                    .Select(link => new LinkRow(
+                        link.Id,
+                        link.MasterArticle,
+                        Shops.Select(shop => (shop, link.ShopArticles[shop])),
+                        OnEdited
+                    ))
+            );
+
         private void OnEdited(LinkRow row, LinkCell cell, string? previous)
         {
             Status = null;
@@ -211,13 +259,17 @@ namespace Ui.ModelView.View
                 save();
                 return true;
             }
-            catch (SqliteException ex)
+            catch (Exception ex) when (IsDatabaseError(ex))
             {
-                _logger.LogError($"Product link not saved: {ex.Message}");
-                Status = string.Format(L("SaveError"), ex.Message);
+                var message = ex.GetBaseException().Message;
+                _logger.LogError($"Product link not saved: {message}");
+                Status = string.Format(L("SaveError"), message);
                 return false;
             }
         }
+
+        // Ошибку записи EF оборачивает в DbUpdateException, а чтения — отдаёт как есть.
+        private static bool IsDatabaseError(Exception ex) => ex is DbUpdateException or DbException;
 
         private bool IsVisible(object item) =>
             _searchText.Length == 0

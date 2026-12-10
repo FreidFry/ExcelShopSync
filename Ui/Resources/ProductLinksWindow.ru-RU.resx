@@ -78,4 +78,22 @@
   <data name="DeleteManyText" xml:space="preserve">
     <value>Удалить выбранные строки ({0})?</value>
   </data>
+  <data name="Import" xml:space="preserve">
+    <value>Перенести из старой базы</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>Добавить связи из файла Products.db прежней версии. Уже имеющиеся связи не изменятся.</value>
+  </data>
+  <data name="Imported" xml:space="preserve">
+    <value>Перенесено товаров: {0}, артикулов магазинов: {1}</value>
+  </data>
+  <data name="ImportedWithConflicts" xml:space="preserve">
+    <value>Перенесено товаров: {0}, артикулов магазинов: {1}. Пропущено, потому что уже указан другой артикул: {2}</value>
+  </data>
+  <data name="ImportNothing" xml:space="preserve">
+    <value>В этом файле нет связей прежней версии</value>
+  </data>
+  <data name="ImportError" xml:space="preserve">
+    <value>Не удалось перенести: {0}</value>
+  </data>
 </root>

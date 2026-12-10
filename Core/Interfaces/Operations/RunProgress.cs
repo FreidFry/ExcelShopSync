@@ -1,14 +1,5 @@
 ﻿namespace Core.Interfaces.Operations
 {
-    public enum RunStage
-    {
-        Loading,
-        Preparing,
-        Task,
-        Report,
-        Saving,
-    }
-
     /// <summary>Ход выполнения запуска для полосы прогресса.</summary>
     /// <param name="TaskName">Имя задачи (<c>OperationInfo.Id</c>) для стадии <see cref="RunStage.Task"/>.</param>
     /// <param name="TaskIndex">Номер задачи, с 1.</param>

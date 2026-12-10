@@ -18,12 +18,14 @@ namespace Core.Entity
             { ReadyToGo, null },
         };
 
-        // Имя служит ключом и именем колонки в БД связей, поэтому приводится к одному виду.
+        // Имя служит ключом, в том числе в базе связей, поэтому приводится к одному виду.
         public string Name
         {
             get => _name;
-            set => _name = (value ?? string.Empty).Replace(" ", "_").ToUpper();
+            set => _name = NormalizeName(value);
         }
+
+        public static string NormalizeName(string? name) => (name ?? string.Empty).Replace(" ", "_").ToUpper();
 
         /// <summary>Все заголовки файла магазина как есть — по ним файл узнаётся при загрузке.</summary>
         public HashSet<string> UnmappedHeaders

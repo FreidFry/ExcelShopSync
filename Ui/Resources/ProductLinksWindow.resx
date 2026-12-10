@@ -78,4 +78,22 @@
   <data name="DeleteManyText" xml:space="preserve">
     <value>Delete the selected rows ({0})?</value>
   </data>
+  <data name="Import" xml:space="preserve">
+    <value>Import from old database</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>Add links from a Products.db file of a previous version. Existing links are not changed.</value>
+  </data>
+  <data name="Imported" xml:space="preserve">
+    <value>Imported products: {0}, shop articles: {1}</value>
+  </data>
+  <data name="ImportedWithConflicts" xml:space="preserve">
+    <value>Imported products: {0}, shop articles: {1}. Skipped, because another article is already set: {2}</value>
+  </data>
+  <data name="ImportNothing" xml:space="preserve">
+    <value>There are no links of a previous version in this file</value>
+  </data>
+  <data name="ImportError" xml:space="preserve">
+    <value>Could not import: {0}</value>
+  </data>
 </root>

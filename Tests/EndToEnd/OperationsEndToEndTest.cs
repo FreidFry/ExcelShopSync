@@ -8,10 +8,8 @@ using Core.Interfaces.Storage;
 using Core.Operations;
 using Core.Properties;
 using Core.Reports;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using OfficeOpenXml;
-using Tests.DataBase;
 using Tests.Settings;
 
 namespace Tests.EndToEnd
@@ -29,7 +27,6 @@ namespace Tests.EndToEnd
         private const string HeaderOldPrice = "Стара ціна";
 
         private readonly TempAppPaths _paths = new();
-        private readonly SqliteConnection _connection = new("Data Source=:memory:");
         private readonly string _dir;
         private readonly string _targetPath;
         private readonly string _sourcePath;
@@ -37,7 +34,6 @@ namespace Tests.EndToEnd
 
         public OperationsEndToEndTest()
         {
-            _connection.Open();
             _dir = Path.Combine(_paths.AppStorageRootPath, "work");
             Directory.CreateDirectory(_dir);
             _targetPath = Path.Combine(_dir, "shop.xlsx");
@@ -70,10 +66,10 @@ namespace Tests.EndToEnd
             services.AddDependencyInjection();
             services.AddSingleton<IAppPathsProvider>(_paths);
             services.AddSingleton<ILogger>(new NullLogger());
-            services.AddSingleton<ISqliteDbContext>(new InMemorySqliteContext(_connection));
             if (preview != null)
                 services.AddSingleton(preview);
             _provider = services.BuildServiceProvider();
+            _provider.GetRequiredService<IDataBaseInitializer>().InitializeDatabase();
 
             var shop = new ShopTemplate
             {
@@ -413,7 +409,6 @@ namespace Tests.EndToEnd
         public void Dispose()
         {
             _provider?.Dispose();
-            _connection.Dispose();
             _paths.Dispose();
         }
 

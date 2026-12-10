@@ -2,15 +2,6 @@ using ReactiveUI;
 
 namespace Ui.ModelView.Models.ShopManager;
 
-/// <summary>Вариант в списке колонок: <c>Value == null</c> — «не используется».</summary>
-public record HeaderOption(string? Value, string Title)
-{
-    public bool IsNone => Value is null;
-}
-
-/// <summary>Тексты поля колонки.</summary>
-public record ColumnFieldTexts(string NotUsed, string Required, string NotInHeaders);
-
 /// <summary>Одно поле шаблона: какой колонке файла соответствует логическое значение (артикул, цена, …).</summary>
 public class ColumnField : ReactiveObject
 {
@@ -87,28 +78,5 @@ public class ColumnField : ReactiveObject
     {
         this.RaisePropertyChanged(nameof(Selected));
         this.RaisePropertyChanged(nameof(Hint));
-    }
-}
-
-/// <summary>Как магазин записывает один из статусов наличия.</summary>
-public class StatusField(string key, string label, string? value, Action onChanged) : ReactiveObject
-{
-    private string? _value = string.IsNullOrEmpty(value) ? null : value;
-
-    public string Key { get; } = key;
-    public string Label { get; } = label;
-
-    public string? Value
-    {
-        get => _value;
-        set
-        {
-            // Поле ввода отдаёт "" вместо null — это не правка.
-            var normalized = string.IsNullOrEmpty(value) ? null : value;
-            if (normalized == _value)
-                return;
-            this.RaiseAndSetIfChanged(ref _value, normalized);
-            onChanged();
-        }
     }
 }

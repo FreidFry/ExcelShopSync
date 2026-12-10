@@ -1,4 +1,6 @@
+using LocalDataBaseModule.Data;
 using LocalDataBaseModule.Persistance;
+using LocalDataBaseModule.Services;
 using Ui.AppConfigs;
 
 namespace Tests.Settings
@@ -12,8 +14,8 @@ namespace Tests.Settings
         public void ChangingDataBasePath_MovesDatabaseAndKeepsData()
         {
             var manager = new ConfigManager(_paths, _logger);
-            using var context = new SqliteDbContext(manager.Current, _logger);
-            context.ExecuteNonQuery("CREATE TABLE Marker (Value TEXT); INSERT INTO Marker VALUES ('kept');");
+            using var database = new LinksDatabase(manager.Current, _logger);
+            Fill(database, "kept");
 
             var newDir = Path.Combine(_paths.AppStorageRootPath, "moved");
             var draft = manager.Load();
@@ -22,7 +24,17 @@ namespace Tests.Settings
 
             Assert.True(File.Exists(Path.Combine(newDir, "Products.db")));
             Assert.False(File.Exists(Path.Combine(_paths.AppStorageRootPath, "Products.db")));
-            Assert.Equal("kept", context.ExecuteScalar("SELECT Value FROM Marker"));
+            Assert.Equal("kept", Master(database));
+        }
+
+        // Базу переносят одним файлом: данные не должны оставаться в соседних -wal и -shm.
+        [Fact]
+        public void Database_IsSingleFile()
+        {
+            using var database = new LinksDatabase(new ConfigManager(_paths, _logger).Current, _logger);
+            Fill(database, "M");
+
+            Assert.Equal(["Products.db"], Directory.GetFiles(_paths.AppStorageRootPath).Select(Path.GetFileName));
         }
 
         [Fact]
@@ -34,20 +46,32 @@ namespace Tests.Settings
             // База в другой папке со своими данными.
             var otherDraft = manager.Load();
             otherDraft.DataBasePath = otherDir;
-            using (var other = new SqliteDbContext(otherDraft, _logger))
-                other.ExecuteNonQuery("CREATE TABLE Marker (Value TEXT); INSERT INTO Marker VALUES ('other');");
+            using (var other = new LinksDatabase(otherDraft, _logger))
+                Fill(other, "other");
 
-            using var context = new SqliteDbContext(manager.Current, _logger);
-            context.ExecuteNonQuery("CREATE TABLE Marker (Value TEXT); INSERT INTO Marker VALUES ('current');");
+            using var database = new LinksDatabase(manager.Current, _logger);
+            Fill(database, "current");
+            var searcher = new DatabaseSearcher(database);
+            Assert.Equal("current", searcher.SearchProduct("SHOP", "S"));
 
             var draft = manager.Load();
             draft.DataBasePath = otherDir;
             manager.SaveSettings(draft);
 
             // Переключились на существующую базу, не затерев её; прежняя осталась на месте.
-            Assert.Equal("other", context.ExecuteScalar("SELECT Value FROM Marker"));
+            Assert.Equal("other", Master(database));
+            Assert.Equal("other", searcher.SearchProduct("SHOP", "S"));
             Assert.True(File.Exists(Path.Combine(_paths.AppStorageRootPath, "Products.db")));
         }
+
+        private void Fill(LinksDatabase database, string master)
+        {
+            new DbCreateManager(database, _logger).InitializeDatabase();
+            new ProductLinkStore(database).Add(master, new Dictionary<string, string?> { ["SHOP"] = "S" });
+        }
+
+        private static string Master(LinksDatabase database) =>
+            Assert.Single(new ProductLinkStore(database).Load([])).MasterArticle;
 
         public void Dispose() => _paths.Dispose();
     }

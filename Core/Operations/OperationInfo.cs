@@ -1,18 +1,5 @@
 namespace Core.Operations
 {
-    /// <summary>Этап запуска. Операции выполняются по этапам, а внутри этапа — в порядке регистрации.</summary>
-    public enum RunPhase
-    {
-        /// <summary>Перенос данных из источников.</summary>
-        Transfer,
-
-        /// <summary>Правка уже перенесённых данных: наценка должна считаться от новой цены.</summary>
-        Adjust,
-
-        /// <summary>Проверка результата.</summary>
-        Check,
-    }
-
     /// <summary>
     /// Описание операции: по нему строится список задач в окне и порядок запуска.
     /// Ключи строк — полные, «Файл.Ключ»; сами строки могут лежать в .resx любого модуля.
@@ -39,12 +26,4 @@ namespace Core.Operations
         /// <summary>Параметры-флажки операции. Один параметр может быть у нескольких операций.</summary>
         public IReadOnlyList<OperationOption> Options { get; init; } = [];
     }
-
-    /// <summary>Параметр операции: сам ничего не выполняет, только меняет её поведение.</summary>
-    public sealed record OperationOption(
-        string Id,
-        string TitleKey,
-        string? DescriptionKey = null,
-        string? SummaryKey = null
-    );
 }

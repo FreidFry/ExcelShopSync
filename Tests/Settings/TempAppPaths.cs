@@ -1,4 +1,7 @@
 using Core.Interfaces.Common;
+using LocalDataBaseModule.Data;
+using LocalDataBaseModule.Persistance;
+using Ui.AppConfigs;
 
 namespace Tests.Settings
 {
@@ -16,6 +19,15 @@ namespace Tests.Settings
         public string SettingsFilePath => Path.Combine(AppStorageRootPath, "settings.json");
         public string ShopDirectoryPath => Path.Combine(AppStorageRootPath, "Shops");
 
+        /// <summary>Готовая к работе пустая база связей в этой папке.</summary>
+        public LinksDatabase CreateLinksDatabase()
+        {
+            var logger = new NullLogger();
+            var database = new LinksDatabase(new ConfigManager(this, logger).Current, logger);
+            new DbCreateManager(database, logger).InitializeDatabase();
+            return database;
+        }
+
         public void Dispose()
         {
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
@@ -25,19 +37,5 @@ namespace Tests.Settings
             }
             catch (IOException) { }
         }
-    }
-
-    internal sealed class NullLogger : ILogger
-    {
-        public List<string> Errors { get; } = [];
-
-        public void Log(string message, string? pref = null) { }
-
-        public void LogError(string message, string member = "", string file = "") =>
-            Errors.Add(message);
-
-        public void LogInfo(string message) { }
-
-        public void LogWarning(string message, string member = "", string file = "") { }
     }
 }

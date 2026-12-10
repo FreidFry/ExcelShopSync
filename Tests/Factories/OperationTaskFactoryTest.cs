@@ -1,26 +1,23 @@
 using Core.Interfaces.Common;
-using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
 using Core.Operations;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Tests.DataBase;
+using Tests.Settings;
 
 namespace Tests.Factories
 {
     public class OperationTaskFactoryTest : IDisposable
     {
-        private readonly SqliteConnection _connection = new("Data Source=:memory:");
+        private readonly TempAppPaths _paths = new();
         private readonly ServiceProvider _provider;
         private readonly RecordingLogger _logger = new();
 
         public OperationTaskFactoryTest()
         {
-            _connection.Open();
             var services = new ServiceCollection();
             services.AddDependencyInjection();
             // Не трогаем реальные БД и логи пользователя.
-            services.AddSingleton<ISqliteDbContext>(new InMemorySqliteContext(_connection));
+            services.AddSingleton<IAppPathsProvider>(_paths);
             services.AddSingleton<ILogger>(_logger);
             _provider = services.BuildServiceProvider();
         }
@@ -50,7 +47,7 @@ namespace Tests.Factories
         public void Dispose()
         {
             _provider.Dispose();
-            _connection.Dispose();
+            _paths.Dispose();
         }
 
         private sealed class RecordingLogger : ILogger
