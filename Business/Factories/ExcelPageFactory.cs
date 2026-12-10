@@ -1,24 +1,28 @@
 ﻿using Business.Extensions;
 using Business.Models;
 using Core.Interfaces.Excel;
-using Core.Interfaces.Storage;
 using OfficeOpenXml;
+using ShopTemplate = Core.Entity.ShopTemplate;
 
 namespace Business.Factories
 {
     /// <summary>
     /// Описание листа: заголовки первой строки как есть (по ним узнаётся магазин)
-    /// и их сопоставление логическим колонкам (по ним работают операции).
+    /// и их сопоставление логическим колонкам (по ним работают операции) — когда магазин уже узнан.
     /// </summary>
-    public class ExcelPageFactory(IColumnMappingStorage columnMappingStorage)
-        : IExcelPageFactory<ExcelWorksheet>
+    public class ExcelPageFactory : IExcelPageFactory<ExcelWorksheet>
     {
-        public IExcelSheet<ExcelWorksheet> BuildPage(ExcelWorksheet worksheet)
-        {
-            var page = new ExcelSheet(worksheet) { UnmappedHeaders = GetRawHeaders(worksheet) };
-            page.MappedHeaders = GetHeaders(page.UnmappedHeaders);
+        public IExcelSheet<ExcelWorksheet> BuildPage(ExcelWorksheet worksheet) =>
+            new ExcelSheet(worksheet) { UnmappedHeaders = GetRawHeaders(worksheet), MappedHeaders = [] };
 
-            return page;
+        // Только шаблон своего магазина: другой магазин мог назвать тем же заголовком другую колонку.
+        public void MapHeaders(IExcelSheet page, ShopTemplate shop)
+        {
+            var headers = page.UnmappedHeaders ?? [];
+            page.MappedHeaders = shop
+                .GetColumns()
+                .Where(column => headers.ContainsKey(column.Value))
+                .ToDictionary(column => column.Key, column => headers[column.Value]);
         }
 
         private static Dictionary<string, int>? GetRawHeaders(ExcelWorksheet? worksheet)
@@ -27,20 +31,6 @@ namespace Business.Factories
                 return [];
 
             return worksheet.GetRowValueColumnMap(worksheet.Dimension.Start.Row);
-        }
-
-        // Если на листе есть несколько вариантов названия одной колонки, берётся первый из словаря.
-        private Dictionary<string, int> GetHeaders(Dictionary<string, int>? undefinedHeaders)
-        {
-            var template = columnMappingStorage.Columns;
-
-            return undefinedHeaders == null
-                ? []
-                : template
-                    .SelectMany(pair => pair.Value, (pair, name) => new { pair.Key, Name = name })
-                    .Where(x => undefinedHeaders.ContainsKey(x.Name))
-                    .GroupBy(x => x.Key)
-                    .ToDictionary(g => g.Key, g => undefinedHeaders[g.First().Name]);
         }
     }
 }

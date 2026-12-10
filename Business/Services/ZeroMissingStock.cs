@@ -37,6 +37,18 @@ namespace Business.Services
                 return Task.CompletedTask;
             }
 
+            // То же, если источник не удалось прочитать: его товары ошибочно считались бы отсутствующими.
+            if (productStorage.EmptySources.Count > 0)
+            {
+                Errors.Add(
+                    string.Format(
+                        localizationService.GetString(ReportResource, "ZeroMissingEmptySource"),
+                        string.Join(", ", productStorage.EmptySources)
+                    )
+                );
+                return Task.CompletedTask;
+            }
+
             foreach (var file in fileStorage.Target)
             {
                 if (file.ShopName == null)

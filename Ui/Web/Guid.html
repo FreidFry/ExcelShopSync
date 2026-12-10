@@ -46,7 +46,7 @@
     <ol class="steps">
         <li><b>Set up a shop template once</b> — tell the program which column of your file holds the article,
             price, availability and so on: <span class="ui">Settings → Shop templates → Open</span>
-            (<a href="#shops">details</a>). Restart the program after saving.</li>
+            (<a href="#shops">details</a>).</li>
         <li><b>Close the files in Excel</b> and make backups.</li>
         <li>In the <span class="ui">Files to update</span> card click <span class="ui">Add files</span>
             and choose your shop's file(s).</li>
@@ -210,7 +210,8 @@
             (<a href="#availability-values">list</a>). Other values (for example <code>+</code> or <code>yes</code>)
             are skipped.</li>
         <li><span class="ui">Mark missing as out of stock</span> needs at least one source — otherwise every product
-            would be "missing", so the program changes nothing and shows a warning.</li>
+            would be "missing", so the program changes nothing and shows a warning. The same happens if no products
+            could be read from one of the sources.</li>
         <li>If the "Out of stock" value is empty in your shop template, only the quantity is set to zero and the
             program shows a warning.</li>
     </ul>
@@ -382,8 +383,7 @@
             <span class="ui">Ready to ship</span> (for example <code>+</code>, <code>-</code>, <code>&amp;</code>).</li>
         <li>If you copy discount dates, fill in <span class="ui">Date Format</span> the way dates are written in the file
             (for example <code>dd.MM.yyyy</code>).</li>
-        <li>Click <span class="ui">Save</span> and <b>restart the program</b> — template changes take effect after
-            a restart.</li>
+        <li>Click <span class="ui">Save</span> — template changes take effect right away.</li>
     </ol>
 
     <p><span class="ui">Rename</span> and <span class="ui">Remove</span> are next to the name of the opened shop.</p>
@@ -391,8 +391,9 @@
     <div class="Note Warn">
         <p><b>How the program recognises a shop.</b> The file's headers are compared with the "Columns found" list of
             each template: a template that matches completely wins; if there is none, the one with the most matches
-            is chosen. That's why extra or "floating" columns in the list cause a file to be unrecognised or
-            recognised as another shop.</p>
+            is chosen. A few price-list headers such as <code>Article</code> or <code>Price</code> are not enough. That's why extra or "floating" columns in the list cause a file to be unrecognised or
+            recognised as another shop.
+            A file whose shop is unknown, or that fits several templates equally, is not processed or saved.</p>
     </div>
 
     <div class="Split"></div>
@@ -463,7 +464,7 @@
         </tr>
         <tr>
             <td>A shop file is not recognised, or recognised as another shop</td>
-            <td>Clean up the "Columns found" list in the template and restart the program.</td>
+            <td>Clean up the "Columns found" list in the template.</td>
         </tr>
         <tr>
             <td>Quantity, discounts or dates are not copied</td>

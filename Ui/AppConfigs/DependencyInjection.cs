@@ -50,7 +50,6 @@ namespace Ui.AppConfigs
 
             #endregion
 
-            services.AddSingleton<IColumnMappingStorage, ColumnMappingStorage>();
             services.AddSingleton<Core.Properties.ProductProcessingOptions>();
             services.AddSingleton<SessionStateStore>();
             services.AddSingleton<ILocalizationService, LocalizationService>();

@@ -172,7 +172,7 @@
     <value>Створити новий магазин</value>
   </data>
   <data name="CreateNewShopText" xml:space="preserve">
-    <value>Введіть назву магазину. Після внесення змін перезапустіть програму.</value>
+    <value>Введіть назву магазину</value>
   </data>
   <data name="CancelButton" xml:space="preserve">
     <value>Скасувати</value>
@@ -247,7 +247,7 @@
     <value>Є незбережені зміни</value>
   </data>
   <data name="SavedNote" xml:space="preserve">
-    <value>Збережено. Зміни набудуть чинності після перезапуску програми.</value>
+    <value>Збережено.</value>
   </data>
   <data name="Revert" xml:space="preserve">
     <value>Скасувати зміни</value>

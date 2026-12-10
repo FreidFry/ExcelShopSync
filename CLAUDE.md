@@ -69,7 +69,9 @@ dotnet run --project Ui/Ui.csproj
   → `IProductStorage.FindProduct`. Совпадение артикулов строгое (кириллица/латиница различаются).
 - **База связей** (`Products.db`): таблицы `Products`, `Shops`, `ShopArticles`. Контекст — новый на каждое действие
   (`LinksDatabase.CreateContext`), делить его между потоками нельзя. Запросы — только через EF (LINQ), без SQL в коде.
-  После изменения сущностей (`Entities`) нужна миграция (`dotnet ef migrations add Имя --project LocalDataBaseModule
+  Сущности (`LinkedProduct`, `LinkedShop`, `ShopArticle`) — в `Core/Entity`, без атрибутов EF; ключи и индексы — в
+  `LocalDataBaseModule/Persistance/Configurations` (у каждой базы конфигурация своя).
+  После изменения сущностей или конфигурации нужна миграция (`dotnet ef migrations add Имя --project LocalDataBaseModule
   --context LinksDbContext`), на старте применяет `DbCreateManager`. EF Core держать на версии, подходящей к
   `TargetFramework` (EF 11 требует .NET 11). База прежних версий (таблица `ProductShopMapping`, колонка на магазин) при
   запуске заменяется новой с теми же связями, старая остаётся рядом как `Products.old-*.db`; читает её `Legacy`.

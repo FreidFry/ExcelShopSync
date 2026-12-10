@@ -172,7 +172,7 @@
     <value>Создать новый магазин</value>
   </data>
   <data name="CreateNewShopText" xml:space="preserve">
-    <value>Введите название магазина. После внесения изменений перезапустите программу.</value>
+    <value>Введите название магазина</value>
   </data>
   <data name="CancelButton" xml:space="preserve">
     <value>Отмена</value>
@@ -247,7 +247,7 @@
     <value>Есть несохранённые изменения</value>
   </data>
   <data name="SavedNote" xml:space="preserve">
-    <value>Сохранено. Изменения вступят в силу после перезапуска программы.</value>
+    <value>Сохранено.</value>
   </data>
   <data name="Revert" xml:space="preserve">
     <value>Отменить изменения</value>

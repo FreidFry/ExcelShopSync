@@ -1,4 +1,5 @@
-﻿using Core.Interfaces.Excel;
+﻿using Business.Persistence.ShopData.Mappings;
+using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using OfficeOpenXml;
 
@@ -7,8 +8,9 @@ namespace Business.Extensions
     public static class ExcelPageExtensions
     {
         /// <summary>
-        /// Определяет магазин листа по совпадению заголовков с шаблонами. Полное совпадение — сразу ответ,
-        /// иначе шаблон с наибольшим числом общих заголовков; пустая строка — ничего не подошло.
+        /// Определяет магазин листа: шаблон с наибольшим числом общих заголовков. Пустая строка — ничего
+        /// не подошло или одинаково подошли несколько шаблонов: угадывать нельзя, файл останется без изменений.
+        /// Случайные совпадения («Артикул» есть и в прайс-листе) не считаются: см. <see cref="IsConvincing"/>.
         /// </summary>
         public static string GetShop(this IExcelSheet? page, IShopStorage shopStorage)
         {
@@ -28,18 +30,36 @@ namespace Business.Extensions
                 if (shopColumn == null || shopColumn.Count == 0)
                     continue;
 
-                var score = pageKeys.Intersect(shopColumn).Count();
+                var common = pageKeys.Intersect(shopColumn).ToList();
+                var score = common.Count;
 
-                if (score == headerCount)
-                    return shopKey;
+                if (!IsConvincing(common, headerCount, shopColumn.Count))
+                    continue;
 
                 if (score > maxScore)
                 {
                     maxScore = score;
                     bestShop = shopKey;
                 }
+                else if (score == maxScore)
+                {
+                    bestShop = string.Empty;
+                }
             }
-            return maxScore > 0 ? bestShop : string.Empty;
+            return bestShop;
+        }
+
+        // Достаточно ли общих заголовков, чтобы считать лист файлом магазина, а не прайс-листом.
+        private static bool IsConvincing(List<string> common, int pageCount, int shopCount)
+        {
+            // Найдена большая часть колонок магазина.
+            if (common.Count * 2 > shopCount)
+                return true;
+
+            // У магазинов бывают десятки колонок, разных у разных категорий товаров, поэтому большинства
+            // может и не набраться. Тогда смотрим на заголовки, которых в обычном прайс-листе нет.
+            var distinctive = common.Count(header => !ColumnMappingPriceList.IsStandard(header));
+            return distinctive >= 3 || (distinctive > 0 && common.Count == pageCount);
         }
 
         public static ExcelWorksheet GetWorksheet(this IExcelSheet page) =>

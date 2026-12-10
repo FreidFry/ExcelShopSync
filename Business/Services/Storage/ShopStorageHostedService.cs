@@ -10,7 +10,6 @@ namespace Business.Services.Storage
     public class ShopStorageHostedService(
         ILocalizationService localizationService,
         IDialogService dialogService,
-        IColumnMappingStorage columnMappingStorage,
         IAppPathsProvider appPathsProvider,
         IShopProvider shopProvider,
         IShopStorage shopStorage,
@@ -37,7 +36,6 @@ namespace Business.Services.Storage
                     continue;
                 result.Add(shop);
                 shopStorage.AddShop(shop);
-                columnMappingStorage.AddColumn(shop);
             }
 
             if (result.Count < 1)

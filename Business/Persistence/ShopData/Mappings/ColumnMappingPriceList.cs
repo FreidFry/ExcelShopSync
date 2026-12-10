@@ -4,7 +4,7 @@ namespace Business.Persistence.ShopData.Mappings
 {
     /// <summary>
     /// Известные названия колонок прайс-листа (ru / uk / en). У прайс-листа нет шаблона магазина,
-    /// поэтому колонки ищутся по этим вариантам; из них же стартует <c>IColumnMappingStorage</c>.
+    /// поэтому колонки ищутся по этим вариантам.
     /// </summary>
     public static class ColumnMappingPriceList
     {
@@ -47,5 +47,8 @@ namespace Business.Persistence.ShopData.Mappings
                     "Наявність комплекту",
                 ],
             };
+
+        /// <summary>Стандартный заголовок: встречается в любом прайс-листе, поэтому магазин по нему не узнать.</summary>
+        public static bool IsStandard(string header) => Template.Values.Any(names => names.Contains(header));
     }
 }

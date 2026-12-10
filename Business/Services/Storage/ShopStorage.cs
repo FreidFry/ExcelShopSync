@@ -13,7 +13,6 @@ namespace Business.Services.Storage
     /// Наружу отдаются копии, чтобы несохранённые правки в окне шаблонов не влияли на синхронизацию.
     /// </summary>
     public class ShopStorage(
-            IColumnMappingStorage columnMappingStorage,
             ILocalizationService localizationService,
             IDialogService dialogService,
             IAppPathsProvider appPathsProvider,
@@ -30,7 +29,6 @@ namespace Business.Services.Storage
             if (shop == null)
                 return;
             AddShop(shop);
-            columnMappingStorage.AddColumn(shop);
         }
 
         public void RenameShop(string curretName, string newName)
@@ -87,7 +85,7 @@ namespace Business.Services.Storage
             var formatedText = string.Format(msg, updatedShop.Name);
 
             if (await dialogService.QuestionDialogAsync(title, formatedText))
-                Shops.Add(updatedShop);
+                AddShop(updatedShop);
         }
 
         public void SaveShopTemplate(ShopTemplate? shop)

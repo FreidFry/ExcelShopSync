@@ -52,7 +52,7 @@
         <value>Shop not detected</value>
     </data>
     <data name="UnknownShopText" xml:space="preserve">
-        <value>Could not detect the shop for "{0}": none of the shop templates matches its column headers, so no data will be transferred to this file.</value>
+        <value>Could not detect the shop for "{0}": none of the shop templates matches its column headers, or several match equally. This file will not be processed.</value>
     </data>
     <data name="UnknownShopCreate" xml:space="preserve">
         <value>Create a shop template from this file's headers? After that, specify which column is the article, price and so on, save the template and run again.</value>

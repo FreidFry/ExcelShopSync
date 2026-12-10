@@ -138,6 +138,12 @@
   <data name="ZeroMissingNoSource" xml:space="preserve">
     <value>Mark missing as out of stock: add at least one source file, otherwise every product would be marked as missing. Nothing was changed.</value>
   </data>
+  <data name="ZeroMissingEmptySource" xml:space="preserve">
+    <value>Mark missing as out of stock: no products were read from {0}. Check the headers of the file; otherwise its products would be marked as missing. Nothing was changed.</value>
+  </data>
+  <data name="AvailabilityNotMapped" xml:space="preserve">
+    <value>Availability transfer: shop "{1}" has no "{2}" value in its availability map, so such cells in "{0}" were not changed.</value>
+  </data>
   <data name="ZeroMissingNoOutOfStock" xml:space="preserve">
     <value>Mark missing as out of stock: shop "{1}" has no "Out of stock" value in its availability map, so availability in "{0}" was not changed.</value>
   </data>

@@ -64,22 +64,29 @@ namespace Business.Services
                 return;
             }
             foreach (var page in file.SheetList)
-                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
+                OperationWrapper.Try(() => ProcessPage(page, file.FileName), Errors, file.FileName);
         }
 
         /// <summary>
         /// Writes availability values for each row in the provided worksheet using the shop mapping.
         /// </summary>
         /// <param name="page">The worksheet abstraction to update.</param>
-        private void ProcessPage(IExcelSheet page)
+        /// <param name="fileName">The file name shown in error messages.</param>
+        private void ProcessPage(IExcelSheet page, string fileName)
         {
-            var shopTemplate = shopMappings.GetShopMapping(_shopName);
             var worksheet = page.GetWorksheet();
 
             var headers = page.InitialHeadersTuple(ConstColumn.Availability);
 
             if (headers.AnyIsNullOrEmpty())
                 return;
+
+            var shopTemplate = shopMappings.GetShopMapping(_shopName);
+            if (shopTemplate == null)
+            {
+                AddError(string.Format(localizationService.GetErrorString("ErrorNoShopName"), fileName));
+                return;
+            }
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
@@ -89,13 +96,33 @@ namespace Business.Services
                 var article = databaseSearcher.SearchProduct(_shopName, localArticle);
 
                 var product = productStorage.FindProduct(article);
-                if (product != null && product.Availability != null)
-                    worksheet.WriteCell(
-                        row,
-                        headers.neededColumn,
-                        shopTemplate.AvailabilityMap[product.Availability]
+                if (product?.Availability == null)
+                    continue;
+
+                // В шаблоне не задано, как магазин пишет этот статус: пустое значение стёрло бы ячейку.
+                var value = shopTemplate.AvailabilityMap.GetValueOrDefault(product.Availability);
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    AddError(
+                        string.Format(
+                            localizationService.GetString("RunReport", "AvailabilityNotMapped"),
+                            fileName,
+                            _shopName,
+                            localizationService.GetString("ShopManagerWindow", product.Availability)
+                        )
                     );
+                    continue;
+                }
+
+                worksheet.WriteCell(row, headers.neededColumn, value);
             }
+        }
+
+        // Одна и та же ошибка повторяется на каждой строке — сообщаем о ней один раз.
+        private void AddError(string error)
+        {
+            if (!Errors.Contains(error))
+                Errors.Add(error);
         }
     }
 }

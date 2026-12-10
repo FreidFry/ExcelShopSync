@@ -81,7 +81,6 @@ namespace Tests.EndToEnd
             };
             configure?.Invoke(shop);
             _provider.GetRequiredService<IShopStorage>().AddShop(shop);
-            _provider.GetRequiredService<IColumnMappingStorage>().AddColumn(shop);
             return _provider;
         }
 
@@ -354,6 +353,189 @@ namespace Tests.EndToEnd
             Assert.Equal("Є", ReadText(SavedPath, 4)["A3"]);
             Assert.Equal(0m, ReadColumn(SavedPath, 5)["A3"]);
             Assert.Single(preview.Seen!.Errors);
+        }
+
+        // Раньше обнулялся весь магазин, если заголовки источника не узнаны. Хороший второй источник не спасает.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ZeroMissingStock_UnreadableSource_ChangesNothingAndReportsError(bool withGoodSource)
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            AddPaths(provider, withSource: withGoodSource);
+            var unreadable = Path.Combine(_dir, "unreadable.xlsx");
+            WriteWorkbook(unreadable, ["SKU", "Кол-во"], [["A3", 7m]]);
+            provider.GetRequiredService<IFileManager>().SourcePaths.Add(unreadable);
+
+            await RunAsync(provider, OperationIds.ZeroMissingStock);
+
+            Assert.Contains("unreadable", Assert.Single(preview.Seen!.Errors));
+            Assert.Empty(preview.Seen.Changes);
+        }
+
+        // Раньше колонка бралась из шаблона первого магазина, где встретился такой заголовок.
+        [Fact]
+        public async Task Columns_AreTakenFromTemplateOfFilesOwnShop()
+        {
+            var provider = Build();
+            AddPaths(provider);
+            // Чужой шаблон должен стоять первым: добавляем магазин файла заново после него.
+            var shops = provider.GetRequiredService<IShopStorage>();
+            var own = shops.GetShopMapping(ShopName)!;
+            Directory.CreateDirectory(_paths.ShopDirectoryPath);
+            shops.RemoveShop(ShopName);
+            shops.AddShop(
+                new ShopTemplate
+                {
+                    Name = "OTHER",
+                    UnmappedHeaders = [HeaderArticle, HeaderOldPrice, "Бренд", "Вага"],
+                    Article = HeaderArticle,
+                    Price = HeaderOldPrice,
+                }
+            );
+            shops.AddShop(own);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Equal(110m, ReadColumn(SavedPath, 2)["A1"]);
+            Assert.Null(ReadColumn(SavedPath, 3)["A1"]);
+        }
+
+        // Раньше прайс с «Артикул» и «Наличие» принимался за магазин с такими же колонками,
+        // и «Нет в наличии» превращалось в «под заказ».
+        [Theory]
+        [InlineData("Фото", "Бренд", "Вага")]
+        // Колонок у магазина мало: прайс всё же принят за магазин, но статус понят верно.
+        [InlineData("Фото")]
+        public async Task PriceList_IsNotMistakenForShop(params string[] otherHeaders)
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            var other = new ShopTemplate
+            {
+                Name = "OTHER",
+                UnmappedHeaders = ["Артикул", "Наличие", .. otherHeaders],
+                Article = "Артикул",
+                Availability = "Наличие",
+            };
+            other.AvailabilityMap[ConstAvailability.OutOfStock] = "-";
+            provider.GetRequiredService<IShopStorage>().AddShop(other);
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Наличие"], [["A1", "Нет в наличии"]]);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncAvailability);
+
+            Assert.Equal("Немає", ReadText(SavedPath, 4)["A1"]);
+            Assert.Empty(preview.Seen!.Errors);
+        }
+
+        // Раньше текст вместо количества записывался в магазин как 0.
+        [Fact]
+        public async Task SyncQuantity_TextInSource_LeavesQuantityUnchanged()
+        {
+            var provider = BuildWithStock(null, outOfStock: "Немає");
+            File.Delete(_sourcePath);
+            WriteWorkbook(
+                _sourcePath,
+                [HeaderArticle, HeaderPrice, HeaderOldPrice, HeaderAvailability, HeaderQuantity],
+                [
+                    ["A1", null, null, null, "много"],
+                    ["A2", null, null, null, 9m],
+                    ["A3", null, null, null, 0m],
+                ]
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncQuantities);
+
+            var quantity = ReadColumn(SavedPath, 5);
+            Assert.Equal(5m, quantity["A1"]);
+            Assert.Equal(9m, quantity["A2"]);
+            Assert.Equal(0m, quantity["A3"]);
+        }
+
+        // Раньше ячейка стиралась, если в шаблоне не задано, как магазин пишет этот статус.
+        [Fact]
+        public async Task SyncAvailability_StatusNotInTemplate_KeepsCellAndReportsOnce()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            File.Delete(_sourcePath);
+            WriteWorkbook(
+                _sourcePath,
+                ["Артикул", "Наличие"],
+                [
+                    ["A1", "Под заказ"],
+                    ["A2", "Под заказ"],
+                    ["A3", "Нет в наличии"],
+                ]
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncAvailability);
+
+            var availability = ReadText(SavedPath, 4);
+            Assert.Equal("Є", availability["A1"]);
+            Assert.Equal("Є", availability["A2"]);
+            Assert.Equal("Немає", availability["A3"]);
+            // Название статуса подставлено из строк окна шаблонов, а не «[OnOrder]».
+            Assert.DoesNotContain("[", Assert.Single(preview.Seen!.Errors));
+        }
+
+        // Колонки «Код товару» и «Ціна продажу» программе знакомы, но магазин файла не узнан: файл не трогаем.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task UnknownShop_FileIsNotProcessedNorSaved(bool withKnownFile)
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(
+                preview,
+                shop => shop.UnmappedHeaders = [.. shop.UnmappedHeaders, "Бренд", "Вага", "Колір"]
+            );
+            var unknown = Path.Combine(_dir, "unknown.xlsx");
+            WriteWorkbook(unknown, [HeaderArticle, HeaderPrice, "Щось", "Ще"], [["A1", 100m, null, null]]);
+            var files = provider.GetRequiredService<IFileManager>();
+            files.TargetPaths.Add(unknown);
+            files.SourcePaths.Add(_sourcePath);
+            if (withKnownFile)
+            {
+                File.Delete(_targetPath);
+                WriteWorkbook(
+                    _targetPath,
+                    [HeaderArticle, HeaderPrice, HeaderOldPrice, "Бренд", "Вага", "Колір"],
+                    [["A1", 100m]]
+                );
+                files.TargetPaths.Add(_targetPath);
+            }
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.IncreasePrices);
+
+            Assert.False(File.Exists(Path.Combine(_dir, "unknownNew.xlsx")));
+            Assert.Equal(withKnownFile, File.Exists(SavedPath));
+            if (withKnownFile)
+                Assert.Contains("unknown", Assert.Single(preview.Seen!.Errors));
+            else
+                Assert.Null(preview.Seen);
+        }
+
+        // Листы без товаров (инструкция, справочник) не мешают узнать магазин.
+        [Fact]
+        public void Shop_IsDetectedDespiteExtraSheets()
+        {
+            var provider = Build();
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                package.Workbook.Worksheets.Add("Info1").Cells[1, 1].Value = "Інструкція";
+                package.Workbook.Worksheets.Add("Info2").Cells[1, 1].Value = "Довідник";
+                package.Save();
+            }
+
+            var file = provider.GetRequiredService<Core.Interfaces.Excel.IExcelFileFactory>().Create(_targetPath);
+            Assert.Equal(ShopName, file.ShopName);
+            (file as IDisposable)?.Dispose();
         }
 
         /// <summary>Артикул (колонка 1) → текст колонки <paramref name="column"/>.</summary>

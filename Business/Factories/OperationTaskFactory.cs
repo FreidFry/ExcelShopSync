@@ -3,6 +3,7 @@ using Business.Services;
 using Business.Services.Reports;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
+using Core.Interfaces.Storage;
 using Core.Operations;
 using Core.Reports;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,25 @@ namespace Business.Factories
             await RunAsync(catalog.InRunOrder(tasks), scope.ServiceProvider, progress, cancellationToken);
         }
 
+        /// <summary>
+        /// Убирает из запуска файлы, магазин которых не узнан: без шаблона неизвестно, какие колонки
+        /// менять, поэтому такой файл не обрабатывается и не сохраняется.
+        /// </summary>
+        /// <returns><c>false</c> — обрабатывать больше нечего.</returns>
+        private bool SkipUnknownShops(IServiceProvider services, HashSet<string> errors)
+        {
+            var targets = services.GetRequiredService<IFileStorage>().Target;
+            var unknown = targets.Where(file => string.IsNullOrEmpty(file.ShopName)).ToList();
+            foreach (var file in unknown)
+            {
+                targets.Remove(file);
+                var error = string.Format(localizationService.GetErrorString("ErrorNoShopName"), file.FileName);
+                logger.LogWarning(error);
+                errors.Add(error);
+            }
+            return unknown.Count == 0 || targets.Count > 0;
+        }
+
         private async Task RunAsync(
             List<OperationInfo> operations,
             IServiceProvider services,
@@ -48,6 +68,15 @@ namespace Business.Factories
             logger.LogInfo(
                 "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
             );
+
+            if (!SkipUnknownShops(services, errors))
+            {
+                await dialogService.ShowDefaultDialogAsync(
+                    localizationService.GetMessageString("FinishWithProblems"),
+                    string.Join("\n", errors)
+                );
+                return;
+            }
 
             // Отчёт и предпросмотр необязательны: без регистрации в DI запуск идёт как раньше.
             var reportBuilder = services.GetService<RunReportBuilder>();

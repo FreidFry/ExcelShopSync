@@ -1,6 +1,5 @@
 using Core.Entity;
 using Core.Interfaces.DataBase;
-using LocalDataBaseModule.Entities;
 using LocalDataBaseModule.Persistance;
 using Microsoft.EntityFrameworkCore;
 

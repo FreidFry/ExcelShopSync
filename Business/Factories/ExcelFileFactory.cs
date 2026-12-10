@@ -20,6 +20,10 @@ namespace Business.Factories
             file.SheetList = BuildPageList(file.ExcelPackage);
 
             file.ShopName = DetectShop(file.SheetList);
+            if (!string.IsNullOrEmpty(file.ShopName) && shopStorage.GetShopMapping(file.ShopName) is { } shop)
+                foreach (var page in file.SheetList)
+                    excelPageFactory.MapHeaders(page, shop);
+
             file.Language = languageIdentifier.DetectLanguage(file.SheetList.AsBaseWorksheet());
 
             return file;
@@ -43,13 +47,13 @@ namespace Business.Factories
                     break;
             }
 
-            var thisShop = shops
-                .GroupBy(x => x)
-                .OrderByDescending(g => g.Count())
-                .FirstOrDefault()
-                ?.Key;
+            if (shops.Count == 0)
+                return null;
 
-            return thisShop;
+            // Неузнанные листы (инструкция, справочник) не мешают, а листы разных магазинов — мешают:
+            // какой из них верный, неизвестно.
+            var known = shops.Where(shop => shop.Length > 0).Distinct().ToList();
+            return known.Count == 1 ? known[0] : string.Empty;
         }
     }
 }

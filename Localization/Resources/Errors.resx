@@ -64,7 +64,7 @@
         <value>No sheets found in file "{0}".</value>
     </data>
     <data name="ErrorNoShopName" xml:space="preserve">
-        <value>No suitable template was found for the shop in file "{0}". Please check the file contents or create a template.</value>
+        <value>The shop of file "{0}" could not be determined for certain, so the file was not processed. Please check the file contents or create a template.</value>
     </data>
     <data name="SaveFailedText" xml:space="preserve">
         <value>Could not save "{0}".
