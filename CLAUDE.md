@@ -13,8 +13,9 @@ dotnet test Tests/Tests.csproj
 dotnet run --project Ui/Ui.csproj
 ```
 
-- Тесты: xunit v3 (`Tests` — `OutputType=Exe`, так нужно для v3). CI (`.github/workflows/Build.yml`) гоняет тесты на ubuntu
-  на каждый PR; публикация win-x64/linux-x64 и релиз — только по тегу `v*.*.*`.
+- Тесты: xunit v3 (`Tests` — `OutputType=Exe`, так нужно для v3). CI (`.github/workflows/Build.yml`) на каждый PR и
+  push в `main` гоняет тесты на ubuntu и windows и проверяет publish win-x64/linux-x64; релиз — только по тегу `v*.*.*`,
+  и тег должен совпадать с `Version`. Ручной запуск собирает архивы без релиза.
 - Обновление: CI подписывает `SHA256SUMS.txt` ключом ECDSA P-256 из секрета `UPDATE_SIGNING_KEY` (`SHA256SUMS.txt.sig`);
   приложение проверяет подпись открытым ключом `Ui/Assets/update-signing.pub.pem` (`UpdateVerifier`) и без неё не обновляется.
 - Версия задаётся в одном месте — `Directory.Build.props` (`Version`/`AssemblyVersion`/`FileVersion`), CI берёт её оттуда.
