@@ -28,6 +28,7 @@ namespace Ui.Services
             return Task.CompletedTask;
         }
 
+        // Справка лежит в Web/Guid.<культура>.html; для языка без перевода — английская Guid.html.
         private static string SelectGuidePage()
         {
             var language = Thread.CurrentThread.CurrentCulture.Name;

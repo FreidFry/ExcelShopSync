@@ -1,4 +1,4 @@
-using Avalonia.Platform.Storage;
+﻿using Avalonia.Platform.Storage;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
 using static Core.Helpers.WindowHelper;
@@ -35,6 +35,7 @@ public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
         );
 
         return files
+            // Файлы без локального пути (например, из облачных провайдеров) EPPlus открыть не может — пропускаем.
             .Select(f => f.TryGetLocalPath())
             .Where(p => p != null)
             .Select(p => p!)

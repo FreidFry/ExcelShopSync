@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Persistance;
 using LocalDataBaseModule.Persistance.Models;

@@ -11,6 +11,10 @@ using Core.Properties;
 
 namespace Business.Services
 {
+    /// <summary>
+    /// Перенос дат начала и конца скидки. Даты пишутся строкой в формате шаблона целевого магазина
+    /// (<c>ShopTemplate.DataFormat</c>).
+    /// </summary>
     [Task(nameof(ProductProcessingOptions.ShouldSyncDiscountDate), 4)]
     public class SyncDiscountDate(
         IProductStorage productStorage,
@@ -93,6 +97,8 @@ namespace Business.Services
             if (dataStart == 0 && dataEnd == 0)
                 return;
 
+            // Товары без даты окончания и с подозрительными датами только пишутся в лог для разбора,
+            // пользователю не показываются.
             var productTo = new List<string>();
             var errorDate = new List<string>();
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())

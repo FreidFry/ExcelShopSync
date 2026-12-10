@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Core.Interfaces.DataBase;
@@ -54,6 +54,7 @@ internal static class DataGridCommands
                 );
                 grid.Focus();
             },
+            // Основной артикул очищать нельзя: он NOT NULL и связывает всю строку.
             _ => !IsMasterColumn(grid)
         );
 
@@ -82,6 +83,7 @@ internal static class DataGridCommands
                     Console.WriteLine(ex.Message);
                 }
             },
+            // Удаление товара — только из колонки основного артикула, чтобы не удалить строку случайно.
             _ => IsMasterColumn(grid)
         );
 

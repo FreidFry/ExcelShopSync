@@ -105,6 +105,7 @@ namespace Ui.AppConfigs
             services.AddScoped<IExecuteOperation, IncreasePricePercent>();
             services.AddScoped<IExecuteOperation, SavePackages>();
             services.AddScoped<IExecuteOperation, FindMissingProducts>();
+            services.AddScoped<IExecuteOperation, ZeroMissingStock>();
 
             // Отчёт о запуске (сбор изменений и запись .xlsx).
             services.AddScoped<Business.Services.Reports.RunReportBuilder>();
@@ -122,6 +123,7 @@ namespace Ui.AppConfigs
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
             services.AddTransient<IMainWindowNavigation, MainWindowNavigation>();
+            services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();
 
             services.AddTransient<ISettingViewModel, SettingViewModel>();
             services.AddTransient<IEditLoadFilesModel, EditLoadFilesViewModel>();

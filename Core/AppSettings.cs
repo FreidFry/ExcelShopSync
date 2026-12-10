@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using Avalonia.Styling;
 using Core.Enums;
 using Core.Helpers;
@@ -8,11 +8,13 @@ namespace Core;
 
 public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
 {
+    // Для десериализации: путь к БД по умолчанию потом подставляет CopyFrom.
     [JsonConstructor]
     internal AppSettings() : this(null!) { }
 
     private string _languageCode = "";
 
+    /// <summary>Код культуры; пустая строка — язык системы. Хранится строкой, а не enum, ради читаемого JSON.</summary>
     public string LanguageCode
     {
         get => _languageCode;

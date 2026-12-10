@@ -15,6 +15,7 @@ namespace Business.Extensions.Dependency
         {
             services.AddTransient<IExcelFileFactory, ExcelFileFactory>();
             services.AddTransient<IExcelPageFactory<ExcelWorksheet>, ExcelPageFactory>();
+            // Transient: каждый запуск создаёт свой DI-scope внутри фабрики.
             services.AddTransient<IOperationTaskFactory, OperationTaskFactory>();
             services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
             services.AddScoped<IExcelPageService, ExcelPageService>();

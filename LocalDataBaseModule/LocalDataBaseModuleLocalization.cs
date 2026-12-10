@@ -1,9 +1,10 @@
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 
 namespace LocalDataBaseModule;
 
 internal static class LocalDataBaseModuleLocalization
 {
+    // Регистрируем .resx модуля при загрузке сборки — до того, как окно запросит строки.
     [ModuleInitializer]
     internal static void RegisterLocalizationResources()
     {

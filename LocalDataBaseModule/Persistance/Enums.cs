@@ -1,4 +1,4 @@
-namespace LocalDataBaseModule.Persistance;
+﻿namespace LocalDataBaseModule.Persistance;
 
 public static class Enums
 {

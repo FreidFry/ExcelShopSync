@@ -25,6 +25,8 @@
 
         public bool ShouldFindMissingProducts { get; set; }
 
+        public bool ShouldZeroMissingStock { get; set; }
+
         public DateTime MinDateActually { get; set; } = new DateTime(2025, 1, 1);
 
         /// <summary>Множитель цены для «Повышения цены»: 1.1 означает +10%.</summary>
@@ -46,6 +48,7 @@
                 case nameof(ShouldIncreasePrices): ShouldIncreasePrices = value; break;
                 case nameof(ShouldSyncDiscountDate): ShouldSyncDiscountDate = value; break;
                 case nameof(ShouldFindMissingProducts): ShouldFindMissingProducts = value; break;
+                case nameof(ShouldZeroMissingStock): ShouldZeroMissingStock = value; break;
                 default: return false;
             }
             return true;

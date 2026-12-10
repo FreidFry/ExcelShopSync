@@ -13,6 +13,11 @@ using OfficeOpenXml;
 
 namespace Business.Services.Operations
 {
+    /// <summary>
+    /// Загрузка товаров из прайс-листа. Колонки ищутся по известным названиям (<c>ColumnMappingPriceList</c>),
+    /// а не по шаблону магазина: у прайс-листа его нет. Строка может содержать два товара —
+    /// основной и комплект (колонки <c>Complect*</c>).
+    /// </summary>
     public class FetchProductPriceList(
         IProductStorage productStorage,
         IShopStorage shopStorage,
@@ -34,6 +39,8 @@ namespace Business.Services.Operations
             var quantityComp = 0;
             var availabilityComp = 0;
 
+            // Первая строка тоже читается: в прайс-листах заголовки бывают в любой строке
+            // и повторяются перед блоками, поэтому номера колонок обновляются на ходу.
             foreach (var row in worksheet.GetFullRowRange())
             {
                 var isHeader = false;
@@ -97,6 +104,7 @@ namespace Business.Services.Operations
             }
         }
 
+        // Читаются только поля выбранных операций — остальные остаются null и не переносятся.
         private void SetProductData(
             string article,
             int priceCol,

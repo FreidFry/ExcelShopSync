@@ -1,7 +1,4 @@
 using System.Diagnostics;
-using System.Formats.Tar;
-using System.IO.Compression;
-using System.Runtime.InteropServices;
 
 namespace Setup
 {
@@ -27,23 +24,32 @@ namespace Setup
 
             try
             {
-                Directory.CreateDirectory(finalDir);
+                // Вид архива — по расширению, а не по ОС: так распаковка не зависит от того,
+                // какой архив передало приложение.
+                var isZip = archive.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+                UpdateInstaller.Install(archive, finalDir, isZip);
 
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                    UnpackZip(archive, finalDir);
-                else
-                    UnpackTarGz(archive, finalDir);
-
-                // Архив удаляем только после успешной распаковки, чтобы при сбое
+                // Архив удаляем только после успешной установки, чтобы при сбое
                 // его можно было распаковать вручную.
                 File.Delete(archive);
             }
             catch (Exception ex)
             {
-                WriteError(finalDir, archive, ex);
+                // Установка откатилась (или не началась): запускаем прежнюю версию,
+                // а приложение при старте покажет пользователю, что обновление не удалось.
+                WriteError(finalDir, UpdateInstaller.ErrorLogFileName, $"Update from {archive} failed", ex);
             }
 
-            Process.Start(new ProcessStartInfo { FileName = executable, UseShellExecute = true });
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = executable, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                // Отдельный файл: обновление при этом могло установиться, и приложение
+                // не должно сообщать, что оно не удалось.
+                WriteError(finalDir, "update-launch-error.log", $"Starting {executable} failed", ex);
+            }
             Environment.Exit(0);
         }
 
@@ -67,53 +73,14 @@ namespace Setup
             Thread.Sleep(2000);
         }
 
-        private static void UnpackZip(string archive, string targetDir)
-        {
-            // ZipFile сам отклоняет записи, выходящие за пределы targetDir.
-            ZipFile.ExtractToDirectory(archive, targetDir, true);
-        }
-
-        private static void UnpackTarGz(string archive, string targetDir)
-        {
-            var root = Path.GetFullPath(targetDir);
-            if (!root.EndsWith(Path.DirectorySeparatorChar))
-                root += Path.DirectorySeparatorChar;
-
-            using var fs = File.OpenRead(archive);
-            using var gzip = new GZipStream(fs, CompressionMode.Decompress);
-            using var tar = new TarReader(gzip);
-            while (tar.GetNextEntry() is { } entry)
-            {
-                // Защита от "tar slip": запись с ../ или абсолютным путём не должна
-                // попасть за пределы папки программы.
-                var fullPath = Path.GetFullPath(Path.Combine(root, entry.Name));
-                if (!fullPath.StartsWith(root, StringComparison.Ordinal))
-                    throw new InvalidDataException($"Archive entry outside target directory: {entry.Name}");
-
-                switch (entry.EntryType)
-                {
-                    case TarEntryType.Directory:
-                        Directory.CreateDirectory(fullPath);
-                        break;
-                    case TarEntryType.RegularFile:
-                    case TarEntryType.V7RegularFile:
-                        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-                        entry.ExtractToFile(fullPath, overwrite: true);
-                        break;
-                    // Ссылки и прочие типы записей пропускаем: в нашем архиве их нет,
-                    // а символическая ссылка позволила бы писать за пределы папки.
-                }
-            }
-        }
-
-        private static void WriteError(string targetDir, string archive, Exception ex)
+        private static void WriteError(string targetDir, string logFileName, string message, Exception ex)
         {
             try
             {
-                var logPath = Path.Combine(targetDir, "update-error.log");
+                var logPath = Path.Combine(targetDir, logFileName);
                 File.AppendAllText(
                     logPath,
-                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Update from {archive} failed:{Environment.NewLine}{ex}{Environment.NewLine}"
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}:{Environment.NewLine}{ex}{Environment.NewLine}"
                 );
             }
             catch

@@ -120,6 +120,7 @@ namespace Ui.ModelView.View
             _windowProvider = windowProvider;
             _excelPageService = excelPageService;
 
+            // Строки окна лежат в ShopManagerWindow.resx — имя файла выводим из имени модели.
             WindowName = GetType()
                 .Name.Replace("viewmodel", "Window", StringComparison.OrdinalIgnoreCase);
 
@@ -176,7 +177,12 @@ namespace Ui.ModelView.View
 
         public AsyncRelayCommands CreateShopCommand { get; }
 
-        public async Task CreateShopAsync()
+        public Task CreateShopAsync() => CreateShopWithHeadersAsync(null);
+
+        public Task<bool> CreateShopFromHeadersAsync(IReadOnlyCollection<string> headers) =>
+            CreateShopWithHeadersAsync(headers);
+
+        private async Task<bool> CreateShopWithHeadersAsync(IReadOnlyCollection<string>? headers)
         {
             string shopName = string.Empty;
             #region Initialize Message
@@ -201,28 +207,32 @@ namespace Ui.ModelView.View
                     )
                 )?.Trim() ?? string.Empty;
                 if (!await EnsureValidShopNameAsync(shopName))
-                    return;
+                    return false;
                 if (_shopStorage.ShopExists(shopName))
                     throw new IOException();
 
-                var shop = new ShopTemplate { Name = shopName };
+                // Заголовки файла сразу попадают в шаблон: по ним файл этого магазина будет узнаваться.
+                var shop = new ShopTemplate { Name = shopName, UnmappedHeaders = [.. headers ?? []] };
 
                 _shopStorage.SaveShopTemplate(shop);
                 _shopStorage.AddShop(shop.Name);
                 _sqliteDbContext.CreateColumn(shop.Name);
                 InitializeShopSelector();
+                if (headers != null)
+                    SelectedShop = shop.Name;
+                return true;
             }
             catch (OperationCanceledException)
             {
                 _logger.LogInfo($"New shop creation ({shopName}) canceled by user.");
-                return;
+                return false;
             }
             catch (IOException)
             {
                 _logger.LogError(
                     $"Error creating new shop template file. This name exist ({shopName!})"
                 );
-                return;
+                return false;
             }
         }
 
@@ -415,6 +425,7 @@ namespace Ui.ModelView.View
 
         #endregion
 
+        // Контролы шлют события изменения и при первом заполнении окна — правками считаем только то, что после OnLoaded.
         public void OnChanged(object sender, RoutedEventArgs e)
         {
             if (_isInitialized)

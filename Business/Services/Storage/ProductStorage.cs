@@ -4,6 +4,10 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services.Storage
 {
+    /// <summary>
+    /// Товары из всех источников по артикулу. При повторе артикула выигрывает первый источник,
+    /// остальные копятся в <see cref="Collisions"/>.
+    /// </summary>
     public class ProductStorage : IProductStorage
     {
         private ConcurrentDictionary<string, Product> Products { get; set; } = [];
@@ -29,6 +33,7 @@ namespace Business.Services.Storage
             Collisions.Clear();
         }
 
+        // Заготовка отчёта о повторах: пока не реализована и не вызывается.
         public Dictionary<string, List<string>> GetCollisions()
         {
             if (Collisions.Count == 0)

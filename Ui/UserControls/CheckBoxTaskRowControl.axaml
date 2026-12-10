@@ -5,15 +5,39 @@
   x:CompileBindings="False"
   x:Class="Ui.UserControls.CheckBoxTaskRowControl"
 >
-  <ui:TaskRowControl
-    x:Name="TaskRow"
-    HorizontalAlignment="Stretch"
-    Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
-    Description="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl}}"
-    RightContent="{Binding RightContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
-  >
-    <ui:TaskRowControl.LeftContent>
-      <CheckBox x:Name="TaskCheckBox" Classes="taskRowBtn" />
-    </ui:TaskRowControl.LeftContent>
-  </ui:TaskRowControl>
+  <!--
+    Задача и её подпункты — одна группа: строка задачи сверху, под ней раскрывающаяся
+    панель подпунктов (SubContent) с линией слева, чтобы было видно, к чему они относятся.
+  -->
+  <Border x:Name="Group" Classes="taskGroup">
+    <StackPanel>
+      <ui:TaskRowControl
+        x:Name="TaskRow"
+        HorizontalAlignment="Stretch"
+        Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+      >
+        <ui:TaskRowControl.LeftContent>
+          <!-- Полоска вместо галочки: задача включена, но не все её подпункты. -->
+          <CheckBox x:Name="TaskCheckBox" Classes="taskRowBtn" IsThreeState="True" />
+        </ui:TaskRowControl.LeftContent>
+
+        <ui:TaskRowControl.RightContent>
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Border x:Name="SummaryPill" Classes="optionsSummary" IsVisible="False">
+              <TextBlock x:Name="SummaryText" />
+            </Border>
+            <Button x:Name="ExpandButton" Classes="expandBtn" IsVisible="False" Click="OnExpandClick">
+              <PathIcon Classes="small" Data="{DynamicResource IconChevronDown}" />
+            </Button>
+          </StackPanel>
+        </ui:TaskRowControl.RightContent>
+      </ui:TaskRowControl>
+
+      <Border x:Name="SubPanel" Classes="subOptions" IsVisible="False">
+        <ContentPresenter
+          Content="{Binding SubContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        />
+      </Border>
+    </StackPanel>
+  </Border>
 </UserControl>

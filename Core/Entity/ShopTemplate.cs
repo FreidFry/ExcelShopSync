@@ -2,6 +2,10 @@
 
 namespace Core.Entity
 {
+    /// <summary>
+    /// Шаблон магазина: какая колонка его файла соответствует какой логической колонке,
+    /// как в нём записано наличие и в каком формате даты. Хранится в <c>Shops/*.json</c>.
+    /// </summary>
     public class ShopTemplate
     {
         private string _name = string.Empty;
@@ -14,12 +18,14 @@ namespace Core.Entity
             { ReadyToGo, null },
         };
 
+        // Имя служит ключом и именем колонки в БД связей, поэтому приводится к одному виду.
         public string Name
         {
             get => _name;
             set => _name = (value ?? string.Empty).Replace(" ", "_").ToUpper();
         }
 
+        /// <summary>Все заголовки файла магазина как есть — по ним файл узнаётся при загрузке.</summary>
         public HashSet<string> UnmappedHeaders
         {
             get => _unmappedHeaders;
@@ -42,6 +48,7 @@ namespace Core.Entity
         public string? DiscountDateStart { get; set; }
         public string? DiscountDateEnd { get; set; }
 
+        /// <summary>Глубокая копия — чтобы правки в окне шаблонов не меняли общий экземпляр до сохранения.</summary>
         public ShopTemplate Clone()
         {
             return new ShopTemplate

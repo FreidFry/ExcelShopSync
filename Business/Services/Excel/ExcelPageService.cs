@@ -9,18 +9,22 @@ namespace Business.Services.Excel
         {
             var excelSheet = sheet.GetWorksheet();
 
+            // У пустого листа нет Dimension.
             var dimension = excelSheet.Dimension;
+            if (dimension == null)
+                return [];
+
             var firstRow = dimension.Start.Row;
-            var firstColumn = dimension.Start.Column;
-            var lastColumn = dimension.End.Column;
+            var row = excelSheet.Cells[firstRow, dimension.Start.Column, firstRow, dimension.End.Column];
 
-            var row = excelSheet.Cells[firstRow, firstColumn, firstRow, lastColumn];
-
-            var values = row.Where(cell => !string.IsNullOrWhiteSpace(cell.Value?.ToString()))
-                .Select(cell => cell.Value?.ToString())
-                .ToList();
-
-            return new string[] { };
+            // Повторы убираем: в шаблоне магазина заголовки хранятся множеством.
+            return
+            [
+                .. row.Select(cell => cell.Value?.ToString()?.Trim())
+                    .Where(value => !string.IsNullOrWhiteSpace(value))
+                    .Select(value => value!)
+                    .Distinct(),
+            ];
         }
     }
 }

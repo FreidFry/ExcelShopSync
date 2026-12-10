@@ -81,4 +81,25 @@
     <data name="InvalidPercentText" xml:space="preserve">
         <value>«{0}» — недопустимое значение наценки. Введите неотрицательное число, например 10 или 110.</value>
     </data>
+    <data name="UpdateDownloadFailedTitle" xml:space="preserve">
+        <value>Не удалось обновить</value>
+    </data>
+    <data name="UpdateDownloadFailedText" xml:space="preserve">
+        <value>Не удалось скачать или проверить обновление. Попробуйте позже.</value>
+    </data>
+    <data name="UpdateNoWriteAccessTitle" xml:space="preserve">
+        <value>Нет доступа к папке</value>
+    </data>
+    <data name="UpdateNoWriteAccessText" xml:space="preserve">
+        <value>Программа не может обновиться: нет прав на запись в её папку. Перенесите программу в свою папку (например, в папку пользователя).</value>
+    </data>
+    <data name="UpdateFailedTitle" xml:space="preserve">
+        <value>Обновление не установлено</value>
+    </data>
+    <data name="UpdateFailedText" xml:space="preserve">
+        <value>Обновление не удалось установить, поэтому оставлена прежняя версия. Подробности — в файле update-error.old.log в папке программы.</value>
+    </data>
+    <data name="UpdateManualDownloadPrompt" xml:space="preserve">
+        <value>Открыть страницу загрузки, чтобы установить новую версию вручную?</value>
+    </data>
 </root>

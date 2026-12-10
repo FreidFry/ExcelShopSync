@@ -2,6 +2,10 @@
 
 namespace Business.Persistence.ShopData.Mappings
 {
+    /// <summary>
+    /// Известные названия колонок прайс-листа (ru / uk / en). У прайс-листа нет шаблона магазина,
+    /// поэтому колонки ищутся по этим вариантам; из них же стартует <c>IColumnMappingStorage</c>.
+    /// </summary>
     public static class ColumnMappingPriceList
     {
         public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Template =

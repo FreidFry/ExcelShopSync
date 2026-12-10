@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Markup.Xaml;
 
 namespace Localization;
@@ -17,6 +17,7 @@ public class LocExtension(string key) : MarkupExtension
                 TargetProperty: AvaloniaProperty ap
             }
         )
+            // Вне свойства Avalonia (например, в сеттере стиля) подписаться не на что — отдаём строку один раз.
             return Loc.Instance[Key];
 
         Loc.Instance.PropertyChanged += (_, _) => Update();

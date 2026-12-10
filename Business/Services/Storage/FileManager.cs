@@ -5,6 +5,10 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services.Storage
 {
+    /// <summary>
+    /// Пути, выбранные пользователем, живут между запусками; книги и товары открываются заново
+    /// на каждый запуск (<see cref="InitializeAllFiles"/>) и освобождаются после (<see cref="ClearAfterComplete"/>).
+    /// </summary>
     public class FileManager(
         IFileProvider fileProvider,
         IFileStorage fileStorage,

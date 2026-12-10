@@ -2,6 +2,10 @@
 
 namespace Core.Services
 {
+    /// <summary>
+    /// Пути приложения. Данные пользователя (шаблоны, настройки) лежат в профиле, чтобы переживать
+    /// обновление и переустановку; <c>UserData</c> — рядом с exe.
+    /// </summary>
     public class AppPathsProvider : IAppPathsProvider
     {
         private static string UserProfilePath => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

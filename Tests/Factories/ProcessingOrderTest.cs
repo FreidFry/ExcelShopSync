@@ -42,7 +42,7 @@ namespace Tests.Factories
         public void CheckBoxChange_ToggleOffAndOn_KeepsSingleEntry()
         {
             var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!);
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
 
             vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
             vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldIncreasePrices));
@@ -56,10 +56,45 @@ namespace Tests.Factories
         }
 
         [Fact]
+        public void SubTask_RunsOnlyWhileParentTaskIsChecked()
+        {
+            var options = new ProductProcessingOptions();
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
+
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+            Assert.Empty(vm.EffectiveTasks);
+
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
+            Assert.Equal(
+                [nameof(ProductProcessingOptions.ShouldZeroMissingStock), nameof(ProductProcessingOptions.ShouldFindMissingProducts)],
+                vm.EffectiveTasks
+            );
+            Assert.NotNull(vm.MissingSummary);
+
+            // Выбор подпункта запоминается, хотя без основной задачи он не выполняется.
+            vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
+            Assert.Empty(vm.EffectiveTasks);
+            Assert.Contains(nameof(ProductProcessingOptions.ShouldZeroMissingStock), vm.TasksToRun);
+        }
+
+        [Fact]
+        public void MarkupSummary_ShowsPercentAndRounding()
+        {
+            var options = new ProductProcessingOptions();
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
+
+            vm.IncreasePercentTextBox = "110";
+            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
+
+            Assert.Equal("+10% · SummaryRounded", vm.MarkupSummary);
+            Assert.Equal("SummaryRounded", vm.PriceSummary);
+        }
+
+        [Fact]
         public void CheckBoxChange_RoundPrices_IsOptionNotTask()
         {
             var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!);
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
 
             vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
 
@@ -88,7 +123,7 @@ namespace Tests.Factories
         [Fact]
         public void PercentInvalid_OnlyWhenIncreaseSelected()
         {
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, new ProductProcessingOptions(), null!);
+            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, new ProductProcessingOptions(), null!, null!, null!);
             Assert.False(vm.IsPercentInvalid);
             Assert.True(vm.CanRun);
 

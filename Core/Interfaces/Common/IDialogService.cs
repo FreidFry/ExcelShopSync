@@ -1,9 +1,13 @@
-using Core.Enums;
+﻿using Core.Enums;
 
 namespace Core.Interfaces.Common
 {
     public interface IDialogService
     {
+        /// <summary>
+        /// Диалог с полем ввода, который не закрывается, пока поле пустое. Введённое значение нормализуется
+        /// как имя магазина. Последняя кнопка (если кнопок больше одной) — отмена: бросает <see cref="OperationCanceledException"/>.
+        /// </summary>
         Task<T> RequiredReturnValueDialogAsync<T>(
             string title,
             string message,

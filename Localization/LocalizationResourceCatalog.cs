@@ -1,8 +1,12 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Resources;
 
 namespace Localization;
 
+/// <summary>
+/// Реестр сборок с <c>.resx</c>: строки лежат в разных проектах (Localization, Ui, модули),
+/// а запрашиваются по короткому имени файла. Сборки регистрируются через <c>[ModuleInitializer]</c>.
+/// </summary>
 public static class LocalizationResourceCatalog
 {
     private static readonly List<(Assembly Assembly, string ResourceRoot)> Entries = [];

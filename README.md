@@ -138,6 +138,16 @@ The program is intended for processing data from Excel files — synchronizing p
 
 ---
 
+### Marking Missing Products as Out of Stock
+- **Checkbox:** `Also mark them out of stock` — a sub-option of `Find missing products` (expand it with the arrow on the task row); it runs only while that task is checked.
+- Products of the Target file whose article is not in any Source file get "out of stock" availability and quantity `0`.
+- Only the columns that the shop has are changed (`Availability` and/or `Quantity`).
+- The "out of stock" value is taken from the shop's availability map; if it is not set, only the quantity is zeroed and a warning is shown.
+- Requires at least one source file, otherwise nothing is changed.
+- Runs after the availability and quantity transfer.
+
+---
+
 ### Launch
 - Button: **Start**
 1. Make sure files are loaded

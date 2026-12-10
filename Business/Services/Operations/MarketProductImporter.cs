@@ -13,6 +13,10 @@ using OfficeOpenXml;
 
 namespace Business.Services.Operations
 {
+    /// <summary>
+    /// Загрузка товаров из файла другого магазина — колонки берутся из его шаблона.
+    /// Артикул сразу сводится к основному через связи в БД, чтобы целевой магазин нашёл товар по своему артикулу.
+    /// </summary>
     public class MarketProductImporter(
         IProductStorage productStorage,
         ILogger logger,
@@ -106,6 +110,7 @@ namespace Business.Services.Operations
                 if (!string.IsNullOrEmpty(val))
                     product.Availability =
                         ShopTemplate?.AvailabilityMap.FirstOrDefault(a => a.Value == val).Key
+                        // Значение, которого нет в карте наличия магазина, считается «под заказ».
                         ?? ConstAvailability.OnOrder;
             }
 
@@ -120,6 +125,7 @@ namespace Business.Services.Operations
             {
                 var val = ws.GetDate(row, discountFrom, ShopTemplate?.DataFormat);
                 if (val.HasValue)
+                    // Даты раньше MinDateActually считаются неактуальными (старые акции) и не переносятся.
                     if (val > options.MinDateActually)
                         product.DiscountFrom = val.Value;
             }

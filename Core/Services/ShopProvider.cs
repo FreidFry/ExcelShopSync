@@ -16,6 +16,7 @@ namespace Core.Services
             var shop = serilizer.Deserialize<ShopTemplate>(jsonReader);
             if (shop == null) return null;
 
+            // В старых файлах имени внутри нет — берём его из имени файла.
             if (string.IsNullOrEmpty(shop.Name))
             {
                 shop.Name = Path.GetFileNameWithoutExtension(shopPath);

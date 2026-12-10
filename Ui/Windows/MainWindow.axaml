@@ -196,27 +196,62 @@
             <!-- Отступ справа — под полосу прокрутки, чтобы она не наезжала на поле процента. -->
             <StackPanel Margin="0,0,12,0">
               <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupPrices}" />
+              <!-- Округление — подпункт обеих задач цены; строки с одним Tag держит в согласии TaskAccordion. -->
               <controls:CheckBoxTaskRowControl
                 Text="{local:Loc MainWindow.SyncPrice}"
                 Description="{local:Loc MainWindow.SyncPriceHint}"
                 Tag="ShouldSyncPrices"
                 Command="{Binding CheckBoxChanged}"
-              />
-              <controls:TextBoxTaskRowControl
+                Summary="{Binding PriceSummary}"
+              >
+                <controls:CheckBoxTaskRowControl.SubContent>
+                  <controls:CheckBoxTaskRowControl
+                    Classes="subOption"
+                    Text="{local:Loc MainWindow.RoundUp}"
+                    Description="{local:Loc MainWindow.RoundUpHint}"
+                    Tag="ShouldRoundPrices"
+                    Command="{Binding CheckBoxChanged}"
+                  />
+                </controls:CheckBoxTaskRowControl.SubContent>
+              </controls:CheckBoxTaskRowControl>
+              <controls:CheckBoxTaskRowControl
                 Text="{local:Loc MainWindow.IncreasePricePercent}"
-                Description="{local:Loc MainWindow.IncreasePricePercentHint}"
+                Description="{local:Loc MainWindow.IncreasePriceRowHint}"
                 Tag="ShouldIncreasePrices"
                 Command="{Binding CheckBoxChanged}"
-                Value="{Binding IncreasePercentTextBox, Mode=TwoWay}"
+                Summary="{Binding MarkupSummary}"
                 HasError="{Binding IsPercentInvalid}"
                 ErrorText="{Binding PercentErrorText}"
-              />
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.RoundUp}"
-                Description="{local:Loc MainWindow.RoundUpHint}"
-                Tag="ShouldRoundPrices"
-                Command="{Binding CheckBoxChanged}"
-              />
+              >
+                <controls:CheckBoxTaskRowControl.SubContent>
+                  <StackPanel>
+                    <Grid Classes="subOptionField" ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                      <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Classes="taskTitle" Text="{local:Loc MainWindow.MarkupPercent}" />
+                        <TextBlock Classes="taskDescription" Text="{local:Loc MainWindow.IncreasePricePercentHint}" />
+                      </StackPanel>
+                      <TextBox
+                        Grid.Column="1"
+                        Classes="percentInput"
+                        Classes.error="{Binding IsPercentInvalid}"
+                        Text="{Binding IncreasePercentTextBox, Mode=TwoWay}"
+                        AutomationProperties.Name="{local:Loc MainWindow.MarkupPercent}"
+                      >
+                        <TextBox.InnerRightContent>
+                          <TextBlock Text="%" Classes="muted" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        </TextBox.InnerRightContent>
+                      </TextBox>
+                    </Grid>
+                    <controls:CheckBoxTaskRowControl
+                      Classes="subOption"
+                      Text="{local:Loc MainWindow.RoundUp}"
+                      Description="{local:Loc MainWindow.RoundUpHint}"
+                      Tag="ShouldRoundPrices"
+                      Command="{Binding CheckBoxChanged}"
+                    />
+                  </StackPanel>
+                </controls:CheckBoxTaskRowControl.SubContent>
+              </controls:CheckBoxTaskRowControl>
 
               <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupStock}" />
               <controls:CheckBoxTaskRowControl
@@ -252,7 +287,18 @@
                 Description="{local:Loc MainWindow.FindMissingHint}"
                 Tag="ShouldFindMissingProducts"
                 Command="{Binding CheckBoxChanged}"
-              />
+                Summary="{Binding MissingSummary}"
+              >
+                <controls:CheckBoxTaskRowControl.SubContent>
+                  <controls:CheckBoxTaskRowControl
+                    Classes="subOption"
+                    Text="{local:Loc MainWindow.ZeroMissingStockOption}"
+                    Description="{local:Loc MainWindow.ZeroMissingStockHint}"
+                    Tag="ShouldZeroMissingStock"
+                    Command="{Binding CheckBoxChanged}"
+                  />
+                </controls:CheckBoxTaskRowControl.SubContent>
+              </controls:CheckBoxTaskRowControl>
             </StackPanel>
           </ScrollViewer>
         </Border>

@@ -9,6 +9,7 @@ using Core.Interfaces.DataBase;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Ui.AppConfigs;
+using Ui.Interfaces;
 using Ui.Windows;
 
 namespace Ui
@@ -84,6 +85,18 @@ namespace Ui
             catch (Exception ex)
             {
                 _serviceProvider.GetRequiredService<ILogger>().LogError($"Startup services failed: {ex}");
+            }
+
+            try
+            {
+                // После сервисов: диалоги обновления не должны перебивать сообщения о шаблонах.
+                var updater = _serviceProvider.GetRequiredService<IUpdateManagerFactory>().Create();
+                await updater.ReportPreviousUpdateAsync();
+                await updater.CheckOnStartupAsync();
+            }
+            catch (Exception ex)
+            {
+                _serviceProvider.GetRequiredService<ILogger>().LogError($"Startup update check failed: {ex}");
             }
         }
 

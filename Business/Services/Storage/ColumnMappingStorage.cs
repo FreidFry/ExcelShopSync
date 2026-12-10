@@ -4,6 +4,10 @@ using Core.Interfaces.Storage;
 
 namespace Business.Services.Storage
 {
+    /// <summary>
+    /// Варианты заголовков для каждой логической колонки. Пополняется названиями колонок
+    /// из загружаемых шаблонов магазинов — так листы любых известных магазинов сопоставляются без шаблона.
+    /// </summary>
     public class ColumnMappingStorage : IColumnMappingStorage
     {
         public Dictionary<string, List<string>> Columns { get; private set; } = [];

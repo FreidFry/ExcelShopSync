@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -24,6 +24,7 @@ public class DataGridBuilder(ISqliteDbContext context)
             AddTextColumn(dataGrid, colName, colName);
         }
 
+        // Встроенное копирование берёт всю строку; своя команда копирует одну ячейку.
         dataGrid.ClipboardCopyMode = DataGridClipboardCopyMode.None;
 
         dataGrid.KeyBindings.AddRange(
@@ -51,6 +52,7 @@ public class DataGridBuilder(ISqliteDbContext context)
         dataGrid.CellEditEnded += (_, e) => CellEditEndedEvent(e, updateManager);
     }
 
+    // Tag — имя колонки в БД: по нему команды и сохранение понимают, какую колонку менять.
     private static void AddTextColumn(DataGrid grid, string columnName, string columnNameInBd)
     {
         grid.Columns.Add(
@@ -93,6 +95,10 @@ public class DataGridBuilder(ISqliteDbContext context)
             },
         };
 
+    /// <summary>
+    /// Добавляет товар с временным основным артикулом <c>ProductN</c> (его потом переименовывают).
+    /// Если такое имя уже занято, счётчик продолжается от последнего <c>Product*</c> в БД.
+    /// </summary>
     public void AddNewProductRow(
         DataGrid dataGrid,
         ObservableCollection<DynamicRow> rows,

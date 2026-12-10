@@ -12,6 +12,7 @@ namespace Business.Extensions
         {
             var cell = worksheet.Cells[row, needColumn];
 
+            // У объединённой ячейки значение хранится только в левой верхней.
             if (cell.Merge)
             {
                 string mergedAddress = worksheet.MergedCells[cell.Start.Row, cell.Start.Column];
@@ -55,6 +56,7 @@ namespace Business.Extensions
                     )
                 )
                     return null;
+                // Отрицательная цена или скидка — ошибка в данных, не переносим.
                 if (value < 0)
                     return null;
 

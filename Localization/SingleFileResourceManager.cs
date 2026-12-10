@@ -1,9 +1,13 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Reflection;
 using System.Resources;
 
 namespace Localization;
 
+/// <summary>
+/// ResourceManager, который ищет ресурсы культуры прямо в той же сборке и без учёта регистра имени:
+/// в Localization файлы названы <c>*.ru-ru.resx</c>, а культура — <c>ru-RU</c>.
+/// </summary>
 public class SingleFileResourceManager(string baseName, Assembly assembly)
     : ResourceManager(baseName, assembly)
 {
@@ -34,6 +38,7 @@ public class SingleFileResourceManager(string baseName, Assembly assembly)
         )
             resourceSet = GetResourceSet(culture.Parent, createIfNotExists, tryParents);
 
+        // Нет ни культуры, ни родителя — откатываемся к английскому (нейтральному) файлу.
         if (resourceSet == null && cultureName != string.Empty)
             resourceSet = GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists, false);
 

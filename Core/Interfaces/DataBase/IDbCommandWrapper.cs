@@ -1,4 +1,4 @@
-namespace Core.Interfaces.DataBase;
+﻿namespace Core.Interfaces.DataBase;
 
 public interface IDbCommandWrapper : IDisposable
 {

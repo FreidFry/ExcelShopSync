@@ -25,7 +25,7 @@
     <value>Changed cells: {0}. Skipped: {1}. Errors: {2}. Nothing is saved until you press Save.</value>
   </data>
   <data name="SortHint" xml:space="preserve">
-    <value>Largest changes first; changes of 50% or more are highlighted.</value>
+    <value>Struck-through grey is the old value, bold is the new one: ▲ green — increased, ▼ red — decreased. Changes of 50% or more are highlighted.</value>
   </data>
   <data name="TabChanges" xml:space="preserve">
     <value>Changes</value>
@@ -134,5 +134,32 @@
   </data>
   <data name="FindMissingNoSource" xml:space="preserve">
     <value>Find missing: add at least one source file to compare with.</value>
+  </data>
+  <data name="ZeroMissingNoSource" xml:space="preserve">
+    <value>Mark missing as out of stock: add at least one source file, otherwise every product would be marked as missing. Nothing was changed.</value>
+  </data>
+  <data name="ZeroMissingNoOutOfStock" xml:space="preserve">
+    <value>Mark missing as out of stock: shop "{1}" has no "Out of stock" value in its availability map, so availability in "{0}" was not changed.</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>(no article)</value>
+  </data>
+  <data name="GroupFile" xml:space="preserve">
+    <value>FILE</value>
+  </data>
+  <data name="GroupSheet" xml:space="preserve">
+    <value>SHEET</value>
+  </data>
+  <data name="GroupArticle" xml:space="preserve">
+    <value>ARTICLE</value>
+  </data>
+  <data name="GroupChanges" xml:space="preserve">
+    <value>changes: {0}</value>
+  </data>
+  <data name="GroupSkipped" xml:space="preserve">
+    <value>skipped: {0}</value>
+  </data>
+  <data name="GroupMax" xml:space="preserve">
+    <value>max {0}</value>
   </data>
 </root>

@@ -11,6 +11,8 @@ namespace Core.Interfaces.ViewModels
         bool ShopChanged { get; set; }
 
         Task CreateShopAsync();
+        /// <summary>Спрашивает имя и создаёт шаблон с этими заголовками; <c>false</c> — пользователь отказался.</summary>
+        Task<bool> CreateShopFromHeadersAsync(IReadOnlyCollection<string> headers);
         Task DropShopAsync();
         Task GetHeadersWithFileAsync();
         Task LoadShopAsync(string shopName);
@@ -19,6 +21,7 @@ namespace Core.Interfaces.ViewModels
         Task RemoveSelectedHeadersAsync(IList<string> needRemove);
         Task RenameShopAsync();
         Task SaveShopAsync();
+        /// <summary>Спрашивает о несохранённых изменениях; <c>false</c> — окно закрывать нельзя.</summary>
         Task<bool> TryCloseAsync();
     }
 }

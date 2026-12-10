@@ -1,4 +1,4 @@
-using Core.Entity;
+﻿using Core.Entity;
 using Core.Enums;
 using Core.Helpers;
 using Core.Interfaces.Common;
@@ -8,6 +8,10 @@ using Newtonsoft.Json;
 
 namespace Business.Services.Storage
 {
+    /// <summary>
+    /// Шаблоны магазинов: в памяти — для поиска при разборе файлов, на диске — <c>Shops/&lt;имя&gt;.json</c>.
+    /// Наружу отдаются копии, чтобы несохранённые правки в окне шаблонов не влияли на синхронизацию.
+    /// </summary>
     public class ShopStorage(
             IColumnMappingStorage columnMappingStorage,
             ILocalizationService localizationService,

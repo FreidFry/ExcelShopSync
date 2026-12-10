@@ -1,3 +1,4 @@
+using Core.Consts;
 using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
@@ -62,7 +63,7 @@ namespace Tests.EndToEnd
             );
         }
 
-        private ServiceProvider Build(IRunPreviewService? preview = null)
+        private ServiceProvider Build(IRunPreviewService? preview = null, Action<ShopTemplate>? configure = null)
         {
             var services = new ServiceCollection();
             services.AddDependencyInjection();
@@ -81,6 +82,7 @@ namespace Tests.EndToEnd
                 Price = HeaderPrice,
                 OldPrice = HeaderOldPrice,
             };
+            configure?.Invoke(shop);
             _provider.GetRequiredService<IShopStorage>().AddShop(shop);
             _provider.GetRequiredService<IColumnMappingStorage>().AddColumn(shop);
             return _provider;
@@ -275,6 +277,97 @@ namespace Tests.EndToEnd
 
             Assert.Empty(preview.Seen!.Skipped);
             Assert.Single(preview.Seen.Errors);
+        }
+
+        private const string HeaderAvailability = "Наявність";
+        private const string HeaderQuantity = "Кількість";
+
+        /// <summary>
+        /// Магазин с колонками наличия и количества; все товары «в наличии» по 5 шт.
+        /// <paramref name="outOfStock"/> — как в магазине пишется «нет в наличии» (null — не задано).
+        /// </summary>
+        private ServiceProvider BuildWithStock(IRunPreviewService? preview, string? outOfStock)
+        {
+            File.Delete(_targetPath);
+            WriteWorkbook(
+                _targetPath,
+                [HeaderArticle, HeaderPrice, HeaderOldPrice, HeaderAvailability, HeaderQuantity],
+                [
+                    ["A1", 100m, null, "Є", 5m],
+                    ["A2", 200m, null, "Є", 5m],
+                    ["A3", 50m, null, "Є", 5m],
+                ]
+            );
+            return Build(
+                preview,
+                shop =>
+                {
+                    shop.UnmappedHeaders = [.. shop.UnmappedHeaders, HeaderAvailability, HeaderQuantity];
+                    shop.Availability = HeaderAvailability;
+                    shop.Quantity = HeaderQuantity;
+                    shop.AvailabilityMap[ConstAvailability.InStock] = "Є";
+                    shop.AvailabilityMap[ConstAvailability.OutOfStock] = outOfStock;
+                }
+            );
+        }
+
+        [Fact]
+        public async Task ZeroMissingStock_MarksOnlyArticlesMissingFromSource()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            AddPaths(provider);
+
+            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+
+            var availability = ReadText(SavedPath, 4);
+            var quantity = ReadColumn(SavedPath, 5);
+            Assert.Equal("Немає", availability["A3"]);
+            Assert.Equal(0m, quantity["A3"]);
+            Assert.Equal("Є", availability["A1"]);
+            Assert.Equal(5m, quantity["A1"]);
+            Assert.Equal("Є", availability["A2"]);
+            Assert.Equal(5m, quantity["A2"]);
+            Assert.Empty(preview.Seen!.Errors);
+        }
+
+        [Fact]
+        public async Task ZeroMissingStock_WithoutSource_ChangesNothingAndReportsError()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            AddPaths(provider, withSource: false);
+
+            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+
+            Assert.Single(preview.Seen!.Errors);
+            Assert.Empty(preview.Seen.Changes);
+            Assert.All(ReadText(_targetPath, 4).Values, v => Assert.Equal("Є", v));
+        }
+
+        [Fact]
+        public async Task ZeroMissingStock_NoOutOfStockValue_ZeroesQuantityOnlyAndReportsOnce()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: null);
+            AddPaths(provider);
+
+            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+
+            Assert.Equal("Є", ReadText(SavedPath, 4)["A3"]);
+            Assert.Equal(0m, ReadColumn(SavedPath, 5)["A3"]);
+            Assert.Single(preview.Seen!.Errors);
+        }
+
+        /// <summary>Артикул (колонка 1) → текст колонки <paramref name="column"/>.</summary>
+        private static Dictionary<string, string> ReadText(string path, int column)
+        {
+            using var package = new ExcelPackage(new FileInfo(path));
+            var sheet = package.Workbook.Worksheets.First();
+            var result = new Dictionary<string, string>();
+            for (var row = 2; row <= sheet.Dimension.End.Row; row++)
+                result[sheet.Cells[row, 1].Text] = sheet.Cells[row, column].Text;
+            return result;
         }
 
         private sealed class RecordingProgress(Action<RunProgress>? onReport = null) : IProgress<RunProgress>

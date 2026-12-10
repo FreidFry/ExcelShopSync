@@ -2,6 +2,7 @@
 
 namespace Core.Entity
 {
+    /// <summary>Excel-файл без открытой книги; базовый класс для <c>Business.Models.ExcelFile</c>, который держит книгу.</summary>
     public class ExcelFile(string path) : IExcelFile
     {
         public string FileLocation { get; set; } = path;

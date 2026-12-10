@@ -39,6 +39,7 @@ namespace WPFAboutF4Labs
                 var version = Assembly
                     .GetEntryAssembly()
                     ?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+                    // SDK дописывает к версии «+<хеш коммита>» — пользователю он не нужен.
                     ?.InformationalVersion.Split("+")[0];
                 return $"{text} {Assembly.GetEntryAssembly()?.GetName().Name?.Split(".")[0]} {version}\n";
             }

@@ -10,6 +10,7 @@
     {
         string FileLocation { get; set; }
         string FileName { get; set; }
+        /// <summary>Магазин, определённый по заголовкам; <c>null</c> — шаблон не подошёл.</summary>
         string? ShopName { get; set; }
         IEnumerable<IExcelSheet> SheetList { get; }
     }

@@ -37,16 +37,155 @@
       <Setter Property="MinHeight" Value="30" />
       <Setter Property="CornerRadius" Value="6" />
     </Style>
-    <Style Selector="TextBlock.big">
-      <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+
+    <!-- Строка группы: вся строка — кнопка раскрытия. -->
+    <Style Selector="Button.groupRow">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="TextBlock.groupTitle">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.groupTitle.sheet">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="TextBlock.groupTitle.file">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.groupKind">
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+    <Style Selector="Grid.tableRow TextBlock.groupCount">
+      <Setter Property="Margin" Value="8,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+    <!-- Было — серым и зачёркнуто, стало — жирным; цвет нового значения и процента — по направлению. -->
+    <Style Selector="Grid.tableRow > TextBlock.old">
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+    <Style Selector="Grid.tableRow > TextBlock.new">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Grid.tableRow > TextBlock.new.up">
+      <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+    </Style>
+    <Style Selector="Grid.tableRow > TextBlock.new.down">
+      <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="Border.pct">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <!-- Крупное изменение — плашка, чтобы его было видно при любом направлении. -->
+    <Style Selector="Border.pct.big">
+      <Setter Property="Background" Value="{DynamicResource WarningSoft}" />
+    </Style>
+    <Style Selector="Border.pct TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+    <Style Selector="Border.pct.big TextBlock">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Border.pct.up TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+    </Style>
+    <Style Selector="Border.pct.down TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="PathIcon.chevron">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="PathIcon.chevron.collapsed">
+      <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+    </Style>
   </Window.Styles>
+
+  <Window.DataTemplates>
+    <!-- Колонки у всех строк одни: артикул (с отступом уровня), строка, колонка, было, стало, %. -->
+    <DataTemplate x:DataType="w:PreviewGroup">
+      <Button Classes="groupRow" Command="{Binding ToggleCommand}">
+        <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,120">
+          <!-- DockPanel, а не StackPanel: так длинное название обрезается и не залезает на соседние колонки. -->
+          <DockPanel Grid.ColumnSpan="{Binding TitleSpan}" Margin="{Binding Indent}" ClipToBounds="True">
+            <PathIcon DockPanel.Dock="Left" Classes="chevron" Classes.collapsed="{Binding !IsExpanded}"
+                      Data="{DynamicResource IconChevronDown}" Margin="8,0,6,0" />
+            <TextBlock DockPanel.Dock="Left" Classes="groupKind" IsVisible="{Binding !IsArticle}" Text="{Binding Kind}" />
+            <TextBlock DockPanel.Dock="Right" Classes="groupCount" IsVisible="{Binding !IsArticle}" Text="{Binding CountText}" />
+            <TextBlock Classes="groupTitle" Classes.file="{Binding IsFile}" Classes.sheet="{Binding IsSheet}"
+                       Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+          </DockPanel>
+          <TextBlock Grid.Column="1" Text="{Binding Row}" />
+          <TextBlock Grid.Column="2" Text="{Binding Column}" />
+          <TextBlock Grid.Column="3" Grid.ColumnSpan="2" Classes="groupCount" IsVisible="{Binding IsArticle}"
+                     Text="{Binding CountText}" />
+          <Border Grid.Column="5" Classes="pct" Classes.big="{Binding IsBig}"
+                  Classes.up="{Binding IsUp}" Classes.down="{Binding IsDown}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="▲" FontSize="10" IsVisible="{Binding IsUp}" />
+              <TextBlock Text="▼" FontSize="10" IsVisible="{Binding IsDown}" />
+              <TextBlock Text="{Binding Percent}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Button>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="w:ChangeRow">
+      <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,120">
+        <TextBlock Grid.Column="0" Text="{Binding Article}" Margin="{Binding Indent}" Padding="26,0,0,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Row}" />
+        <TextBlock Grid.Column="2" Text="{Binding Column}" />
+        <TextBlock Grid.Column="3" Classes="old" Text="{Binding Old}" />
+        <TextBlock Grid.Column="4" Classes="new" Classes.up="{Binding IsUp}" Classes.down="{Binding IsDown}"
+                   Text="{Binding New}" />
+        <Border Grid.Column="5" Classes="pct" Classes.big="{Binding IsBig}"
+                Classes.up="{Binding IsUp}" Classes.down="{Binding IsDown}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Text="▲" FontSize="10" IsVisible="{Binding IsUp}" />
+            <TextBlock Text="▼" FontSize="10" IsVisible="{Binding IsDown}" />
+            <TextBlock Text="{Binding Percent}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="w:SkippedRowView">
+      <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,120">
+        <TextBlock Grid.Column="0" Text="{Binding Article}" Margin="{Binding Indent}" Padding="26,0,0,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Row}" />
+        <TextBlock Grid.Column="2" Text="{Binding Column}" />
+        <TextBlock Grid.Column="3" Text="{Binding Value}" />
+        <TextBlock Grid.Column="4" Grid.ColumnSpan="2" Text="{Binding Reason}" />
+      </Grid>
+    </DataTemplate>
+  </Window.DataTemplates>
 
   <DockPanel>
     <Border Classes="footerBar" DockPanel.Dock="Bottom">
       <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16">
-        <TextBlock Classes="hint" VerticalAlignment="Center" Text="{local:Loc RunReport.SortHint}" />
+        <TextBlock Classes="hint" VerticalAlignment="Center" TextWrapping="Wrap" Text="{local:Loc RunReport.SortHint}" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
           <Button Classes="cardBtn" MinWidth="120" Content="{local:Loc RunReport.Cancel}" Click="OnCancel" IsCancel="True" />
           <Button Classes="primary" MinWidth="160" Content="{local:Loc RunReport.Save}" Click="OnSave" />
@@ -63,33 +202,15 @@
       <TabItem Header="{Binding ChangesHeader}">
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
-          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="150,110,60,130,110,*,*,110">
-            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColFile}" />
-            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColSheet}" />
-            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColRow}" />
-            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColArticle}" />
-            <TextBlock Grid.Column="4" Text="{local:Loc RunReport.ColColumn}" />
-            <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColOld}" />
-            <TextBlock Grid.Column="6" Text="{local:Loc RunReport.ColNew}" />
-            <TextBlock Grid.Column="7" Text="{local:Loc RunReport.ColPercent}" HorizontalAlignment="Right" />
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
+            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
+            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
+            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColColumn}" />
+            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColOld}" />
+            <TextBlock Grid.Column="4" Text="{local:Loc RunReport.ColNew}" />
+            <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColPercent}" HorizontalAlignment="Right" />
           </Grid>
-          <ListBox Classes="table" ItemsSource="{Binding Changes}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="w:ChangeRow">
-                <Grid Classes="tableRow" ColumnDefinitions="150,110,60,130,110,*,*,110">
-                  <TextBlock Grid.Column="0" Text="{Binding File}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Sheet}" />
-                  <TextBlock Grid.Column="2" Text="{Binding Row}" />
-                  <TextBlock Grid.Column="3" Text="{Binding Article}" />
-                  <TextBlock Grid.Column="4" Text="{Binding Column}" />
-                  <TextBlock Grid.Column="5" Text="{Binding Old}" />
-                  <TextBlock Grid.Column="6" Text="{Binding New}" />
-                  <TextBlock Grid.Column="7" Text="{Binding Percent}" HorizontalAlignment="Right"
-                             Classes.big="{Binding IsBig}" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <ListBox Classes="table" ItemsSource="{Binding Changes.Visible}" />
         </DockPanel>
         </Border>
       </TabItem>
@@ -97,30 +218,14 @@
       <TabItem Header="{Binding SkippedHeader}">
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
-          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="150,110,60,130,110,*,*">
-            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColFile}" />
-            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColSheet}" />
-            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColRow}" />
-            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColArticle}" />
-            <TextBlock Grid.Column="4" Text="{local:Loc RunReport.ColColumn}" />
-            <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColValue}" />
-            <TextBlock Grid.Column="6" Text="{local:Loc RunReport.ColReason}" />
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
+            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
+            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
+            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColColumn}" />
+            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColValue}" />
+            <TextBlock Grid.Column="4" Grid.ColumnSpan="2" Text="{local:Loc RunReport.ColReason}" />
           </Grid>
-          <ListBox Classes="table" ItemsSource="{Binding Skipped}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="w:SkippedRowView">
-                <Grid Classes="tableRow" ColumnDefinitions="150,110,60,130,110,*,*">
-                  <TextBlock Grid.Column="0" Text="{Binding File}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Sheet}" />
-                  <TextBlock Grid.Column="2" Text="{Binding Row}" />
-                  <TextBlock Grid.Column="3" Text="{Binding Article}" />
-                  <TextBlock Grid.Column="4" Text="{Binding Column}" />
-                  <TextBlock Grid.Column="5" Text="{Binding Value}" />
-                  <TextBlock Grid.Column="6" Text="{Binding Reason}" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <ListBox Classes="table" ItemsSource="{Binding Skipped.Visible}" />
         </DockPanel>
         </Border>
       </TabItem>

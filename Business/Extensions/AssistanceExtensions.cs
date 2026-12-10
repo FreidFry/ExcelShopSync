@@ -9,6 +9,10 @@ namespace Business.Extensions
 {
     public static class AssistanceExtensions
     {
+        /// <summary>
+        /// Колонка артикула и колонка <paramref name="columnName"/>. <c>(0, 0)</c>, если нужной колонки на листе нет —
+        /// тогда лист пропускается (см. <see cref="AnyIsNullOrEmpty"/>).
+        /// </summary>
         public static (int articleColumn, int neededColumn) InitialHeadersTuple(
             this IExcelSheet page,
             string columnName
@@ -56,6 +60,10 @@ namespace Business.Extensions
         public static bool AnyIsNullOrEmpty(this (int, int) tuple) =>
             tuple.Item1 is 0 || tuple.Item2 is 0;
 
+        /// <summary>
+        /// Пишет значение, только если оно отличается от текущего, и подсвечивает ячейку —
+        /// так пользователь видит в файле, что именно поменялось.
+        /// </summary>
         public static void WriteCell(
             this ExcelWorksheet worksheet,
             int row,
@@ -86,6 +94,8 @@ namespace Business.Extensions
             }
         }
 
+        // Жёлтый — изменено в этом запуске. Если ячейка уже жёлтая (изменена другой операцией
+        // этого же запуска), красим в зелёный: видно, что значение перезаписывалось дважды.
         private static void ChangeCellColor(this ExcelWorksheet worksheet, int row, int column)
         {
             worksheet.Cells[row, column].Style.Fill.PatternType = ExcelFillStyle.Solid;

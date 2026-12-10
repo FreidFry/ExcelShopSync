@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Enums;
@@ -46,6 +46,7 @@ public partial class CheckConnectionWindow : Window
             progress.IsIndeterminate = true;
         try
         {
+            // Обновления берутся с GitHub; разрешения имени достаточно, чтобы понять, есть ли сеть, без запроса к API.
             await Dns.GetHostEntryAsync("github.com", _cancellationTokenSource.Token);
 
             if (text != null)

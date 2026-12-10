@@ -27,6 +27,10 @@ namespace Ui.ModelView.Base
             return true;
         }
 
+        /// <summary>
+        /// Возвращает команду, созданную при первом обращении. Свойства-команды с <c>=&gt; new(...)</c>
+        /// создавали бы новый объект на каждое чтение привязкой.
+        /// </summary>
         protected ICommand AddOrGetCommand(string commandName, ICommand command)
         {
             if (CommandsList.TryGetValue(commandName, out var result))
