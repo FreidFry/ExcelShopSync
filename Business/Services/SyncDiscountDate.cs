@@ -1,6 +1,5 @@
 ﻿using Business.Extensions;
 using Core.Consts;
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -15,7 +14,6 @@ namespace Business.Services
     /// Перенос дат начала и конца скидки. Даты пишутся строкой в формате шаблона целевого магазина
     /// (<c>ShopTemplate.DataFormat</c>).
     /// </summary>
-    [Task(nameof(ProductProcessingOptions.ShouldSyncDiscountDate), 4)]
     public class SyncDiscountDate(
         IProductStorage productStorage,
         IFileStorage fileStorage,

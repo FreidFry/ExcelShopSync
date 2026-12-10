@@ -1,7 +1,6 @@
 ﻿using Business.Extensions;
 using Core.Consts;
 using Business.Services.Storage;
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -14,7 +13,6 @@ namespace Business.Services
     /// <summary>
     /// Synchronizes product discount values into target Excel files.
     /// </summary>
-    [Task(nameof(ProductProcessingOptions.ShouldSyncDiscounts), 3)]
     public class SyncDiscount(
         IProductStorage productStorage,
         IFileStorage fileStorage,

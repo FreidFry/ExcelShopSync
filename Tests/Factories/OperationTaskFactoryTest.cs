@@ -1,6 +1,7 @@
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
+using Core.Operations;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Tests.DataBase;
@@ -36,11 +37,14 @@ namespace Tests.Factories
             Assert.Equal(2, _logger.Messages.Count(m => m.Contains("Finish without errors")));
         }
 
+        // Описание без зарегистрированной операции уронило бы запуск у пользователя.
         [Fact]
-        public void CreateTask_OutsideRun_ReturnsNull()
+        public void EveryOperationInfo_HasOperation()
         {
-            var factory = _provider.GetRequiredService<IOperationTaskFactory>();
-            Assert.Null(factory.CreateTask("ShouldSyncPrices"));
+            using var scope = _provider.CreateScope();
+
+            foreach (var info in scope.ServiceProvider.GetRequiredService<OperationCatalog>().Operations)
+                Assert.NotNull(scope.ServiceProvider.GetKeyedService<IExecuteOperation>(info.Id));
         }
 
         public void Dispose()

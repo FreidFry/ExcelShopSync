@@ -1,6 +1,5 @@
 ﻿using Business.Extensions;
 using Core.Consts;
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
@@ -10,7 +9,6 @@ using Core.Properties;
 
 namespace Business.Services
 {
-    [Task(nameof(ProductProcessingOptions.ShouldSyncPrices), 0)]
     public class SyncPrice(
         IProductStorage productStorage,
         IFileStorage fileStorage,

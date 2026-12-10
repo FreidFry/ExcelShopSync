@@ -1,9 +1,7 @@
 using System.Windows.Input;
 using Business.Services.Storage;
 using Tests.Settings;
-using Core.Properties;
 using global::Ui.AppConfigs;
-using global::Ui.ModelView;
 using global::Ui.ModelView.View;
 using ReactiveUI;
 
@@ -13,41 +11,11 @@ namespace Tests.Commands
     {
         private readonly TempAppPaths _paths = new();
 
-        private MainViewModel CreateMain(ProductProcessingOptions? options = null)
+        private MainViewModel CreateMain()
         {
             var files = new FileManager(null!, null!, null!, null!, null!);
             var store = new SessionStateStore(_paths, new NullLogger());
-            return new MainViewModel(
-                files, null!, null!, null!, null!, null!, null!, null!, null!,
-                options ?? new ProductProcessingOptions(), store, null!, null!
-            );
-        }
-
-        // Все строки задач делят одну команду: переключение одной не должно терять переключение следующей.
-        [Fact]
-        public void ToggleTask_SeveralInARow_NoneIsLost()
-        {
-            var vm = CreateMain();
-            ICommand command = vm.ToggleTaskCommand;
-
-            foreach (var name in new[] { nameof(ProductProcessingOptions.ShouldSyncPrices), nameof(ProductProcessingOptions.ShouldSyncQuantities) })
-            {
-                Assert.True(command.CanExecute(null));
-                command.Execute(new TaskToggleParameter(name, true));
-            }
-            command.Execute(new TaskToggleParameter(nameof(ProductProcessingOptions.ShouldSyncPrices), false));
-
-            Assert.Equal([nameof(ProductProcessingOptions.ShouldSyncQuantities)], vm.TasksToRun);
-        }
-
-        [Fact]
-        public void ToggleTask_WithoutParameter_IsIgnored()
-        {
-            var vm = CreateMain();
-
-            ((ICommand)vm.ToggleTaskCommand).Execute(null);
-
-            Assert.Empty(vm.TasksToRun);
+            return TestTasks.CreateMain(store, files);
         }
 
         [Fact]

@@ -8,6 +8,7 @@ using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
+using Core.Operations;
 using Core.Properties;
 using OfficeOpenXml;
 
@@ -115,21 +116,21 @@ namespace Business.Services.Operations
         )
         {
             var product = new Product { Article = article };
-            if (options.ShouldSyncPrices && priceCol > 0)
+            if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
             {
-                var val = ws.GetDecimal(row, priceCol, options.ShouldRoundPrices);
+                var val = ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices));
                 if (val.HasValue)
                     product.Price = val.Value;
             }
 
-            if (options.ShouldSyncQuantities && qtyCol > 0)
+            if (options.IsSelected(OperationIds.SyncQuantities) && qtyCol > 0)
             {
                 var val = ws.GetQuantity(row, qtyCol);
                 if (val.HasValue)
                     product.Quantity = val.Value;
             }
 
-            if (options.ShouldSyncAvailability && availCol > 0)
+            if (options.IsSelected(OperationIds.SyncAvailability) && availCol > 0)
             {
                 var unidentified = ws.GetString(row, availCol);
                 var val = IdentifyAvailability(unidentified);

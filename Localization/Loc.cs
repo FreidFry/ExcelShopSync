@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
 
@@ -10,7 +11,8 @@ namespace Localization;
 /// </summary>
 public class Loc : INotifyPropertyChanged
 {
-    private readonly Dictionary<string, ResourceManager> _cache = new();
+    // Потокобезопасный: строки читают и модели списка задач, в тестах — параллельно.
+    private readonly ConcurrentDictionary<string, ResourceManager> _cache = new();
 
     public static Loc Instance { get; } = new();
 
@@ -35,14 +37,6 @@ public class Loc : INotifyPropertyChanged
         }
     }
 
-    private ResourceManager GetManager(string baseName)
-    {
-        if (!_cache.TryGetValue(baseName, out var rm))
-        {
-            rm = LocalizationResourceCatalog.GetManager(baseName);
-            _cache[baseName] = rm;
-        }
-
-        return rm;
-    }
+    private ResourceManager GetManager(string baseName) =>
+        _cache.GetOrAdd(baseName, LocalizationResourceCatalog.GetManager);
 }

@@ -1,4 +1,5 @@
 using Business.Services.Storage;
+using Core.Operations;
 using Core.Properties;
 using Ui.AppConfigs;
 using Ui.ModelView.View;
@@ -14,9 +15,11 @@ namespace Tests.Settings
             var options = new ProductProcessingOptions();
             var files = new FileManager(null!, null!, null!, null!, null!);
             var store = new SessionStateStore(_paths, new NullLogger());
-            var vm = new MainViewModel(files, null!, null!, null!, null!, null!, null!, null!, null!, options, store, null!, null!);
-            return (vm, options, files);
+            return (TestTasks.CreateMain(store, files, options), options, files);
         }
+
+        private static string Percent(MainViewModel vm) =>
+            vm.Tasks.Find(OperationIds.IncreasePrices)!.Details!.Editor!.Value;
 
         [Fact]
         public void SaveThenRestore_RestoresTasksPercentAndExistingFiles()
@@ -26,22 +29,37 @@ namespace Tests.Settings
             var missing = Path.Combine(_paths.AppStorageRootPath, "gone.xlsx");
 
             var (first, _, firstFiles) = Create();
-            first.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldSyncPrices));
-            first.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
-            first.IncreasePercentTextBox = "15";
+            first.Tasks.Check(OperationIds.SyncPrices);
+            first.Tasks.Check(OperationIds.RoundPrices);
+            first.Tasks.Find(OperationIds.IncreasePrices)!.Details!.Editor!.Value = "15";
             firstFiles.TargetPaths.AddRange([existing, missing]);
             first.SaveSession();
 
             var (second, options, secondFiles) = Create();
-            var selected = second.RestoreSession();
+            second.RestoreSession();
 
-            Assert.Contains(nameof(ProductProcessingOptions.ShouldSyncPrices), selected);
-            Assert.Contains(nameof(ProductProcessingOptions.ShouldRoundPrices), selected);
-            Assert.Equal([nameof(ProductProcessingOptions.ShouldSyncPrices)], second.TasksToRun);
-            Assert.True(options.ShouldSyncPrices);
-            Assert.True(options.ShouldRoundPrices);
-            Assert.Equal("15", second.IncreasePercentTextBox);
+            Assert.Equal([OperationIds.SyncPrices], second.Tasks.Selected);
+            Assert.True(second.Tasks.Find(OperationIds.RoundPrices)!.IsChecked);
+            Assert.True(options.IsSelected(OperationIds.SyncPrices));
+            Assert.True(options.IsSelected(OperationIds.RoundPrices));
+            Assert.Equal("15", Percent(second));
             Assert.Equal([existing], secondFiles.TargetPaths);
+        }
+
+        // Файл, записанный прошлой версией: процент лежит отдельным полем.
+        [Fact]
+        public void Restore_OldFormat_KeepsPercent()
+        {
+            File.WriteAllText(
+                Path.Combine(_paths.AppStorageRootPath, "session.json"),
+                """{ "Tasks": ["ShouldIncreasePrices"], "IncreasePercent": "25" }"""
+            );
+
+            var (vm, _, _) = Create();
+            vm.RestoreSession();
+
+            Assert.Equal([OperationIds.IncreasePrices], vm.Tasks.Selected);
+            Assert.Equal("25", Percent(vm));
         }
 
         [Fact]
@@ -50,10 +68,9 @@ namespace Tests.Settings
             new SessionStateStore(_paths, new NullLogger()).Save(new SessionState { Tasks = ["NoSuchTask"] });
 
             var (vm, _, _) = Create();
-            var selected = vm.RestoreSession();
+            vm.RestoreSession();
 
-            Assert.Empty(selected);
-            Assert.Empty(vm.TasksToRun);
+            Assert.Empty(vm.Tasks.Selected);
         }
 
         public void Dispose() => _paths.Dispose();

@@ -5,6 +5,7 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:vm="clr-namespace:Ui.ModelView.View"
+  xmlns:tasks="clr-namespace:Ui.ModelView.Models.Tasks"
   mc:Ignorable="d"
   xmlns:local="clr-namespace:Localization;assembly=Localization"
   xmlns:controls="clr-namespace:Ui.UserControls"
@@ -16,6 +17,48 @@
   MinHeight="580"
   WindowStartupLocation="CenterScreen"
 >
+  <Window.DataTemplates>
+    <!-- Панель под задачей: своя настройка задачи (если есть) и подпункты. -->
+    <DataTemplate x:DataType="tasks:TaskDetails" DataType="tasks:TaskDetails">
+      <StackPanel>
+        <ContentControl Content="{Binding Editor}" HorizontalContentAlignment="Stretch" />
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="tasks:TaskItem">
+              <controls:CheckBoxTaskRowControl
+                Classes="subOption"
+                Text="{Binding Title}"
+                Description="{Binding Description}"
+                IsChecked="{Binding IsChecked, Mode=TwoWay}"
+              />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="tasks:MarkupEditor" DataType="tasks:MarkupEditor">
+      <Grid Classes="subOptionField" ColumnDefinitions="*, Auto" ColumnSpacing="12">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Classes="taskTitle" Text="{local:Loc MainWindow.MarkupPercent}" />
+          <TextBlock Classes="taskDescription" Text="{local:Loc MainWindow.IncreasePricePercentHint}" />
+        </StackPanel>
+        <!-- Ошибку берём у строки задачи: пока наценка не выбрана, пустое поле — норма. -->
+        <TextBox
+          Grid.Column="1"
+          Classes="percentInput"
+          Classes.error="{Binding $parent[controls:CheckBoxTaskRowControl].HasError}"
+          Text="{Binding Value, Mode=TwoWay}"
+          AutomationProperties.Name="{local:Loc MainWindow.MarkupPercent}"
+        >
+          <TextBox.InnerRightContent>
+            <TextBlock Text="%" Classes="muted" VerticalAlignment="Center" Margin="0,0,10,0" />
+          </TextBox.InnerRightContent>
+        </TextBox>
+      </Grid>
+    </DataTemplate>
+  </Window.DataTemplates>
+
   <!--
     Окно читается слева направо и сверху вниз, как порядок работы:
     1) выбрать файлы → 2) отметить задачи → «Выполнить» внизу справа.
@@ -99,7 +142,7 @@
             Classes="primary"
             MinWidth="200"
             Command="{Binding ExecuteTasksCommand}"
-            IsEnabled="{Binding CanRun}"
+            IsEnabled="{Binding Tasks.CanRun}"
             AutomationProperties.Name="{local:Loc MainWindow.ExecuteTasks}"
           >
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
@@ -194,112 +237,31 @@
         <Border x:Name="TasksContainer" Classes="card" Padding="8,0,8,8">
           <ScrollViewer Classes="tasksScroll">
             <!-- Отступ справа — под полосу прокрутки, чтобы она не наезжала на поле процента. -->
-            <StackPanel Margin="0,0,12,0">
-              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupPrices}" />
-              <!-- Округление — подпункт обеих задач цены; строки с одним Tag держит в согласии TaskAccordion. -->
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.SyncPrice}"
-                Description="{local:Loc MainWindow.SyncPriceHint}"
-                Tag="ShouldSyncPrices"
-                Command="{Binding ToggleTaskCommand}"
-                Summary="{Binding PriceSummary}"
-              >
-                <controls:CheckBoxTaskRowControl.SubContent>
-                  <controls:CheckBoxTaskRowControl
-                    Classes="subOption"
-                    Text="{local:Loc MainWindow.RoundUp}"
-                    Description="{local:Loc MainWindow.RoundUpHint}"
-                    Tag="ShouldRoundPrices"
-                    Command="{Binding ToggleTaskCommand}"
-                  />
-                </controls:CheckBoxTaskRowControl.SubContent>
-              </controls:CheckBoxTaskRowControl>
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.IncreasePricePercent}"
-                Description="{local:Loc MainWindow.IncreasePriceRowHint}"
-                Tag="ShouldIncreasePrices"
-                Command="{Binding ToggleTaskCommand}"
-                Summary="{Binding MarkupSummary}"
-                HasError="{Binding IsPercentInvalid}"
-                ErrorText="{Binding PercentErrorText}"
-              >
-                <controls:CheckBoxTaskRowControl.SubContent>
+            <ItemsControl Margin="0,0,12,0" ItemsSource="{Binding Tasks.Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="tasks:TaskGroup">
                   <StackPanel>
-                    <Grid Classes="subOptionField" ColumnDefinitions="*, Auto" ColumnSpacing="12">
-                      <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock Classes="taskTitle" Text="{local:Loc MainWindow.MarkupPercent}" />
-                        <TextBlock Classes="taskDescription" Text="{local:Loc MainWindow.IncreasePricePercentHint}" />
-                      </StackPanel>
-                      <TextBox
-                        Grid.Column="1"
-                        Classes="percentInput"
-                        Classes.error="{Binding IsPercentInvalid}"
-                        Text="{Binding IncreasePercentTextBox, Mode=TwoWay}"
-                        AutomationProperties.Name="{local:Loc MainWindow.MarkupPercent}"
-                      >
-                        <TextBox.InnerRightContent>
-                          <TextBlock Text="%" Classes="muted" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        </TextBox.InnerRightContent>
-                      </TextBox>
-                    </Grid>
-                    <controls:CheckBoxTaskRowControl
-                      Classes="subOption"
-                      Text="{local:Loc MainWindow.RoundUp}"
-                      Description="{local:Loc MainWindow.RoundUpHint}"
-                      Tag="ShouldRoundPrices"
-                      Command="{Binding ToggleTaskCommand}"
-                    />
+                    <TextBlock Classes="groupTitle" Text="{Binding Title}" />
+                    <ItemsControl ItemsSource="{Binding Items}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="tasks:TaskItem">
+                          <controls:CheckBoxTaskRowControl
+                            Text="{Binding Title}"
+                            Description="{Binding Description}"
+                            IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                            IsPartial="{Binding IsPartial}"
+                            Summary="{Binding Summary}"
+                            HasError="{Binding HasError}"
+                            ErrorText="{Binding ErrorText}"
+                            SubContent="{Binding Details}"
+                          />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                   </StackPanel>
-                </controls:CheckBoxTaskRowControl.SubContent>
-              </controls:CheckBoxTaskRowControl>
-
-              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupStock}" />
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.SyncAvailability}"
-                Description="{local:Loc MainWindow.SyncAvailabilityHint}"
-                Tag="ShouldSyncAvailability"
-                Command="{Binding ToggleTaskCommand}"
-              />
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.SyncQuantity}"
-                Description="{local:Loc MainWindow.SyncQuantityHint}"
-                Tag="ShouldSyncQuantities"
-                Command="{Binding ToggleTaskCommand}"
-              />
-
-              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupDiscounts}" />
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.SyncDiscount}"
-                Description="{local:Loc MainWindow.SyncDiscountHint}"
-                Tag="ShouldSyncDiscounts"
-                Command="{Binding ToggleTaskCommand}"
-              />
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.DiscountDate}"
-                Description="{local:Loc MainWindow.DiscountDateHint}"
-                Tag="ShouldSyncDiscountDate"
-                Command="{Binding ToggleTaskCommand}"
-              />
-
-              <TextBlock Classes="groupTitle" Text="{local:Loc MainWindow.GroupCheck}" />
-              <controls:CheckBoxTaskRowControl
-                Text="{local:Loc MainWindow.FindMissing}"
-                Description="{local:Loc MainWindow.FindMissingHint}"
-                Tag="ShouldFindMissingProducts"
-                Command="{Binding ToggleTaskCommand}"
-                Summary="{Binding MissingSummary}"
-              >
-                <controls:CheckBoxTaskRowControl.SubContent>
-                  <controls:CheckBoxTaskRowControl
-                    Classes="subOption"
-                    Text="{local:Loc MainWindow.ZeroMissingStockOption}"
-                    Description="{local:Loc MainWindow.ZeroMissingStockHint}"
-                    Tag="ShouldZeroMissingStock"
-                    Command="{Binding ToggleTaskCommand}"
-                  />
-                </controls:CheckBoxTaskRowControl.SubContent>
-              </controls:CheckBoxTaskRowControl>
-            </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </ScrollViewer>
         </Border>
       </DockPanel>

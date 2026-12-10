@@ -24,7 +24,7 @@ dotnet run --project Ui/Ui.csproj
 
 | Проект | Назначение |
 |---|---|
-| `Core` | Интерфейсы, сущности (`Product`, `ShopTemplate`, `ExcelFile/Sheet`), константы колонок (`ConstColumn`, `ConstAvailability`), `ProductProcessingOptions`, `AppPathsProvider`, атрибут `[Task]`. Без бизнес-логики. |
+| `Core` | Интерфейсы, сущности (`Product`, `ShopTemplate`, `ExcelFile/Sheet`), константы колонок (`ConstColumn`, `ConstAvailability`), `ProductProcessingOptions`, `AppPathsProvider`, описания операций (`OperationInfo`, `OperationCatalog`). Без бизнес-логики. |
 | `Business` | Операции синхронизации, работа с Excel (EPPlus 4.5.3.3), хранилища, фабрики, отчёт о запуске. |
 | `LocalDataBaseModule` | SQLite: сопоставления артикулов («связи») — `DatabaseSearcher` (поиск), `ProductLinkStore` (чтение и правка). Без UI. |
 | `Localization` | `.resx` (en / ru / uk) + `LocalizationService` (`GetString(file, key)`, `GetErrorString`, `GetMessageString`). |
@@ -40,6 +40,7 @@ dotnet run --project Ui/Ui.csproj
 
 - **DI**: всё регистрируется в `Ui/AppConfigs/DependencyInjection.cs` + `Business/Extensions/Dependency/DependencyCollentions.cs`.
   В тестах — **отдельная копия** регистрации `Tests/TestServicesDI.cs`: при добавлении сервиса обновлять обе.
+  Исключение — операции: их `AddOperations()` один на всех.
 - **Старт** (`Ui/App.axaml.cs`): строится ServiceProvider, применяются язык/тема из настроек; hosted-сервисы
   (`ShopStorageHostedService` — загрузка шаблонов магазинов) и инициализация БД запускаются асинхронно после
   открытия главного окна.
@@ -47,9 +48,13 @@ dotnet run --project Ui/Ui.csproj
   данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`), `UserData/` рядом с exe.
   Состояние сессии (выбранные задачи, наценка, файлы) — `SessionStateStore`.
 - **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `FindMissingProducts`, `SavePackages`):
-  реализуют `IExecuteOperation`, помечены `[Task(name, order)]`, где `name` = имя флага в `ProductProcessingOptions`
-  (совпадает с `Tag` чекбокса в окне). Порядок выполнения — по `Order`, не по порядку галочек
-  (наценка идёт после переноса цен). `SavePackages` всегда последний и выполняется отдельно.
+  реализуют `IExecuteOperation` и регистрируются вместе с описанием `OperationInfo` (`AddOperations` в
+  `DependencyCollentions`). Порядок выполнения — по `RunPhase`, не по порядку галочек (наценка идёт после переноса цен);
+  порядок в окне — порядок регистрации. `SavePackages` — не задача: всегда последний и выполняется отдельно.
+  Имена операций (`OperationIds`) менять нельзя: под ними выбор хранится в `session.json`.
+- **Список задач** (`Ui/ModelView/Models/Tasks`): `TaskList` строит строки окна по `OperationCatalog` и передаёт выбор
+  в `ProductProcessingOptions` (`IsSelected`/`SetSelected`). Подпункты: параметр-флажок — `OperationInfo.Options`,
+  операция-подпункт — `ParentId`, сложная настройка (процент наценки) — `ITaskEditor` + DataTemplate в `MainWindow`.
 - **Запуск** (`Business/Factories/OperationTaskFactory.cs`): новый DI-scope на каждый запуск →
   снимок книг (`RunReportBuilder.Capture`) → операции в `Task.Run` → построение `RunReport` →
   предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) → подсветка отсутствующих
@@ -68,10 +73,10 @@ dotnet run --project Ui/Ui.csproj
 
 ## Добавление новой операции
 
-1. Флаг `ShouldXxx` в `ProductProcessingOptions` + ветка в `TrySetFlag`.
-2. Класс в `Business/Services` с `[Task(nameof(ProductProcessingOptions.ShouldXxx), order)]`, `IExecuteOperation`.
-3. Регистрация `AddScoped<IExecuteOperation, Xxx>()` в **обоих** DI (`Ui` и `Tests`).
-4. Строка задачи в главном окне (`Tag` = имя флага), строки локализации в 3 языках.
+1. Класс в `Business/Services`, реализующий `IExecuteOperation`.
+2. `services.AddOperation<Xxx>(new OperationInfo(...))` в `AddOperations` — строка в окне появится сама.
+3. Строки локализации в 3 языках (ключи — в `OperationInfo`).
+4. Если операции нужны данные из источников — чтение поля в `MarketProductImporter`/`FetchProductPriceList`.
 5. Тест (см. `Tests/Factories/ProcessingOrderTest.cs`, `Tests/EndToEnd/OperationsEndToEndTest.cs`).
 
 ## Соглашения

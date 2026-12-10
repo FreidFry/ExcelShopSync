@@ -1,5 +1,4 @@
 using Business.Extensions;
-using Core.Attributes;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
@@ -9,7 +8,6 @@ using Core.Interfaces.Storage;
 namespace Business.Services
 {
     // Всегда выполняется последним: OperationTaskFactory добавляет его после остальных.
-    [Task("SavePackages", int.MaxValue)]
     public class SavePackages(
         IFileStorage fileStorage,
         IAppSettings appSettings,

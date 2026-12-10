@@ -1,13 +1,9 @@
-using System.Reflection;
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.VisualTree;
 using Business.Extensions;
 using Business.Services;
 using Business.Services.Reports;
-using Core.Attributes;
 using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
+using Core.Operations;
 using Core.Reports;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +11,7 @@ namespace Business.Factories
 {
     public class OperationTaskFactory(
         IServiceScopeFactory scopeFactory,
+        OperationCatalog catalog,
         ILocalizationService localizationService,
         ILogger logger,
         IDialogService dialogService
@@ -22,81 +19,31 @@ namespace Business.Factories
     {
         // Операции создаются заново в отдельном scope на каждый запуск, чтобы их
         // состояние (Errors, кэши зависимостей) не переходило между запусками.
-        private Dictionary<string, IExecuteOperation>? _tasksMap;
-
-        private static Dictionary<string, IExecuteOperation> BuildTasksMap(
-            IEnumerable<IExecuteOperation> executeOperations
-        ) =>
-            executeOperations
-                .Select(t => new { Task = t, Attr = t.GetType().GetCustomAttribute<TaskAttribute>() })
-                .Where(x => x.Attr != null)
-                .ToDictionary(x => x.Attr!.Name, x => x.Task);
-
-        public IExecuteOperation? CreateTask(string taskName) =>
-            _tasksMap != null && _tasksMap.TryGetValue(taskName, out var task) ? task : null;
-
-        public Task ExecuteOperations(Visual parent) =>
-            RunInScopeAsync(tasksToRun => tasksToRun.AddOperationTask(parent, this));
-
-        public Task ExecuteOperations(List<string> tasks) =>
+        public Task ExecuteOperations(IReadOnlyList<string> tasks) =>
             ExecuteOperations(tasks, null, CancellationToken.None);
 
-        public Task ExecuteOperations(
-            List<string> tasks,
+        public async Task ExecuteOperations(
+            IReadOnlyList<string> tasks,
             IProgress<RunProgress>? progress,
             CancellationToken cancellationToken
-        ) =>
-            RunInScopeAsync(
-                tasksToRun => tasksToRun.AddOperationTask(tasks, this),
-                progress,
-                cancellationToken
-            );
-
-        private async Task RunInScopeAsync(
-            Action<List<IExecuteOperation>> selectTasks,
-            IProgress<RunProgress>? progress = null,
-            CancellationToken cancellationToken = default
         )
         {
             using var scope = scopeFactory.CreateScope();
-            _tasksMap = BuildTasksMap(scope.ServiceProvider.GetServices<IExecuteOperation>());
-            try
-            {
-                List<IExecuteOperation> selected = [];
-                selectTasks(selected);
-                await RunAsync(SortByOrder(selected), scope.ServiceProvider, progress, cancellationToken);
-            }
-            finally
-            {
-                _tasksMap = null;
-            }
+            await RunAsync(catalog.InRunOrder(tasks), scope.ServiceProvider, progress, cancellationToken);
         }
 
-        /// <summary>
-        /// Порядок выполнения задаётся <see cref="TaskAttribute.Order"/> (по возрастанию),
-        /// а не порядком флажков в окне: например, наценка должна идти после переноса цен.
-        /// Повторы убираются, сохранение добавляется в конце отдельно.
-        /// </summary>
-        internal static List<IExecuteOperation> SortByOrder(IEnumerable<IExecuteOperation> tasks) =>
-            tasks
-                .Where(t => GetAttribute(t)?.Name != SaveTaskName)
-                .Distinct()
-                .OrderBy(t => GetAttribute(t)?.Order ?? int.MaxValue)
-                .ToList();
-
-        private static TaskAttribute? GetAttribute(IExecuteOperation task) =>
-            task.GetType().GetCustomAttribute<TaskAttribute>();
-
-        private const string SaveTaskName = "SavePackages";
-
         private async Task RunAsync(
-            List<IExecuteOperation> tasksToRun,
+            List<OperationInfo> operations,
             IServiceProvider services,
             IProgress<RunProgress>? progress,
             CancellationToken cancellationToken
         )
         {
             HashSet<string> errors = [];
+            List<IExecuteOperation> tasksToRun =
+            [
+                .. operations.Select(o => services.GetRequiredKeyedService<IExecuteOperation>(o.Id)),
+            ];
 
             logger.LogInfo(
                 "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
@@ -129,7 +76,7 @@ namespace Business.Factories
                 for (var i = 0; i < tasksToRun.Count; i++)
                 {
                     var task = tasksToRun[i];
-                    Report(new RunProgress(RunStage.Task, GetAttribute(task)?.Name, i + 1, tasksToRun.Count));
+                    Report(new RunProgress(RunStage.Task, operations[i].Id, i + 1, tasksToRun.Count));
                     await Task.Run(() => RunTaskAsync(task, errors, cancellationToken));
                 }
 
@@ -178,10 +125,9 @@ namespace Business.Factories
                     logger.LogInfo($"Highlighted missing: {MissingHighlighter.Apply(report, fileStorage.Target)}");
             }
 
-            var saveTask = CreateTask(SaveTaskName);
+            var saveTask = services.GetRequiredService<SavePackages>();
             Report(new RunProgress(RunStage.Saving));
-            if (saveTask != null)
-                await RunTaskAsync(saveTask, errors, CancellationToken.None);
+            await RunTaskAsync(saveTask, errors, CancellationToken.None);
 
             var reportPaths = WriteReports(report, saveTask, services, errors);
 
@@ -242,13 +188,13 @@ namespace Business.Factories
 
         private List<string> WriteReports(
             RunReport? report,
-            IExecuteOperation? saveTask,
+            SavePackages save,
             IServiceProvider services,
             HashSet<string> errors
         )
         {
             var writer = services.GetService<RunReportWriter>();
-            if (report == null || writer == null || saveTask is not SavePackages save)
+            if (report == null || writer == null)
                 return [];
 
             foreach (var error in save.Errors)
@@ -292,23 +238,5 @@ namespace Business.Factories
             }
         }
 
-        public bool HasCheckedCheckbox(Visual parent)
-        {
-            foreach (var child in parent.GetVisualChildren())
-            {
-                switch (child)
-                {
-                    case CheckBox { IsChecked: true }:
-                    case not null when HasCheckedCheckbox(child):
-                        return true;
-                }
-            }
-            return false;
-        }
-
-        public bool HasCheckedCheckbox(int count)
-        {
-            return count > 0;
-        }
     }
 }

@@ -5,6 +5,7 @@ using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
+using Core.Operations;
 using Core.Properties;
 using Core.Reports;
 using Microsoft.Data.Sqlite;
@@ -100,7 +101,7 @@ namespace Tests.EndToEnd
         {
             var options = provider.GetRequiredService<ProductProcessingOptions>();
             foreach (var task in tasks)
-                Assert.True(options.TrySetFlag(task, true), task);
+                options.SetSelected(task, true);
 
             var files = provider.GetRequiredService<IFileManager>();
             files.InitializeAllFiles();
@@ -133,7 +134,7 @@ namespace Tests.EndToEnd
             var provider = Build();
             AddPaths(provider);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldSyncPrices));
+            await RunAsync(provider, OperationIds.SyncPrices);
 
             var prices = ReadColumn(SavedPath, 2);
             Assert.Equal(110m, prices["A1"]);
@@ -148,7 +149,7 @@ namespace Tests.EndToEnd
             AddPaths(provider, withSource: false);
             provider.GetRequiredService<ProductProcessingOptions>().PriceIncreaseMultiplier = 1.5m;
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldIncreasePrices));
+            await RunAsync(provider, OperationIds.IncreasePrices);
 
             var oldPrices = ReadColumn(SavedPath, 3);
             Assert.Equal(150m, oldPrices["A1"]);
@@ -163,11 +164,11 @@ namespace Tests.EndToEnd
             AddPaths(provider);
             provider.GetRequiredService<ProductProcessingOptions>().PriceIncreaseMultiplier = 1.5m;
 
-            // Порядок флажков обратный: порядок выполнения задаёт TaskAttribute.Order.
+            // Порядок флажков обратный: порядок выполнения задаёт RunPhase.
             await RunAsync(
                 provider,
-                nameof(ProductProcessingOptions.ShouldIncreasePrices),
-                nameof(ProductProcessingOptions.ShouldSyncPrices)
+                OperationIds.IncreasePrices,
+                OperationIds.SyncPrices
             );
 
             var oldPrices = ReadColumn(SavedPath, 3);
@@ -182,7 +183,7 @@ namespace Tests.EndToEnd
             var provider = Build(preview);
             AddPaths(provider);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldSyncPrices));
+            await RunAsync(provider, OperationIds.SyncPrices);
 
             Assert.False(File.Exists(SavedPath));
             Assert.Empty(Directory.GetFiles(_dir, "*report*"));
@@ -201,7 +202,7 @@ namespace Tests.EndToEnd
             var provider = Build(new FakePreview(confirm: true));
             AddPaths(provider);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldSyncPrices));
+            await RunAsync(provider, OperationIds.SyncPrices);
 
             Assert.Equal(110m, ReadColumn(SavedPath, 2)["A1"]);
             var reportPath = Assert.Single(Directory.GetFiles(_dir, "shopNew report *.xlsx"));
@@ -216,12 +217,12 @@ namespace Tests.EndToEnd
             AddPaths(provider);
             var progress = new RecordingProgress();
 
-            await RunAsync(provider, progress, CancellationToken.None, nameof(ProductProcessingOptions.ShouldSyncPrices));
+            await RunAsync(provider, progress, CancellationToken.None, OperationIds.SyncPrices);
 
             var stages = progress.Items.Select(p => p.Stage).Distinct().ToList();
             Assert.Equal([RunStage.Preparing, RunStage.Task, RunStage.Report, RunStage.Saving], stages);
             var task = progress.Items.Where(p => p.Stage == RunStage.Task).ToList();
-            Assert.All(task, p => Assert.Equal(nameof(ProductProcessingOptions.ShouldSyncPrices), p.TaskName));
+            Assert.All(task, p => Assert.Equal(OperationIds.SyncPrices, p.TaskName));
             Assert.Contains(task, p => p.RowCount == 3 && p.Row == 3);
         }
 
@@ -238,7 +239,7 @@ namespace Tests.EndToEnd
                     cancellation.Cancel();
             });
 
-            await RunAsync(provider, progress, cancellation.Token, nameof(ProductProcessingOptions.ShouldSyncPrices));
+            await RunAsync(provider, progress, cancellation.Token, OperationIds.SyncPrices);
 
             Assert.False(File.Exists(SavedPath));
             Assert.Empty(Directory.GetFiles(_dir, "*report*"));
@@ -252,7 +253,7 @@ namespace Tests.EndToEnd
             var provider = Build(preview);
             AddPaths(provider);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
+            await RunAsync(provider, OperationIds.FindMissingProducts);
 
             using (var package = new ExcelPackage(new FileInfo(SavedPath)))
             {
@@ -273,7 +274,7 @@ namespace Tests.EndToEnd
             var provider = Build(preview);
             AddPaths(provider, withSource: false);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
+            await RunAsync(provider, OperationIds.FindMissingProducts);
 
             Assert.Empty(preview.Seen!.Skipped);
             Assert.Single(preview.Seen.Errors);
@@ -318,7 +319,7 @@ namespace Tests.EndToEnd
             var provider = BuildWithStock(preview, outOfStock: "Немає");
             AddPaths(provider);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+            await RunAsync(provider, OperationIds.ZeroMissingStock);
 
             var availability = ReadText(SavedPath, 4);
             var quantity = ReadColumn(SavedPath, 5);
@@ -338,7 +339,7 @@ namespace Tests.EndToEnd
             var provider = BuildWithStock(preview, outOfStock: "Немає");
             AddPaths(provider, withSource: false);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+            await RunAsync(provider, OperationIds.ZeroMissingStock);
 
             Assert.Single(preview.Seen!.Errors);
             Assert.Empty(preview.Seen.Changes);
@@ -352,7 +353,7 @@ namespace Tests.EndToEnd
             var provider = BuildWithStock(preview, outOfStock: null);
             AddPaths(provider);
 
-            await RunAsync(provider, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
+            await RunAsync(provider, OperationIds.ZeroMissingStock);
 
             Assert.Equal("Є", ReadText(SavedPath, 4)["A3"]);
             Assert.Equal(0m, ReadColumn(SavedPath, 5)["A3"]);

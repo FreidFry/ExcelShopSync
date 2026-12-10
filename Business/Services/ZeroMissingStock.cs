@@ -1,5 +1,4 @@
 using Business.Extensions;
-using Core.Attributes;
 using Core.Consts;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
@@ -17,7 +16,6 @@ namespace Business.Services
     /// и количество 0. Иначе снятый поставщиком товар продолжает продаваться.
     /// Идёт после переноса наличия и количества, чтобы не зависеть от порядка флажков.
     /// </summary>
-    [Task(nameof(ProductProcessingOptions.ShouldZeroMissingStock), 5)]
     public class ZeroMissingStock(
         IProductStorage productStorage,
         IFileStorage fileStorage,

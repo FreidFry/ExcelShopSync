@@ -1,3 +1,4 @@
+using Business.Extensions.Dependency;
 using Business.Services;
 using Business.Services.Common;
 using Business.Services.Logger;
@@ -25,6 +26,7 @@ using MsBox.Avalonia.Dto;
 using MsBox.Avalonia.Enums;
 using Ui.Factories;
 using Ui.Interfaces;
+using Ui.ModelView.Models.Tasks;
 using Ui.ModelView.View;
 using Ui.Services;
 using Ui.Windows;
@@ -96,15 +98,9 @@ namespace Ui.AppConfigs
 
             #region Executes
 
-            services.AddScoped<IExecuteOperation, SyncPrice>();
-            services.AddScoped<IExecuteOperation, SyncQuantity>();
-            services.AddScoped<IExecuteOperation, SyncAvailability>();
-            services.AddScoped<IExecuteOperation, SyncDiscount>();
-            services.AddScoped<IExecuteOperation, SyncDiscountDate>();
-            services.AddScoped<IExecuteOperation, IncreasePricePercent>();
-            services.AddScoped<IExecuteOperation, SavePackages>();
-            services.AddScoped<IExecuteOperation, FindMissingProducts>();
-            services.AddScoped<IExecuteOperation, ZeroMissingStock>();
+            services.AddOperations();
+            services.AddTransient<ITaskEditor, MarkupEditor>();
+            services.AddTransient<TaskList>();
 
             // Отчёт о запуске (сбор изменений и запись .xlsx).
             services.AddScoped<Business.Services.Reports.RunReportBuilder>();

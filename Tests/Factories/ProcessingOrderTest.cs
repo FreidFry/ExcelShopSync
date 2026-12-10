@@ -1,8 +1,7 @@
-using Business.Factories;
-using Core.Attributes;
-using Core.Interfaces.Operations;
+using Core.Operations;
 using Core.Properties;
-using Ui.ModelView.View;
+using Localization;
+using Ui.ModelView.Models.Tasks;
 
 namespace Tests.Factories
 {
@@ -27,79 +26,173 @@ namespace Tests.Factories
             Assert.False(ProductProcessingOptions.TryGetPriceMultiplier(-5, out _));
 
         [Fact]
-        public void SortByOrder_UsesAttributeOrder_RemovesDuplicatesAndSave()
+        public void InRunOrder_UsesPhase_RemovesDuplicatesAndUnknown()
         {
-            var increase = new IncreaseLike();
-            var sync = new SyncLike();
-            var save = new SaveLike();
+            var order = TestTasks
+                .Catalog()
+                .InRunOrder(
+                    [
+                        OperationIds.FindMissingProducts,
+                        OperationIds.IncreasePrices,
+                        "NoSuchTask",
+                        OperationIds.ZeroMissingStock,
+                        OperationIds.SyncAvailability,
+                        OperationIds.SyncPrices,
+                        OperationIds.SyncPrices,
+                    ]
+                )
+                .Select(o => o.Id);
 
-            var sorted = OperationTaskFactory.SortByOrder([increase, save, sync, sync]);
-
-            Assert.Equal<IExecuteOperation>([sync, increase], sorted);
+            // Наценка — после переноса цен, обнуление — после переноса наличия.
+            Assert.Equal(
+                [
+                    OperationIds.SyncPrices,
+                    OperationIds.SyncAvailability,
+                    OperationIds.IncreasePrices,
+                    OperationIds.ZeroMissingStock,
+                    OperationIds.FindMissingProducts,
+                ],
+                order
+            );
         }
 
         [Fact]
-        public void CheckBoxChange_ToggleOffAndOn_KeepsSingleEntry()
+        public void Catalog_DuplicateId_Throws() =>
+            Assert.Throws<InvalidOperationException>(() =>
+                new OperationCatalog([new("A", RunPhase.Transfer, "F.A"), new("A", RunPhase.Check, "F.A")])
+            );
+
+        [Fact]
+        public void Catalog_UnknownParent_Throws() =>
+            Assert.Throws<InvalidOperationException>(() =>
+                new OperationCatalog([new("A", RunPhase.Transfer, "F.A") { ParentId = "B" }])
+            );
+
+        // Ради этого всё и сделано: описания достаточно, чтобы операция появилась в окне.
+        [Fact]
+        public void NewOperation_AppearsInTaskList()
         {
             var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
+            var catalog = new OperationCatalog(
+                [
+                    .. TestTasks.Catalog().Operations,
+                    new("Custom", RunPhase.Check, "MainWindow.FindMissing") { GroupKey = "MainWindow.GroupCheck" },
+                ]
+            );
+            var tasks = new TaskList(catalog, options, []);
 
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
-            vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldIncreasePrices));
-            Assert.Empty(vm.TasksToRun);
-            Assert.False(options.ShouldIncreasePrices);
+            Assert.Equal(4, tasks.Groups.Count);
+            Assert.Equal("Custom", tasks.Groups[^1].Items[^1].Id);
 
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
-            Assert.Equal([nameof(ProductProcessingOptions.ShouldIncreasePrices)], vm.TasksToRun);
-            Assert.True(options.ShouldIncreasePrices);
+            tasks.Check("Custom");
+            Assert.Equal(["Custom"], tasks.Effective);
+            Assert.True(options.IsSelected("Custom"));
+        }
+
+        // Строки берутся по ключам из описаний, и опечатку в ключе компилятор не увидит.
+        [Fact]
+        public void AllTasks_HaveTexts()
+        {
+            static void Verify(string? text) => Assert.False(string.IsNullOrEmpty(text) || text.StartsWith('['), text);
+
+            var groups = TestTasks.Create().Groups;
+            foreach (var group in groups)
+                Verify(group.Title);
+            foreach (var item in groups.SelectMany(g => g.Items).SelectMany(i => i.Details?.Items.Prepend(i) ?? [i]))
+            {
+                Verify(item.Title);
+                Verify(item.Description);
+            }
+        }
+
+        [Fact]
+        public void Task_ToggleOffAndOn_KeepsSingleEntry()
+        {
+            var options = new ProductProcessingOptions();
+            var tasks = TestTasks.Create(options);
+
+            tasks.Check(OperationIds.IncreasePrices);
+            tasks.Check(OperationIds.IncreasePrices, false);
+            Assert.Empty(tasks.Selected);
+            Assert.False(options.IsSelected(OperationIds.IncreasePrices));
+
+            tasks.Check(OperationIds.IncreasePrices);
+            tasks.Check(OperationIds.IncreasePrices);
+            Assert.Equal([OperationIds.IncreasePrices], tasks.Selected);
+            Assert.True(options.IsSelected(OperationIds.IncreasePrices));
         }
 
         [Fact]
         public void SubTask_RunsOnlyWhileParentTaskIsChecked()
         {
-            var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
+            var tasks = TestTasks.Create();
 
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldZeroMissingStock));
-            Assert.Empty(vm.EffectiveTasks);
+            tasks.Check(OperationIds.ZeroMissingStock);
+            Assert.Empty(tasks.Effective);
 
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
-            Assert.Equal(
-                [nameof(ProductProcessingOptions.ShouldZeroMissingStock), nameof(ProductProcessingOptions.ShouldFindMissingProducts)],
-                vm.EffectiveTasks
-            );
-            Assert.NotNull(vm.MissingSummary);
+            tasks.Check(OperationIds.FindMissingProducts);
+            Assert.Equal([OperationIds.FindMissingProducts, OperationIds.ZeroMissingStock], tasks.Effective);
+            Assert.NotNull(tasks.Find(OperationIds.FindMissingProducts)!.Summary);
 
             // Выбор подпункта запоминается, хотя без основной задачи он не выполняется.
-            vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldFindMissingProducts));
-            Assert.Empty(vm.EffectiveTasks);
-            Assert.Contains(nameof(ProductProcessingOptions.ShouldZeroMissingStock), vm.TasksToRun);
+            tasks.Check(OperationIds.FindMissingProducts, false);
+            Assert.Empty(tasks.Effective);
+            Assert.Contains(OperationIds.ZeroMissingStock, tasks.Selected);
         }
 
         [Fact]
-        public void MarkupSummary_ShowsPercentAndRounding()
+        public void Summary_ShowsPercentAndRounding()
         {
-            var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
+            var tasks = TestTasks.Create();
+            var markup = tasks.Find(OperationIds.IncreasePrices)!;
+            var rounded = Loc.Instance["MainWindow.SummaryRounded"];
 
-            vm.IncreasePercentTextBox = "110";
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
+            markup.Details!.Editor!.Value = "110";
+            tasks.Check(OperationIds.RoundPrices);
 
-            Assert.Equal("+10% · SummaryRounded", vm.MarkupSummary);
-            Assert.Equal("SummaryRounded", vm.PriceSummary);
+            Assert.Equal($"+10% · {rounded}", markup.Summary);
+            Assert.Equal(rounded, tasks.Find(OperationIds.SyncPrices)!.Summary);
+        }
+
+        // Округление показано у двух задач, но это один и тот же флажок.
+        [Fact]
+        public void SharedOption_IsSameItemInBothTasks()
+        {
+            var tasks = TestTasks.Create();
+            var sync = tasks.Find(OperationIds.SyncPrices)!;
+            var markup = tasks.Find(OperationIds.IncreasePrices)!;
+
+            Assert.Same(sync.Details!.Items[0], markup.Details!.Items[0]);
         }
 
         [Fact]
-        public void CheckBoxChange_RoundPrices_IsOptionNotTask()
+        public void IsPartial_WhileSubItemIsNotChecked()
+        {
+            var tasks = TestTasks.Create();
+            var sync = tasks.Find(OperationIds.SyncPrices)!;
+            List<string?> raised = [];
+            sync.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+            Assert.False(sync.IsPartial);
+            sync.IsChecked = true;
+            Assert.True(sync.IsPartial);
+
+            raised.Clear();
+            tasks.Check(OperationIds.RoundPrices);
+            Assert.False(sync.IsPartial);
+            Assert.Contains(nameof(TaskItem.IsPartial), raised);
+        }
+
+        [Fact]
+        public void RoundPrices_IsOptionNotTask()
         {
             var options = new ProductProcessingOptions();
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, options, null!, null!, null!);
+            var tasks = TestTasks.Create(options);
 
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldRoundPrices));
+            tasks.Check(OperationIds.RoundPrices);
 
-            Assert.True(options.ShouldRoundPrices);
-            Assert.Empty(vm.TasksToRun);
+            Assert.True(options.IsSelected(OperationIds.RoundPrices));
+            Assert.Empty(tasks.Selected);
         }
 
         [Theory]
@@ -108,7 +201,7 @@ namespace Tests.Factories
         [InlineData(" 15,5 ", 1.155)]
         public void TryParsePercent_Valid(string text, decimal multiplier)
         {
-            Assert.True(MainViewModel.TryParsePercent(text, out _, out var result));
+            Assert.True(MarkupEditor.TryParsePercent(text, out _, out var result));
             Assert.Equal(multiplier, result);
         }
 
@@ -118,41 +211,47 @@ namespace Tests.Factories
         [InlineData("-5")]
         [InlineData(null)]
         public void TryParsePercent_Invalid(string? text) =>
-            Assert.False(MainViewModel.TryParsePercent(text, out _, out _));
+            Assert.False(MarkupEditor.TryParsePercent(text, out _, out _));
 
         [Fact]
         public void PercentInvalid_OnlyWhenIncreaseSelected()
         {
-            var vm = new MainViewModel(null!, null!, null!, null!, null!, null!, null!, null!, null!, new ProductProcessingOptions(), null!, null!, null!);
-            Assert.False(vm.IsPercentInvalid);
-            Assert.True(vm.CanRun);
+            var tasks = TestTasks.Create();
+            var markup = tasks.Find(OperationIds.IncreasePrices)!;
+            var editor = markup.Details!.Editor!;
+            var canRunRaised = 0;
+            tasks.PropertyChanged += (_, e) => canRunRaised += e.PropertyName == nameof(TaskList.CanRun) ? 1 : 0;
 
-            vm.CheckBoxChange(true, nameof(ProductProcessingOptions.ShouldIncreasePrices));
-            Assert.True(vm.IsPercentInvalid);
-            Assert.False(vm.CanRun);
+            Assert.False(markup.HasError);
+            Assert.True(tasks.CanRun);
 
-            vm.IncreasePercentTextBox = "10";
-            Assert.False(vm.IsPercentInvalid);
-            Assert.True(vm.CanRun);
+            tasks.Check(OperationIds.IncreasePrices);
+            Assert.True(markup.HasError);
+            Assert.False(tasks.CanRun);
+            Assert.True(canRunRaised > 0);
 
-            vm.IncreasePercentTextBox = "abc";
-            vm.CheckBoxChange(false, nameof(ProductProcessingOptions.ShouldIncreasePrices));
-            Assert.False(vm.IsPercentInvalid);
+            editor.Value = "10";
+            Assert.False(markup.HasError);
+            Assert.True(tasks.CanRun);
+
+            editor.Value = "abc";
+            tasks.Check(OperationIds.IncreasePrices, false);
+            Assert.False(markup.HasError);
         }
 
-        private abstract class FakeOperation : IExecuteOperation
+        [Fact]
+        public async Task PrepareRun_AppliesPercentOnlyForSelectedTask()
         {
-            public List<string> Errors { get; } = [];
-            public Task Execute() => Task.CompletedTask;
+            var options = new ProductProcessingOptions();
+            var tasks = TestTasks.Create(options);
+            tasks.Find(OperationIds.IncreasePrices)!.Details!.Editor!.Value = "10";
+
+            Assert.True(await tasks.PrepareRunAsync());
+            Assert.Equal(1, options.PriceIncreaseMultiplier);
+
+            tasks.Check(OperationIds.IncreasePrices);
+            Assert.True(await tasks.PrepareRunAsync());
+            Assert.Equal(1.1m, options.PriceIncreaseMultiplier);
         }
-
-        [Task("Increase", 6)]
-        private sealed class IncreaseLike : FakeOperation;
-
-        [Task("Sync", 0)]
-        private sealed class SyncLike : FakeOperation;
-
-        [Task("SavePackages", int.MaxValue)]
-        private sealed class SaveLike : FakeOperation;
     }
 }
