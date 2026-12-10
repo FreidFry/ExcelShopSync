@@ -1,48 +1,43 @@
 using Core.Interfaces.DataBase;
 using LocalDataBaseModule.Persistance;
+using Microsoft.EntityFrameworkCore;
 
 namespace LocalDataBaseModule.Services;
 
-public class DatabaseSearcher(ISqliteDbContext context) : IDatabaseSearcher
+public class DatabaseSearcher(LinksDatabase database) : IDatabaseSearcher
 {
-    // Колонки, которые точно есть в таблице. Отсутствующие не кэшируются,
-    // чтобы колонка нового магазина подхватилась без перезапуска.
-    private readonly HashSet<string> _knownColumns = [];
+    // Поиск идёт по каждой строке файлов, поэтому связи держим в памяти и перечитываем,
+    // только когда их изменили.
+    private Dictionary<(string Shop, string Article), string>? _links;
+    private int _version;
 
     public string SearchProduct(string shopName, string productName)
     {
         if (string.IsNullOrWhiteSpace(shopName) || string.IsNullOrEmpty(productName))
             return productName;
-
-        if (!ColumnExists(shopName))
-            return productName;
-
-        var sql =
-            $"SELECT \"{Enums.MappingColumns.MasterArticle}\" FROM \"{Enums.Tables.ProductShopMapping}\" WHERE {QuoteIdentifier(shopName)} = @article LIMIT 1;";
-
-        using var command = context.CreateCommand(sql);
-        command.AddParametersWithValue("@article", productName);
-        var result = command.ExecuteScalar()?.ToString();
-        return string.IsNullOrEmpty(result) ? productName : result;
+        return GetLinks().GetValueOrDefault((shopName, productName), productName);
     }
 
-    private bool ColumnExists(string columnName)
+    private Dictionary<(string Shop, string Article), string> GetLinks()
     {
-        if (_knownColumns.Contains(columnName))
-            return true;
+        // Номер берём до чтения: изменение во время чтения приведёт к лишнему перечитыванию, а не к потере.
+        var version = database.Version;
+        if (_links != null && _version == version)
+            return _links;
 
-        using var command = context.CreateCommand(
-            "SELECT 1 FROM pragma_table_info(@table) WHERE name = @column LIMIT 1;"
-        );
-        command.AddParametersWithValue("@table", $"{Enums.Tables.ProductShopMapping}");
-        command.AddParametersWithValue("@column", columnName);
-        if (command.ExecuteScalar() == null)
-            return false;
+        Dictionary<(string, string), string> links = [];
+        using (var context = database.CreateContext())
+        {
+            var rows = context
+                .ShopArticles.AsNoTracking()
+                .OrderBy(a => a.ProductId)
+                .Select(a => new { Shop = a.Shop.Name, a.Article, a.Product.MasterArticle });
+            // Один артикул магазина у двух товаров: работает первый.
+            foreach (var row in rows)
+                links.TryAdd((row.Shop, row.Article), row.MasterArticle);
+        }
 
-        _knownColumns.Add(columnName);
-        return true;
+        _version = version;
+        return _links = links;
     }
-
-    private static string QuoteIdentifier(string identifier) =>
-        $"\"{identifier.Replace("\"", "\"\"")}\"";
 }

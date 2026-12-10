@@ -41,4 +41,20 @@ public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
             .Select(p => p!)
             .ToList();
     }
+
+    public async Task<string?> PickDatabaseFilePath()
+    {
+        var topLevel = GetActiveWindow();
+        if (topLevel == null)
+            return null;
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(
+            new FilePickerOpenOptions
+            {
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType("Products.db") { Patterns = ["*.db"] }],
+            }
+        );
+        return files.FirstOrDefault()?.TryGetLocalPath();
+    }
 }

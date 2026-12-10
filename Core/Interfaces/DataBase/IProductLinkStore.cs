@@ -17,4 +17,10 @@ public interface IProductLinkStore
     void SetShopArticle(int id, string shop, string? article);
 
     void Delete(int id);
+
+    /// <summary>Магазин переименован: его связи переходят к новому имени.</summary>
+    void RenameShop(string name, string newName);
+
+    /// <summary>Магазин удалён: его связи больше не нужны.</summary>
+    void RemoveShop(string name);
 }

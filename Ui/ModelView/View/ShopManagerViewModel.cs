@@ -10,8 +10,6 @@ using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
-using LocalDataBaseModule.Persistance;
-using Microsoft.Data.Sqlite;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.Extensions;
@@ -28,7 +26,7 @@ namespace Ui.ModelView.View
         private readonly ILogger _logger;
         private readonly IFileProvider _fileProvider;
         private readonly ILocalizationService _localizationService;
-        private readonly ISqliteDbContext _sqliteDbContext;
+        private readonly IProductLinkStore _linkStore;
         private readonly IDialogService _dialogService;
         private readonly IExcelPageService _excelPageService;
 
@@ -42,7 +40,7 @@ namespace Ui.ModelView.View
             ILogger logger,
             IFileProvider fileProvider,
             ILocalizationService localizationService,
-            ISqliteDbContext sqliteDbContext,
+            IProductLinkStore linkStore,
             IDialogService dialogService,
             IExcelPageService excelPageService
         )
@@ -51,7 +49,7 @@ namespace Ui.ModelView.View
             _logger = logger;
             _fileProvider = fileProvider;
             _localizationService = localizationService;
-            _sqliteDbContext = sqliteDbContext;
+            _linkStore = linkStore;
             _dialogService = dialogService;
             _excelPageService = excelPageService;
 
@@ -117,7 +115,6 @@ namespace Ui.ModelView.View
             var shop = new ShopTemplate { Name = name, UnmappedHeaders = [.. headers] };
             _shopStorage.SaveShopTemplate(shop);
             _shopStorage.AddShop(shop.Name);
-            _sqliteDbContext.CreateColumn(shop.Name);
 
             UpdateList(() => Shops.Add(shop.Name));
             SelectedShop = shop.Name;
@@ -146,15 +143,7 @@ namespace Ui.ModelView.View
             _selectedShop = newName;
             this.RaisePropertyChanged(nameof(SelectedShop));
 
-            try
-            {
-                _sqliteDbContext.RenameColumn($"{Enums.Tables.ProductShopMapping}", previousName, newName);
-            }
-            catch (SqliteException ex)
-            {
-                // Колонки в базе связей может ещё не быть (или новая уже есть) — шаблону это не мешает.
-                _logger.LogWarning($"Link column not renamed ({previousName} -> {newName}): {ex.Message}");
-            }
+            UpdateLinks(() => _linkStore.RenameShop(previousName, newName));
         }
 
         [ReactiveCommand]
@@ -169,20 +158,26 @@ namespace Ui.ModelView.View
                 return;
 
             _shopStorage.RemoveShop(name);
-            try
-            {
-                _sqliteDbContext.DropColumn($"{Enums.Tables.ProductShopMapping}", name);
-            }
-            catch (SqliteException ex)
-            {
-                _logger.LogWarning($"Link column not cleared ({name}): {ex.Message}");
-            }
+            UpdateLinks(() => _linkStore.RemoveShop(name));
 
             HasChanges = false;
             var index = Shops.IndexOf(name);
             UpdateList(() => Shops.Remove(name));
             // Открываем соседа, чтобы окно не оставалось пустым, пока магазины ещё есть.
             SelectedShop = Shops.Count == 0 ? null : Shops[Math.Clamp(index, 0, Shops.Count - 1)];
+        }
+
+        // Шаблон к этому моменту уже изменён: недоступная база связей не должна обрывать действие.
+        private void UpdateLinks(Action update)
+        {
+            try
+            {
+                update();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Product links not updated: {ex.GetBaseException().Message}");
+            }
         }
 
         /// <returns>Проверенное и свободное имя или <c>null</c>, если пользователь отказался.</returns>
@@ -257,7 +252,6 @@ namespace Ui.ModelView.View
             var shop = Editor.Build();
             await _shopStorage.UpdateShopAsync(shop);
             _shopStorage.SaveShopTemplate(shop);
-            _sqliteDbContext.CreateColumn(shop.Name);
             HasChanges = false;
             IsSaved = true;
         }

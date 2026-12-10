@@ -205,6 +205,7 @@ The program is intended for processing data from Excel files — synchronizing p
 
 ### Window Description
 - **Button: `Add New Product`**
+- **Button: `Import from old database`** - adds links from a `Products.db` file of a previous version (your own old database is transferred automatically at the first start)
 - Table with columns:
 > **Master** - the main product article number to which other article numbers will be linked. **(article number from the price list)**  
 > **Linked Article** - the article number that will be linked to the main one. **(article number from the store)** The column name is the store where this article number is used.

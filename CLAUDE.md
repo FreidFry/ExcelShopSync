@@ -26,7 +26,7 @@ dotnet run --project Ui/Ui.csproj
 |---|---|
 | `Core` | Интерфейсы, сущности (`Product`, `ShopTemplate`, `ExcelFile/Sheet`), константы колонок (`ConstColumn`, `ConstAvailability`), `ProductProcessingOptions`, `AppPathsProvider`, описания операций (`OperationInfo`, `OperationCatalog`). Без бизнес-логики. |
 | `Business` | Операции синхронизации, работа с Excel (EPPlus 4.5.3.3), хранилища, фабрики, отчёт о запуске. |
-| `LocalDataBaseModule` | SQLite: сопоставления артикулов («связи») — `DatabaseSearcher` (поиск), `ProductLinkStore` (чтение и правка). Без UI. |
+| `LocalDataBaseModule` | База сопоставлений артикулов («связи»), EF Core + SQLite: `LinksDatabase` (файл базы), `DatabaseSearcher` (поиск), `ProductLinkStore` (чтение и правка), `LegacyLinksImporter` (перенос из прежних версий). Без UI. |
 | `Localization` | `.resx` (en / ru / uk) + `LocalizationService` (`GetString(file, key)`, `GetErrorString`, `GetMessageString`). |
 | `Ui` | Avalonia-приложение (точка входа, MVVM, окна, контролы, DI-регистрация, `ConfigManager`, `SessionStateStore`). |
 | `Setup` | Отдельный exe `Updater` (без UI, trimmed) — обновлятор; копируется рядом с `Ui` при publish (таргет `CopyUpdater`). `UpdateInstaller` ставит архив с откатом и удаляет устаревшие файлы по манифесту `.update-manifest`. |
@@ -40,7 +40,7 @@ dotnet run --project Ui/Ui.csproj
 
 - **DI**: всё регистрируется в `Ui/AppConfigs/DependencyInjection.cs` + `Business/Extensions/Dependency/DependencyCollentions.cs`.
   В тестах — **отдельная копия** регистрации `Tests/TestServicesDI.cs`: при добавлении сервиса обновлять обе.
-  Исключение — операции: их `AddOperations()` один на всех.
+  Исключения — операции (`AddOperations()`) и база связей (`AddProductLinks()`): они одни на всех.
 - **Старт** (`Ui/App.axaml.cs`): строится ServiceProvider, применяются язык/тема из настроек; hosted-сервисы
   (`ShopStorageHostedService` — загрузка шаблонов магазинов) и инициализация БД запускаются асинхронно после
   открытия главного окна.
@@ -66,6 +66,12 @@ dotnet run --project Ui/Ui.csproj
   ошибки — локализованные строки в `Errors` (не исключения наружу). `OperationCanceledException` всегда пробрасывать.
 - **Поиск товара**: артикул из целевого файла → `IDatabaseSearcher.SearchProduct(shopName, article)` (учёт связей из БД)
   → `IProductStorage.FindProduct`. Совпадение артикулов строгое (кириллица/латиница различаются).
+- **База связей** (`Products.db`): таблицы `Products`, `Shops`, `ShopArticles`. Контекст — новый на каждое действие
+  (`LinksDatabase.CreateContext`), делить его между потоками нельзя. Запросы — только через EF (LINQ), без SQL в коде.
+  После изменения сущностей (`Entities`) нужна миграция (`dotnet ef migrations add Имя --project LocalDataBaseModule
+  --context LinksDbContext`), на старте применяет `DbCreateManager`. EF Core держать на версии, подходящей к
+  `TargetFramework` (EF 11 требует .NET 11). База прежних версий (таблица `ProductShopMapping`, колонка на магазин) при
+  запуске заменяется новой с теми же связями, старая остаётся рядом как `Products.old-*.db`; читает её `Legacy`.
 - **Шаблоны магазинов** (`ShopTemplate`): сопоставление колонок магазина с логическими (`Article`, `Price`, ...),
   карта наличия, формат даты. Имя нормализуется: пробелы → `_`, upper-case.
 - Наценка: `ProductProcessingOptions.TryGetPriceMultiplier` (<100 — процент наценки, ≥100 — процент от цены;
@@ -83,6 +89,8 @@ dotnet run --project Ui/Ui.csproj
 
 - Комментарии в коде — на русском, объясняют «почему». Сообщения коммитов — на английском, в повелительном наклонении
   (`Fix ...`, `Add ...`, `Move ...`), одна строка-заголовок.
+- Один файл — один тип, имя файла совпадает с именем типа (у сущностей — всегда). Исключения: вложенные закрытые типы
+  и пары «интерфейс и его обобщённый вариант».
 - Primary constructors используются для сервисов, но IDE0290 отключён — не навязывать их.
 - `Nullable` включён глобально; `ImplicitUsings` включены.
 - Любой текст для пользователя — только через `.resx` в трёх культурах: `""` (en), `ru-RU`, `uk-UA`.
@@ -102,5 +110,5 @@ dotnet run --project Ui/Ui.csproj
   работают с `List<T>`, а не с `IReadOnlyList<T>` из выражения `[...]` — у того нет индексатора для привязки.
 - HTML-гайды пользователя (`Ui/Web/*.html`, также в 3 языках) копируются в output.
 - Excel-библиотека — EPPlus **4.5.3.3** (последняя LGPL-версия); не обновлять до 5+ (другая лицензия и API).
-- Тестовые книги — `Tests/Files/*.xlsx` (CopyToOutputDirectory). E2E-тесты создают книги во временной папке
-  (`TempAppPaths`) и используют in-memory SQLite.
+- Тестовые книги — `Tests/Files/*.xlsx` (CopyToOutputDirectory). E2E-тесты создают книги и базу связей
+  во временной папке (`TempAppPaths`).
