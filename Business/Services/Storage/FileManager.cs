@@ -37,7 +37,10 @@ namespace Business.Services.Storage
             var files = fileProvider.FetchExcelFile(SourcePaths);
             fileStorage.AddSource(files);
             foreach (var file in files)
+            {
+                RunContext.ThrowIfCancellationRequested();
                 priceLists.Apply(file);
+            }
         }
 
         public void InitializeAllFiles()

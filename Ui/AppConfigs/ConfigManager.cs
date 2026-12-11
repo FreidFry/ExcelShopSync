@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Core;
+using Core.Helpers;
 using Core.Interfaces.Common;
 
 namespace Ui.AppConfigs;
@@ -39,10 +40,11 @@ public sealed class ConfigManager : IConfigurationManager
         return draft;
     }
 
-    public void SaveSettings(IAppSettings settings)
+    public bool SaveSettings(IAppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
+        var saved = true;
         try
         {
             // Сначала применяем к общему экземпляру (с нормализацией значений), затем пишем его.
@@ -51,14 +53,24 @@ public sealed class ConfigManager : IConfigurationManager
 
             Directory.CreateDirectory(Path.GetDirectoryName(_appPathsProvider.SettingsFilePath)!);
             var json = JsonSerializer.Serialize(_current, WriteOptions);
-            File.WriteAllText(_appPathsProvider.SettingsFilePath, json);
-
-            OnSettingsApplied?.Invoke(_current);
+            SafeFile.WriteAllText(_appPathsProvider.SettingsFilePath, json);
         }
         catch (Exception ex)
         {
             _logger.LogError($"Error saving settings: {ex}");
+            saved = false;
         }
+
+        // Настройки уже применены, даже если не записались: до закрытия программы они действуют.
+        try
+        {
+            OnSettingsApplied?.Invoke(_current);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error applying settings: {ex}");
+        }
+        return saved;
     }
 
     private AppSettings? ReadFile()
@@ -74,7 +86,21 @@ public sealed class ConfigManager : IConfigurationManager
         catch (Exception ex)
         {
             _logger.LogError($"Cannot read settings, using defaults: {ex.Message}");
+            SetAside(path);
             return null;
+        }
+    }
+
+    // Программа должна открыться и там, где копию сохранить нельзя (например, файл занят).
+    private void SetAside(string path)
+    {
+        try
+        {
+            SafeFile.SetAside(path);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Cannot keep broken settings: {ex.Message}");
         }
     }
 }

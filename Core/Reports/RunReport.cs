@@ -6,6 +6,10 @@ namespace Core.Reports
         public DateTime CreatedAt { get; init; } = DateTime.Now;
         public List<CellChange> Changes { get; } = [];
         public List<SkippedRow> Skipped { get; } = [];
+
+        /// <summary>Что сделано, но выглядит странно: решать, сохранять ли, пользователю.</summary>
+        public List<SkippedRow> Warnings { get; } = [];
+
         public List<string> Errors { get; } = [];
 
         public IEnumerable<string> FilePaths =>

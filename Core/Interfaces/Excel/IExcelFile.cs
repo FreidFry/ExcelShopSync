@@ -27,6 +27,9 @@ namespace Core.Interfaces.Excel
         /// <summary>Разметка прайс-листа, подошедшая файлу; <c>null</c> — читается по заголовкам или шаблону.</summary>
         PriceListMatch? PriceList { get; set; }
 
+        /// <summary>Файл на диске изменился после открытия: сохранение поверх потеряло бы чужие правки.</summary>
+        bool HasChangedOnDisk { get; }
+
         IEnumerable<IExcelSheet> SheetList { get; }
     }
 }

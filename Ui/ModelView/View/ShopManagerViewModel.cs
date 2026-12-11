@@ -138,12 +138,17 @@ namespace Ui.ModelView.View
             if (!_shopStorage.GetShopNames().Contains(newName))
                 return;
 
+            // Под новым именем связи не нашлись бы, и товары оказались бы «отсутствующими»: возвращаем прежнее.
+            if (!await TryUpdateLinksAsync(() => _linkStore.RenameShop(previousName, newName), "LinksNotRenamed"))
+            {
+                _shopStorage.RenameShop(newName, previousName);
+                return;
+            }
+
             Editor.Name = newName;
             UpdateList(() => Shops[Shops.IndexOf(previousName)] = newName);
             _selectedShop = newName;
             this.RaisePropertyChanged(nameof(SelectedShop));
-
-            UpdateLinks(() => _linkStore.RenameShop(previousName, newName));
         }
 
         [ReactiveCommand]
@@ -158,7 +163,7 @@ namespace Ui.ModelView.View
                 return;
 
             _shopStorage.RemoveShop(name);
-            UpdateLinks(() => _linkStore.RemoveShop(name));
+            await TryUpdateLinksAsync(() => _linkStore.RemoveShop(name), "LinksNotRemoved");
 
             HasChanges = false;
             var index = Shops.IndexOf(name);
@@ -167,16 +172,24 @@ namespace Ui.ModelView.View
             SelectedShop = Shops.Count == 0 ? null : Shops[Math.Clamp(index, 0, Shops.Count - 1)];
         }
 
-        // Шаблон к этому моменту уже изменён: недоступная база связей не должна обрывать действие.
-        private void UpdateLinks(Action update)
+        // Шаблон к этому моменту уже изменён: о недоступной базе связей сообщаем, но исключением действие не обрываем.
+        private async Task<bool> TryUpdateLinksAsync(Action update, string errorKey)
         {
             try
             {
                 update();
+                return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Product links not updated: {ex.GetBaseException().Message}");
+                var message = ex.GetBaseException().Message;
+                _logger.LogError($"Product links not updated: {message}");
+                await _dialogService.ShowDefaultDialogAsync(
+                    _localizationService.GetErrorString("ActionFailedTitle"),
+                    string.Format(L(errorKey), message),
+                    MyIcon.Error
+                );
+                return false;
             }
         }
 

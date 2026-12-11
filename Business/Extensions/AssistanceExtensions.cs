@@ -1,4 +1,5 @@
-﻿using Core.Consts;
+﻿using System.Globalization;
+using Core.Consts;
 using Core.Exceptions;
 using Core.Interfaces.Excel;
 using OfficeOpenXml;
@@ -76,6 +77,52 @@ namespace Business.Extensions
             var worksheet = sheet.GetWorksheet();
             if (worksheet.GetDecimal(row, column) != value)
                 sheet.SetValue(worksheet, row, column, value);
+        }
+
+        /// <summary>Пишет статус наличия; число в ячейке (1/0) остаётся числом, а не текстом.</summary>
+        public static void WriteStatus(this IExcelSheet sheet, int row, int column, string value)
+        {
+            var worksheet = sheet.GetWorksheet();
+            if (worksheet.GetString(row, column) == value)
+                return;
+            var isNumber = worksheet.GetValueCell(row, column).Value is double or decimal or int or long;
+            if (
+                isNumber
+                && decimal.TryParse(
+                    value,
+                    NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture,
+                    out var number
+                )
+            )
+                sheet.SetValue(worksheet, row, column, number);
+            else
+                sheet.SetValue(worksheet, row, column, value);
+        }
+
+        /// <summary>
+        /// Пишет дату в формате магазина, если в ячейке не та же дата: настоящая дата Excel с тем же значением
+        /// остаётся датой, а не превращается в текст.
+        /// </summary>
+        public static void WriteDate(this IExcelSheet sheet, int row, int column, DateTime date, string format)
+        {
+            // Не в культуре программы: у неё свои разделители, и «dd/MM/yyyy» превращалось в «05.03.2026».
+            var text = date.ToString(format, CultureInfo.InvariantCulture);
+            var current = sheet.GetWorksheet().GetDate(row, column, format);
+            if (current?.ToString(format, CultureInfo.InvariantCulture) != text)
+                sheet.WriteCell(row, column, text);
+        }
+
+        /// <summary>Пишет скидку в том же виде, в каком её хранит ячейка: долей для процентного формата, «15%» для текста.</summary>
+        public static void WriteDiscount(this IExcelSheet sheet, int row, int column, decimal value)
+        {
+            var worksheet = sheet.GetWorksheet();
+            if (worksheet.GetDiscountNumber(row, column) == value)
+                return;
+            if (worksheet.Cells[row, column].Value is string text && text.TrimEnd().EndsWith('%'))
+                sheet.SetValue(worksheet, row, column, value.ToString(CultureInfo.InvariantCulture) + "%");
+            else
+                sheet.SetValue(worksheet, row, column, worksheet.IsPercent(row, column) ? value / 100 : value);
         }
 
         /// <summary>Ячейка внутри объединения, но не левая верхняя: записанное в неё Excel не показывает.</summary>

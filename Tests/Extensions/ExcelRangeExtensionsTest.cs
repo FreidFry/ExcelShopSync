@@ -54,6 +54,36 @@ namespace Tests.Extensions
             Assert.Equal(expected, result);
         }
 
+        // Раньше строки с ошибкой формулы «находили» друг друга как товар #N/A.
+        [Fact]
+        public void GetArticle_FormulaError_IsNotArticle()
+        {
+            using var package = new OfficeOpenXml.ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("S");
+            sheet.Cells[1, 1].Formula = "1/0";
+            OfficeOpenXml.CalculationExtension.Calculate(sheet);
+            Assert.IsType<OfficeOpenXml.ExcelErrorValue>(sheet.Cells[1, 1].Value);
+
+            Assert.Null(sheet.GetArticle(1, 1));
+        }
+
+        [Theory]
+        [InlineData(0.15, "0%", 15)]
+        [InlineData(0.155, "0.0%", 16)]
+        [InlineData(15d, "0\"%\"", 15)]
+        [InlineData(15d, "0\\%", 15)]
+        [InlineData("15 %", "General", 15)]
+        [InlineData("много", "General", null)]
+        public void GetDiscount_UnderstandsPercents(object value, string format, int? expected)
+        {
+            using var package = new OfficeOpenXml.ExcelPackage();
+            var cell = package.Workbook.Worksheets.Add("S").Cells[1, 1];
+            cell.Value = value;
+            cell.Style.Numberformat.Format = format;
+
+            Assert.Equal(expected, package.Workbook.Worksheets.First().GetDiscount(1, 1));
+        }
+
         // Раньше настоящая дата Excel превращалась в текст и не совпадала с форматом шаблона.
         [Fact]
         public void GetDate_ReadsExcelDatesAndText()

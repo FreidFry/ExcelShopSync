@@ -1,4 +1,5 @@
 ﻿using Core.Entity;
+using Core.Enums;
 using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.Storage;
@@ -24,11 +25,15 @@ namespace Business.Services.Storage
 
             var shopJsons = Directory.GetFiles(appPathsProvider.ShopDirectoryPath, "*.json").ToList();
 
+            List<string> unreadable = [];
             foreach (var shopJson in shopJsons)
             {
                 var shop = TryLoad(shopJson);
                 if (shop == null)
+                {
+                    unreadable.Add(Path.GetFileName(shopJson));
                     continue;
+                }
                 // Имя из JSON используется как путь к файлу; недопустимое заменяем именем файла.
                 if (!ShopNameValidator.IsValid(shop.Name))
                     shop.Name = Path.GetFileNameWithoutExtension(shopJson);
@@ -38,7 +43,20 @@ namespace Business.Services.Storage
                 shopStorage.AddShop(shop);
             }
 
-            if (result.Count < 1)
+            // Без сообщения пользователь увидел бы только, что магазин пропал из списка.
+            if (unreadable.Count > 0)
+            {
+                _ = dialogService.ShowDefaultDialogAsync(
+                    localizationService.GetErrorString("BrokenTemplatesTitle"),
+                    string.Format(
+                        localizationService.GetErrorString("BrokenTemplatesText"),
+                        string.Join(", ", unreadable),
+                        appPathsProvider.ShopDirectoryPath
+                    ),
+                    MyIcon.Warning
+                );
+            }
+            else if (result.Count < 1)
             {
                 var title = localizationService.GetErrorString("NoFetchShops");
                 var msg = localizationService.GetErrorString("NoFetchShopsText");
@@ -78,9 +96,10 @@ namespace Business.Services.Storage
             {
                 var fileName = Path.GetFileName(legacyPath);
                 // session.json — выбор задач и файлов главного окна (SessionStateStore), а не шаблон:
-                // иначе он превращается в «магазин» SESSION.
+                // иначе он превращается в «магазин» SESSION. price-list-layouts.json — разметка прайс-листов.
                 if (string.Equals(fileName, settingsFileName, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(fileName, "session.json", StringComparison.OrdinalIgnoreCase))
+                    || string.Equals(fileName, "session.json", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(fileName, "price-list-layouts.json", StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 var target = Path.Combine(appPathsProvider.ShopDirectoryPath, fileName);

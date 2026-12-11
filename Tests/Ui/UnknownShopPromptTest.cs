@@ -91,6 +91,7 @@ namespace Tests.Ui
             public string? ShopName { get; set; } = shop;
             public IReadOnlyList<string> ShopCandidates { get; set; } = [];
             public PriceListMatch? PriceList { get; set; }
+            public bool HasChangedOnDisk => false;
             public IEnumerable<IExcelSheet> SheetList => sheets;
         }
 

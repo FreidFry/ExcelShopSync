@@ -145,4 +145,27 @@ Check the database folder in Settings. If the file is damaged, rename Products.d
   <data name="PriceListNeedsCheck" xml:space="preserve">
     <value>The saved marks do not fit the price list ({0}): its rows have moved. Open “File details” and check the marks on the “Data” tab. Nothing has been changed.</value>
   </data>
+  <data name="FileChangedTitle" xml:space="preserve">
+    <value>The file has changed</value>
+  </data>
+  <data name="FileChangedText" xml:space="preserve">
+    <value>The file “{0}” was changed by another program (for example, saved in Excel) after the run started.
+
+OK — save over it: those changes will be lost (the previous version stays next to it as .bak).
+Cancel — do not save this file.</value>
+  </data>
+  <data name="FileChangedReason" xml:space="preserve">
+    <value>it was changed by another program during the run</value>
+  </data>
+  <data name="BrokenTemplatesTitle" xml:space="preserve">
+    <value>Shop templates not loaded</value>
+  </data>
+  <data name="BrokenTemplatesText" xml:space="preserve">
+    <value>These template files are damaged and were skipped: {0}.
+
+They are in the folder {1}. Create the templates again or restore the files from a backup.</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>The settings are in effect now but could not be written to disk: after a restart the previous ones will return. Check free disk space and access to the settings folder.</value>
+  </data>
 </root>

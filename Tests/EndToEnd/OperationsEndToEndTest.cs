@@ -621,8 +621,8 @@ namespace Tests.EndToEnd
 
             await RunAsync(provider, OperationIds.SyncAvailability);
 
-            Assert.Equal("Є", ReadText(SavedPath, 4)["A1"]);
-            var skipped = Assert.Single(preview.Seen!.Skipped, s => s.Reason == SkipReason.UnknownAvailability);
+            Assert.Empty(preview.Seen!.Changes);
+            var skipped = Assert.Single(preview.Seen.Skipped, s => s.Reason == SkipReason.UnknownAvailability);
             Assert.Equal("A1", skipped.Article);
             Assert.Equal("нету", skipped.Value);
             Assert.Equal(_sourcePath, skipped.FilePath);
@@ -694,9 +694,13 @@ namespace Tests.EndToEnd
             AddPaths(provider);
 
             await RunAsync(provider, OperationIds.SyncPrices);
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", 120m]]);
+            await RunAsync(provider, OperationIds.SyncPrices);
+            // Без изменений файл не пишется, и копия остаётся от последнего сохранения.
             await RunAsync(provider, OperationIds.SyncPrices);
 
-            Assert.Equal(110m, ReadColumn(_targetPath, 2)["A1"]);
+            Assert.Equal(120m, ReadColumn(_targetPath, 2)["A1"]);
             Assert.Empty(Directory.GetFiles(_dir, "*.tmp*"));
             var backup = Path.Combine(_dir, "backup.xlsx");
             File.Copy(_targetPath + ".bak", backup);
@@ -830,8 +834,8 @@ namespace Tests.EndToEnd
 
             await RunAsync(provider, OperationIds.SyncDiscountDate);
 
-            Assert.Equal("старое", ReadText(SavedPath, 4)["A1"]);
-            Assert.Single(preview.Seen!.Errors);
+            Assert.Empty(preview.Seen!.Changes);
+            Assert.Single(preview.Seen.Errors);
         }
 
         [Fact]
@@ -842,7 +846,7 @@ namespace Tests.EndToEnd
 
             await RunAsync(provider, OperationIds.SyncDiscountDate);
 
-            Assert.Equal("старое", ReadText(SavedPath, 4)["A1"]);
+            Assert.Empty(preview.Seen!.Changes);
             var skipped = Assert.Single(preview.Seen!.Skipped, s => s.Reason == SkipReason.BadSourceDate);
             Assert.Equal("завтра", skipped.Value);
         }
@@ -1148,6 +1152,221 @@ namespace Tests.EndToEnd
             Assert.Equal(22m, ReadColumn(SavedPath, 3)["A1"]);
         }
 
+        // То же при переносе: в «Цену» идёт целое 15, но наценка считается от 14,5.
+        [Fact]
+        public async Task SyncThenIncrease_RoundsOnlyResult()
+        {
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", 14.5m]]);
+            var provider = Build();
+            AddPaths(provider);
+            var options = provider.GetRequiredService<ProductProcessingOptions>();
+            options.PriceIncreaseMultiplier = 1.5m;
+            options.SetSelected(OperationIds.RoundPrices, true);
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.IncreasePrices);
+
+            Assert.Equal((15m, 22m), (ReadColumn(SavedPath, 2)["A1"], ReadColumn(SavedPath, 3)["A1"]));
+        }
+
+        // Формулы программа не пересчитывает: до пересохранения в Excel в них прежний результат.
+        [Theory]
+        [InlineData(110, 1)]
+        [InlineData(100, 0)] // Цена прежняя — файл не меняется, предупреждать не о чем.
+        public async Task Formula_InChangedFile_IsWarnedAboutOncePerSheet(int newPrice, int expected)
+        {
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                var sheet = package.Workbook.Worksheets.First();
+                sheet.Cells[1, 4].Value = "Со скидкой";
+                sheet.Cells["D2:D4"].Formula = "B2*0.9";
+                package.Save();
+            }
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", (decimal)newPrice]]);
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Equal(expected, preview.Seen!.Warnings.Count);
+            if (expected == 0)
+                return;
+            var warning = preview.Seen.Warnings[0];
+            Assert.Equal(("A1", "Со скидкой", "D2: =B2*0.9"), (warning.Article, warning.Column, warning.Value));
+            Assert.Equal(SkipReason.FormulaNotRecalculated, warning.Reason);
+        }
+
+        // Раньше после создания шаблона запуск молча завершался.
+        [Fact]
+        public async Task TemplateCreatedDuringRun_RunContinues()
+        {
+            var provider = Build(configure: shop => shop.UnmappedHeaders = ["Другой магазин"]);
+            AddPaths(provider);
+            var prompt = new TemplatePrompt(provider.GetRequiredService<IShopStorage>());
+            var options = provider.GetRequiredService<ProductProcessingOptions>();
+            var main = new global::Ui.ModelView.View.MainViewModel(
+                provider.GetRequiredService<IFileManager>(),
+                provider.GetRequiredService<IOperationTaskFactory>(),
+                null!,
+                null!,
+                provider.GetRequiredService<ILocalizationService>(),
+                provider.GetRequiredService<IDialogService>(),
+                null!,
+                new NullLogger(),
+                TestTasks.Create(options),
+                new global::Ui.AppConfigs.SessionStateStore(_paths, new NullLogger()),
+                provider.GetRequiredService<IFileStorage>(),
+                prompt,
+                prompt
+            );
+            main.Tasks.Check(OperationIds.SyncPrices);
+
+            await main.ExecuteTasks();
+
+            Assert.Equal(110m, ReadColumn(SavedPath, 2)["A1"]);
+        }
+
+        // Пользователь по вопросу программы создаёт шаблон и указывает в нём колонки.
+        private sealed class TemplatePrompt(IShopStorage shops)
+            : global::Ui.Interfaces.IUnknownShopPrompt,
+                global::Ui.Interfaces.IPriceListPrompt
+        {
+            public Task CheckPathsAsync(IReadOnlyCollection<string> paths) => Task.CompletedTask;
+
+            public Task<bool> CheckFilesAsync(IEnumerable<Core.Interfaces.Excel.IExcelFile> files)
+            {
+                Assert.All(files, f => Assert.Equal("", f.ShopName));
+                shops.AddShop(
+                    new ShopTemplate
+                    {
+                        Name = "NEWSHOP",
+                        UnmappedHeaders = [HeaderArticle, HeaderPrice, HeaderOldPrice],
+                        Article = HeaderArticle,
+                        Price = HeaderPrice,
+                    }
+                );
+                return Task.FromResult(true);
+            }
+
+            public Task<bool> ChooseShopsAsync(
+                IEnumerable<Core.Interfaces.Excel.IExcelFile> targets,
+                IEnumerable<Core.Interfaces.Excel.IExcelFile> sources
+            ) => Task.FromResult(true);
+
+            public Task<bool> CheckAsync(IEnumerable<Core.Interfaces.Excel.IExcelFile> sources) => Task.FromResult(true);
+        }
+
+        [Fact]
+        public async Task UnchangedFile_IsNotSaved()
+        {
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", 100m], ["A2", 200m]]);
+            var provider = Build(new FakePreview(confirm: true));
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.False(File.Exists(SavedPath));
+            // Пропущенное (A3) в отчёте всё равно видно — рядом с исходным файлом.
+            Assert.Single(Directory.GetFiles(_dir, "shop report *.xlsx"));
+        }
+
+        // Розовая заливка — тоже изменение, хотя значения прежние.
+        [Fact]
+        public async Task HighlightedFile_IsSaved()
+        {
+            var provider = Build(new FakePreview(confirm: true));
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.FindMissingProducts);
+
+            Assert.True(File.Exists(SavedPath));
+        }
+
+        [Fact]
+        public async Task SourceFile_IsNeverWritten()
+        {
+            var provider = Build();
+            provider.GetRequiredService<IAppSettings>().CreateNewFileWhileSave = false;
+            AddPaths(provider);
+            var before = File.ReadAllBytes(_sourcePath);
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.FindMissingProducts);
+
+            Assert.Equal(before, File.ReadAllBytes(_sourcePath));
+            Assert.False(File.Exists(_sourcePath + ".bak"));
+        }
+
+        [Fact]
+        public async Task NewFile_DoesNotOverwriteExistingOne()
+        {
+            File.WriteAllText(SavedPath, "чужой файл");
+            var provider = Build();
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Equal("чужой файл", File.ReadAllText(SavedPath));
+            Assert.Equal(110m, ReadColumn(Path.Combine(_dir, "shopNew (2).xlsx"), 2)["A1"]);
+        }
+
+        // Плохая цена и незнакомый статус не мешают, когда переносится только количество.
+        [Fact]
+        public async Task OnlyFieldsOfSelectedOperations_AreRead()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена", "Наличие", "Количество"], [["A1", "дорого", "непонятно", 7m]]);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncQuantities);
+
+            Assert.Equal((100m, 7m), (ReadColumn(SavedPath, 2)["A1"], ReadColumn(SavedPath, 5)["A1"]));
+            Assert.All(preview.Seen!.Skipped, s => Assert.Equal(SkipReason.NotFoundInSource, s.Reason));
+        }
+
+        [Fact]
+        public async Task NumericStatus_StaysNumber()
+        {
+            var provider = BuildWithStock(new FakePreview(confirm: true), outOfStock: "0");
+            File.Delete(_targetPath);
+            WriteWorkbook(
+                _targetPath,
+                [HeaderArticle, HeaderPrice, HeaderOldPrice, HeaderAvailability, HeaderQuantity],
+                [["A1", 100m, null, 1, 5m], ["A3", 50m, null, 1, 5m]]
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.ZeroMissingStock);
+
+            using var package = new ExcelPackage(new FileInfo(SavedPath));
+            Assert.Equal(0d, Assert.IsType<double>(package.Workbook.Worksheets.First().Cells[3, 4].Value));
+        }
+
+        // Пустая строка с заливкой над заголовками в Excel не видна как содержимое.
+        [Fact]
+        public async Task EmptyStyledRowAboveHeaders_IsIgnored()
+        {
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                var sheet = package.Workbook.Worksheets.First();
+                sheet.InsertRow(1, 1);
+                sheet.Cells[1, 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                sheet.Cells[1, 1].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Red);
+                package.Save();
+            }
+            var provider = Build();
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            using var saved = new ExcelPackage(new FileInfo(SavedPath));
+            Assert.Equal(110d, saved.Workbook.Worksheets.First().Cells[3, 2].Value);
+        }
+
         [Fact]
         public async Task SourceWithoutProducts_IsReported()
         {
@@ -1182,6 +1401,365 @@ namespace Tests.EndToEnd
             Assert.Equal(5m, ReadColumn(SavedPath, 5)["A1"]);
             Assert.Equal(0m, ReadColumn(SavedPath, 5)["A3"]);
             Assert.Single(preview.Seen!.Skipped, s => s is { Reason: SkipReason.MergedCell, Article: "A1" });
+        }
+
+        private const string HeaderDiscount = "Знижка";
+        private const string HeaderDiscountTo = "Кінець знижки";
+
+        private static readonly string[] DiscountHeaders =
+        [
+            HeaderArticle,
+            HeaderPrice,
+            HeaderOldPrice,
+            HeaderDiscount,
+            HeaderDiscountFrom,
+            HeaderDiscountTo,
+        ];
+
+        private ServiceProvider BuildWithDiscounts(
+            IRunPreviewService preview,
+            object?[][] target,
+            object?[][] source,
+            string? dateFormat = "dd.MM.yyyy"
+        )
+        {
+            File.Delete(_targetPath);
+            File.Delete(_sourcePath);
+            WriteWorkbook(_targetPath, DiscountHeaders, target);
+            WriteWorkbook(_sourcePath, DiscountHeaders, source);
+            var provider = Build(
+                preview,
+                shop =>
+                {
+                    shop.UnmappedHeaders = [.. DiscountHeaders];
+                    shop.Discount = HeaderDiscount;
+                    shop.DiscountDateStart = HeaderDiscountFrom;
+                    shop.DiscountDateEnd = HeaderDiscountTo;
+                    shop.DataFormat = dateFormat;
+                }
+            );
+            AddPaths(provider);
+            return provider;
+        }
+
+        private static void FormatDiscountAsPercent(string path)
+        {
+            using var package = new ExcelPackage(new FileInfo(path));
+            package.Workbook.Worksheets.First().Column(4).Style.Numberformat.Format = "0%";
+            package.Workbook.Worksheets.First().Cells["D2:D4"].Style.Numberformat.Format = "0%";
+            package.Save();
+        }
+
+        // Раньше 15% в процентном формате (0.15) переносилось как 0.
+        [Theory]
+        [InlineData(false, 15)]
+        [InlineData(true, 0.15)]
+        public async Task SyncDiscount_PercentCells_AreUnderstood(bool targetIsPercent, double expected)
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 0m], ["A2", 100m, null, 0m], ["A3", 100m, null, 0m]],
+                [["A1", 100m, null, 0.15], ["A2", 100m, null, "15%"], ["A3", 100m, null, "15"]]
+            );
+            FormatDiscountAsPercent(_sourcePath);
+            if (targetIsPercent)
+                FormatDiscountAsPercent(_targetPath);
+
+            await RunAsync(provider, OperationIds.SyncDiscounts);
+
+            Assert.All(ReadColumn(SavedPath, 4).Values, v => Assert.Equal((decimal)expected, v));
+            Assert.Empty(preview.Seen!.Skipped);
+        }
+
+        // Законченная акция снова включила бы скидку; идущая с давней даты — переносится.
+        [Fact]
+        public async Task SyncDiscount_Ended_IsNotTransferred()
+        {
+            var preview = new FakePreview(confirm: true);
+            var (past, future) = (DateTime.Today.AddDays(-1), DateTime.Today.AddDays(10));
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m], ["A2", 100m, null, 1m], ["A3", 100m, null, 1m]],
+                [
+                    ["A1", 100m, null, 20m, new DateTime(2020, 1, 1), past],
+                    ["A2", 100m, null, 20m, new DateTime(2020, 1, 1), future],
+                    ["A3", 100m, null, 20m, new DateTime(2020, 1, 1), DateTime.Today],
+                ]
+            );
+
+            await RunAsync(provider, OperationIds.SyncDiscounts, OperationIds.SyncDiscountDate);
+
+            var discounts = ReadColumn(SavedPath, 4);
+            Assert.Equal((1m, 20m, 20m), (discounts["A1"], discounts["A2"], discounts["A3"]));
+            Assert.Equal("", ReadText(SavedPath, 5)["A1"]);
+            Assert.Equal("01.01.2020", ReadText(SavedPath, 5)["A2"]);
+            Assert.Equal("A1", Assert.Single(preview.Seen!.Skipped).Article);
+            Assert.Equal(SkipReason.ExpiredDiscount, preview.Seen.Skipped[0].Reason);
+            Assert.Empty(preview.Seen.Errors);
+        }
+
+        // Срок скидки не прочитать — об этом видно и без переноса дат.
+        [Theory]
+        [InlineData("dd.MM.yyyy", "скоро")]
+        [InlineData(null, "01.01.2020")]
+        public async Task SyncDiscount_UnreadableEnd_IsReported(string? format, string end)
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m]],
+                [["A1", 100m, null, 20m, null, end]],
+                format
+            );
+
+            await RunAsync(provider, OperationIds.SyncDiscounts);
+
+            Assert.Equal(SkipReason.BadSourceDate, Assert.Single(preview.Seen!.Skipped).Reason);
+        }
+
+        [Fact]
+        public async Task SyncDiscount_TargetEndHasPassed_IsWarnedAbout()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m, null, DateTime.Today.AddDays(-5)]],
+                [["A1", 100m, null, 20m]]
+            );
+
+            await RunAsync(provider, OperationIds.SyncDiscounts);
+
+            Assert.Equal(SkipReason.TargetDiscountEnded, Assert.Single(preview.Seen!.Warnings).Reason);
+        }
+
+        // Настоящая дата Excel с тем же значением не превращается в текст.
+        [Fact]
+        public async Task SyncDiscountDate_SameDate_IsNotRewritten()
+        {
+            var preview = new FakePreview(confirm: true);
+            var date = DateTime.Today.AddDays(5);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m, date, date]],
+                [["A1", 100m, null, 1m, date.ToString("dd.MM.yyyy"), date]]
+            );
+
+            await RunAsync(provider, OperationIds.SyncDiscountDate);
+
+            Assert.Empty(preview.Seen!.Changes);
+            Assert.False(File.Exists(SavedPath));
+        }
+
+        [Fact]
+        public async Task OddValues_AreWarnedAbout()
+        {
+            var preview = new FakePreview(confirm: true);
+            var start = DateTime.Today.AddDays(20);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, 90m, 1m], ["A2", 100m, null, 1m], ["A3", 100m, null, 150m]],
+                [
+                    ["A1", 0m, null, 120m, start, start.AddDays(-5)],
+                    ["A2", 95m, null, 10m, start, start.AddDays(5)],
+                    // Значение не меняется: о том, что уже было в файле, не предупреждаем.
+                    ["A3", 100m, null, 150m],
+                ]
+            );
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.SyncDiscounts, OperationIds.SyncDiscountDate);
+
+            Assert.Equal(
+                [SkipReason.ZeroPrice, SkipReason.DiscountOver100, SkipReason.DiscountDatesSwapped],
+                preview.Seen!.Warnings.Select(w => w.Reason).Order()
+            );
+            Assert.All(preview.Seen.Warnings, w => Assert.Equal("A1", w.Article));
+        }
+
+        [Fact]
+        public async Task OldPriceBelowNewPrice_IsWarnedAbout()
+        {
+            File.Delete(_targetPath);
+            WriteWorkbook(_targetPath, [HeaderArticle, HeaderPrice, HeaderOldPrice], [["A1", 100m, 105m], ["A2", 100m, 500m]]);
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            var warning = Assert.Single(preview.Seen!.Warnings);
+            Assert.Equal(("A1", SkipReason.OldPriceBelowPrice), (warning.Article, warning.Reason));
+        }
+
+        // Совпадение остаётся строгим: похожий артикул только подсказывается.
+        [Fact]
+        public async Task SimilarArticle_IsHintedButNotUsed()
+        {
+            File.Delete(_targetPath);
+            File.Delete(_sourcePath);
+            WriteWorkbook(
+                _targetPath,
+                [HeaderArticle, HeaderPrice, HeaderOldPrice],
+                [["К-100", 1m], ["b 2", 1m], ["00123", 1m], ["X", 1m], [777, 1m]]
+            );
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                package.Workbook.Worksheets.First().Cells[6, 1].Style.Numberformat.Format = "00000";
+                package.Save();
+            }
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["K-100", 2m], ["B2", 2m], ["123", 2m]]);
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Empty(preview.Seen!.Changes);
+            Assert.Equal(
+                [
+                    ("К-100", "K-100", SkipReason.SimilarArticle),
+                    ("b 2", "B2", SkipReason.SimilarArticle),
+                    ("00123", "123", SkipReason.SimilarArticle),
+                    ("777", "00777", SkipReason.LeadingZeros),
+                ],
+                preview.Seen.Warnings.Select(w => (w.Article, w.Value, w.Reason))
+            );
+        }
+
+        // Пробел в конце слова в Excel не виден. Слово двух статусов читается как первый, но об этом сказано.
+        [Fact]
+        public async Task SyncAvailability_SpacesAndAmbiguousWord()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            var other = new ShopTemplate
+            {
+                Name = "OTHER",
+                UnmappedHeaders = ["Код", "Склад", "Фото"],
+                Article = "Код",
+                Availability = "Склад",
+            };
+            other.AvailabilityMap[ConstAvailability.OutOfStock] = "-";
+            other.AvailabilityMap[ConstAvailability.InStock] = "+";
+            other.AvailabilityMap[ConstAvailability.ReadyToGo] = "+ ";
+            provider.GetRequiredService<IShopStorage>().AddShop(other);
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Код", "Склад", "Фото"], [["A1", "- "], ["A2", "+"], ["A3", "+"]]);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncAvailability);
+
+            Assert.Equal("Немає", ReadText(SavedPath, 4)["A1"]);
+            Assert.Equal("Є", ReadText(SavedPath, 4)["A2"]);
+            Assert.Equal(("A2", SkipReason.AmbiguousStatus), preview.Seen!.Warnings.Select(w => (w.Article, w.Reason)).Single());
+        }
+
+        [Theory]
+        [InlineData(20, true)]
+        [InlineData(9, false)]
+        public async Task ZeroMissingStock_ManyArticles_AsksFirst(int missing, bool asks)
+        {
+            var dialogs = new AnsweringDialogs(answer: false);
+            File.Delete(_targetPath);
+            WriteWorkbook(
+                _targetPath,
+                [HeaderArticle, HeaderPrice, HeaderOldPrice, HeaderQuantity],
+                [["A1", 1m, null, 5m], .. Enumerable.Range(0, missing).Select(i => new object?[] { $"M{i}", 1m, null, 5m })]
+            );
+            var provider = Build(
+                new FakePreview(confirm: true),
+                shop =>
+                {
+                    shop.UnmappedHeaders = [.. shop.UnmappedHeaders, HeaderQuantity];
+                    shop.Quantity = HeaderQuantity;
+                },
+                dialogs
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.ZeroMissingStock);
+
+            Assert.Equal(asks ? 1 : 0, dialogs.Asked);
+            // Отказ — ничего не сохранено.
+            Assert.Equal(!asks, File.Exists(SavedPath));
+        }
+
+        // Файл поправили в Excel, пока шёл запуск: без вопроса эти правки пропали бы.
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task Overwrite_FileChangedDuringRun_Asks(bool agree)
+        {
+            var dialogs = new AnsweringDialogs(agree);
+            var provider = Build(dialogs: dialogs);
+            provider.GetRequiredService<IAppSettings>().CreateNewFileWhileSave = false;
+            AddPaths(provider);
+            var progress = new RecordingProgress(p =>
+            {
+                if (p.Stage == RunStage.Saving)
+                    File.SetLastWriteTimeUtc(_targetPath, DateTime.UtcNow.AddMinutes(1));
+            });
+
+            await RunAsync(provider, progress, CancellationToken.None, OperationIds.SyncPrices);
+
+            Assert.Equal(1, dialogs.Asked);
+            Assert.Equal(agree ? 110m : 100m, ReadColumn(_targetPath, 2)["A1"]);
+        }
+
+        // Лист-диаграмма ронял открытие всей книги.
+        [Fact]
+        public void ChartSheet_DoesNotPreventOpening()
+        {
+            var provider = Build();
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                package.Workbook.Worksheets.AddChart("Chart", OfficeOpenXml.Drawing.Chart.eChartType.Line);
+                package.Save();
+            }
+
+            var file = provider.GetRequiredService<Core.Interfaces.Excel.IExcelFileFactory>().Create(_targetPath);
+            Assert.Equal((ShopName, 1), (file.ShopName, file.SheetList.Count()));
+            (file as IDisposable)?.Dispose();
+        }
+
+        [Fact]
+        public void OpeningFiles_CanBeStopped()
+        {
+            var provider = Build();
+            AddPaths(provider);
+            using var context = Business.Extensions.RunContext.Begin(new CancellationToken(canceled: true));
+
+            Assert.Throws<OperationCanceledException>(() => provider.GetRequiredService<IFileManager>().OpenFiles());
+        }
+
+        // Раньше первая же новая разметка затирала все остальные.
+        [Fact]
+        public void BrokenPriceListLayouts_AreKept()
+        {
+            var path = Path.Combine(_paths.AppStorageRootPath, "price-list-layouts.json");
+            File.WriteAllText(path, "[ broken");
+            var provider = Build();
+            WriteMarkedPriceList();
+
+            provider.GetRequiredService<PriceListLayouts>().Save("price.xlsx", MarkedLayout(), ReadGrids(provider));
+
+            Assert.Equal("[ broken", File.ReadAllText(path + ".bad"));
+            Assert.Contains("Sheets", File.ReadAllText(path));
+        }
+
+        private sealed class AnsweringDialogs(bool answer) : DialogTest, IDialogService
+        {
+            public int Asked { get; private set; }
+
+            Task<bool> IDialogService.OkCancelDialogAsync(string title, string message, MyIcon icon) => Answer();
+
+            Task<bool> IDialogService.QuestionDialogAsync(string title, string message, MyIcon icon) => Answer();
+
+            private Task<bool> Answer()
+            {
+                Asked++;
+                return Task.FromResult(answer);
+            }
         }
 
         private static Dictionary<string, string> ReadText(string path, int column)

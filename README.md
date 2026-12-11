@@ -113,7 +113,7 @@ The marks are saved and applied to the next price list with the same structure. 
 
 ### Price Increase
 - **Checkbox:** `Markup`
-- Specify the markup percentage within the range from `1` to `200`.
+- Specify the markup percentage: any non-negative number (above `200` the program asks for confirmation).
 
 > **Where it goes:** the new price is written to the `Old price` column, and `Price` stays the same. If the shop template or the file has no `Old price`, `Price` itself is changed.
 
@@ -129,7 +129,7 @@ The marks are saved and applied to the next price list with the same structure. 
 #### Required Fields:
 - `Discount` (only from store to store)
 
-> **Important:** the transfer of discount percentages works in such a way that it **does not convert 110% to 10%**, but simply **copies the value from one column to another.** Be careful when using.
+> **Important:** the transfer of discount percentages works in such a way that it **does not convert 110% to 10%**, but simply **copies the value from one column to another.** Be careful when using. `15`, `15%` and the Excel percent format mean the same. A discount whose end date has passed is not copied.
 
 ---
 
@@ -138,7 +138,7 @@ The marks are saved and applied to the next price list with the same structure. 
 #### Additional Fields:
 - `discount from/to` (only from store to store)
 
-> **Mandatory:** `Date Format` must be filled in in the shop template, otherwise dates are not copied.  
+> **Mandatory:** `Date Format` must be filled in in the shop template, otherwise dates are not copied. The `Build…` button next to it works the format out from a date in the shop file.  
 > `Discount End Date` and `Discount Start Date` are used only if they are present in the store.  
 > There is actually no such field as "Discount Date". The date is taken from a column in one store and transferred to a column in another store if it is present.
 
@@ -168,21 +168,21 @@ The marks are saved and applied to the next price list with the same structure. 
 1. Make sure files are loaded
 2. Set parameters
 3. Click "Execute" and check the changes in the preview
-4. Wait for the `Done` message
+4. Wait for the `Finished` message. Files in which nothing changed are not saved
 
 ---
 
 ## Mandatory Conditions
 
 - Column names must be correct (If it's a price list):
-    - **Article Number:** `Article`, `Артикул`
-    - **Price:** `Price`, `Ціна`
-    - **Availability:** `Availability`, `Наличие`
-    - **Quantity:** `Quantity`, `Количество`, `Остаток`
+    - **Article Number:** `Article`, `Артикул`, `Артикул товара`, `Артикул товару`
+    - **Price:** `Price`, `Цена`, `Ціна`
+    - **Availability:** `Availability`, `Наличие`, `Наявність`
+    - **Quantity:** `Quantity`, `Количество`, `Кількість`, `Остаток`, `Залишок`
 
 ❗Letter case, extra spaces, a trailing colon and units (`Price, UAH`) don't matter. Other words in a header do.
 
-> A row without an article is not a product. If a task transferred nothing, the reason is shown on the `Errors` tab of the preview.
+> A row without an article is not a product. If a task transferred nothing, the reason is shown on the `Errors` tab of the preview. Odd values (price 0, discount over 100%, a similar article in the source, formulas to be recalculated in Excel) are listed on the `Attention` tab.
 
 </details>
 
@@ -326,10 +326,10 @@ The marks are saved and applied to the next price list with the same structure. 
 
 ### Discount Transfer
 
-> **Important:** the transfer of discount percentages works in such a way that it **does not convert 110% to 10%**, but simply **copies the value from one column to another.** Be careful when using.
+> **Important:** the transfer of discount percentages works in such a way that it **does not convert 110% to 10%**, but simply **copies the value from one column to another.** Be careful when using. `15`, `15%` and the Excel percent format mean the same. A discount whose end date has passed is not copied.
 
 ### Discount Date Transfer
-> **Mandatory:** `Date Format` must be filled in in the shop template, otherwise dates are not copied.  
+> **Mandatory:** `Date Format` must be filled in in the shop template, otherwise dates are not copied. The `Build…` button next to it works the format out from a date in the shop file.  
 > `Discount End Date` and `Discount Start Date` are used only if they are present in the store.  
 > There is actually no such field as "Discount Date". The date is taken from a column in one store and transferred to a column in another store if it is present.
 

@@ -93,14 +93,7 @@ namespace Business.Services.Storage
             if (shop == null)
                 return;
 
-            var fullShopPath = GetShopName(shop.Name);
-            using var stream = new FileStream(fullShopPath, FileMode.Create);
-            using var writer = new StreamWriter(stream);
-            using var jsonWriter = new JsonTextWriter(writer);
-
-            var serilazer = new JsonSerializer();
-
-            serilazer.Serialize(jsonWriter, shop);
+            SafeFile.WriteAllText(GetShopName(shop.Name), JsonConvert.SerializeObject(shop));
         }
 
         public List<string> GetShopNames() => Shops.Select(x => x.Name).ToList();

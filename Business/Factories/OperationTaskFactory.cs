@@ -1,8 +1,10 @@
 using Business.Extensions;
 using Business.Services;
 using Business.Services.Reports;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces.Common;
+using Core.Interfaces.Excel;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
@@ -158,7 +160,10 @@ namespace Business.Factories
                 return;
             }
 
-            if (report != null && preview != null && !await preview.ConfirmSaveAsync(report))
+            if (
+                !await ConfirmMassRemovalAsync(tasksToRun)
+                || report != null && preview != null && !await preview.ConfirmSaveAsync(report)
+            )
             {
                 logger.LogInfo("Save cancelled by user after preview.");
                 await dialogService.ShowDefaultDialogAsync(
@@ -169,7 +174,8 @@ namespace Business.Factories
             }
 
             // «Найти отсутствующие»: подсвечиваем такие артикулы прямо в файле перед сохранением.
-            if (report != null && tasksToRun.Any(t => t is FindMissingProducts))
+            var highlights = tasksToRun.Any(t => t is FindMissingProducts);
+            if (report != null && highlights)
             {
                 var fileStorage = services.GetService<Core.Interfaces.Storage.IFileStorage>();
                 if (fileStorage != null)
@@ -177,17 +183,25 @@ namespace Business.Factories
             }
 
             var saveTask = services.GetRequiredService<SavePackages>();
+            if (report != null)
+                saveTask.ChangedFiles = report
+                    .Changes.Select(c => c.FilePath)
+                    .Concat(
+                        report.Skipped.Where(s => highlights && s.Reason == SkipReason.NotFoundInSource).Select(s => s.FilePath)
+                    )
+                    .ToHashSet();
             Report(new RunProgress(RunStage.Saving));
             await RunTaskAsync(saveTask, errors, CancellationToken.None);
 
             var reportPaths = WriteReports(report, saveTask, services, errors);
+            var details = UnchangedText(saveTask.Unchanged) + ReportsText(reportPaths);
 
             if (errors.Count == 0)
             {
                 logger.LogInfo("Finish without errors.");
                 var title = localizationService.GetMessageString("Finish");
                 var msg = localizationService.GetMessageString("FinishText");
-                await dialogService.ShowDefaultDialogAsync(title, msg + ReportsText(reportPaths));
+                await dialogService.ShowDefaultDialogAsync(title, msg + details);
             }
             else
             {
@@ -198,12 +212,38 @@ namespace Business.Factories
                     logger.LogWarning(error);
                 await dialogService.ShowDefaultDialogAsync(
                     title,
-                    $"{msg}\n" + string.Join("\n", errors) + ReportsText(reportPaths)
+                    $"{msg}\n" + string.Join("\n", errors) + details
                 );
             }
         }
 
         private const string ReportResource = "RunReport";
+
+        /// <returns><c>false</c> — пользователь увидел, что с продажи снимается слишком много, и отказался.</returns>
+        private async Task<bool> ConfirmMassRemovalAsync(IEnumerable<IExecuteOperation> tasks)
+        {
+            var line = localizationService.GetString(ReportResource, "MassRemovalFile");
+            var files = tasks
+                .OfType<ZeroMissingStock>()
+                .SelectMany(t => t.MassRemovals)
+                .Select(r => string.Format(line, r.FileName, r.Removed, r.Total))
+                .ToList();
+            return files.Count == 0
+                || await dialogService.QuestionDialogAsync(
+                    localizationService.GetString(ReportResource, "MassRemovalTitle"),
+                    string.Format(localizationService.GetString(ReportResource, "MassRemovalText"), string.Join("\n", files)),
+                    MyIcon.Warning
+                );
+        }
+
+        private string UnchangedText(List<IExcelFile> files) =>
+            files.Count == 0
+                ? string.Empty
+                : "\n\n"
+                    + string.Format(
+                        localizationService.GetString(ReportResource, "NotChanged"),
+                        string.Join(", ", files.Select(f => f.FileName))
+                    );
 
         private async Task RunTaskAsync(
             IExecuteOperation task,
@@ -254,7 +294,11 @@ namespace Business.Factories
 
             try
             {
-                return writer.Write(report, save.SavedPaths);
+                // О пропущенном сообщаем и для файла без изменений: его отчёт ложится рядом с исходным.
+                var paths = new Dictionary<IExcelFile, string>(save.SavedPaths);
+                foreach (var file in save.Unchanged)
+                    paths[file] = file.FileLocation;
+                return writer.Write(report, paths);
             }
             catch (Exception ex)
             {

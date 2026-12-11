@@ -15,6 +15,12 @@ namespace Core.Interfaces.Storage
         /// <summary>Значения источников, которые не удалось прочитать (для отчёта).</summary>
         List<SkippedRow> Skipped { get; }
 
+        /// <summary>Странности источников, которые не помешали чтению (для отчёта).</summary>
+        List<SkippedRow> Warnings { get; }
+
+        /// <summary>Артикулы всех прочитанных товаров.</summary>
+        IEnumerable<string> Articles { get; }
+
         /// <summary>Сколько раз добавлялись товары, включая повторы артикулов.</summary>
         int AddedCount { get; }
     }

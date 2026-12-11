@@ -255,6 +255,22 @@
         </Border>
       </TabItem>
 
+      <TabItem Header="{Binding WarningsHeader}" IsVisible="{Binding Warnings.HasItems, FallbackValue=False}">
+        <Border Classes="card" Padding="0" Margin="0,8,0,0">
+        <DockPanel>
+          <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Warnings}" />
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
+            <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
+            <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
+            <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColColumn}" />
+            <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColValue}" />
+            <TextBlock Grid.Column="4" Grid.ColumnSpan="2" Text="{local:Loc RunReport.ColReason}" />
+          </Grid>
+          <ListBox Classes="table" ItemsSource="{Binding Warnings.Rows}" />
+        </DockPanel>
+        </Border>
+      </TabItem>
+
       <TabItem Header="{Binding SkippedHeader}">
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>

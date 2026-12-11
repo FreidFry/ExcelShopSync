@@ -26,7 +26,7 @@ namespace Business.Services.Reports
         ILocalizationService localization
     )
     {
-        private static readonly string[] NumericColumns =
+        internal static readonly string[] NumericColumns =
         [
             ConstColumn.Price,
             ConstColumn.PriceOld,
@@ -84,7 +84,12 @@ namespace Business.Services.Reports
 
             AddChanges(report, before);
             report.Skipped.AddRange(productStorage.Skipped);
+            report.Warnings.AddRange(productStorage.Warnings);
             _unread.UnionWith(productStorage.Skipped.Select(s => (s.Article, s.Column)));
+            // Законченная скидка не переносится целиком, а в «Пропущено» о ней одна запись.
+            foreach (var expired in productStorage.Skipped.Where(s => s.Reason == SkipReason.ExpiredDiscount))
+                _unread.UnionWith(DiscountColumns.Select(column => (expired.Article, (string?)column)));
+            _similar = new Lazy<SimilarArticles>(() => new SimilarArticles(productStorage.Articles));
 
             foreach (var file in fileStorage.Target)
             {
@@ -92,6 +97,9 @@ namespace Business.Services.Reports
                     CheckTaskColumns(report, file, operation);
                 foreach (var sheet in file.SheetList ?? [])
                     AddSkipped(report, file, sheet, checkSource && fileStorage.Source.Count > 0);
+                if (report.Changes.Any(c => c.FilePath == file.FileLocation))
+                    foreach (var sheet in file.SheetList ?? [])
+                        AddFormulaWarning(report, file, sheet);
             }
             AddWithoutValue(report);
             AddNothingFound(report);
@@ -143,18 +151,24 @@ namespace Business.Services.Reports
             _filesWithFound.Clear();
         }
 
-        private static void AddChanges(RunReport report, WorkbookSnapshot before)
+        private void AddChanges(RunReport report, WorkbookSnapshot before)
         {
+            Dictionary<(IExcelFile File, IExcelSheet Sheet, int Row), HashSet<string>> changed = [];
             foreach (var (key, oldValue) in before.Values)
             {
                 var worksheet = key.Sheet.GetWorksheet();
-                var newValue = worksheet.GetString(key.Row, key.Column);
-                if (string.Equals(oldValue ?? string.Empty, newValue ?? string.Empty, StringComparison.Ordinal))
+                var columnName = ColumnName(key.Sheet, key.Column);
+                var newValue = WorkbookSnapshot.Read(worksheet, key.Row, key.Column, columnName);
+                if (string.Equals(oldValue.Text ?? string.Empty, newValue.Text ?? string.Empty, StringComparison.Ordinal))
                     continue;
 
-                var columnName = ColumnName(key.Sheet, key.Column);
                 var articleColumn = key.Sheet.InitialHeadersTuple();
                 var article = articleColumn > 0 ? worksheet.GetArticle(key.Row, articleColumn) : null;
+
+                var row = (key.File, key.Sheet, key.Row);
+                if (!changed.TryGetValue(row, out var columns))
+                    changed[row] = columns = [];
+                columns.Add(columnName);
 
                 report.Changes.Add(
                     new CellChange(
@@ -164,9 +178,9 @@ namespace Business.Services.Reports
                         key.Row,
                         article,
                         columnName,
-                        oldValue,
-                        newValue,
-                        PercentChange(oldValue, newValue)
+                        oldValue.Text,
+                        newValue.Text,
+                        PercentChange(oldValue.Number, newValue.Number)
                     )
                 );
             }
@@ -177,6 +191,138 @@ namespace Business.Services.Reports
                     : string.CompareOrdinal(a.SheetName, b.SheetName) is var s and not 0 ? s
                     : a.Row != b.Row ? a.Row.CompareTo(b.Row)
                     : string.CompareOrdinal(a.Column, b.Column)
+            );
+
+            foreach (var ((file, sheet, row), columns) in changed)
+                AddOddValues(report, file, sheet, row, columns);
+        }
+
+        // Проверяются только строки, которые поменял этот запуск: странности самого файла — не его забота.
+        private void AddOddValues(RunReport report, IExcelFile file, IExcelSheet sheet, int row, HashSet<string> changed)
+        {
+            var headers = sheet.MappedHeaders ?? [];
+            var worksheet = sheet.GetWorksheet();
+
+            if (changed.Contains(ConstColumn.Price) && Number(ConstColumn.Price) == 0)
+                Warn(ConstColumn.Price, "0", SkipReason.ZeroPrice);
+
+            if (
+                changed.Overlaps([ConstColumn.Price, ConstColumn.PriceOld])
+                && Number(ConstColumn.PriceOld) is { } old and > 0
+                && Number(ConstColumn.Price) is { } price
+                && old < price
+            )
+                Warn(
+                    ConstColumn.PriceOld,
+                    string.Create(CultureInfo.InvariantCulture, $"{old} < {price}"),
+                    SkipReason.OldPriceBelowPrice
+                );
+
+            if (
+                changed.Contains(ConstColumn.Discount)
+                && headers.TryGetValue(ConstColumn.Discount, out var discountColumn)
+                && worksheet.GetDiscountNumber(row, discountColumn) is { } discount and > 100
+            )
+                Warn(ConstColumn.Discount, discount.ToString(CultureInfo.InvariantCulture), SkipReason.DiscountOver100);
+
+            if (
+                changed.Contains(ConstColumn.Discount)
+                && headers.TryGetValue(ConstColumn.Discount, out var column)
+                && worksheet.GetDiscountNumber(row, column) > 0
+                && Date(ConstColumn.DiscountTo) is { } end
+                && end.Date < DateTime.Today
+            )
+                Warn(ConstColumn.DiscountTo, $"{end:dd.MM.yyyy}", SkipReason.TargetDiscountEnded);
+
+            if (
+                changed.Overlaps([ConstColumn.DiscountFrom, ConstColumn.DiscountTo])
+                && Date(ConstColumn.DiscountFrom) is { } from
+                && Date(ConstColumn.DiscountTo) is { } to
+                && from > to
+            )
+                Warn(ConstColumn.DiscountFrom, $"{from:dd.MM.yyyy} – {to:dd.MM.yyyy}", SkipReason.DiscountDatesSwapped);
+
+            decimal? Number(string column) =>
+                headers.TryGetValue(column, out var index) && index > 0 ? worksheet.GetNumber(row, index) : null;
+
+            DateTime? Date(string column) =>
+                headers.TryGetValue(column, out var index) && index > 0
+                    ? worksheet.GetDate(row, index, shopStorage.GetShopMapping(file.ShopName ?? string.Empty)?.DataFormat)
+                    : null;
+
+            void Warn(string column, string value, SkipReason reason)
+            {
+                var articleColumn = sheet.InitialHeadersTuple();
+                var article = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
+                report.Warnings.Add(
+                    new SkippedRow(file.FileLocation, file.FileName, sheet.SheetName, row, article, column, value, reason)
+                );
+            }
+        }
+
+        // EPPlus формулы не пересчитывает: до пересохранения в Excel в файле остаётся результат от прежних значений.
+        // Одна запись на лист: формула обычно повторяется в каждой строке.
+        private static void AddFormulaWarning(RunReport report, IExcelFile file, IExcelSheet sheet)
+        {
+            var worksheet = sheet.GetWorksheet();
+            if (worksheet.Dimension == null)
+                return;
+
+            foreach (var cell in worksheet.Cells[worksheet.Dimension.Address])
+            {
+                if (string.IsNullOrEmpty(cell.Formula))
+                    continue;
+
+                var (row, column) = (cell.Start.Row, cell.Start.Column);
+                var articleColumn = sheet.InitialHeadersTuple();
+                var article = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
+                var header =
+                    sheet.MappedHeaders?.FirstOrDefault(h => h.Value == column).Key
+                    ?? sheet.UnmappedHeaders?.FirstOrDefault(h => h.Value == column).Key;
+                report.Warnings.Add(
+                    new SkippedRow(
+                        file.FileLocation,
+                        file.FileName,
+                        sheet.SheetName,
+                        row,
+                        article,
+                        header,
+                        $"{cell.Start.Address}: ={cell.Formula}",
+                        SkipReason.FormulaNotRecalculated
+                    )
+                );
+                return;
+            }
+        }
+
+        // Совпадение артикулов строгое, поэтому похожий не подставляется — только подсказывается.
+        private void AddNotFoundHint(
+            RunReport report,
+            IExcelFile file,
+            IExcelSheet sheet,
+            int row,
+            int articleColumn,
+            string localArticle,
+            string article,
+            ref bool zerosReported
+        )
+        {
+            var similar = _similar.Value.Find(article) ?? _similar.Value.Find(localArticle);
+            SkipReason reason;
+            string? value;
+            if (similar != null)
+                (reason, value) = (SkipReason.SimilarArticle, similar);
+            else if (!zerosReported && sheet.GetWorksheet().GetHiddenZeros(row, articleColumn) is { } shown)
+            {
+                (reason, value) = (SkipReason.LeadingZeros, shown);
+                // Формат у колонки общий: одного примера на лист достаточно.
+                zerosReported = true;
+            }
+            else
+                return;
+
+            report.Warnings.Add(
+                new SkippedRow(file.FileLocation, file.FileName, sheet.SheetName, row, localArticle, ConstColumn.Article, value, reason)
             );
         }
 
@@ -194,6 +340,7 @@ namespace Business.Services.Reports
                 .Select(name => (name, column: headers[name]))
                 .Where(c => c.column > 0)
                 .ToList();
+            var zerosReported = false;
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
@@ -228,6 +375,7 @@ namespace Business.Services.Reports
                         CheckValues(file, sheet, headers, row, localArticle, product);
                     }
                     else
+                    {
                         report.Skipped.Add(
                             new SkippedRow(
                                 file.FileLocation,
@@ -240,12 +388,18 @@ namespace Business.Services.Reports
                                 SkipReason.NotFoundInSource
                             )
                         );
+                        AddNotFoundHint(report, file, sheet, row, articleColumn, localArticle, article, ref zerosReported);
+                    }
                 }
 
                 foreach (var (name, column) in numeric)
                 {
                     var value = worksheet.GetString(row, column);
-                    if (string.IsNullOrWhiteSpace(value) || worksheet.GetNumber(row, column) != null)
+                    var number =
+                        name == ConstColumn.Discount
+                            ? worksheet.GetDiscountNumber(row, column)
+                            : worksheet.GetNumber(row, column);
+                    if (string.IsNullOrWhiteSpace(value) || number != null)
                         continue;
                     report.Skipped.Add(
                         new SkippedRow(
@@ -276,6 +430,8 @@ namespace Business.Services.Reports
                     )
                 );
         }
+
+        private Lazy<SimilarArticles> _similar = new(() => new SimilarArticles([]));
 
         private readonly List<SkippedRow> _withoutValue = [];
         private readonly HashSet<string> _columnsWithValue = [];
@@ -345,8 +501,7 @@ namespace Business.Services.Reports
                 report.Errors.Add(
                     string.Format(
                         localization.GetString("RunReport", reason),
-                        localization.GetColumnName(column.Key),
-                        options.MinDateActually.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
+                        localization.GetColumnName(column.Key)
                     )
                 );
             }
@@ -355,29 +510,12 @@ namespace Business.Services.Reports
             _unread.Clear();
         }
 
-        private static string ColumnName(IExcelSheet sheet, int column) =>
+        internal static string ColumnName(IExcelSheet sheet, int column) =>
             sheet.MappedHeaders?.FirstOrDefault(h => h.Value == column).Key ?? column.ToString();
 
-        internal static decimal? PercentChange(string? oldValue, string? newValue)
-        {
-            if (!TryParseNumber(oldValue, out var oldNumber) || !TryParseNumber(newValue, out var newNumber))
-                return null;
-            if (oldNumber == 0)
-                return null;
-            return Math.Round((newNumber - oldNumber) / oldNumber * 100, 1);
-        }
-
-        internal static bool TryParseNumber(string? value, out decimal number)
-        {
-            number = 0;
-            if (string.IsNullOrWhiteSpace(value))
-                return false;
-            return decimal.TryParse(
-                value.Trim().Replace(',', '.'),
-                NumberStyles.Number,
-                CultureInfo.InvariantCulture,
-                out number
-            );
-        }
+        internal static decimal? PercentChange(decimal? oldValue, decimal? newValue) =>
+            oldValue is null or 0 || newValue is null
+                ? null
+                : Math.Round((newValue.Value - oldValue.Value) / oldValue.Value * 100, 1);
     }
 }

@@ -30,7 +30,7 @@ namespace Business.Factories
             if (worksheet?.Dimension == null)
                 return [];
 
-            return worksheet.GetRowValueColumnMap(worksheet.Dimension.Start.Row);
+            return worksheet.GetRowValueColumnMap(worksheet.GetHeaderRow());
         }
     }
 }

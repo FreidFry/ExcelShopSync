@@ -12,6 +12,9 @@
 
         /// <summary>Ячейки, в которые операции не смогли записать значение: их скрывает объединение.</summary>
         HashSet<(int Row, int Column)> BlockedCells { get; }
+
+        /// <summary>Строка → перенесённая цена до округления: наценка считается от неё.</summary>
+        Dictionary<int, decimal> ExactPrices { get; }
     }
 
     public interface IExcelSheet<T> : IExcelSheet

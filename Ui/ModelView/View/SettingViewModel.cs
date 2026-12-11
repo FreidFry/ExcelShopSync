@@ -1,6 +1,7 @@
 ﻿using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Core.Enums;
+using Core.Exceptions;
 using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.ViewModels;
@@ -163,7 +164,8 @@ namespace Ui.ModelView.View
         [ReactiveCommand]
         private async Task ApplyAsync()
         {
-            configurationManager.SaveSettings(_newSettings);
+            if (!configurationManager.SaveSettings(_newSettings))
+                throw new AppException(Loc.Instance["Errors.SettingsNotSaved"]);
         }
 
         private void ApplySettingToggle(bool? isChecked, string? propertyName)

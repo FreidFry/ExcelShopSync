@@ -25,6 +25,13 @@
     <Style Selector="ComboBox, TextBox">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
+    <Style Selector="ItemsControl.formatItems">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="6" LineSpacing="6" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
     <Style Selector="TextBlock.fieldHint">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Margin" Value="0,4,0,0" />
@@ -60,7 +67,93 @@
       <StackPanel>
         <TextBlock Classes="fieldLabel" Text="{Binding Label}" />
         <TextBox Text="{Binding Value, Mode=TwoWay}" AutomationProperties.Name="{Binding Label}" />
+        <TextBlock
+          Classes="fieldHint"
+          Text="{Binding Hint}"
+          IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}"
+        />
       </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="models:DateFormatPart">
+      <Button
+        Classes="cardBtn"
+        Padding="10,4"
+        MinHeight="32"
+        Command="{Binding $parent[ItemsControl].((models:DateFormatBuilder)DataContext).AppendCommand}"
+        CommandParameter="{Binding Text}"
+        Content="{Binding Label}"
+      />
+    </DataTemplate>
+
+    <DataTemplate x:DataType="models:DateFormatOption">
+      <Button
+        Classes="cardBtn"
+        Padding="10,5"
+        Command="{Binding $parent[ItemsControl].((models:DateFormatBuilder)DataContext).UseCommand}"
+        CommandParameter="{Binding Format}"
+      >
+        <StackPanel>
+          <TextBlock Text="{Binding Format}" FontWeight="SemiBold" />
+          <TextBlock Classes="hint" Text="{Binding Example}" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+
+    <!-- Три способа задать формат: по дате из файла, по частям и готовый. -->
+    <DataTemplate x:DataType="models:DateFormatBuilder">
+      <Border
+        Margin="0,12,0,0"
+        Padding="16"
+        CornerRadius="8"
+        BorderThickness="1"
+        BorderBrush="{DynamicResource CardBorder}"
+        Background="{DynamicResource AppBackground}"
+      >
+        <StackPanel Spacing="16">
+          <StackPanel>
+            <TextBlock Classes="fieldLabel" Text="{loc:Loc ShopManagerWindow.SampleTitle}" />
+            <Grid ColumnDefinitions="220, *" ColumnSpacing="16">
+              <TextBox
+                PlaceholderText="05.03.2026"
+                Text="{Binding Sample, Mode=TwoWay}"
+                AutomationProperties.Name="{loc:Loc ShopManagerWindow.SampleTitle}"
+              />
+              <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="{Binding SampleHint}" />
+            </Grid>
+            <ItemsControl Classes="formatItems" Margin="0,8,0,0" ItemsSource="{Binding Candidates}" IsVisible="{Binding Candidates.Count}" />
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <TextBlock Classes="fieldLabel" Margin="0" Text="{loc:Loc ShopManagerWindow.PartsTitle}" />
+            <ItemsControl Classes="formatItems" ItemsSource="{Binding Parts}" />
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <Button
+                  Classes="cardBtn"
+                  Padding="10,4"
+                  MinHeight="32"
+                  Content="{loc:Loc ShopManagerWindow.RemoveLastPart}"
+                  Command="{Binding RemoveLastCommand}"
+                />
+                <Button
+                  Classes="cardBtn"
+                  Padding="10,4"
+                  MinHeight="32"
+                  Content="{loc:Loc ShopManagerWindow.ClearFormat}"
+                  Command="{Binding ClearCommand}"
+                />
+              </StackPanel>
+              <ItemsControl Classes="formatItems" ItemsSource="{Binding Separators}" />
+            </DockPanel>
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <TextBlock Classes="fieldLabel" Margin="0" Text="{loc:Loc ShopManagerWindow.ReadyTitle}" />
+            <ItemsControl Classes="formatItems" ItemsSource="{Binding Ready}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
     </DataTemplate>
   </Window.DataTemplates>
 
@@ -294,19 +387,35 @@
                       <PathIcon Classes="small" Data="{DynamicResource IconInfo}" />
                     </Button>
                   </StackPanel>
-                  <Grid ColumnDefinitions="220, *" ColumnSpacing="16">
+                  <Grid ColumnDefinitions="220, Auto, *" ColumnSpacing="16">
                     <TextBox
                       PlaceholderText="dd.MM.yyyy"
                       Classes.error="{Binding Editor.IsDateInvalid, FallbackValue=False}"
                       Text="{Binding Editor.DateFormat, Mode=TwoWay}"
                     />
-                    <TextBlock
+                    <Button
                       Grid.Column="1"
+                      Classes="cardBtn"
+                      Content="{loc:Loc ShopManagerWindow.DateBuilder}"
+                      Command="{Binding Editor.DateBuilder.ToggleCommand}"
+                    />
+                    <TextBlock
+                      Grid.Column="2"
                       Classes="hint"
                       VerticalAlignment="Center"
                       Text="{Binding Editor.DatePreview}"
                     />
                   </Grid>
+                  <TextBlock
+                    Classes="fieldHint"
+                    Text="{Binding Editor.DateHint}"
+                    IsVisible="{Binding Editor.DateHint, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  />
+                  <ContentControl
+                    HorizontalContentAlignment="Stretch"
+                    Content="{Binding Editor.DateBuilder}"
+                    IsVisible="{Binding Editor.DateBuilder.IsOpen, FallbackValue=False}"
+                  />
                 </StackPanel>
               </StackPanel>
             </Border>

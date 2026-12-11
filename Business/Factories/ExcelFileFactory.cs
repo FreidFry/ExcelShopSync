@@ -17,13 +17,21 @@ namespace Business.Factories
         {
             var file = new ExcelFile(path);
 
-            file.SheetList = BuildPageList(file.ExcelPackage);
+            try
+            {
+                file.SheetList = BuildPageList(file.ExcelPackage);
 
-            DetectShop(file);
+                DetectShop(file);
 
-            file.Language = languageIdentifier.DetectLanguage(file.SheetList.AsBaseWorksheet());
+                file.Language = languageIdentifier.DetectLanguage(file.SheetList.AsBaseWorksheet());
 
-            return file;
+                return file;
+            }
+            catch
+            {
+                file.Dispose();
+                throw;
+            }
         }
 
         private List<IExcelSheet<ExcelWorksheet>> BuildPageList(ExcelPackage package)
@@ -31,7 +39,16 @@ namespace Business.Factories
             ExcelWorkbook workbook = package.Workbook;
             if (workbook == null)
                 return [];
-            return [.. workbook.Worksheets.Select(excelPageFactory.BuildPage)];
+
+            List<IExcelSheet<ExcelWorksheet>> pages = [];
+            // Лист-диаграмма — не таблица: ячеек у него нет, обращение к ним роняет открытие всей книги.
+            foreach (var worksheet in workbook.Worksheets.Where(w => w is not ExcelChartsheet))
+            {
+                // Книга открывается до первой строки данных — без проверки «Остановить» здесь не действует.
+                RunContext.ThrowIfCancellationRequested();
+                pages.Add(excelPageFactory.BuildPage(worksheet));
+            }
+            return pages;
         }
 
         public void AssignShop(IExcelFile file, string shopName)

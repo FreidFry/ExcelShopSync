@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Operations;
 
@@ -41,7 +42,7 @@ namespace Ui.AppConfigs
             try
             {
                 Directory.CreateDirectory(paths.AppStorageRootPath);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(state, JsonOptions));
+                SafeFile.WriteAllText(FilePath, JsonSerializer.Serialize(state, JsonOptions));
             }
             catch (Exception ex)
             {

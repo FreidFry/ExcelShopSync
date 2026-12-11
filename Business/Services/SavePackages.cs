@@ -20,13 +20,21 @@ namespace Business.Services
 
         /// <summary>Куда сохранён каждый файл за последний запуск (для отчёта).</summary>
         public Dictionary<IExcelFile, string> SavedPaths { get; } = [];
-        private readonly string _errorTitle = localizationService.GetErrorString("CloseWarning");
+
+        /// <summary>Пути файлов, которые запуск изменил; остальные не сохраняются. <c>null</c> — неизвестно, сохраняются все.</summary>
+        public IReadOnlySet<string>? ChangedFiles { get; set; }
+
+        /// <summary>Файлы, которые не сохранялись, потому что в них ничего не изменилось.</summary>
+        public List<IExcelFile> Unchanged { get; } = [];
+
+        private readonly string _errorTitle= localizationService.GetErrorString("CloseWarning");
         private readonly string _errorMsg = localizationService.GetErrorString("SaveFailedText");
         private readonly string _skippedMsg = localizationService.GetErrorString("SaveSkipped");
 
         public async Task Execute()
         {
             SavedPaths.Clear();
+            Unchanged.Clear();
             if (appSettings.CreateNewFileWhileSave)
                 await Save(file =>
                 {
@@ -35,11 +43,14 @@ namespace Business.Services
                     return path;
                 });
             else
-                await Save(file =>
-                {
-                    Overwrite(file);
-                    return file.FileLocation;
-                });
+                await Save(
+                    file =>
+                    {
+                        Overwrite(file);
+                        return file.FileLocation;
+                    },
+                    overwrites: true
+                );
         }
 
         // EPPlus при сохранении сначала удаляет исходный файл: сбой посередине оставил бы без него.
@@ -72,12 +83,37 @@ namespace Business.Services
             }
         }
 
-        private async Task Save(Func<IExcelFile, string> action)
+        private async Task Save(Func<IExcelFile, string> action, bool overwrites = false)
         {
             foreach (var file in fileStorage.Target)
             {
+                if (ChangedFiles?.Contains(file.FileLocation) == false)
+                {
+                    Unchanged.Add(file);
+                    continue;
+                }
+
+                var overwriteConfirmed = !overwrites;
                 while (true)
                 {
+                    // Книга прочитана до запуска: пока шли операции и предпросмотр, её могли поправить в Excel.
+                    // Проверяем и перед каждой новой попыткой: файл мог быть занят именно потому, что его правят.
+                    if (!overwriteConfirmed && file.HasChangedOnDisk)
+                    {
+                        overwriteConfirmed = await dialogService.OkCancelDialogAsync(
+                            localizationService.GetErrorString("FileChangedTitle"),
+                            string.Format(localizationService.GetErrorString("FileChangedText"), file.FileName),
+                            MyIcon.Warning
+                        );
+                        if (!overwriteConfirmed)
+                        {
+                            Errors.Add(
+                                string.Format(_skippedMsg, file.FileName, localizationService.GetErrorString("FileChangedReason"))
+                            );
+                            break;
+                        }
+                    }
+
                     try
                     {
                         SavedPaths[file] = action(file);

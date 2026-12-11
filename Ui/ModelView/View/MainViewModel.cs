@@ -240,15 +240,14 @@ namespace Ui.ModelView.View
             try
             {
                 // Загрузка файлов и прайсов тоже вне UI-потока и тоже останавливается.
-                await Task.Run(() =>
-                {
-                    using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
-                    fileManager.OpenFiles();
-                });
+                await OpenFilesAsync();
                 // Файлы могли выбрать в прошлой сессии, до появления шаблона. Если шаблон создали сейчас,
-                // файлы уже открыты со старым определением магазина — запуск надо повторить.
+                // файлы уже открыты со старым определением магазина — открываем их заново.
                 if (await unknownShopPrompt.CheckFilesAsync(fileStorage.Target))
-                    return;
+                {
+                    fileManager.ClearAfterComplete();
+                    await OpenFilesAsync();
+                }
                 // До чтения товаров: от магазина зависит, какие колонки источника читать.
                 if (!await unknownShopPrompt.ChooseShopsAsync(fileStorage.Target, fileStorage.Source))
                 {
@@ -285,6 +284,13 @@ namespace Ui.ModelView.View
                 ProgressText = string.Empty;
                 ProgressValue = 0;
             }
+
+            Task OpenFilesAsync() =>
+                Task.Run(() =>
+                {
+                    using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
+                    fileManager.OpenFiles();
+                });
         }
     }
 }

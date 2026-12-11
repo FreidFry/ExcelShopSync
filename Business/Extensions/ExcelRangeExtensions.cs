@@ -18,17 +18,45 @@ namespace Business.Extensions
         [GeneratedRegex(@"\s*(грн|uah|₴|шт)\.?$", RegexOptions.IgnoreCase)]
         private static partial Regex Unit();
 
+        [GeneratedRegex("^0{2,}$")]
+        private static partial Regex ZerosFormat();
+
+        // Знак % в кавычках или после «\» — просто надпись: число он на 100 не умножает.
+        [GeneratedRegex(@"""[^""]*""|\\.")]
+        private static partial Regex FormatLiteral();
+
         /// <summary>
-        /// Артикул или <c>null</c>, если ячейка пустая. Пустая строка (результат формулы) и пробелы — тоже не артикул:
-        /// иначе строки без артикула «находили» бы друг друга.
+        /// Артикул или <c>null</c>, если ячейка пустая. Пустая строка (результат формулы), пробелы и ошибка формулы
+        /// (#N/A) — тоже не артикул: иначе строки без артикула «находили» бы друг друга.
         /// </summary>
         public static string? GetArticle(this ExcelWorksheet worksheet, int row, int needColumn) =>
-            worksheet.GetString(row, needColumn) is { } article && !string.IsNullOrWhiteSpace(article) ? article : null;
+            worksheet.GetRawValue(row, needColumn) is { } value and not ExcelErrorValue
+            // Не в культуре программы: число 10.5 стало бы «10,5» и не совпало бы с текстом «10.5».
+            && Convert.ToString(value, CultureInfo.InvariantCulture) is { } article
+            && !string.IsNullOrWhiteSpace(article)
+                ? article
+                : null;
+
+        /// <summary>
+        /// Как Excel показывает артикул, если нули впереди рисует только формат ячейки (в ней число 123, видно 00123);
+        /// <c>null</c> — таких нулей нет.
+        /// </summary>
+        internal static string? GetHiddenZeros(this ExcelWorksheet worksheet, int row, int needColumn)
+        {
+            var cell = worksheet.GetValueCell(row, needColumn);
+            if (cell.Value is not (double or decimal or int or long) || !ZerosFormat().IsMatch(cell.Style.Numberformat.Format ?? ""))
+                return null;
+            var shown = Convert.ToDecimal(cell.Value).ToString(cell.Style.Numberformat.Format, CultureInfo.InvariantCulture);
+            return shown != worksheet.GetString(row, needColumn) ? shown : null;
+        }
 
         public static string? GetString(this ExcelWorksheet worksheet, int row, int needColumn) =>
             worksheet.GetRawValue(row, needColumn)?.ToString();
 
-        private static object? GetRawValue(this ExcelWorksheet worksheet, int row, int needColumn)
+        private static object? GetRawValue(this ExcelWorksheet worksheet, int row, int needColumn) =>
+            worksheet.GetValueCell(row, needColumn).Value;
+
+        internal static ExcelRange GetValueCell(this ExcelWorksheet worksheet, int row, int needColumn)
         {
             var cell = worksheet.Cells[row, needColumn];
 
@@ -37,13 +65,12 @@ namespace Business.Extensions
             {
                 string mergedAddress = worksheet.MergedCells[cell.Start.Row, cell.Start.Column];
 
-                var firstCell = worksheet.Cells[
+                return worksheet.Cells[
                     new ExcelAddress(mergedAddress).Start.Row,
                     new ExcelAddress(mergedAddress).Start.Column
                 ];
-                return firstCell.Value;
             }
-            return cell.Value;
+            return cell;
         }
 
         public static decimal? GetDecimal(
@@ -55,6 +82,10 @@ namespace Business.Extensions
         {
             return ToNonNegative(worksheet.GetNumber(row, needColumn), roundToInteger);
         }
+
+        /// <summary>Цена без округления: его делает запись, иначе наценка считалась бы от уже округлённой цены.</summary>
+        internal static decimal? GetPrice(this ExcelWorksheet worksheet, int row, int needColumn) =>
+            worksheet.GetNumber(row, needColumn) is { } price and >= 0 ? price : null;
 
         /// <summary>
         /// Число из ячейки или <c>null</c>, если там не число. Настоящие числа берутся как есть:
@@ -78,7 +109,7 @@ namespace Business.Extensions
             }
         }
 
-        private static decimal? ParseNumber(string? text)
+        internal static decimal? ParseNumber(string? text)
         {
             var trimmed = Unit().Replace(text?.Trim() ?? string.Empty, string.Empty);
             if (trimmed.Length == 0 || AmbiguousNumber().IsMatch(trimmed))
@@ -106,7 +137,25 @@ namespace Business.Extensions
             ToNonNegative(ParseNumber(decimalString), manualRound);
 
         public static decimal? GetDiscount(this ExcelWorksheet worksheet, int row, int needColumn) =>
-            worksheet.GetDecimal(row, needColumn, roundToInteger: true);
+            ToNonNegative(worksheet.GetDiscountNumber(row, needColumn), roundToInteger: true);
+
+        /// <summary>
+        /// Скидка в процентах. В ячейке с процентным форматом Excel хранит долю (15% — это 0.15), а магазины
+        /// пишут и «15%» текстом: оба вида означают 15.
+        /// </summary>
+        internal static decimal? GetDiscountNumber(this ExcelWorksheet worksheet, int row, int needColumn)
+        {
+            var value = worksheet.GetRawValue(row, needColumn);
+            if (value is string text)
+                return ParseNumber(text.TrimEnd().TrimEnd('%'));
+            return worksheet.IsPercent(row, needColumn)
+                ? worksheet.GetNumber(row, needColumn) * 100
+                : worksheet.GetNumber(row, needColumn);
+        }
+
+        internal static bool IsPercent(this ExcelWorksheet worksheet, int row, int needColumn) =>
+            worksheet.GetValueCell(row, needColumn).Style.Numberformat.Format is { } format
+            && FormatLiteral().Replace(format, string.Empty).Contains('%');
 
         public static decimal? GetQuantity(this ExcelWorksheet worksheet, int row, int needColumn) =>
             worksheet.GetDecimal(row, needColumn);
