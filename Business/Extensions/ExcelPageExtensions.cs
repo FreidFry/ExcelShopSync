@@ -1,4 +1,5 @@
 ﻿using Business.Persistence.ShopData.Mappings;
+using Core.Entity;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using OfficeOpenXml;
@@ -69,6 +70,21 @@ namespace Business.Extensions
             var rows = end - start + 1;
 
             return RunContext.Track(Enumerable.Range(start, Math.Max(rows, 0)), Math.Max(rows, 0));
+        }
+
+        public static SheetGrid ToGrid(this IExcelSheet page)
+        {
+            var worksheet = page.GetWorksheet();
+            var end = worksheet.Dimension?.End;
+            return new SheetGrid(page.SheetName, end?.Row ?? 0, end?.Column ?? 0, worksheet.GetString);
+        }
+
+        /// <summary>Непустые значения строки слева направо.</summary>
+        public static IEnumerable<(string Text, int Column)> GetRowTexts(this ExcelWorksheet worksheet, int row)
+        {
+            foreach (var cell in worksheet.Cells[row, 1, row, worksheet.Dimension.End.Column])
+                if (cell.Value?.ToString() is { Length: > 0 } text)
+                    yield return (text, cell.Start.Column);
         }
 
         /// <summary>

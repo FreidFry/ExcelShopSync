@@ -135,4 +135,7 @@
   <data name="NoSourceFiles" xml:space="preserve">
     <value>Вибрані завдання беруть дані з файлів-джерел. Додайте хоча б одне джерело.</value>
   </data>
+  <data name="PriceListNeedsCheck" xml:space="preserve">
+    <value>Розмітка не підходить прайс-листу ({0}): рядки в ньому зсунулися. Відкрийте «Відомості про файл» і перевірте розмітку на вкладці «Дані». Файли не змінено.</value>
+  </data>
 </root>

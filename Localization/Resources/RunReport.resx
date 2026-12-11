@@ -207,4 +207,34 @@
   <data name="NoDatesInSources" xml:space="preserve">
     <value>"{0}" was not transferred: the found products have no suitable date in the sources. Dates up to and including {1} are considered outdated.</value>
   </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="FilterAllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="FilterAllColumns" xml:space="preserve">
+    <value>All columns</value>
+  </data>
+  <data name="FilterAllReasons" xml:space="preserve">
+    <value>All reasons</value>
+  </data>
+  <data name="FilterAllChanges" xml:space="preserve">
+    <value>Up and down</value>
+  </data>
+  <data name="FilterUp" xml:space="preserve">
+    <value>Increased</value>
+  </data>
+  <data name="FilterDown" xml:space="preserve">
+    <value>Decreased</value>
+  </data>
+  <data name="FilterBig" xml:space="preserve">
+    <value>Changed by {0}% or more</value>
+  </data>
+  <data name="FilterFound" xml:space="preserve">
+    <value>Shown: {0} of {1}</value>
+  </data>
+  <data name="FilterReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
 </root>

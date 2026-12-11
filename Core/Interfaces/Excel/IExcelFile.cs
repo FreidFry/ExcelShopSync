@@ -1,4 +1,6 @@
-﻿namespace Core.Interfaces.Excel
+﻿using Core.Entity;
+
+namespace Core.Interfaces.Excel
 {
     public interface IExcelFile<TPackage, TSheet> : IExcelFile
     {
@@ -21,6 +23,9 @@
         /// Пусто, если магазин определён однозначно, уже выбран или не подошёл ни один шаблон.
         /// </summary>
         IReadOnlyList<string> ShopCandidates { get; set; }
+
+        /// <summary>Разметка прайс-листа, подошедшая файлу; <c>null</c> — читается по заголовкам или шаблону.</summary>
+        PriceListMatch? PriceList { get; set; }
 
         IEnumerable<IExcelSheet> SheetList { get; }
     }

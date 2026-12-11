@@ -1,10 +1,12 @@
+using Core.Enums;
+
 namespace Ui.Interfaces;
 
 public interface IMainWindowNavigation
 {
     void ShowSettings();
 
-    void ShowEditLoadFiles();
+    void ShowEditLoadFiles(FileTagEnum tab);
 
     void ShowDatabaseViewer();
 

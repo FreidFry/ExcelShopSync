@@ -57,6 +57,9 @@
   <SolidColorBrush x:Key="DangerSoft" Color="{StaticResource DangerSoftColor}" />
   <SolidColorBrush x:Key="Warning" Color="{StaticResource WarningColorValue}" />
   <SolidColorBrush x:Key="WarningSoft" Color="{StaticResource WarningSoftColor}" />
+  <!-- Колонки в разметке прайс-листа (артикул и цена — AccentSoft и WarningSoft). -->
+  <SolidColorBrush x:Key="QuantitySoft" Color="#E3EEFB" />
+  <SolidColorBrush x:Key="AvailabilitySoft" Color="#F0E8FA" />
 
   <SolidColorBrush x:Key="MenuBackground" Color="{StaticResource MenuBackgroundColor}" />
   <SolidColorBrush x:Key="MenuBorder" Color="{StaticResource CardBorderColor}" />

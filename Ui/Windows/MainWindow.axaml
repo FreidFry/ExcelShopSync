@@ -208,7 +208,7 @@
             HasEditButton="True"
             EditContent="{local:Loc MainWindow.EditFiles}"
             EditToolTip="{local:Loc MainWindow.EditFiles}"
-            EditCommand="{Binding ShowEditLoadFilesCommand}"
+            EditCommand="{Binding ShowEditTargetFilesCommand}"
           />
 
           <controls:FileContainerControl
@@ -222,7 +222,7 @@
             HasEditButton="True"
             EditContent="{local:Loc MainWindow.EditFiles}"
             EditToolTip="{local:Loc MainWindow.EditFiles}"
-            EditCommand="{Binding ShowEditLoadFilesCommand}"
+            EditCommand="{Binding ShowEditSourceFilesCommand}"
           />
         </StackPanel>
       </ScrollViewer>

@@ -26,6 +26,13 @@ namespace Business.Services.Operations
             if (fileStorage.Source.Count > 0)
                 databaseSearcher.EnsureAvailable(localizationService);
 
+            // До чтения: по сдвинутой разметке товары потерялись бы, и «Снять с наличия» обнулила бы их.
+            var shifted = fileStorage.Source.Where(f => f.PriceList is { NeedsCheck: true }).Select(f => f.FileName).ToList();
+            if (shifted.Count > 0)
+                throw new AppException(
+                    string.Format(localizationService.GetErrorString("PriceListNeedsCheck"), string.Join(", ", shifted))
+                );
+
             foreach (var file in fileStorage.Source)
             {
                 var before = productStorage.AddedCount;

@@ -98,4 +98,28 @@
   <data name="UpdateProgressText" xml:space="preserve">
     <value>Загрузка обновления…</value>
   </data>
+  <data name="PriceListCheckTitle" xml:space="preserve">
+    <value>Колонки прайс-листов</value>
+  </data>
+  <data name="PriceListCheckText" xml:space="preserve">
+    <value>Проверьте, откуда программа возьмёт артикулы и цены. Колонки можно отметить самому — щелчками по ячейкам.</value>
+  </data>
+  <data name="PriceListCheckEdit" xml:space="preserve">
+    <value>Изменить колонки</value>
+  </data>
+  <data name="PriceListCheckContinue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="PriceListStateMarked" xml:space="preserve">
+    <value>Читается по вашей разметке.</value>
+  </data>
+  <data name="PriceListStateByHeaders" xml:space="preserve">
+    <value>Колонки узнаны по заголовкам.</value>
+  </data>
+  <data name="PriceListStateUnknown" xml:space="preserve">
+    <value>Колонки не узнаны: из файла ничего не прочитается.</value>
+  </data>
+  <data name="PriceListStateMoved" xml:space="preserve">
+    <value>Строки сдвинулись, разметка не подходит. Чтобы продолжить, измените колонки.</value>
+  </data>
 </root>

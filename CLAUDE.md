@@ -79,6 +79,10 @@ dotnet run --project Ui/Ui.csproj
   запуске заменяется новой с теми же связями, старая остаётся рядом как `Products.old-*.db`; читает её `Legacy`.
 - **Шаблоны магазинов** (`ShopTemplate`): сопоставление колонок магазина с логическими (`Article`, `Price`, ...),
   карта наличия, формат даты. Имя нормализуется: пробелы → `_`, upper-case.
+- **Разметка прайс-листов** (`Business/Services/PriceLists`): пользователь отмечает колонки кликами в «Сведениях о файле»
+  (`PriceListMarkupViewModel`, `SheetMarkup`). Лист делится на блоки (`LayoutBlock`), блок — на пары «артикул + значения»
+  (`ColumnPair`); хранит `PriceListLayouts` в `price-list-layouts.json`. Место блоков в новом файле ищет `LayoutLocator`,
+  при сдвиге — `PriceListMatch.NeedsCheck`, запуск прерывается. Подошедшая разметка — `IExcelFile.PriceList`.
 - **Запись в ячейки** — только `page.WriteCell` (`IExcelSheet`): красит изменённое и не пишет в скрытые объединением ячейки.
 - Наценка: `ProductProcessingOptions.TryGetPriceMultiplier` (<100 — процент наценки, ≥100 — процент от цены;
   >200 требует подтверждения).

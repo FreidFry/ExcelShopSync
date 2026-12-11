@@ -17,11 +17,11 @@ namespace Core.Abstracts
 
         protected string? ShopName = string.Empty;
 
-        private IExcelFile? _file;
+        protected IExcelFile? SourceFile { get; private set; }
 
         public void FetchAllProducts(IExcelFile file)
         {
-            _file = file;
+            SourceFile = file;
             ShopName = file.ShopName;
             if (!string.IsNullOrWhiteSpace(ShopName))
                 ShopTemplate = shopStorage.GetShopMapping(ShopName);
@@ -77,8 +77,8 @@ namespace Core.Abstracts
             SkipReason reason
         ) =>
             new(
-                _file?.FileLocation ?? string.Empty,
-                _file?.FileName ?? string.Empty,
+                SourceFile?.FileLocation ?? string.Empty,
+                SourceFile?.FileName ?? string.Empty,
                 sheetName,
                 row,
                 article,

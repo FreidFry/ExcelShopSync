@@ -55,16 +55,13 @@
     <value>не знайдена</value>
   </data>
   <data name="NoArticle" xml:space="preserve">
-    <value>Колонку артикула не знайдено — програма не зможе використати цей аркуш. Перевірте шаблон магазину.</value>
+    <value>Колонку артикула не знайдено — програма не зможе використати цей аркуш. Перевірте шаблон магазину, а для прайс-листа позначте комірки на вкладці «Дані».</value>
   </data>
   <data name="OtherColumns" xml:space="preserve">
     <value>Інші колонки</value>
   </data>
   <data name="OtherColumnsHint" xml:space="preserve">
     <value>Програма їх не читає і не змінює.</value>
-  </data>
-  <data name="Complect" xml:space="preserve">
-    <value>{0} (комплект)</value>
   </data>
   <data name="DataHint" xml:space="preserve">
     <value>Перші {0} рядків аркуша</value>
@@ -77,5 +74,65 @@
   </data>
   <data name="ShopAmbiguous" xml:space="preserve">
     <value>Підходять кілька: {0} — вибір під час запуску</value>
+  </data>
+  <data name="MarkStop" xml:space="preserve">
+    <value>Далі не читати</value>
+  </data>
+  <data name="MarkHint" xml:space="preserve">
+    <value>Оберіть, що позначити, і клацніть комірку. Артикул у новому рядку починає новий блок, у тому самому — додає ще один товар у рядку.</value>
+  </data>
+  <data name="MarkNeedsCheck" xml:space="preserve">
+    <value>Рядки в цьому прайс-листі зсунулися: перевірте розмітку та збережіть її. До цього файл не обробляється.</value>
+  </data>
+  <data name="MarkNoArticle" xml:space="preserve">
+    <value>Спочатку позначте артикул: тут немає товару, до якого віднести колонку.</value>
+  </data>
+  <data name="MarkFound" xml:space="preserve">
+    <value>Перевірте знайдене та позначте ціни, яких бракує.</value>
+  </data>
+  <data name="MarkNotFound" xml:space="preserve">
+    <value>Нічого не знайдено. Додайте та застосуйте файли для оновлення — артикули шукаються за ними — або позначте комірки самі.</value>
+  </data>
+  <data name="MarkSaved" xml:space="preserve">
+    <value>Збережено. Прайс-листи з такою самою будовою читатимуться так само.</value>
+  </data>
+  <data name="MarkSuggest" xml:space="preserve">
+    <value>Знайти автоматично</value>
+  </data>
+  <data name="MarkSuggestHint" xml:space="preserve">
+    <value>Шукає артикули, відомі з файлів для оновлення та бази зв’язків</value>
+  </data>
+  <data name="MarkClear" xml:space="preserve">
+    <value>Прибрати розмітку</value>
+  </data>
+  <data name="MarkClearQuestion" xml:space="preserve">
+    <value>Прибрати розмітку? Прайс-лист читатиметься за заголовками.</value>
+  </data>
+  <data name="MarkSave" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="MarkUnsavedTitle" xml:space="preserve">
+    <value>Розмітка прайс-листа</value>
+  </data>
+  <data name="MarkUnsaved" xml:space="preserve">
+    <value>Розмітку змінено. Зберегти її?</value>
+  </data>
+  <data name="MarkUnfinished" xml:space="preserve">
+    <value>Розмітку не збережено: не в усіх артикулів указано ціну, кількість або наявність. Закрити вікно без збереження?</value>
+  </data>
+  <data name="MarkRemoveBlock" xml:space="preserve">
+    <value>Прибрати блок</value>
+  </data>
+  <data name="MarkRows" xml:space="preserve">
+    <value>Рядки {0}–{1}</value>
+  </data>
+  <data name="MarkRowsToEnd" xml:space="preserve">
+    <value>З рядка {0}</value>
+  </data>
+  <data name="MarkSkipped" xml:space="preserve">
+    <value>не читаються</value>
+  </data>
+  <data name="MarkNoValue" xml:space="preserve">
+    <value>позначте ціну, кількість або наявність</value>
   </data>
 </root>

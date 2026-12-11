@@ -4,15 +4,19 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:local="clr-namespace:Localization;assembly=Localization"
   xmlns:w="clr-namespace:Ui.Windows"
+  xmlns:controls="using:Ui.UserControls"
   x:DataType="w:RunPreviewWindow"
   Title="{local:Loc RunReport.Title}"
   Width="1040"
   Height="660"
-  MinWidth="600"
+  MinWidth="820"
   MinHeight="350"
   WindowStartupLocation="CenterOwner"
 >
   <Window.Styles>
+    <Style Selector="Grid.tableRow TextBlock">
+      <Setter Property="controls:TrimmedTip.IsEnabled" Value="True" />
+    </Style>
     <Style Selector="Grid.tableRow > TextBlock">
       <Setter Property="Margin" Value="8,4" />
       <Setter Property="FontSize" Value="13" />
@@ -48,6 +52,9 @@
       <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="TextBlock.groupTitle">
+      <!-- У общего стиля с этим именем свои отступы: название съезжало бы ниже остальной строки. -->
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="LetterSpacing" Value="0" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -123,6 +130,38 @@
   </Window.Styles>
 
   <Window.DataTemplates>
+    <!-- Поиск и фильтры над таблицей: у всех вкладок одинаковые. -->
+    <DataTemplate x:DataType="w:PreviewPage">
+      <DockPanel Margin="12,10,12,2" IsVisible="{Binding HasItems}">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsFiltered}">
+          <TextBlock Classes="hint" FontSize="13" VerticalAlignment="Center" Text="{Binding FoundText}" />
+          <Button Classes="cardBtn" Content="{local:Loc RunReport.FilterReset}" Command="{Binding ResetCommand}" />
+        </StackPanel>
+        <WrapPanel ItemSpacing="8" LineSpacing="6">
+          <TextBox Width="210" PlaceholderText="{local:Loc RunReport.FilterSearch}" Text="{Binding Search, Mode=TwoWay}" />
+          <ItemsControl ItemsSource="{Binding Filters}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel LineSpacing="6" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="w:PreviewFilter">
+                <ComboBox
+                  MaxWidth="280"
+                  Margin="0,0,8,0"
+                  IsVisible="{Binding IsVisible}"
+                  ItemsSource="{Binding Options}"
+                  SelectedItem="{Binding Selected, Mode=TwoWay}"
+                  AutomationProperties.Name="{Binding Name}"
+                />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </WrapPanel>
+      </DockPanel>
+    </DataTemplate>
+
     <!-- Колонки у всех строк одни: артикул (с отступом уровня), строка, колонка, было, стало, %. -->
     <DataTemplate x:DataType="w:PreviewGroup">
       <Button Classes="groupRow" Command="{Binding ToggleCommand}">
@@ -134,7 +173,7 @@
             <TextBlock DockPanel.Dock="Left" Classes="groupKind" IsVisible="{Binding !IsArticle}" Text="{Binding Kind}" />
             <TextBlock DockPanel.Dock="Right" Classes="groupCount" IsVisible="{Binding !IsArticle}" Text="{Binding CountText}" />
             <TextBlock Classes="groupTitle" Classes.file="{Binding IsFile}" Classes.sheet="{Binding IsSheet}"
-                       Text="{Binding Title}" ToolTip.Tip="{Binding Title}" />
+                       Text="{Binding Title}" />
           </DockPanel>
           <TextBlock Grid.Column="1" Text="{Binding Row}" />
           <TextBlock Grid.Column="2" Text="{Binding Column}" />
@@ -202,6 +241,7 @@
       <TabItem Header="{Binding ChangesHeader}">
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
+          <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Changes}" />
           <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
             <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
@@ -210,7 +250,7 @@
             <TextBlock Grid.Column="4" Text="{local:Loc RunReport.ColNew}" />
             <TextBlock Grid.Column="5" Text="{local:Loc RunReport.ColPercent}" HorizontalAlignment="Right" />
           </Grid>
-          <ListBox Classes="table" ItemsSource="{Binding Changes.Visible}" />
+          <ListBox Classes="table" ItemsSource="{Binding Changes.Rows}" />
         </DockPanel>
         </Border>
       </TabItem>
@@ -218,6 +258,7 @@
       <TabItem Header="{Binding SkippedHeader}">
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
+          <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Skipped}" />
           <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
             <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
@@ -225,20 +266,23 @@
             <TextBlock Grid.Column="3" Text="{local:Loc RunReport.ColValue}" />
             <TextBlock Grid.Column="4" Grid.ColumnSpan="2" Text="{local:Loc RunReport.ColReason}" />
           </Grid>
-          <ListBox Classes="table" ItemsSource="{Binding Skipped.Visible}" />
+          <ListBox Classes="table" ItemsSource="{Binding Skipped.Rows}" />
         </DockPanel>
         </Border>
       </TabItem>
 
       <TabItem Header="{Binding ErrorsHeader}">
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
-        <ListBox Classes="table" ItemsSource="{Binding Errors}">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="x:String">
-              <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="8,4" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <DockPanel>
+          <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Errors}" />
+          <ListBox Classes="table" ItemsSource="{Binding Errors.Rows}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" Margin="8,4" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
         </Border>
       </TabItem>
     </TabControl>

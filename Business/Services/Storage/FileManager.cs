@@ -1,4 +1,5 @@
 ﻿using Business.Extensions;
+using Business.Services.PriceLists;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
@@ -14,7 +15,8 @@ namespace Business.Services.Storage
         IFileStorage fileStorage,
         IProductStorage dataProduct,
         ILogger logger,
-        IGetProductManager getProductManager
+        IGetProductManager getProductManager,
+        PriceListLayouts priceLists
     ) : IFileManager
     {
         public List<string> TargetPaths { get; set; } = [];
@@ -34,6 +36,8 @@ namespace Business.Services.Storage
         {
             var files = fileProvider.FetchExcelFile(SourcePaths);
             fileStorage.AddSource(files);
+            foreach (var file in files)
+                priceLists.Apply(file);
         }
 
         public void InitializeAllFiles()

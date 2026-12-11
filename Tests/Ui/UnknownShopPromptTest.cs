@@ -90,6 +90,7 @@ namespace Tests.Ui
             public string FileName { get; set; } = name;
             public string? ShopName { get; set; } = shop;
             public IReadOnlyList<string> ShopCandidates { get; set; } = [];
+            public PriceListMatch? PriceList { get; set; }
             public IEnumerable<IExcelSheet> SheetList => sheets;
         }
 

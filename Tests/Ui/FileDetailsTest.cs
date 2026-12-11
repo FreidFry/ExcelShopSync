@@ -1,3 +1,4 @@
+using Business.Services.PriceLists;
 using Core.Consts;
 using Core.Entity;
 using Core.Interfaces.Common;
@@ -8,6 +9,7 @@ using Localization;
 using Microsoft.Extensions.DependencyInjection;
 using OfficeOpenXml;
 using Tests.Settings;
+using global::Ui.ModelView.Models.PriceLists;
 using global::Ui.ModelView.View;
 
 namespace Tests.Ui
@@ -59,7 +61,7 @@ namespace Tests.Ui
             Assert.Equal(("SHOP", 1, 2), (details.ShopName, sheet.HeaderRow, sheet.RowCount));
             Assert.Equal([ConstColumn.Article, null, ConstColumn.Price], sheet.Columns.Select(c => c.LogicalColumn));
             Assert.Equal(["A", "B", "C"], sheet.Columns.Select(c => c.Letter));
-            Assert.Equal(["A2", "", "20"], sheet.Preview[1]);
+            Assert.Equal(["A2", "", "20"], sheet.Cells[2]);
         }
 
         // Раньше правка шаблона действовала только после перезапуска программы.
@@ -157,8 +159,82 @@ namespace Tests.Ui
             Assert.Equal(2, sheet.Recognized.Count(c => c.IsFound));
         }
 
-        private static FileDetailsViewModel ViewModel(FileDetails details) =>
-            new(details, new LocalizationService(), _ => Task.FromResult<FileDetails?>(null));
+        // Строка заголовков с двумя товарами: видны обе пары, а не только первая.
+        [Fact]
+        public void PriceList_SeveralProductsInRow_AreAllRecognized()
+        {
+            var details = Read(s => Write(s, ["Артикул", "Цена", "Артикул", "Цена"], ["A1", 5, "B1", 6]));
+
+            var sheet = Assert.Single(ViewModel(details).Sheets);
+            Assert.Equal(["A", "C"], sheet.Recognized.Where(c => c.Header == "Артикул").Select(c => c.Letter));
+        }
+
+        [Fact]
+        public void MergedCells_ShowValueOnceAndClickMarksFirstColumn()
+        {
+            var details = Read(s =>
+            {
+                Write(s, ["A1", null, null, 5]);
+                s.Cells["D1:E1"].Merge = true;
+                s.Cells["F2"].Value = "x";
+            });
+            var vm = ViewModel(details);
+
+            Assert.Equal("5", vm.SelectedSheet!.Rows[0].Cells[4]);
+            Assert.True(vm.Markup.IsMergedInto(1, 5));
+            vm.Markup.Click(1, 1);
+            vm.Markup.Click(1, 5);
+            Assert.Equal(MarkTool.Price, vm.Markup.RoleAt(1, 4));
+            Assert.Null(vm.Markup.RoleAt(1, 5));
+        }
+
+        // Артикул → цена → артикул: инструмент переключается сам, разметка сохраняется и находится снова.
+        [Fact]
+        public async Task Markup_IsSavedAndFoundAgain()
+        {
+            void Fill(ExcelWorksheet s) => Write(s, ["A1", null, 5], ["A2", null, 6], [null, "B1", null, 7]);
+            var vm = ViewModel(Read(Fill));
+            Assert.True(vm.CanMark);
+
+            vm.Markup.Click(1, 1);
+            Assert.False(vm.Markup.CanSave); // у артикула ещё нет цены
+            vm.Markup.Click(1, 3);
+            vm.Markup.Click(3, 2);
+            vm.Markup.Click(3, 4);
+            await vm.Markup.SaveAsync();
+            Assert.False(vm.Markup.IsDirty);
+
+            var again = ViewModel(Read(Fill));
+            Assert.Equal([1, 3], again.Markup.Blocks.Select(b => b.Block.StartRow));
+            Assert.Equal(MarkTool.Price, again.Markup.RoleAt(3, 4));
+            Assert.False(again.IsArticleMissing);
+        }
+
+        [Fact]
+        public async Task Markup_FinishedOnOtherFile_NeedsCheckWhenRowsMoved()
+        {
+            var vm = ViewModel(Read(s => Write(s, ["A1", null, 5], [null, "B1", null, 7])));
+            foreach (var (row, column) in new[] { (1, 1), (1, 3), (2, 2), (2, 4) })
+                vm.Markup.Click(row, column);
+            await vm.Markup.SaveAsync();
+
+            var moved = Read(s => Write(s, ["A1", null, 5], ["A2", null, 6], [null, "B1", null, 7]));
+            Assert.True(moved.PriceList!.NeedsCheck);
+            Assert.True(ViewModel(moved).Markup.NeedsCheck);
+        }
+
+        private FileDetailsViewModel ViewModel(FileDetails details)
+        {
+            var localization = new LocalizationService();
+            var markup = new PriceListMarkupViewModel(
+                details,
+                _provider.GetRequiredService<PriceListLayouts>(),
+                _provider.GetRequiredService<KnownArticles>(),
+                _provider.GetRequiredService<IDialogService>(),
+                localization
+            );
+            return new(details, localization, _ => Task.FromResult<FileDetails?>(null), markup);
+        }
 
         public void Dispose()
         {

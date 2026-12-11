@@ -2,9 +2,11 @@ using Business.Services.Excel;
 using Core.Consts;
 using Core.Entity;
 using Core.Interfaces.Common;
+using OfficeOpenXml;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.ModelView.Base;
+using Ui.ModelView.Models.PriceLists;
 
 namespace Ui.ModelView.View
 {
@@ -27,15 +29,6 @@ namespace Ui.ModelView.View
             (ConstColumn.DiscountTo, "DiscountEnd"),
         ];
 
-        // Комплекты есть только в прайс-листах, поэтому «не найдена» о них не пишем.
-        private static readonly (string Column, string LabelKey)[] ComplectColumns =
-        [
-            (ConstColumn.ComplectArticle, "Article"),
-            (ConstColumn.ComplectPrice, "Price"),
-            (ConstColumn.ComplectAvailability, "Availability"),
-            (ConstColumn.ComplectQuantity, "Quantity"),
-        ];
-
         private readonly ILocalizationService _localization;
         private readonly Func<FileDetails, Task<FileDetails?>> _openTemplate;
 
@@ -45,14 +38,25 @@ namespace Ui.ModelView.View
         public FileDetailsViewModel(
             FileDetails details,
             ILocalizationService localization,
-            Func<FileDetails, Task<FileDetails?>> openTemplate
+            Func<FileDetails, Task<FileDetails?>> openTemplate,
+            PriceListMarkupViewModel markup
         )
         {
             _details = details;
             _localization = localization;
             _openTemplate = openTemplate;
+            Markup = markup;
+            markup.MarksChanged += () => this.RaisePropertyChanged(nameof(IsArticleMissing));
             Apply(details);
         }
+
+        /// <summary>Колонка артикула выбранного листа не узнана и не отмечена.</summary>
+        public bool IsArticleMissing => SelectedSheet is { IsArticleMissing: true } sheet && !Markup.IsMarked(sheet.Name);
+
+        public PriceListMarkupViewModel Markup { get; }
+
+        /// <summary>Файл узнанного магазина читается по его шаблону — размечать нечего.</summary>
+        public bool CanMark => !HasShop || Markup.HasSaved;
 
         public string FileName => _details.FileName;
         public string FilePath => _details.Path;
@@ -69,8 +73,19 @@ namespace Ui.ModelView.View
         [Reactive]
         public partial IReadOnlyList<SheetView> Sheets { get; private set; } = [];
 
-        [Reactive]
-        public partial SheetView? SelectedSheet { get; set; }
+        private SheetView? _selectedSheet;
+
+        public SheetView? SelectedSheet
+        {
+            get => _selectedSheet;
+            set
+            {
+                // Сначала разметка: окно по смене листа сразу рисует его ячейки.
+                Markup.SelectSheet(value?.Name);
+                this.RaiseAndSetIfChanged(ref _selectedSheet, value);
+                this.RaisePropertyChanged(nameof(IsArticleMissing));
+            }
+        }
 
         [ReactiveCommand]
         private async Task OpenTemplateAsync()
@@ -84,6 +99,7 @@ namespace Ui.ModelView.View
             var selected = SelectedSheet?.Name;
             _details = details;
             this.RaisePropertyChanged(nameof(HasShop));
+            this.RaisePropertyChanged(nameof(CanMark));
             this.RaisePropertyChanged(nameof(ShopText));
             this.RaisePropertyChanged(nameof(TemplateText));
 
@@ -94,31 +110,24 @@ namespace Ui.ModelView.View
         private SheetView Describe(SheetDetails sheet)
         {
             var labels = MainColumns
-                .Select(c => (c.Column, Label: _localization.GetString(ShopResource, c.LabelKey), IsMain: true))
-                .Concat(
-                    ComplectColumns.Select(c =>
-                        (
-                            c.Column,
-                            Label: string.Format(L("Complect"), _localization.GetString(ShopResource, c.LabelKey)),
-                            IsMain: false
-                        )
-                    )
-                )
+                .Select(c => (c.Column, Label: _localization.GetString(ShopResource, c.LabelKey)))
                 .ToList();
 
             List<RecognizedColumn> recognized = [];
-            foreach (var (column, label, isMain) in labels)
+            foreach (var (column, label) in labels)
             {
-                var index = sheet.Columns.ToList().FindIndex(c => c.LogicalColumn == column);
-                if (index < 0)
+                // В прайс-листе на строке бывает несколько товаров, и у каждого своя колонка артикула.
+                var found = sheet.Columns.Where(c => c.LogicalColumn == column).ToList();
+                if (found.Count == 0)
+                    recognized.Add(new RecognizedColumn(label, null, null, null));
+                foreach (var details in found)
                 {
-                    if (isMain)
-                        recognized.Add(new RecognizedColumn(label, null, null, null));
-                    continue;
+                    var sample = sheet
+                        .Cells.Skip(sheet.HeaderRow)
+                        .Select(r => r[details.Number - 1])
+                        .FirstOrDefault(v => v.Length > 0);
+                    recognized.Add(new RecognizedColumn(label, details.Header, details.Letter, sample));
                 }
-                var sample = sheet.Preview.Select(r => r[index]).FirstOrDefault(v => v.Length > 0);
-                var found = sheet.Columns[index];
-                recognized.Add(new RecognizedColumn(label, found.Header, found.Letter, sample));
             }
 
             var isEmpty = sheet.Columns.Count == 0;
@@ -130,12 +139,14 @@ namespace Ui.ModelView.View
                 recognized,
                 [.. sheet.Columns.Where(c => c.LogicalColumn is null).Select(c => c.Header)],
                 [
-                    .. sheet.Columns.Select(c => new PreviewColumn(
-                        c.Header,
-                        labels.FirstOrDefault(l => l.Column == c.LogicalColumn).Label
-                    )),
+                    .. Enumerable
+                        .Range(1, sheet.Cells.Count == 0 ? 0 : sheet.Cells[0].Count)
+                        .Select(number => new PreviewColumn(
+                            ExcelCellAddress.GetColumnLetter(number),
+                            labels.Find(l => l.Column == sheet.Columns.FirstOrDefault(c => c.Number == number)?.LogicalColumn).Label
+                        )),
                 ],
-                sheet.Preview
+                [.. sheet.Cells.Select((cells, i) => new GridRow(i + 1, cells))]
             );
         }
 

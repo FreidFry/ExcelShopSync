@@ -1,3 +1,4 @@
+using Core.Enums;
 using Ui.Interfaces;
 using Ui.Windows;
 using WPFAboutF4Labs;
@@ -8,8 +9,12 @@ public class MainWindowNavigation(IWindowPresenter windowPresenter) : IMainWindo
 {
     public void ShowSettings() => windowPresenter.Show(windowPresenter.Create<SettingWindow>());
 
-    public void ShowEditLoadFiles() =>
-        windowPresenter.Show(windowPresenter.Create<EditLoadFilesWindow>());
+    public void ShowEditLoadFiles(FileTagEnum tab)
+    {
+        var window = windowPresenter.Create<EditLoadFilesWindow>();
+        window.SelectTab(tab);
+        windowPresenter.Show(window);
+    }
 
     public void ShowDatabaseViewer() =>
         windowPresenter.Show(windowPresenter.Create<ProductLinksWindow>());

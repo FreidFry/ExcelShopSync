@@ -1,0 +1,62 @@
+<Window
+  x:Class="Ui.Windows.PriceListCheckWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:loc="clr-namespace:Localization;assembly=Localization"
+  xmlns:lists="using:Ui.ModelView.Models.PriceLists"
+  xmlns:w="using:Ui.Windows"
+  x:DataType="w:PriceListCheckWindow"
+  Title="{loc:Loc MessagesBox.PriceListCheckTitle}"
+  Width="680"
+  MinWidth="520"
+  MaxHeight="640"
+  SizeToContent="Height"
+  WindowStartupLocation="CenterOwner"
+>
+  <Window.Styles>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <Border Classes="footerBar" DockPanel.Dock="Bottom">
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Classes="cardBtn" MinWidth="120" Content="{loc:Loc RunReport.Cancel}" Click="OnCancel" IsCancel="True" />
+        <Button x:Name="ContinueButton" Classes="primary" MinWidth="160"
+                Content="{loc:Loc MessagesBox.PriceListCheckContinue}" Click="OnContinue" IsDefault="True" />
+      </StackPanel>
+    </Border>
+
+    <StackPanel DockPanel.Dock="Top" Margin="20,16,20,12" Spacing="4">
+      <TextBlock Classes="pageTitle" Text="{loc:Loc MessagesBox.PriceListCheckTitle}" />
+      <TextBlock Classes="hint" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc MessagesBox.PriceListCheckText}" />
+    </StackPanel>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Checks}" Margin="20,0,20,16">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="lists:PriceListCheck">
+            <Border Classes="card" Padding="16,12">
+              <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{Binding FilePath}" />
+                  <TextBlock Classes="hint" Classes.warning="{Binding HasProblem}" FontSize="12" TextWrapping="Wrap"
+                             Text="{Binding Text}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="cardBtn" VerticalAlignment="Center"
+                        Content="{loc:Loc MessagesBox.PriceListCheckEdit}" Command="{Binding EditCommand}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>
