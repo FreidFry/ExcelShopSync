@@ -4,6 +4,7 @@ using Business.Services.PriceLists;
 using Core.Consts;
 using Core.Entity;
 using Core.Interfaces.Excel;
+using Core.Objects;
 using OfficeOpenXml;
 
 namespace Business.Services.Excel
@@ -14,7 +15,7 @@ namespace Business.Services.Excel
         /// Сколько строк листа показывать: блоки прайс-листа бывают и далеко внизу, но на огромных листах окно
         /// не должно тормозить.
         /// </summary>
-        public const int PreviewRows = 20000;
+        public const int PreviewRows = 5000;
 
         private const int PreviewColumns = 100;
 
@@ -45,7 +46,7 @@ namespace Business.Services.Excel
         {
             var worksheet = sheet.GetWorksheet();
             if (worksheet.Dimension == null)
-                return new SheetDetails(sheet.SheetName, 0, 0, [], [], new Dictionary<(int, int), int>());
+                return new SheetDetails(sheet.SheetName, 0, 0, [], [], new Dictionary<Cell, int>());
 
             var mapped = sheet.MappedHeaders ?? [];
             var headerRow = worksheet.GetHeaderRow();
@@ -79,7 +80,7 @@ namespace Business.Services.Excel
             );
         }
 
-        private static (List<List<string>> Cells, Dictionary<(int Row, int Column), int> MergedInto) ReadCells(
+        private static (List<List<string>> Cells, Dictionary<Cell, int> MergedInto) ReadCells(
             ExcelWorksheet worksheet
         )
         {
@@ -92,7 +93,7 @@ namespace Business.Services.Excel
                 if (cell.Value?.ToString()?.Trim() is { Length: > 0 } text)
                     values.Add((cell.Start.Row, cell.Start.Column, text));
 
-            Dictionary<(int, int), int> mergedInto = [];
+            Dictionary<Cell, int> mergedInto = [];
             if (values.Count == 0)
                 return ([], mergedInto);
 
@@ -115,7 +116,7 @@ namespace Business.Services.Excel
                     {
                         cells[row - 1][column - 1] = cells[start.Row - 1][start.Column - 1];
                         if (column > start.Column)
-                            mergedInto[(row, column)] = start.Column;
+                            mergedInto[new (row, column)] = start.Column;
                     }
             }
             return (cells, mergedInto);

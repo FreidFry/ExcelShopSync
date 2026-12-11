@@ -145,7 +145,7 @@ namespace Business.Extensions
         {
             if (worksheet.IsHiddenByMerge(row, column))
             {
-                sheet.BlockedCells.Add((row, column));
+                sheet.BlockedCells.Add(new (row, column));
                 return;
             }
             worksheet.Cells[row, column].Value = value;

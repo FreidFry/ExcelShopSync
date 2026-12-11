@@ -1,4 +1,3 @@
-using Business.Extensions.Dependency;
 using Business.Services.Storage;
 using Core.Interfaces.Common;
 using Core.Operations;
@@ -8,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using global::Ui.AppConfigs;
 using global::Ui.ModelView.Models.Tasks;
 using global::Ui.ModelView.View;
+using Business.Extensions;
 
 namespace Tests
 {

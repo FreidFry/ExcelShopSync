@@ -104,14 +104,14 @@ namespace Ui.ModelView.View
         public MarkTool? RoleAt(int row, int column) => Current?.RoleAt(row, column);
 
         /// <summary>Текст ячейки в таблице: у объединённых по горизонтали — только в первой, как в Excel.</summary>
-        public bool IsMergedInto(int row, int column) => Sheet?.MergedInto.ContainsKey((row, column)) == true;
+        public bool IsMergedInto(int row, int column) => Sheet?.MergedInto.ContainsKey(new (row, column)) == true;
 
         public void Click(int row, int column)
         {
             if (Current is not { } markup || SelectedTool is not { } option)
                 return;
 
-            column = Sheet?.MergedInto.GetValueOrDefault((row, column), column) ?? column;
+            column = Sheet?.MergedInto.GetValueOrDefault(new (row, column), column) ?? column;
             if (!markup.Click(option.Tool, row, column))
             {
                 Status = L("MarkNoArticle");

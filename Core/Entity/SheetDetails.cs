@@ -1,3 +1,5 @@
+using Core.Objects;
+
 namespace Core.Entity
 {
     /// <param name="HeaderRow">Строка, в которой найдены заголовки.</param>
@@ -13,7 +15,7 @@ namespace Core.Entity
         int RowCount,
         IReadOnlyList<ColumnDetails> Columns,
         IReadOnlyList<List<string>> Cells,
-        IReadOnlyDictionary<(int Row, int Column), int> MergedInto
+        IReadOnlyDictionary<Cell, int> MergedInto
     )
     {
         public SheetGrid ToGrid() =>

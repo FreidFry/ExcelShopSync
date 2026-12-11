@@ -2,7 +2,7 @@
 using System.Text;
 using Core.Interfaces.Common;
 
-namespace Business.Services.Logger
+namespace Business.Objects
 {
     public class Logger : ILogger
     {

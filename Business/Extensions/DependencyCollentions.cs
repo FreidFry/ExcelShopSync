@@ -9,7 +9,7 @@ using Core.Operations;
 using Microsoft.Extensions.DependencyInjection;
 using OfficeOpenXml;
 
-namespace Business.Extensions.Dependency
+namespace Business.Extensions
 {
     public static class DependencyCollentions
     {
