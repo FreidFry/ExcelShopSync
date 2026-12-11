@@ -4,13 +4,15 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:loc="clr-namespace:Localization;assembly=Localization"
   xmlns:view="using:Ui.ModelView.View"
+  xmlns:controls="using:Ui.UserControls"
+  xmlns:lists="using:Ui.ModelView.Models.PriceLists"
   x:DataType="view:FileDetailsViewModel"
   Title="{loc:Loc FileDetailsWindow.Title}"
   WindowStartupLocation="CenterOwner"
-  Width="980"
-  Height="640"
-  MinWidth="720"
-  MinHeight="420"
+  Width="1100"
+  Height="720"
+  MinWidth="900"
+  MinHeight="560"
 >
   <Window.Styles>
     <Style Selector="ListBox.plain">
@@ -21,11 +23,31 @@
       <Setter Property="Padding" Value="10,8" />
       <Setter Property="CornerRadius" Value="6" />
     </Style>
+    <Style Selector="ListBox.tools ListBoxItem">
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+    </Style>
+    <!-- Цвет отмеченной ячейки — до самых краёв. -->
+    <Style Selector="DataGrid#DataTable DataGridCell">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <!-- Выделенная строка здесь ничего не значит и перебивала бы цвета разметки. -->
+    <Style Selector="DataGrid#DataTable DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="Transparent" />
+    </Style>
+    <Style Selector="DataGrid#DataTable DataGridRow">
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
     <Style Selector="Grid.columnRow > TextBlock">
       <Setter Property="Margin" Value="0,7" />
       <Setter Property="FontSize" Value="13" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="controls:TrimmedTip.IsEnabled" Value="True" />
     </Style>
     <Style Selector="Grid.columnHeader > TextBlock">
       <Setter Property="FontSize" Value="12" />
@@ -54,7 +76,7 @@
         <PathIcon Data="{DynamicResource IconFile}" />
       </Border>
       <StackPanel Grid.Column="1" VerticalAlignment="Center">
-        <TextBlock Classes="pageTitle" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Classes="pageTitle" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" controls:TrimmedTip.IsEnabled="True" />
         <TextBlock
           FontSize="12"
           Foreground="{DynamicResource TextSecondary}"
@@ -101,12 +123,12 @@
           CornerRadius="8"
           Padding="12,8"
           Margin="0,0,0,8"
-          IsVisible="{Binding SelectedSheet.IsArticleMissing, FallbackValue=False}"
+          IsVisible="{Binding IsArticleMissing}"
         >
           <TextBlock FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.NoArticle}" />
         </Border>
 
-        <TabControl Padding="0" Margin="-12,-6,0,0">
+        <TabControl x:Name="Tabs" Padding="0" Margin="-12,-6,0,0">
           <TabItem Header="{loc:Loc FileDetailsWindow.TabColumns}">
             <ScrollViewer Margin="12,8,0,0" HorizontalScrollBarVisibility="Disabled">
               <StackPanel Spacing="16">
@@ -169,14 +191,90 @@
           <TabItem Header="{loc:Loc FileDetailsWindow.TabData}">
             <Border Classes="card" Padding="0" Margin="12,8,0,0" ClipToBounds="True">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="16,10" Text="{Binding DataHint}" />
+                <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="16,10" Text="{Binding DataHint}" IsVisible="{Binding !CanMark}" />
+
+                <!-- ===== Разметка прайс-листа ===== -->
+                <Panel DockPanel.Dock="Top" IsVisible="{Binding CanMark}">
+                <StackPanel Margin="12,10" Spacing="8" DataContext="{Binding Markup}">
+                  <TextBlock
+                    Classes="hint"
+                    Classes.warning="{Binding NeedsCheck}"
+                    TextWrapping="Wrap"
+                    Text="{Binding Status}"
+                  />
+                  <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button
+                        Classes="cardBtn"
+                        Content="{loc:Loc FileDetailsWindow.MarkSuggest}"
+                        ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkSuggestHint}"
+                        Command="{Binding SuggestCommand}"
+                        IsEnabled="{Binding !IsSearching}"
+                      />
+                      <Button
+                        Classes="cardBtn"
+                        Content="{loc:Loc FileDetailsWindow.MarkClear}"
+                        Command="{Binding ClearCommand}"
+                        IsVisible="{Binding HasSaved}"
+                      />
+                      <Button
+                        Classes="cardBtn primary"
+                        Content="{loc:Loc FileDetailsWindow.MarkSave}"
+                        Command="{Binding SaveCommand}"
+                        IsEnabled="{Binding CanSave}"
+                      />
+                    </StackPanel>
+                    <ListBox Classes="plain tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool, Mode=TwoWay}">
+                      <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                        </ItemsPanelTemplate>
+                      </ListBox.ItemsPanel>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="lists:MarkToolOption">
+                          <TextBlock FontSize="13" Text="{Binding Text}" />
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                  <ScrollViewer MaxHeight="96">
+                    <ItemsControl ItemsSource="{Binding Blocks}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="lists:BlockLine">
+                          <DockPanel>
+                            <Button
+                              DockPanel.Dock="Left"
+                              Classes="iconButton"
+                              Margin="0,0,6,0"
+                              ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkRemoveBlock}"
+                              Command="{Binding $parent[ItemsControl].((view:PriceListMarkupViewModel)DataContext).RemoveBlockCommand}"
+                              CommandParameter="{Binding}"
+                            >
+                              <PathIcon Classes="small" Data="{DynamicResource IconClose}" />
+                            </Button>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              FontSize="13"
+                              Classes.warning="{Binding HasProblem}"
+                              Text="{Binding Text}"
+                              TextTrimming="CharacterEllipsis"
+                              ToolTip.Tip="{Binding Text}"
+                            />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+                </Panel>
+
                 <DataGrid
                   x:Name="DataTable"
                   IsReadOnly="True"
                   AutoGenerateColumns="False"
                   CanUserSortColumns="False"
                   CanUserResizeColumns="True"
-                  GridLinesVisibility="Horizontal"
+                  GridLinesVisibility="All"
                 />
               </DockPanel>
             </Border>

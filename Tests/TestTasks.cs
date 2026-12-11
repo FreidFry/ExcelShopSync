@@ -34,7 +34,7 @@ namespace Tests
             ProductProcessingOptions? options = null,
             IDialogService? dialogs = null
         ) =>
-            new(files, null!, null!, null!, new LocalizationService(), dialogs!, null!, null!, Create(options), store, null!, null!);
+            new(files, null!, null!, null!, new LocalizationService(), dialogs!, null!, null!, Create(options), store, null!, null!, null!);
 
         public static void Check(this TaskList tasks, string id, bool value = true) =>
             tasks.Find(id)!.IsChecked = value;

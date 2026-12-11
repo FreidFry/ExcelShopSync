@@ -26,7 +26,8 @@ namespace Ui.ModelView.View
         TaskList tasks,
         SessionStateStore sessionStore,
         IFileStorage fileStorage,
-        IUnknownShopPrompt unknownShopPrompt
+        IUnknownShopPrompt unknownShopPrompt,
+        IPriceListPrompt priceListPrompt
     ) : ViewModelBase, IMainViewModel
     {
         #region Commands
@@ -40,7 +41,10 @@ namespace Ui.ModelView.View
         private void ShowAbout() => mainWindowNavigation.ShowAbout();
 
         [ReactiveCommand]
-        private void ShowEditLoadFiles() => mainWindowNavigation.ShowEditLoadFiles();
+        private void ShowEditTargetFiles() => mainWindowNavigation.ShowEditLoadFiles(FileTagEnum.Target);
+
+        [ReactiveCommand]
+        private void ShowEditSourceFiles() => mainWindowNavigation.ShowEditLoadFiles(FileTagEnum.Source);
 
         [ReactiveCommand]
         private void ShowSettings() => mainWindowNavigation.ShowSettings();
@@ -249,6 +253,11 @@ namespace Ui.ModelView.View
                 if (!await unknownShopPrompt.ChooseShopsAsync(fileStorage.Target, fileStorage.Source))
                 {
                     logger.LogInfo("Run cancelled by user while choosing shops.");
+                    return;
+                }
+                if (!await priceListPrompt.CheckAsync(fileStorage.Source))
+                {
+                    logger.LogInfo("Run cancelled by user while checking price lists.");
                     return;
                 }
                 await Task.Run(() =>

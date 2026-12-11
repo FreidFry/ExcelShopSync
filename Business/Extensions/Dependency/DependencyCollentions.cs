@@ -1,6 +1,7 @@
 ﻿using Business.Factories;
 using Business.Services;
 using Business.Services.Excel;
+using Business.Services.PriceLists;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
@@ -21,6 +22,13 @@ namespace Business.Extensions.Dependency
             services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
             services.AddScoped<IExcelPageService, ExcelPageService>();
             services.AddScoped<IFileDetailsReader, FileDetailsReader>();
+        }
+
+        /// <summary>Разметка прайс-листов.</summary>
+        public static void AddPriceLists(this IServiceCollection services)
+        {
+            services.AddSingleton<PriceListLayouts>();
+            services.AddTransient<KnownArticles>();
         }
 
         /// <summary>

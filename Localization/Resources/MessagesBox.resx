@@ -105,4 +105,28 @@
   <data name="UpdateProgressText" xml:space="preserve">
     <value>Downloading the update…</value>
   </data>
+  <data name="PriceListCheckTitle" xml:space="preserve">
+    <value>Price list columns</value>
+  </data>
+  <data name="PriceListCheckText" xml:space="preserve">
+    <value>Check where the program takes articles and prices from. You can mark the columns yourself by clicking cells.</value>
+  </data>
+  <data name="PriceListCheckEdit" xml:space="preserve">
+    <value>Edit columns</value>
+  </data>
+  <data name="PriceListCheckContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="PriceListStateMarked" xml:space="preserve">
+    <value>Read by your marks.</value>
+  </data>
+  <data name="PriceListStateByHeaders" xml:space="preserve">
+    <value>Columns recognized by their headers.</value>
+  </data>
+  <data name="PriceListStateUnknown" xml:space="preserve">
+    <value>Columns not recognized: nothing will be read from this file.</value>
+  </data>
+  <data name="PriceListStateMoved" xml:space="preserve">
+    <value>The rows have moved, the marks no longer fit. Edit the columns to continue.</value>
+  </data>
 </root>

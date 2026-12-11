@@ -80,6 +80,7 @@ namespace Tests
             #region Executes
 
             services.AddOperations();
+            services.AddPriceLists();
 
             // Отчёт о запуске (сбор изменений и запись .xlsx).
             services.AddScoped<Business.Services.Reports.RunReportBuilder>();
@@ -99,6 +100,8 @@ namespace Tests
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
             services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();
+            // Один на всё время работы: помнит, с какими прайс-листами пользователь уже согласился.
+            services.AddSingleton<IPriceListPrompt, PriceListPrompt>();
             services.AddTransient<IFileDetailsService, FileDetailsService>();
 
             #endregion

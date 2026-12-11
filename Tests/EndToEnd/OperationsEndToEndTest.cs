@@ -1,3 +1,4 @@
+using Business.Services.PriceLists;
 using Core.Consts;
 using Core.Entity;
 using Core.Enums;
@@ -968,6 +969,81 @@ namespace Tests.EndToEnd
             var quantities = ReadColumn(SavedPath, 5);
             Assert.Equal(7m, quantities["A1"]);
             Assert.Equal(2m, quantities["A2"]);
+        }
+
+        // Без заголовков, цена объединена, со сдвигом колонок и двумя товарами в строке; второй лист — по своим правилам.
+        private void WriteMarkedPriceList(int extraRows = 0)
+        {
+            File.Delete(_sourcePath);
+            using var package = new ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("Основной");
+            sheet.Cells["A1"].Value = "A1";
+            sheet.Cells["D1"].Value = 111m;
+            sheet.Cells["D1:E1"].Merge = true;
+            for (var i = 0; i < extraRows; i++)
+                sheet.Cells[2 + i, 1].Value = "новый";
+            var row = 2 + extraRows;
+            sheet.Cells[row, 3].Value = "A2";
+            sheet.Cells[row, 5].Value = 222m;
+            sheet.Cells[row, 7].Value = "A3";
+            sheet.Cells[row, 8].Value = 333m;
+            package.Workbook.Worksheets.Add("Другой").Cells["G57"].Value = "A1";
+            package.SaveAs(new FileInfo(_sourcePath));
+        }
+
+        private List<SheetGrid> ReadGrids(IServiceProvider provider) =>
+            [.. provider.GetRequiredService<Core.Interfaces.Excel.IFileDetailsReader>().Read(_sourcePath).Sheets.Select(s => s.ToGrid())];
+
+        private static PriceListLayout MarkedLayout() =>
+            new()
+            {
+                Sheets =
+                [
+                    new SheetLayout
+                    {
+                        Sheet = "Основной",
+                        Blocks =
+                        [
+                            new LayoutBlock { StartRow = 1, Pairs = [new ColumnPair { Article = 1, Price = 4 }] },
+                            new LayoutBlock
+                            {
+                                StartRow = 2,
+                                Pairs = [new ColumnPair { Article = 3, Price = 5 }, new ColumnPair { Article = 7, Price = 8 }],
+                            },
+                        ],
+                    },
+                ],
+            };
+
+        [Fact]
+        public async Task MarkedPriceList_IsReadByMarks()
+        {
+            WriteMarkedPriceList();
+            var provider = Build();
+            provider.GetRequiredService<PriceListLayouts>().Save("price.xlsx", MarkedLayout(), ReadGrids(provider));
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            var prices = ReadColumn(SavedPath, 2);
+            Assert.Equal((111m, 222m, 333m), (prices["A1"], prices["A2"], prices["A3"]));
+        }
+
+        // Строки сдвинулись: по старой разметке часть товаров потерялась бы, и их сняли бы с наличия.
+        [Fact]
+        public async Task MarkedPriceList_WithMovedRows_StopsRun()
+        {
+            var layout = MarkedLayout();
+            WriteMarkedPriceList();
+            var provider = Build();
+            provider.GetRequiredService<PriceListLayouts>().Save("price.xlsx", layout, ReadGrids(provider));
+            WriteMarkedPriceList(extraRows: 1);
+            AddPaths(provider);
+
+            var error = await Assert.ThrowsAsync<AppException>(() => RunAsync(provider, OperationIds.SyncPrices));
+
+            Assert.Contains("price.xlsx", error.Message);
+            Assert.False(File.Exists(SavedPath));
         }
 
         // Раньше цена второго блока бралась из колонки, где она была в первом.

@@ -55,16 +55,13 @@
     <value>not found</value>
   </data>
   <data name="NoArticle" xml:space="preserve">
-    <value>The article column was not found, so the program cannot use this sheet. Check the shop template.</value>
+    <value>The article column was not found, so the program cannot use this sheet. Check the shop template; for a price list, mark the cells on the “Data” tab.</value>
   </data>
   <data name="OtherColumns" xml:space="preserve">
     <value>Other columns</value>
   </data>
   <data name="OtherColumnsHint" xml:space="preserve">
     <value>The program does not read or change them.</value>
-  </data>
-  <data name="Complect" xml:space="preserve">
-    <value>{0} (set)</value>
   </data>
   <data name="DataHint" xml:space="preserve">
     <value>The first {0} rows of the sheet</value>
@@ -77,5 +74,65 @@
   </data>
   <data name="ShopAmbiguous" xml:space="preserve">
     <value>Several shops match: {0} — you will choose at start</value>
+  </data>
+  <data name="MarkStop" xml:space="preserve">
+    <value>Stop reading here</value>
+  </data>
+  <data name="MarkHint" xml:space="preserve">
+    <value>Select what to mark, then click a cell. An article on a new row starts a new block; on the same row it adds one more product.</value>
+  </data>
+  <data name="MarkNeedsCheck" xml:space="preserve">
+    <value>The rows in this price list have moved: check the marks and save them again. Until then the file will not be processed.</value>
+  </data>
+  <data name="MarkNoArticle" xml:space="preserve">
+    <value>Mark the article first: there is no product here to assign the column to.</value>
+  </data>
+  <data name="MarkFound" xml:space="preserve">
+    <value>Check the marks found and add the missing prices.</value>
+  </data>
+  <data name="MarkNotFound" xml:space="preserve">
+    <value>Nothing found. Add and apply the files to update — articles are looked up by them — or mark the cells manually.</value>
+  </data>
+  <data name="MarkSaved" xml:space="preserve">
+    <value>Saved. Price lists with the same structure will be read this way.</value>
+  </data>
+  <data name="MarkSuggest" xml:space="preserve">
+    <value>Find automatically</value>
+  </data>
+  <data name="MarkSuggestHint" xml:space="preserve">
+    <value>Finds articles known from the files to update and product links</value>
+  </data>
+  <data name="MarkClear" xml:space="preserve">
+    <value>Remove marks</value>
+  </data>
+  <data name="MarkClearQuestion" xml:space="preserve">
+    <value>Remove the marks? The price list will be read by its headers.</value>
+  </data>
+  <data name="MarkSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="MarkUnsavedTitle" xml:space="preserve">
+    <value>Price list marks</value>
+  </data>
+  <data name="MarkUnsaved" xml:space="preserve">
+    <value>The marks have changed. Save them?</value>
+  </data>
+  <data name="MarkUnfinished" xml:space="preserve">
+    <value>The marks are not saved: some articles have no price, quantity or availability. Close the window without saving?</value>
+  </data>
+  <data name="MarkRemoveBlock" xml:space="preserve">
+    <value>Remove the block</value>
+  </data>
+  <data name="MarkRows" xml:space="preserve">
+    <value>Rows {0}–{1}</value>
+  </data>
+  <data name="MarkRowsToEnd" xml:space="preserve">
+    <value>From row {0}</value>
+  </data>
+  <data name="MarkSkipped" xml:space="preserve">
+    <value>not read</value>
+  </data>
+  <data name="MarkNoValue" xml:space="preserve">
+    <value>mark the price, quantity or availability</value>
   </data>
 </root>

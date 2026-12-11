@@ -1,3 +1,4 @@
+using Business.Services.PriceLists;
 using Core.Entity;
 using Core.Enums;
 using Core.Interfaces.Common;
@@ -11,6 +12,8 @@ namespace Ui.Services;
 
 public class FileDetailsService(
     IFileDetailsReader reader,
+    PriceListLayouts priceLists,
+    KnownArticles knownArticles,
     IWindowPresenter windowPresenter,
     IDialogService dialogService,
     ILocalizationService localizationService,
@@ -19,12 +22,20 @@ public class FileDetailsService(
 {
     private const string Resource = "FileDetailsWindow";
 
-    public async Task ShowAsync(string path)
+    public async Task ShowAsync(string path, bool showData = false)
     {
         if (await ReadAsync(path) is not { } details)
             return;
-        var vm = new FileDetailsViewModel(details, localizationService, OpenTemplateAsync);
-        await windowPresenter.ShowDialogAsync(new FileDetailsWindow(vm));
+        var markup = new PriceListMarkupViewModel(details, priceLists, knownArticles, dialogService, localizationService);
+        var vm = new FileDetailsViewModel(details, localizationService, OpenTemplateAsync, markup);
+        var window = new FileDetailsWindow(vm);
+        if (showData)
+            window.ShowDataTab();
+        // Вызвавший ждёт, пока пользователь закончит, а если приложение свёрнуто, ShowDialogAsync возвращается сразу.
+        var closed = new TaskCompletionSource();
+        window.Closed += (_, _) => closed.TrySetResult();
+        await windowPresenter.ShowDialogAsync(window);
+        await closed.Task;
     }
 
     private async Task<FileDetails?> ReadAsync(string path)

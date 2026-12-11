@@ -79,13 +79,20 @@ The program is intended for processing data from Excel files — synchronizing p
 
 ---
 
+### Price lists without standard headers
+If a price list has no headers, or its columns shift down the sheet, mark it yourself: select the files, open **File details** → **Data**.
+1. Click the first article cell, then its price cell (a merged cell may be clicked anywhere). Quantity and availability work the same way.
+2. If the columns change further down, click the first article in the new place: a new block starts from that row. An article on the same row adds one more product.
+3. **Find automatically** looks up articles known from the files to update. **Stop reading here** skips the rows below.
+
+The marks are saved and applied to the next price list with the same structure. If its rows have moved and the new place is unclear, the run does not continue until you check the marks. At launch the program also offers to edit the columns of unmarked price lists.
+
 ## Operation Selection
 
 ### Price Transfer
 - **Checkbox:** `Copy prices`
 #### Required Fields:
 - `Article`, `Price`
-- Additionally: `ArticleComplect`, `PriceComplect` (in the price list)
 
 > **Mandatory:** if you are transferring values from a price list, the values must be **under the corresponding columns**.
 
@@ -94,7 +101,6 @@ The program is intended for processing data from Excel files — synchronizing p
 - **Checkbox:** `Copy availability`
 #### Required Fields:
 - `Availability`
-- Additionally: `AvailabilityComplect` (in the price list)
 
 ---
 
@@ -102,7 +108,6 @@ The program is intended for processing data from Excel files — synchronizing p
 - **Checkbox:** `Copy quantity`
 #### Required Fields:
 - `Quantity`
-- Additionally: `QuantityComplect` (in the price list)
 
 ---
 
@@ -170,10 +175,10 @@ The program is intended for processing data from Excel files — synchronizing p
 ## Mandatory Conditions
 
 - Column names must be correct (If it's a price list):
-    - **Article Number:** `Article`, `Артикул`, `ArticleComplect`
-    - **Price:** `Price`, `Ціна`, `PriceComplect`
-    - **Availability:** `Availability`, `Наличие`, `AvailabilityComplect`
-    - **Quantity:** `Quantity`, `Количество`, `Остаток`, `QuantityComplect`
+    - **Article Number:** `Article`, `Артикул`
+    - **Price:** `Price`, `Ціна`
+    - **Availability:** `Availability`, `Наличие`
+    - **Quantity:** `Quantity`, `Количество`, `Остаток`
 
 ❗Letter case, extra spaces, a trailing colon and units (`Price, UAH`) don't matter. Other words in a header do.
 
@@ -237,7 +242,7 @@ The program is intended for processing data from Excel files — synchronizing p
 
 ✅ Correct View:
 
-| Article | Price | ArticleComplect | PriceComplect |
+| Article | Price | Article | Price |
  |---------|-------|------------------|----------------|
 | A001    | 100   | A001-C           | 80             |
 

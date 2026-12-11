@@ -207,4 +207,34 @@
   <data name="NoDatesInSources" xml:space="preserve">
     <value>«{0}» не перенесено: у найденных товаров в источниках нет подходящей даты. Даты до {1} включительно считаются устаревшими.</value>
   </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="FilterAllFiles" xml:space="preserve">
+    <value>Все файлы</value>
+  </data>
+  <data name="FilterAllColumns" xml:space="preserve">
+    <value>Все колонки</value>
+  </data>
+  <data name="FilterAllReasons" xml:space="preserve">
+    <value>Все причины</value>
+  </data>
+  <data name="FilterAllChanges" xml:space="preserve">
+    <value>Любое изменение</value>
+  </data>
+  <data name="FilterUp" xml:space="preserve">
+    <value>Выросло</value>
+  </data>
+  <data name="FilterDown" xml:space="preserve">
+    <value>Уменьшилось</value>
+  </data>
+  <data name="FilterBig" xml:space="preserve">
+    <value>Изменилось от {0}%</value>
+  </data>
+  <data name="FilterFound" xml:space="preserve">
+    <value>Показано: {0} из {1}</value>
+  </data>
+  <data name="FilterReset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
 </root>

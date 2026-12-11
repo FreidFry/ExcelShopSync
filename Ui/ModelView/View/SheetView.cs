@@ -1,3 +1,5 @@
+using Ui.ModelView.Models.PriceLists;
+
 namespace Ui.ModelView.View
 {
     public record SheetView(
@@ -8,7 +10,7 @@ namespace Ui.ModelView.View
         IReadOnlyList<RecognizedColumn> Recognized,
         IReadOnlyList<string> Others,
         IReadOnlyList<PreviewColumn> Columns,
-        IReadOnlyList<List<string>> Rows
+        IReadOnlyList<GridRow> Rows
     )
     {
         public bool HasOthers => Others.Count > 0;

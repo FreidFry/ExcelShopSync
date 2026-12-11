@@ -89,6 +89,7 @@ namespace Ui.AppConfigs
             #region Executes
 
             services.AddOperations();
+            services.AddPriceLists();
             services.AddTransient<ITaskEditor, MarkupEditor>();
             services.AddTransient<TaskList>();
 
@@ -108,6 +109,8 @@ namespace Ui.AppConfigs
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
             services.AddTransient<IMainWindowNavigation, MainWindowNavigation>();
             services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();
+            // Один на всё время работы: помнит, с какими прайс-листами пользователь уже согласился.
+            services.AddSingleton<IPriceListPrompt, PriceListPrompt>();
             services.AddTransient<IFileDetailsService, FileDetailsService>();
 
             services.AddTransient<ISettingViewModel, SettingViewModel>();

@@ -84,5 +84,35 @@ namespace Tests.Ui
             Assert.IsType<PreviewGroup>(sheet.Children[0]);
             Assert.IsType<SkippedRowView>(sheet.Children[1]);
         }
+
+        [Fact]
+        public void Page_FiltersByReasonAndSearch_AndResets()
+        {
+            List<SkippedRow> items =
+            [
+                new("C:/a.xlsx", "a.xlsx", "S1", 2, "X1", "Price", "abc", SkipReason.NotANumber),
+                new("C:/a.xlsx", "a.xlsx", "S1", 3, "X2", null, null, SkipReason.NotFoundInSource),
+                new("C:/a.xlsx", "a.xlsx", "S1", 4, "Y1", null, null, SkipReason.NotFoundInSource),
+            ];
+            var reasons = PreviewFilter<SkippedRow>.By(items, "all", s => s.Reason.ToString(), s => s.Reason.ToString());
+            var files = PreviewFilter<SkippedRow>.By(items, "files", s => s.FilePath, s => s.FileName);
+            var page = new PreviewPage<SkippedRow>(items, rows => rows.ToList(), s => [s.Article], [reasons, files], "{0}/{1}");
+            IEnumerable<int> Rows() => page.Rows!.Cast<SkippedRow>().Select(s => s.Row);
+
+            Assert.Equal(["all", "NotFoundInSource (2)", "NotANumber (1)"], reasons.Options);
+            // Один файл — выбирать не из чего.
+            Assert.False(files.IsVisible);
+            Assert.Equal([2, 3, 4], Rows());
+
+            reasons.Selected = "NotFoundInSource (2)";
+            Assert.Equal([3, 4], Rows());
+            page.Search = "x";
+            Assert.Equal([3], Rows());
+            Assert.Equal("1/3", page.FoundText);
+
+            ((System.Windows.Input.ICommand)page.ResetCommand).Execute(null);
+            Assert.Equal([2, 3, 4], Rows());
+            Assert.False(page.IsFiltered);
+        }
     }
 }

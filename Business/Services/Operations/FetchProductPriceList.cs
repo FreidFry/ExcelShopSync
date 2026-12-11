@@ -16,9 +16,9 @@ using OfficeOpenXml;
 namespace Business.Services.Operations
 {
     /// <summary>
-    /// Загрузка товаров из прайс-листа. Колонки ищутся по известным названиям (<c>ColumnMappingPriceList</c>),
-    /// а не по шаблону магазина: у прайс-листа его нет. Строка может содержать два товара —
-    /// основной и комплект (колонки <c>Complect*</c>).
+    /// Загрузка товаров из прайс-листа. Лист читается по разметке пользователя (<see cref="SheetLayout"/>),
+    /// а без неё — по известным заголовкам (<c>ColumnMappingPriceList</c>). В строке может быть сколько угодно
+    /// товаров, у каждого свои колонки (<see cref="ColumnPair"/>).
     /// </summary>
     public class FetchProductPriceList(
         IProductStorage productStorage,
@@ -27,75 +27,97 @@ namespace Business.Services.Operations
         ProductProcessingOptions options
     ) : BaseProductImporter(shopStorage, logger), IFetchPriceListProduct
     {
+        /// <summary>Узнаются ли по заголовкам артикул и хотя бы одно значение: иначе из файла ничего не прочитать.</summary>
+        public static bool HasKnownHeaders(IExcelFile file) =>
+            file.SheetList.Any(page =>
+            {
+                var worksheet = page.GetWorksheet();
+                List<HeaderCell> headers = [];
+                foreach (var row in worksheet.GetFullRowRange())
+                {
+                    var found = ColumnMappingPriceList.FindHeaders(worksheet.GetRowTexts(row));
+                    if (found.Count == 0)
+                        continue;
+                    headers.AddRange(found);
+                    if (ColumnMappingPriceList.BuildPairs(headers).Any(p => p.HasValues))
+                        return true;
+                }
+                return false;
+            });
+
         protected override void ProcessPage(IExcelSheet page)
         {
             var worksheet = page.GetWorksheet();
 
-            Dictionary<string, int> columns = [];
+            var layout = SourceFile?.PriceList?.Layout.Sheets.Find(s => s.Sheet == page.SheetName);
+            if (layout is { Blocks.Count: > 0 })
+                ReadByLayout(worksheet, layout);
+            else
+                ReadByHeaders(worksheet);
+        }
+
+        private void ReadByLayout(ExcelWorksheet worksheet, SheetLayout layout)
+        {
+            var next = 0;
+            List<ColumnPair> pairs = [];
+            foreach (var row in worksheet.GetFullRowRange())
+            {
+                while (next < layout.Blocks.Count && layout.Blocks[next].StartRow <= row)
+                    pairs = layout.Blocks[next++].Pairs;
+
+                ReadRow(worksheet, row, pairs);
+            }
+        }
+
+        private void ReadByHeaders(ExcelWorksheet worksheet)
+        {
+            List<HeaderCell> headers = [];
+            List<ColumnPair> pairs = [];
             var hasProducts = false;
 
             // Первая строка тоже читается: в прайс-листах заголовки бывают в любой строке
             // и повторяются перед блоками, поэтому номера колонок обновляются на ходу.
             foreach (var row in worksheet.GetFullRowRange())
             {
-                var headers = ColumnMappingPriceList.FindColumns(worksheet.GetRowValueColumnMap(row));
-                if (headers.Count > 0)
+                var found = ColumnMappingPriceList.FindHeaders(worksheet.GetRowTexts(row));
+                if (found.Count > 0)
                 {
                     logger.Log($"In {row} row headers");
                     // Новый блок: без сброса колонка, которой в нём нет, читалась бы на прежнем месте,
                     // и ценой становилось чужое число. Шапка из нескольких строк — один блок: товаров между ними нет.
-                    if (hasProducts && headers.ContainsKey(ConstColumn.Article))
-                        columns.Clear();
-                    foreach (var (column, number) in headers)
-                        columns[column] = number;
+                    if (hasProducts && found.Any(h => h.Name == ConstColumn.Article))
+                        headers.Clear();
+                    headers.RemoveAll(old => found.Any(h => (h.Name, h.IsSet) == (old.Name, old.IsSet)));
+                    headers.AddRange(found);
+                    pairs = ColumnMappingPriceList.BuildPairs(headers);
                     hasProducts = false;
                     continue;
                 }
 
-                hasProducts |= ReadProduct(
-                    ConstColumn.Article,
-                    ConstColumn.Price,
-                    ConstColumn.Quantity,
-                    ConstColumn.Availability
-                );
-                hasProducts |= ReadProduct(
-                    ConstColumn.ComplectArticle,
-                    ConstColumn.ComplectPrice,
-                    ConstColumn.ComplectQuantity,
-                    ConstColumn.ComplectAvailability
-                );
-
-                bool ReadProduct(string articleName, string price, string quantity, string availability)
-                {
-                    if (
-                        !columns.TryGetValue(articleName, out var articleColumn)
-                        || worksheet.GetArticle(row, articleColumn) is not { } article
-                    )
-                        return false;
-                    SetProductData(
-                        article,
-                        columns.GetValueOrDefault(price),
-                        columns.GetValueOrDefault(quantity),
-                        columns.GetValueOrDefault(availability),
-                        row,
-                        worksheet
-                    );
-                    return true;
-                }
+                hasProducts |= ReadRow(worksheet, row, pairs);
             }
         }
 
+        /// <returns><c>true</c>, если в строке был хотя бы один товар.</returns>
+        private bool ReadRow(ExcelWorksheet worksheet, int row, List<ColumnPair> pairs)
+        {
+            var hasProducts = false;
+            foreach (var pair in pairs)
+            {
+                // Шапка внутри размеченного блока — не товар.
+                if (worksheet.GetArticle(row, pair.Article) is not { } article || ColumnMappingPriceList.IsStandard(article))
+                    continue;
+                SetProductData(article, pair, row, worksheet);
+                hasProducts = true;
+            }
+            return hasProducts;
+        }
+
         // Читаются только поля выбранных операций — остальные остаются null и не переносятся.
-        private void SetProductData(
-            string article,
-            int priceCol,
-            int qtyCol,
-            int availCol,
-            int row,
-            ExcelWorksheet ws
-        )
+        private void SetProductData(string article, ColumnPair pair, int row, ExcelWorksheet ws)
         {
             var product = new Product { Article = article };
+            var (priceCol, qtyCol, availCol) = (pair.Price ?? 0, pair.Quantity ?? 0, pair.Availability ?? 0);
             if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
             {
                 var val = ReadNumber(

@@ -10,6 +10,7 @@ namespace Core.Entity
         public string? ShopName { get; set; }
         public IReadOnlyList<string> ShopCandidates { get; set; } = [];
         public string? Language { get; set; }
+        public PriceListMatch? PriceList { get; set; }
 
         public IEnumerable<IExcelSheet> SheetList { get; } = [];
     }

@@ -1,0 +1,135 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Business.Extensions;
+using Core.Entity;
+using Core.Interfaces.Common;
+using Core.Interfaces.Excel;
+
+namespace Business.Services.PriceLists
+{
+    /// <summary>Разметки прайс-листов пользователя: хранение в price-list-layouts.json и поиск подходящей файлу.</summary>
+    public partial class PriceListLayouts(IAppPathsProvider paths, ILogger logger)
+    {
+        private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+        private readonly Lock _sync = new();
+        private List<PriceListLayout>? _layouts;
+
+        private string FilePath => Path.Combine(paths.AppStorageRootPath, "price-list-layouts.json");
+
+        [GeneratedRegex(@"[^\p{L}]+")]
+        private static partial Regex NotLetters();
+
+        /// <returns><c>null</c> — разметки для файла нет, он читается по заголовкам.</returns>
+        public PriceListMatch? Find(IExcelFile file)
+        {
+            List<PriceListLayout> layouts;
+            lock (_sync)
+                layouts = [.. Load()];
+            if (layouts.Count == 0)
+                return null;
+
+            var key = FileKey(file.FileName);
+            var grids = file.SheetList.Select(s => s.ToGrid()).ToList();
+            List<PriceListLayout> own = [];
+            List<PriceListLayout> others = [];
+            foreach (var layout in layouts)
+            {
+                // Без шапок чужую разметку от своей не отличить: имена листов у всех «Лист1».
+                var isOwn = layout.FileKey == key;
+                if (!isOwn && layout.Sheets.All(s => s.Blocks.All(b => b.Header.Count == 0)))
+                    continue;
+                if (Locate(layout, grids) is { } located)
+                    (isOwn ? own : others).Add(located);
+            }
+
+            if (own.Count > 0)
+                return new PriceListMatch(own[^1], false);
+            if (others.Count > 0)
+                // Подошло несколько чужих — какая верна, неизвестно.
+                return new PriceListMatch(others[^1], others.Count > 1);
+
+            // Файл узнанного магазина читается по его шаблону, совпадение одного имени этого не меняет.
+            var saved = layouts.LastOrDefault(l => l.FileKey == key);
+            return saved == null || !string.IsNullOrEmpty(file.ShopName) ? null : new PriceListMatch(saved, true);
+        }
+
+        /// <summary>Находит разметку открытого источника и записывает её в файл.</summary>
+        public void Apply(IExcelFile file)
+        {
+            file.PriceList = Find(file);
+            if (file.PriceList == null)
+                return;
+            // Пользователь разметил файл как прайс-лист — магазин у него уже не спрашиваем.
+            file.ShopName = string.Empty;
+            file.ShopCandidates = [];
+        }
+
+        /// <summary>Сохраняет разметку; с тем же Id — заменяет прежнюю.</summary>
+        public void Save(string fileName, PriceListLayout layout, IReadOnlyCollection<SheetGrid> grids)
+        {
+            layout.FileKey = FileKey(fileName);
+            foreach (var sheet in layout.Sheets)
+                if (grids.FirstOrDefault(g => g.Name == sheet.Sheet) is { } grid)
+                    LayoutLocator.Remember(sheet, grid);
+
+            lock (_sync)
+            {
+                List<PriceListLayout> layouts = [.. Load().Where(l => l.Id != layout.Id), layout];
+                Write(layouts);
+            }
+        }
+
+        public void Remove(Guid id)
+        {
+            lock (_sync)
+                Write([.. Load().Where(l => l.Id != id)]);
+        }
+
+        private static PriceListLayout? Locate(PriceListLayout layout, List<SheetGrid> grids)
+        {
+            var located = new PriceListLayout { Id = layout.Id, FileKey = layout.FileKey };
+            foreach (var sheet in layout.Sheets)
+            {
+                var grid = grids.Find(g => g.Name == sheet.Sheet);
+                if (grid == null || LayoutLocator.Locate(sheet, grid) is not { } found)
+                    return null;
+                located.Sheets.Add(found);
+            }
+            return located;
+        }
+
+        private static string FileKey(string fileName)
+        {
+            var name = Path.GetFileNameWithoutExtension(fileName).ToLowerInvariant();
+            var letters = NotLetters().Replace(name, " ").Trim();
+            return letters.Length > 0 ? letters : name;
+        }
+
+        private List<PriceListLayout> Load()
+        {
+            if (_layouts != null)
+                return _layouts;
+            try
+            {
+                _layouts = File.Exists(FilePath)
+                    ? JsonSerializer.Deserialize<List<PriceListLayout>>(File.ReadAllText(FilePath), JsonOptions) ?? []
+                    : [];
+            }
+            catch (JsonException ex)
+            {
+                // Испорченный файл не мешает работе: прайс-листы читаются по заголовкам, как без разметки.
+                logger.LogError($"Price list layouts not loaded: {ex.Message}");
+                _layouts = [];
+            }
+            return _layouts;
+        }
+
+        private void Write(List<PriceListLayout> layouts)
+        {
+            Directory.CreateDirectory(paths.AppStorageRootPath);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(layouts, JsonOptions));
+            _layouts = layouts;
+        }
+    }
+}

@@ -142,4 +142,7 @@ Check the database folder in Settings. If the file is damaged, rename Products.d
   <data name="NoSourceFiles" xml:space="preserve">
     <value>The selected tasks take data from source files. Add at least one source file.</value>
   </data>
+  <data name="PriceListNeedsCheck" xml:space="preserve">
+    <value>The saved marks do not fit the price list ({0}): its rows have moved. Open “File details” and check the marks on the “Data” tab. Nothing has been changed.</value>
+  </data>
 </root>

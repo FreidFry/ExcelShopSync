@@ -98,4 +98,28 @@
   <data name="UpdateProgressText" xml:space="preserve">
     <value>Завантаження оновлення…</value>
   </data>
+  <data name="PriceListCheckTitle" xml:space="preserve">
+    <value>Колонки прайс-листів</value>
+  </data>
+  <data name="PriceListCheckText" xml:space="preserve">
+    <value>Перевірте, звідки програма візьме артикули та ціни. Колонки можна позначити самому — клацаннями по комірках.</value>
+  </data>
+  <data name="PriceListCheckEdit" xml:space="preserve">
+    <value>Змінити колонки</value>
+  </data>
+  <data name="PriceListCheckContinue" xml:space="preserve">
+    <value>Продовжити</value>
+  </data>
+  <data name="PriceListStateMarked" xml:space="preserve">
+    <value>Читається за вашою розміткою.</value>
+  </data>
+  <data name="PriceListStateByHeaders" xml:space="preserve">
+    <value>Колонки впізнано за заголовками.</value>
+  </data>
+  <data name="PriceListStateUnknown" xml:space="preserve">
+    <value>Колонки не впізнано: з файлу нічого не прочитається.</value>
+  </data>
+  <data name="PriceListStateMoved" xml:space="preserve">
+    <value>Рядки зсунулися, розмітка не підходить. Щоб продовжити, змініть колонки.</value>
+  </data>
 </root>
