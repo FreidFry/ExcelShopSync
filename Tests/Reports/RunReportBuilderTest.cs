@@ -51,6 +51,42 @@ namespace Tests.Reports
             Assert.Single(file.SheetList);
         }
 
+        // Пустых ячеек в снимке нет: изменения в них всё равно должны быть видны, в том числе у объединённых.
+        [Fact]
+        public void Build_EmptyCells_ChangesAreReported()
+        {
+            _sheet.Cells[3, 2].Value = null;
+            _sheet.Cells[4, 1].Value = "A3";
+            _sheet.Cells[5, 1].Value = "A4";
+            _sheet.Cells[4, 2, 5, 2].Merge = true;
+            var builder = Builder();
+            var before = builder.Capture();
+
+            _sheet.Cells[2, 2].Value = null;
+            _sheet.Cells[3, 2].Value = 5m;
+            _sheet.Cells[4, 2].Value = 7m;
+            var report = builder.Build(before, checkSource: false, []);
+
+            Assert.Equal(
+                [(2, "100", null), (3, null, "5"), (4, null, "7"), (5, null, "7")],
+                report.Changes.Select(c => (c.Row, c.OldValue, c.NewValue))
+            );
+        }
+
+        // Столбец, оформленный до конца листа, занимал в снимке сотни мегабайт.
+        [Fact]
+        public void Capture_StyledEmptyRows_TakeNoMemory()
+        {
+            _sheet.Cells[1048576, 1].Style.Font.Bold = true;
+            var builder = Builder();
+            var memory = GC.GetTotalMemory(forceFullCollection: true);
+
+            var before = builder.Capture();
+
+            Assert.InRange(GC.GetTotalMemory(forceFullCollection: true) - memory, long.MinValue, 20_000_000);
+            GC.KeepAlive(before);
+        }
+
         [Fact]
         public void Build_ChangedCell_ReportsOldNewAndPercent()
         {

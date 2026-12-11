@@ -13,11 +13,19 @@ namespace Business.Services.Reports
     {
         private readonly Dictionary<CellKey, CellValue> _values = [];
 
-        internal IReadOnlyDictionary<CellKey, CellValue> Values => _values;
+        private readonly List<SheetColumns> _sheets = [];
+
+        internal IReadOnlyList<SheetColumns> Sheets => _sheets;
 
         internal readonly record struct CellValue(string? Text, decimal? Number);
 
-        internal readonly record struct CellKey(IExcelFile File, IExcelSheet Sheet, int Row, int Column);
+        internal readonly record struct CellKey(IExcelSheet Sheet, int Row, int Column);
+
+        internal sealed record SheetColumns(IExcelFile File, IExcelSheet Sheet, List<(int Index, string Name)> Columns);
+
+        /// <summary>Значение до запуска; у ячейки, которая была пустой, — пустое.</summary>
+        internal CellValue GetOld(IExcelSheet sheet, int row, int column) =>
+            _values.GetValueOrDefault(new CellKey(sheet, row, column));
 
         public static WorkbookSnapshot Capture(IEnumerable<IExcelFile> files)
         {
@@ -36,16 +44,25 @@ namespace Business.Services.Reports
                     .Distinct()
                     .Select(c => (Index: c, Name: RunReportBuilder.ColumnName(sheet, c)))
                     .ToList();
+                snapshot._sheets.Add(new SheetColumns(file, sheet, columns));
                 foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
-                foreach (var column in columns)
-                    snapshot._values[new CellKey(file, sheet, row, column.Index)] =
-                        Read(worksheet, row, column.Index, column.Name);
+                foreach (var (index, name) in columns)
+                {
+                    // Пустые не храним: в лист, оформленный до последней строки, их входят миллионы.
+                    var value = Read(worksheet, row, index, name);
+                    if (!string.IsNullOrEmpty(value.Text))
+                        snapshot._values[new CellKey(sheet, row, index)] = value;
+                }
             }
             return snapshot;
         }
 
         internal static CellValue Read(ExcelWorksheet worksheet, int row, int column, string name)
         {
+            // Пустую ячейку видно и без разбора значения; у скрытой объединением оно лежит в другой.
+            if (worksheet.GetValue(row, column) == null && worksheet.MergedCells[row, column] == null)
+                return default;
+
             // Число читается так же, как при переносе: по показанному тексту «1200 грн» и «1 200» не сравнить.
             var number =
                 !RunReportBuilder.NumericColumns.Contains(name) ? null

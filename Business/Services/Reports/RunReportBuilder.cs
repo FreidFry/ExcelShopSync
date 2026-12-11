@@ -154,35 +154,40 @@ namespace Business.Services.Reports
         private void AddChanges(RunReport report, WorkbookSnapshot before)
         {
             Dictionary<(IExcelFile File, IExcelSheet Sheet, int Row), HashSet<string>> changed = [];
-            foreach (var (key, oldValue) in before.Values)
+            // Обходим сами ячейки, а не снимок: в нём нет тех, что до запуска были пустыми.
+            foreach (var (file, sheet, sheetColumns) in before.Sheets)
             {
-                var worksheet = key.Sheet.GetWorksheet();
-                var columnName = ColumnName(key.Sheet, key.Column);
-                var newValue = WorkbookSnapshot.Read(worksheet, key.Row, key.Column, columnName);
-                if (string.Equals(oldValue.Text ?? string.Empty, newValue.Text ?? string.Empty, StringComparison.Ordinal))
-                    continue;
+                var worksheet = sheet.GetWorksheet();
+                var articleColumn = sheet.InitialHeadersTuple();
+                foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
+                foreach (var (column, columnName) in sheetColumns)
+                {
+                    var oldValue = before.GetOld(sheet, row, column);
+                    var newValue = WorkbookSnapshot.Read(worksheet, row, column, columnName);
+                    if (string.Equals(oldValue.Text ?? string.Empty, newValue.Text ?? string.Empty, StringComparison.Ordinal))
+                        continue;
 
-                var articleColumn = key.Sheet.InitialHeadersTuple();
-                var article = articleColumn > 0 ? worksheet.GetArticle(key.Row, articleColumn) : null;
+                    var article = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
 
-                var row = (key.File, key.Sheet, key.Row);
-                if (!changed.TryGetValue(row, out var columns))
-                    changed[row] = columns = [];
-                columns.Add(columnName);
+                    var changedRow = (file, sheet, row);
+                    if (!changed.TryGetValue(changedRow, out var columns))
+                        changed[changedRow] = columns = [];
+                    columns.Add(columnName);
 
-                report.Changes.Add(
-                    new CellChange(
-                        key.File.FileLocation,
-                        key.File.FileName,
-                        key.Sheet.SheetName,
-                        key.Row,
-                        article,
-                        columnName,
-                        oldValue.Text,
-                        newValue.Text,
-                        PercentChange(oldValue.Number, newValue.Number)
-                    )
-                );
+                    report.Changes.Add(
+                        new CellChange(
+                            file.FileLocation,
+                            file.FileName,
+                            sheet.SheetName,
+                            row,
+                            article,
+                            columnName,
+                            oldValue.Text,
+                            newValue.Text,
+                            PercentChange(oldValue.Number, newValue.Number)
+                        )
+                    );
+                }
             }
 
             report.Changes.Sort(

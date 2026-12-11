@@ -838,6 +838,26 @@ namespace Tests.EndToEnd
             Assert.Single(preview.Seen.Errors);
         }
 
+        // На дополнительном листе есть дата, но нет артикула: раньше запуск кончался ошибкой «Column out of range».
+        [Fact]
+        public async Task SyncDiscountDate_SheetWithoutArticle_IsIgnored()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithDates(preview, "dd.MM.yyyy", new DateTime(2026, 3, 5));
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                var sheet = package.Workbook.Worksheets.Add("Extra");
+                sheet.Cells[1, 1].Value = HeaderDiscountFrom;
+                sheet.Cells[2, 1].Value = "x";
+                package.Save();
+            }
+
+            await RunAsync(provider, OperationIds.SyncDiscountDate);
+
+            Assert.Empty(preview.Seen!.Errors);
+            Assert.Single(preview.Seen.Changes);
+        }
+
         [Fact]
         public async Task SyncDiscountDate_UnreadableDate_IsListedAsSkipped()
         {

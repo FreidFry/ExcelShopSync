@@ -85,7 +85,8 @@ namespace Business.Services
                 logger.Log($"No column {ConstColumn.DiscountTo} in {page.SheetName}");
             }
 
-            if (dataStart == 0 && dataEnd == 0)
+            // На дополнительном листе артикула может не быть: искать товары не по чему.
+            if (articleCol == 0 || (dataStart == 0 && dataEnd == 0))
                 return;
 
             // Без формата неизвестно, какую запись даты примет магазин, поэтому не угадываем.

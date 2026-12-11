@@ -57,6 +57,7 @@ namespace Ui.AppConfigs
             services.AddSingleton<IShopProvider, ShopProvider>();
 
             services.AddSingleton<ILogger, Logger>();
+            services.AddSingleton<LegacyDataImporter>();
 
             services.AddHostedService<ShopStorageHostedService>();
 

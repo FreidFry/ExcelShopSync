@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Business.Extensions.Dependency;
+using Business.Services.Storage;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
@@ -29,6 +30,9 @@ namespace Ui
             services.AddFactoriesDependency();
 
             _serviceProvider = services.BuildServiceProvider();
+
+            // До настроек: они читаются при создании ConfigManager.
+            _serviceProvider.GetRequiredService<LegacyDataImporter>().Import();
 
             _configurationManager = _serviceProvider.GetRequiredService<IConfigurationManager>();
             _localizationManager = _serviceProvider.GetRequiredService<ILocalizationManager>();
