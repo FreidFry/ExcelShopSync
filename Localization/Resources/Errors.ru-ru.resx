@@ -138,4 +138,27 @@
   <data name="PriceListNeedsCheck" xml:space="preserve">
     <value>Разметка не подходит прайс-листу ({0}): строки в нём сдвинулись. Откройте «Сведения о файле» и проверьте разметку на вкладке «Данные». Файлы не изменены.</value>
   </data>
+  <data name="FileChangedTitle" xml:space="preserve">
+    <value>Файл изменён</value>
+  </data>
+  <data name="FileChangedText" xml:space="preserve">
+    <value>Файл «{0}» изменён другой программой (например, сохранён в Excel) уже после начала обработки.
+
+ОК — сохранить поверх: те правки пропадут (прежний вариант останется рядом как .bak).
+Отмена — не сохранять этот файл.</value>
+  </data>
+  <data name="FileChangedReason" xml:space="preserve">
+    <value>во время обработки его изменила другая программа</value>
+  </data>
+  <data name="BrokenTemplatesTitle" xml:space="preserve">
+    <value>Шаблоны магазинов не загружены</value>
+  </data>
+  <data name="BrokenTemplatesText" xml:space="preserve">
+    <value>Эти файлы шаблонов повреждены и пропущены: {0}.
+
+Они лежат в папке {1}. Создайте шаблоны заново или восстановите файлы из копии.</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>Настройки действуют, но записать их на диск не удалось: после перезапуска вернутся прежние. Проверьте свободное место и доступ к папке настроек.</value>
+  </data>
 </root>

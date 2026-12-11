@@ -136,7 +136,12 @@ public class UnknownShopPrompt(
             if (!await vm.CreateShopFromHeadersAsync(file.Headers))
                 continue;
             created = true;
+            // Запуск продолжится сам, поэтому колонки должны быть указаны до возврата. Если приложение свёрнуто,
+            // окно показывается не модально и ShowDialogAsync возвращается сразу.
+            var closed = new TaskCompletionSource();
+            window.Closed += (_, _) => closed.TrySetResult();
             await windowPresenter.ShowDialogAsync(window);
+            await closed.Task;
         }
         return created;
     }

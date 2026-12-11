@@ -14,7 +14,7 @@ namespace Business.Services.Excel
             if (dimension == null)
                 return [];
 
-            var firstRow = dimension.Start.Row;
+            var firstRow = excelSheet.GetHeaderRow();
             var row = excelSheet.Cells[firstRow, dimension.Start.Column, firstRow, dimension.End.Column];
 
             // Повторы убираем: в шаблоне магазина заголовки хранятся множеством.

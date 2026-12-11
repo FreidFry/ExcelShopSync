@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Business.Extensions;
 using Core.Entity;
+using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 
@@ -119,7 +120,9 @@ namespace Business.Services.PriceLists
             catch (JsonException ex)
             {
                 // Испорченный файл не мешает работе: прайс-листы читаются по заголовкам, как без разметки.
+                // Прежний файл откладываем: иначе первая же новая разметка затёрла бы все остальные.
                 logger.LogError($"Price list layouts not loaded: {ex.Message}");
+                SafeFile.SetAside(FilePath);
                 _layouts = [];
             }
             return _layouts;
@@ -128,7 +131,7 @@ namespace Business.Services.PriceLists
         private void Write(List<PriceListLayout> layouts)
         {
             Directory.CreateDirectory(paths.AppStorageRootPath);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(layouts, JsonOptions));
+            SafeFile.WriteAllText(FilePath, JsonSerializer.Serialize(layouts, JsonOptions));
             _layouts = layouts;
         }
     }

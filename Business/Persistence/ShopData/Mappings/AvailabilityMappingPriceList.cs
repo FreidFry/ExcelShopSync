@@ -16,19 +16,23 @@ namespace Business.Persistence.ShopData.Mappings
                 [ConstAvailability.ReadyToGo] =
                 [
                     "Готов к отправке",
+                    "Готово к отправке",
                     "Готове до відправки",
+                    "Готово до відправки",
                     "ReadyToGo",
                 ],
                 [ConstAvailability.OutOfStock] =
                 [
                     "Нет в наличии",
                     "Немає у наявності",
+                    "Немає в наявності",
                     "OutOfStock",
                 ],
                 [ConstAvailability.InStock] =
                 [
                     "В наличии",
                     "У наявності",
+                    "В наявності",
                     "InStock"
                 ],
             };

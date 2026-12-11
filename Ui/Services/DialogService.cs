@@ -48,12 +48,11 @@ namespace Ui.Services
                     userAction = await msBox.ShowWindowDialogAsync(activeWindow);
                 else
                     userAction = await msBox.ShowAsync();
+                // Крестик — тоже отмена, даже если имя уже ввели.
+                if (userAction == null || (userAction == buttons.Last() && buttons.Length > 1))
+                    throw new OperationCanceledException();
                 renamedShop = NormalizeShopName(msBox.InputValue);
-                if ((userAction == buttons.Last() && buttons.Length > 1) || userAction == null!)
-                    break;
             } while (string.IsNullOrWhiteSpace(renamedShop));
-            if (userAction == buttons.Last() && buttons.Length > 1)
-                throw new OperationCanceledException();
 
             return (T)Convert.ChangeType(renamedShop, typeof(T));
         }

@@ -65,11 +65,24 @@ namespace Business.Extensions
             // У пустого листа нет Dimension.
             if (worksheet?.Dimension == null)
                 return [];
-            var start = worksheet.Dimension.Start.Row + (skipFirstRow ? 1 : 0);
+            var start = skipFirstRow ? worksheet.GetHeaderRow() + 1 : worksheet.Dimension.Start.Row;
             var end = worksheet.Dimension.End.Row;
             var rows = end - start + 1;
 
             return RunContext.Track(Enumerable.Range(start, Math.Max(rows, 0)), Math.Max(rows, 0));
+        }
+
+        /// <summary>
+        /// Первая заполненная строка непустого листа. Dimension для этого не годится: в него входят и пустые
+        /// ячейки с оформлением.
+        /// </summary>
+        public static int GetHeaderRow(this ExcelWorksheet worksheet)
+        {
+            // Ячейки диапазона EPPlus перебирает по строкам, и только существующие.
+            foreach (var cell in worksheet.Cells[worksheet.Dimension.Address])
+                if (!string.IsNullOrWhiteSpace(cell.Value?.ToString()))
+                    return cell.Start.Row;
+            return worksheet.Dimension.Start.Row;
         }
 
         public static SheetGrid ToGrid(this IExcelSheet page)

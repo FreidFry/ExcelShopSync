@@ -5,7 +5,9 @@ using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
+using Core.Operations;
 using Core.Properties;
+using static Business.Extensions.ExcelRangeExtensions;
 
 namespace Business.Services
 {
@@ -13,8 +15,9 @@ namespace Business.Services
         IProductStorage productStorage,
         IFileStorage fileStorage,
         IDatabaseSearcher databaseSearcher,
-        ILocalizationService localizationService
-    ) : IExecuteOperation
+        ILocalizationService localizationService,
+        ProductProcessingOptions options
+    ): IExecuteOperation
     {
         private string _shopName = string.Empty;
 
@@ -58,6 +61,7 @@ namespace Business.Services
             if (headers.AnyIsNullOrEmpty())
                 return;
 
+            var round = options.IsSelected(OperationIds.RoundPrices);
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, headers.articleColumn);
@@ -69,8 +73,12 @@ namespace Business.Services
 
                 var product = productStorage.FindProduct(article);
 
-                if (product != null && product.Price.HasValue)
-                    page.WriteCell(row, headers.neededColumn, product.Price.Value);
+                if (product?.Price is not { } price)
+                    continue;
+
+                if (round && !worksheet.IsHiddenByMerge(row, headers.neededColumn))
+                    page.ExactPrices[row] = price;
+                page.WriteCell(row, headers.neededColumn, RoundDecimal(price, round ? 0 : 2));
             }
         }
     }

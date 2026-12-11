@@ -29,6 +29,19 @@ namespace Business.Services
 
         public List<string> Errors { get; } = [];
 
+        /// <summary>
+        /// Файлы, где с наличия снята заметная часть товаров: (файл, снято, всего). Часто это значит,
+        /// что загружен не тот или неполный источник, поэтому перед сохранением спрашиваем.
+        /// </summary>
+        public List<(string FileName, int Removed, int Total)> MassRemovals { get; } = [];
+
+        // В маленьком файле и пара товаров — большая доля: о ней незачем спрашивать.
+        private const int MassRemovalMin = 10;
+        private const int MassRemovalPercent = 30;
+
+        private int _removed;
+        private int _total;
+
         public Task Execute()
         {
             // Без источников «отсутствующими» оказались бы все товары — обнулять весь магазин нельзя.
@@ -66,7 +79,10 @@ namespace Business.Services
                 var shopName = file.ShopName;
                 var sheets = file.SheetList;
                 // Шаблон магазина может отсутствовать — это ошибка файла, а не всего запуска.
+                (_removed, _total) = (0, 0);
                 OperationWrapper.Try(() => ProcessFile(sheets, shopName, file.FileName), Errors, file.FileName);
+                if (_removed >= MassRemovalMin && _removed * 100 > _total * MassRemovalPercent)
+                    MassRemovals.Add((file.FileName, _removed, _total));
             }
             return Task.CompletedTask;
         }
@@ -126,14 +142,25 @@ namespace Business.Services
                 if (string.IsNullOrWhiteSpace(localArticle))
                     continue;
 
+                _total++;
                 var article = databaseSearcher.SearchProduct(shopName, localArticle);
                 if (productStorage.FindProduct(article) != null)
                     continue;
 
+                var before = Values();
                 if (availabilityColumn > 0 && CanZero(availabilityColumn))
-                    page.WriteCell(row, availabilityColumn, outOfStock!);
+                    page.WriteStatus(row, availabilityColumn, outOfStock!);
                 if (quantityColumn > 0 && CanZero(quantityColumn))
                     page.WriteCell(row, quantityColumn, 0m);
+                // Снятые в прошлый раз не считаем: иначе о них спрашивали бы при каждом запуске.
+                if (Values() != before)
+                    _removed++;
+
+                (string?, string?) Values() =>
+                    (
+                        availabilityColumn > 0 ? worksheet.GetString(row, availabilityColumn) : null,
+                        quantityColumn > 0 ? worksheet.GetString(row, quantityColumn) : null
+                    );
 
                 // Ячейка объединена со строкой товара, который в источнике есть: обнулять её нельзя.
                 bool CanZero(int column)

@@ -8,7 +8,8 @@ public interface IConfigurationManager
     /// <summary>Копия текущих настроек для редактирования (например, в окне настроек).</summary>
     IAppSettings Load();
 
-    void SaveSettings(IAppSettings settings);
+    /// <returns><c>false</c> — настройки действуют, но записать их не удалось: после перезапуска вернутся прежние.</returns>
+    bool SaveSettings(IAppSettings settings);
 
     event Action<IAppSettings>? OnSettingsApplied;
 }

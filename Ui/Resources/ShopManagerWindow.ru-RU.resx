@@ -267,4 +267,85 @@
   <data name="DeleteShopText" xml:space="preserve">
     <value>Удалить магазин «{0}»? Его шаблон и связи товаров пропадут.</value>
   </data>
+  <data name="DateBuilder" xml:space="preserve">
+    <value>Подобрать…</value>
+  </data>
+  <data name="SampleTitle" xml:space="preserve">
+    <value>Вставьте дату из файла магазина</value>
+  </data>
+  <data name="SampleFound" xml:space="preserve">
+    <value>Формат найден. Эта дата значит: {0}</value>
+  </data>
+  <data name="SampleAmbiguous" xml:space="preserve">
+    <value>День не отличить от месяца. Выберите, что значит эта дата:</value>
+  </data>
+  <data name="SampleUnknown" xml:space="preserve">
+    <value>Не удалось узнать дату. Соберите формат из частей ниже.</value>
+  </data>
+  <data name="PartsTitle" xml:space="preserve">
+    <value>Или соберите из частей</value>
+  </data>
+  <data name="ReadyTitle" xml:space="preserve">
+    <value>Или выберите готовый</value>
+  </data>
+  <data name="RemoveLastPart" xml:space="preserve">
+    <value>Убрать последнее</value>
+  </data>
+  <data name="ClearFormat" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="PartDay" xml:space="preserve">
+    <value>dd — день (05)</value>
+  </data>
+  <data name="PartMonth" xml:space="preserve">
+    <value>MM — месяц (03)</value>
+  </data>
+  <data name="PartYear" xml:space="preserve">
+    <value>yyyy — год (2026)</value>
+  </data>
+  <data name="PartHour" xml:space="preserve">
+    <value>HH — часы (18)</value>
+  </data>
+  <data name="PartMinute" xml:space="preserve">
+    <value>mm — минуты (31)</value>
+  </data>
+  <data name="PartSecond" xml:space="preserve">
+    <value>ss — секунды (42)</value>
+  </data>
+  <data name="PartDayShort" xml:space="preserve">
+    <value>d — день без нуля (5)</value>
+  </data>
+  <data name="PartMonthShort" xml:space="preserve">
+    <value>M — месяц без нуля (3)</value>
+  </data>
+  <data name="PartYearShort" xml:space="preserve">
+    <value>yy — год коротко (26)</value>
+  </data>
+  <data name="PartSpace" xml:space="preserve">
+    <value>пробел</value>
+  </data>
+  <data name="DateHintMinutes" xml:space="preserve">
+    <value>«mm» — это минуты. Если нужен месяц, напишите «MM».</value>
+  </data>
+  <data name="DateHintMonthTwice" xml:space="preserve">
+    <value>«MM» рядом с часами — это месяц. Минуты пишутся «mm».</value>
+  </data>
+  <data name="DateHintLetter" xml:space="preserve">
+    <value>Буква «{0}» не часть даты и попадёт в файл как есть. Регистр важен: день — «d», месяц — «M», год — «y».</value>
+  </data>
+  <data name="DateHintHalfDay" xml:space="preserve">
+    <value>«hh» считает часы до 12: 18:00 станет 06:00. Для 24 часов напишите «HH».</value>
+  </data>
+  <data name="DateHintMissing" xml:space="preserve">
+    <value>В дате не хватает дня, месяца или года.</value>
+  </data>
+  <data name="StatusDuplicate" xml:space="preserve">
+    <value>Такое же слово, как у «{0}»: при чтении файла программа их не различит.</value>
+  </data>
+  <data name="LinksNotRenamed" xml:space="preserve">
+    <value>Магазин не переименован: не удалось обновить его связи товаров. {0}</value>
+  </data>
+  <data name="LinksNotRemoved" xml:space="preserve">
+    <value>Магазин удалён, но его связи товаров удалить не удалось — они остались в базе. {0}</value>
+  </data>
 </root>

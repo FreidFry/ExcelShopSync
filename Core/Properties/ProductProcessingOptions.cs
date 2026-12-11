@@ -23,8 +23,6 @@
                 _selected.Remove(id);
         }
 
-        public DateTime MinDateActually { get; set; } = new DateTime(2025, 1, 1);
-
         /// <summary>Множитель цены для «Повышения цены»: 1.1 означает +10%.</summary>
         public decimal PriceIncreaseMultiplier { get; set; } = 1;
 

@@ -7,7 +7,6 @@ using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
-using Core.Properties;
 
 namespace Business.Services
 {
@@ -21,8 +20,7 @@ namespace Business.Services
         ILogger logger,
         IShopStorage shopMapping,
         IDatabaseSearcher databaseSearcher,
-        ILocalizationService localizationService,
-        ProductProcessingOptions options
+        ILocalizationService localizationService
     ) : IExecuteOperation
     {
         private string? _shopFormat;
@@ -100,10 +98,6 @@ namespace Business.Services
                 return;
             }
 
-            // Товары без даты окончания и с подозрительными датами только пишутся в лог для разбора,
-            // пользователю не показываются.
-            var productTo = new List<string>();
-            var errorDate = new List<string>();
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, articleCol);
@@ -115,36 +109,12 @@ namespace Business.Services
                 if (product != null)
                 {
                     if (product.DiscountFrom.HasValue && dataStart != 0)
-                        page.WriteCell(
-                            row,
-                            dataStart,
-                            ConvertDate(product.DiscountFrom.Value)
-                        );
+                        page.WriteDate(row, dataStart, product.DiscountFrom.Value, _shopFormat);
 
                     if (product.DiscountTo.HasValue && dataEnd != 0)
-                        page.WriteCell(row, dataEnd, ConvertDate(product.DiscountTo.Value));
-                    else
-                        productTo.Add(article);
-
-                    if (
-                        product.DiscountFrom.HasValue
-                        && product.DiscountTo.HasValue
-                        && product.DiscountFrom.Value >= options.MinDateActually
-                        && product.DiscountFrom.Value < product.DiscountTo.Value
-                    )
-                        errorDate.Add(article);
+                        page.WriteDate(row, dataEnd, product.DiscountTo.Value, _shopFormat);
                 }
             }
-
-            var products = productTo.Union(errorDate).Distinct().ToList();
-
-            logger.Log($"Products where errors {string.Join(",", products)}");
-        }
-
-        private string ConvertDate(DateTime date)
-        {
-            // Не в культуре программы: у неё свои разделители, и «dd/MM/yyyy» превращалось в «05.03.2026».
-            return date.ToString(_shopFormat, CultureInfo.InvariantCulture);
         }
     }
 }

@@ -48,7 +48,7 @@ namespace Business.Services.Excel
                 return new SheetDetails(sheet.SheetName, 0, 0, [], [], new Dictionary<(int, int), int>());
 
             var mapped = sheet.MappedHeaders ?? [];
-            var headerRow = worksheet.Dimension.Start.Row;
+            var headerRow = worksheet.GetHeaderRow();
             var logical = mapped
                 .GroupBy(pair => pair.Value)
                 .ToDictionary(g => g.Key, g => g.First().Key);

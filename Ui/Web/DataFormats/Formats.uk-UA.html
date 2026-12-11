@@ -1,102 +1,75 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
-    <meta charset="UTF-8">
-    <title>Формати даних</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Формат дати — Excel Shop Synchronizer</title>
     <link rel="stylesheet" href="../Style.css" />
 </head>
+
 <body>
-<table>
-    <p>"-" та ":" використовуються виключно для цього прикладу. Підставляйте будь-який символ(и)-роздільник(и), які використовуються у вас!</p>
+<div class="root">
+    <h1 align="center">Формат дати</h1>
 
-    <tbody>
-    <tr>
-        <th>Формат</th>
-        <th>Приклад</th>
-        <th>Опис</th>
-    </tr>
+    <p class="lang-switch">
+        <a href="Formats.ru-RU.html">Русский</a> · <b>Українська</b> · <a href="Formats.html">English</a>
+    </p>
 
-    <tr>
-        <td><tt>yyyy</tt></td>
-        <td><tt>2005</tt></td>
-        <td><tt>2005 рік</tt></td>
-    </tr>
-    <tr>
-        <td><tt>MM</tt></td>
-        <td><tt>08</tt></td>
-        <td><tt>серпень</tt></td>
-    </tr>
-    <tr>
-        <td><tt>dd</tt></td>
-        <td><tt>09</tt></td>
-        <td><tt>9 день місяця</tt></td>
-    </tr>
-    <tr>
-        <td><tt>MM-dd</tt></td>
-        <td><tt>08-09</tt></td>
-        <td><tt>9 серпня</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyy-MM</tt></td>
-        <td><tt>2005-08</tt></td>
-        <td><tt>серпень 2005 року</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyyMMdd</tt></td>
-        <td><tt>20050809</tt></td>
-        <td rowspan="5"><tt>9 серпня 2005 року</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyy-MM-dd</tt></td>
-        <td><tt>2005-08-09</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyy-M-D</tt></td>
-        <td><tt>2005-8-9</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yy-MM-dd</tt></td>
-        <td><tt>05-08-09</tt></td>
-    </tr>
-    <tr>
-        <td><tt>dd-MM-yyyy</tt></td>
-        <td><tt>09-08-2005</tt></td>
-    </tr>
+    <p class="lead">
+        Формат каже програмі, як магазин записує дати знижок: який запис читати в його файлі та як писати новий. Формат може бути будь-яким — головне, щоб він збігався з тим, що вимагає ваш майданчик.
+    </p>
 
-    <tr>
-        <td><tt>HH</tt></td>
-        <td><tt>18</tt></td>
-        <td><tt>18 годин</tt></td>
-    </tr>
-    <tr>
-        <td><tt>mm</tt></td>
-        <td><tt>31</tt></td>
-        <td><tt>31 хвилина</tt></td>
-    </tr>
-    <tr>
-        <td><tt>ss</tt></td>
-        <td><tt>42</tt></td>
-        <td><tt>42 секунди</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HHmm</tt></td>
-        <td><tt>1831</tt></td>
-        <td rowspan="2"><tt>18 годин 31 хвилина</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HH:mm</tt></td>
-        <td><tt>18:31</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HHmmss</tt></td>
-        <td><tt>183142</tt></td>
-        <td rowspan="2"><tt>18 годин 31 хвилина 42 секунди</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HH:mm:ss</tt></td>
-        <td><tt>18:31:42</tt></td>
-    </tr>
-    </tbody>
-</table>
+    <h2>Як швидко заповнити</h2>
+    <ol>
+        <li>Відкрийте файл магазину та скопіюйте будь-яку дату знижки.</li>
+        <li>У шаблоні магазину поруч із «Формат дати» натисніть <span class="ui">Підібрати…</span></li>
+        <li>Вставте дату в поле <span class="ui">Вставте дату з файлу магазину</span> — програма сама визначить формат.</li>
+        <li>Перевірте підпис «Сьогодні буде: …» — він показує, як дата потрапить у файл.</li>
+    </ol>
+    <p>Якщо дату не вдалося розпізнати, зберіть формат кнопками там само або виберіть готовий.</p>
+
+    <h2>З чого складається формат</h2>
+    <table class="Ref">
+        <tr><th>Пишеться</th><th>Означає</th><th>Приклад</th></tr>
+        <tr><td><code>dd</code></td><td>день, завжди дві цифри</td><td>05</td></tr>
+        <tr><td><code>d</code></td><td>день без нуля</td><td>5</td></tr>
+        <tr><td><code>MM</code></td><td>місяць, завжди дві цифри</td><td>03</td></tr>
+        <tr><td><code>M</code></td><td>місяць без нуля</td><td>3</td></tr>
+        <tr><td><code>yyyy</code></td><td>рік</td><td>2026</td></tr>
+        <tr><td><code>yy</code></td><td>рік коротко</td><td>26</td></tr>
+        <tr><td><code>HH</code></td><td>години, від 00 до 23</td><td>18</td></tr>
+        <tr><td><code>mm</code></td><td>хвилини</td><td>31</td></tr>
+        <tr><td><code>ss</code></td><td>секунди</td><td>42</td></tr>
+    </table>
+    <p>Інші знаки (крапка, дефіс, скісна риска, двокрапка, пробіл) пишуться як є. Слова беруться в апострофи: <code>dd.MM.yyyy 'р.'</code> → 05.03.2026 р.</p>
+
+    <h2>Поширені формати</h2>
+    <table class="Ref">
+        <tr><th>Дата у файлі</th><th>Формат</th></tr>
+        <tr><td>05.03.2026</td><td><code>dd.MM.yyyy</code></td></tr>
+        <tr><td>5.3.2026</td><td><code>d.M.yyyy</code></td></tr>
+        <tr><td>05.03.2026 18:31</td><td><code>dd.MM.yyyy HH:mm</code></td></tr>
+        <tr><td>2026-03-05</td><td><code>yyyy-MM-dd</code></td></tr>
+        <tr><td>2026-03-05 18:31:42</td><td><code>yyyy-MM-dd HH:mm:ss</code></td></tr>
+        <tr><td>2026-03-05T18:31:42</td><td><code>yyyy-MM-ddTHH:mm:ss</code></td></tr>
+        <tr><td>05/03/2026</td><td><code>dd/MM/yyyy</code></td></tr>
+        <tr><td>03/05/2026</td><td><code>MM/dd/yyyy</code></td></tr>
+        <tr><td>20260305</td><td><code>yyyyMMdd</code></td></tr>
+    </table>
+
+    <h2>Поширені помилки</h2>
+    <table class="Ref">
+        <tr><th>Неправильно</th><th>Правильно</th><th>Чому</th></tr>
+        <tr><td><code>dd.mm.yyyy</code></td><td><code>dd.MM.yyyy</code></td><td>Малі <code>mm</code> — це хвилини: замість місяця у файл потраплять вони.</td></tr>
+        <tr><td><code>DD.MM.YYYY</code></td><td><code>dd.MM.yyyy</code></td><td>Великі <code>D</code> і <code>Y</code> нічого не означають і потраплять у файл літерами.</td></tr>
+        <tr><td><code>dd.MM.yyyy HH:MM</code></td><td><code>dd.MM.yyyy HH:mm</code></td><td>Великі <code>MM</code> — місяць, навіть поруч із годинами.</td></tr>
+        <tr><td><code>dd.MM.yyyy hh:mm</code></td><td><code>dd.MM.yyyy HH:mm</code></td><td>Малі <code>hh</code> рахують до 12: 18:00 стане 06:00.</td></tr>
+    </table>
+    <div class="Attention">
+        <p>Формат, схожий на помилку, програма позначає підказкою, але зберегти його не заважає.</p>
+    </div>
+</div>
 </body>
+
 </html>

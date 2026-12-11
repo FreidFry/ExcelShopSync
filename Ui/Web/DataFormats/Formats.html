@@ -1,102 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <title>Data formats</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Date format — Excel Shop Synchronizer</title>
     <link rel="stylesheet" href="../Style.css" />
 </head>
+
 <body>
-<table>
-    <p>"-" and ":" are used solely for this example. Substitute any delimiter character(s) that you use!</p>
+<div class="root">
+    <h1 align="center">Date format</h1>
 
-    <tbody>
-    <tr>
-        <th>Format</th>
-        <th>Example</th>
-        <th>Description</th>
-    </tr>
+    <p class="lang-switch">
+        <a href="Formats.ru-RU.html">Русский</a> · <a href="Formats.uk-UA.html">Українська</a> · <b>English</b>
+    </p>
 
-    <tr>
-        <td><tt>yyyy</tt></td>
-        <td><tt>2005</tt></td>
-        <td><tt>Year 2005</tt></td>
-    </tr>
-    <tr>
-        <td><tt>MM</tt></td>
-        <td><tt>08</tt></td>
-        <td><tt>August</tt></td>
-    </tr>
-    <tr>
-        <td><tt>dd</tt></td>
-        <td><tt>09</tt></td>
-        <td><tt>9th day of the month</tt></td>
-    </tr>
-    <tr>
-        <td><tt>MM-dd</tt></td>
-        <td><tt>08-09</tt></td>
-        <td><tt>August 9</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyy-MM</tt></td>
-        <td><tt>2005-08</tt></td>
-        <td><tt>August 2005</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyyMMdd</tt></td>
-        <td><tt>20050809</tt></td>
-        <td rowspan="5"><tt>August 9, 2005</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyy-MM-dd</tt></td>
-        <td><tt>2005-08-09</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yyyy-M-D</tt></td>
-        <td><tt>2005-8-9</tt></td>
-    </tr>
-    <tr>
-        <td><tt>yy-MM-dd</tt></td>
-        <td><tt>05-08-09</tt></td>
-    </tr>
-    <tr>
-        <td><tt>dd-MM-yyyy</tt></td>
-        <td><tt>09-08-2005</tt></td>
-    </tr>
+    <p class="lead">
+        The format tells the program how the shop writes discount dates: how to read them in its file and how to write new ones. It can be anything, as long as it matches what your marketplace requires.
+    </p>
 
-    <tr>
-        <td><tt>HH</tt></td>
-        <td><tt>18</tt></td>
-        <td><tt>18 hours</tt></td>
-    </tr>
-    <tr>
-        <td><tt>mm</tt></td>
-        <td><tt>31</tt></td>
-        <td><tt>31 minutes</tt></td>
-    </tr>
-    <tr>
-        <td><tt>ss</tt></td>
-        <td><tt>42</tt></td>
-        <td><tt>42 seconds</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HHmm</tt></td>
-        <td><tt>1831</tt></td>
-        <td rowspan="2"><tt>18 hours 31 minutes</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HH:mm</tt></td>
-        <td><tt>18:31</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HHmmss</tt></td>
-        <td><tt>183142</tt></td>
-        <td rowspan="2"><tt>18 hours 31 minutes 42 seconds</tt></td>
-    </tr>
-    <tr>
-        <td><tt>HH:mm:ss</tt></td>
-        <td><tt>18:31:42</tt></td>
-    </tr>
-    </tbody>
-</table>
+    <h2>The quick way</h2>
+    <ol>
+        <li>Open the shop file and copy any discount date.</li>
+        <li>In the shop template, next to “Date Format”, click <span class="ui">Build…</span></li>
+        <li>Paste the date into <span class="ui">Paste a date from the shop file</span> — the program works out the format itself.</li>
+        <li>Check the “Today would be: …” note: it shows how the date will look in the file.</li>
+    </ol>
+    <p>If the date is not recognised, build the format with the buttons there or choose a ready one.</p>
+
+    <h2>What a format is made of</h2>
+    <table class="Ref">
+        <tr><th>You write</th><th>It means</th><th>Example</th></tr>
+        <tr><td><code>dd</code></td><td>day, always two digits</td><td>05</td></tr>
+        <tr><td><code>d</code></td><td>day without a zero</td><td>5</td></tr>
+        <tr><td><code>MM</code></td><td>month, always two digits</td><td>03</td></tr>
+        <tr><td><code>M</code></td><td>month without a zero</td><td>3</td></tr>
+        <tr><td><code>yyyy</code></td><td>year</td><td>2026</td></tr>
+        <tr><td><code>yy</code></td><td>short year</td><td>26</td></tr>
+        <tr><td><code>HH</code></td><td>hours, 00 to 23</td><td>18</td></tr>
+        <tr><td><code>mm</code></td><td>minutes</td><td>31</td></tr>
+        <tr><td><code>ss</code></td><td>seconds</td><td>42</td></tr>
+    </table>
+    <p>Other characters (dot, dash, slash, colon, space) are written as they are. Put words in apostrophes: <code>dd.MM.yyyy 'y.'</code> → 05.03.2026 y.</p>
+
+    <h2>Common formats</h2>
+    <table class="Ref">
+        <tr><th>Date in the file</th><th>Format</th></tr>
+        <tr><td>05.03.2026</td><td><code>dd.MM.yyyy</code></td></tr>
+        <tr><td>5.3.2026</td><td><code>d.M.yyyy</code></td></tr>
+        <tr><td>05.03.2026 18:31</td><td><code>dd.MM.yyyy HH:mm</code></td></tr>
+        <tr><td>2026-03-05</td><td><code>yyyy-MM-dd</code></td></tr>
+        <tr><td>2026-03-05 18:31:42</td><td><code>yyyy-MM-dd HH:mm:ss</code></td></tr>
+        <tr><td>2026-03-05T18:31:42</td><td><code>yyyy-MM-ddTHH:mm:ss</code></td></tr>
+        <tr><td>05/03/2026</td><td><code>dd/MM/yyyy</code></td></tr>
+        <tr><td>03/05/2026</td><td><code>MM/dd/yyyy</code></td></tr>
+        <tr><td>20260305</td><td><code>yyyyMMdd</code></td></tr>
+    </table>
+
+    <h2>Common mistakes</h2>
+    <table class="Ref">
+        <tr><th>Wrong</th><th>Right</th><th>Why</th></tr>
+        <tr><td><code>dd.mm.yyyy</code></td><td><code>dd.MM.yyyy</code></td><td>Lower-case <code>mm</code> is minutes: they would replace the month.</td></tr>
+        <tr><td><code>DD.MM.YYYY</code></td><td><code>dd.MM.yyyy</code></td><td>Upper-case <code>D</code> and <code>Y</code> mean nothing and get into the file as letters.</td></tr>
+        <tr><td><code>dd.MM.yyyy HH:MM</code></td><td><code>dd.MM.yyyy HH:mm</code></td><td>Upper-case <code>MM</code> is the month, even next to hours.</td></tr>
+        <tr><td><code>dd.MM.yyyy hh:mm</code></td><td><code>dd.MM.yyyy HH:mm</code></td><td>Lower-case <code>hh</code> counts to 12: 18:00 becomes 06:00.</td></tr>
+    </table>
+    <div class="Attention">
+        <p>The program marks a suspicious format with a hint, but still lets you save it.</p>
+    </div>
+</div>
 </body>
+
 </html>

@@ -83,7 +83,10 @@ dotnet run --project Ui/Ui.csproj
   (`PriceListMarkupViewModel`, `SheetMarkup`). Лист делится на блоки (`LayoutBlock`), блок — на пары «артикул + значения»
   (`ColumnPair`); хранит `PriceListLayouts` в `price-list-layouts.json`. Место блоков в новом файле ищет `LayoutLocator`,
   при сдвиге — `PriceListMatch.NeedsCheck`, запуск прерывается. Подошедшая разметка — `IExcelFile.PriceList`.
-- **Запись в ячейки** — только `page.WriteCell` (`IExcelSheet`): красит изменённое и не пишет в скрытые объединением ячейки.
+- **Предупреждения** (`RunReport.Warnings`, вкладка «Внимание»): странности, которые не мешают сохранению; тот же `SkippedRow` и `SkipReason`.
+  Новую причину добавлять и в `RunPreviewWindow`, и в `RunReportWriter`.
+- **Файлы данных пользователя** писать через `SafeFile.WriteAllText`, нечитаемые откладывать `SafeFile.SetAside`.
+- **Запись в ячейки** — только `page.WriteCell`, скидки — `page.WriteDiscount`, даты — `page.WriteDate`, статусы — `page.WriteStatus` (`IExcelSheet`): красит изменённое и не пишет в скрытые объединением ячейки.
 - Наценка: `ProductProcessingOptions.TryGetPriceMultiplier` (<100 — процент наценки, ≥100 — процент от цены;
   >200 требует подтверждения).
 

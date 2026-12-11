@@ -63,7 +63,9 @@ namespace Business.Services
                     continue;
 
                 // Округляется только результат: округлённая заранее цена дала бы лишнюю единицу.
-                var price = worksheet.GetNumber(row, headers.neededColumn);
+                decimal? price = page.ExactPrices.TryGetValue(row, out var exact)
+                    ? exact
+                    : worksheet.GetNumber(row, headers.neededColumn);
                 if (price is null or < 0)
                     continue;
 

@@ -267,4 +267,85 @@
   <data name="DeleteShopText" xml:space="preserve">
     <value>Delete the shop “{0}”? Its template and product links will be lost.</value>
   </data>
+  <data name="DateBuilder" xml:space="preserve">
+    <value>Build…</value>
+  </data>
+  <data name="SampleTitle" xml:space="preserve">
+    <value>Paste a date from the shop file</value>
+  </data>
+  <data name="SampleFound" xml:space="preserve">
+    <value>Format found. This date means: {0}</value>
+  </data>
+  <data name="SampleAmbiguous" xml:space="preserve">
+    <value>The day cannot be told from the month. Choose what the date means:</value>
+  </data>
+  <data name="SampleUnknown" xml:space="preserve">
+    <value>Could not recognise the date. Build the format from parts below.</value>
+  </data>
+  <data name="PartsTitle" xml:space="preserve">
+    <value>Or build it from parts</value>
+  </data>
+  <data name="ReadyTitle" xml:space="preserve">
+    <value>Or choose a ready one</value>
+  </data>
+  <data name="RemoveLastPart" xml:space="preserve">
+    <value>Remove last</value>
+  </data>
+  <data name="ClearFormat" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="PartDay" xml:space="preserve">
+    <value>dd — day (05)</value>
+  </data>
+  <data name="PartMonth" xml:space="preserve">
+    <value>MM — month (03)</value>
+  </data>
+  <data name="PartYear" xml:space="preserve">
+    <value>yyyy — year (2026)</value>
+  </data>
+  <data name="PartHour" xml:space="preserve">
+    <value>HH — hours (18)</value>
+  </data>
+  <data name="PartMinute" xml:space="preserve">
+    <value>mm — minutes (31)</value>
+  </data>
+  <data name="PartSecond" xml:space="preserve">
+    <value>ss — seconds (42)</value>
+  </data>
+  <data name="PartDayShort" xml:space="preserve">
+    <value>d — day without zero (5)</value>
+  </data>
+  <data name="PartMonthShort" xml:space="preserve">
+    <value>M — month without zero (3)</value>
+  </data>
+  <data name="PartYearShort" xml:space="preserve">
+    <value>yy — short year (26)</value>
+  </data>
+  <data name="PartSpace" xml:space="preserve">
+    <value>space</value>
+  </data>
+  <data name="DateHintMinutes" xml:space="preserve">
+    <value>“mm” means minutes. Did you mean the month — “MM”?</value>
+  </data>
+  <data name="DateHintMonthTwice" xml:space="preserve">
+    <value>“MM” next to the hours means the month. Minutes are “mm”.</value>
+  </data>
+  <data name="DateHintLetter" xml:space="preserve">
+    <value>The letter “{0}” is not a date part and will get into the file as is. Case matters: day is “d”, month “M”, year “y”.</value>
+  </data>
+  <data name="DateHintHalfDay" xml:space="preserve">
+    <value>“hh” counts hours up to 12 and loses the afternoon. For 24 hours use “HH”.</value>
+  </data>
+  <data name="DateHintMissing" xml:space="preserve">
+    <value>The date lacks a day, month or year.</value>
+  </data>
+  <data name="StatusDuplicate" xml:space="preserve">
+    <value>The same word as for “{0}”: the program cannot tell them apart when reading the file.</value>
+  </data>
+  <data name="LinksNotRenamed" xml:space="preserve">
+    <value>The shop was not renamed: its product links could not be updated. {0}</value>
+  </data>
+  <data name="LinksNotRemoved" xml:space="preserve">
+    <value>The shop was deleted, but its product links could not be removed and stay in the database. {0}</value>
+  </data>
 </root>

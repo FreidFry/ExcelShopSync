@@ -132,18 +132,51 @@ namespace Tests.Reports
         }
 
         [Theory]
-        [InlineData("100", "150", 50)]
-        [InlineData("200", "100", -50)]
-        [InlineData("3", "4", 33.3)]
-        public void PercentChange_Numbers(string oldValue, string newValue, decimal expected) =>
+        [InlineData(100, 150, 50)]
+        [InlineData(200, 100, -50)]
+        [InlineData(3, 4, 33.3)]
+        public void PercentChange_Numbers(int oldValue, int newValue, decimal expected) =>
             Assert.Equal(expected, RunReportBuilder.PercentChange(oldValue, newValue));
 
         [Theory]
-        [InlineData("0", "10")]
-        [InlineData("abc", "10")]
-        [InlineData(null, "10")]
-        public void PercentChange_NotComputable_ReturnsNull(string? oldValue, string newValue) =>
+        [InlineData(0, 10)]
+        [InlineData(null, 10)]
+        [InlineData(10, null)]
+        public void PercentChange_NotComputable_ReturnsNull(int? oldValue, int? newValue) =>
             Assert.Null(RunReportBuilder.PercentChange(oldValue, newValue));
+
+        // Процент считается по тем же правилам, что и перенос: «1,200» — неизвестно сколько, а не 1.2.
+        [Theory]
+        [InlineData("1 200", 25)]
+        [InlineData("1200 грн", 25)]
+        [InlineData("1,200", null)]
+        public void Build_TextPrice_PercentFollowsTransferRules(string oldPrice, int? percent)
+        {
+            _sheet.Cells[2, 2].Value = oldPrice;
+            var builder = Builder();
+            var before = builder.Capture();
+
+            _sheet.Cells[2, 2].Value = 1500m;
+            var report = builder.Build(before, checkSource: false, []);
+
+            Assert.Equal(percent, Assert.Single(report.Changes).PercentChange);
+        }
+
+        [Fact]
+        public void GetArticle_Number_DoesNotDependOnCulture()
+        {
+            _sheet.Cells[2, 1].Value = 10.5;
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("ru-RU");
+                Assert.Equal("10.5", _sheet.GetArticle(2, 1));
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = culture;
+            }
+        }
 
         [Fact]
         public void GetDecimalWithString_Text_ReturnsNullInsteadOfZero() =>

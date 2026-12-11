@@ -2,8 +2,11 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Core.Enums;
 using Core.Interfaces.Common;
+using Core.Interfaces.ViewModels;
 using Setup;
 using Ui.Interfaces;
 using Ui.Windows;
@@ -352,6 +355,15 @@ public class UpdateManager(
                 Arguments = $"\"{updateArchive}\" \"{AppDirectory}\" \"{appFileName}\" {Environment.ProcessId}",
                 UseShellExecute = false,
             };
+
+            // Environment.Exit окна не закрывает, а выбор задач и файлов сохраняется именно при закрытии.
+            if (
+                Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime
+                {
+                    MainWindow.DataContext: IMainViewModel main
+                }
+            )
+                main.SaveSession();
 
             Process.Start(psi);
             Environment.Exit(0);

@@ -162,12 +162,6 @@
             <td>Copies the quantity in stock.</td>
             <td>Price list or shop file</td>
         </tr>
-        <tr>
-            <td><span class="ui">Mark missing as out of stock</span></td>
-            <td>Products whose articles are not in any source get "Out of stock" and quantity <code>0</code>.
-                Only the columns present in the shop template are changed.</td>
-            <td>Articles of all sources</td>
-        </tr>
         <tr><th colspan="3">DISCOUNTS</th></tr>
         <tr>
             <td><span class="ui">Copy discount</span></td>
@@ -183,6 +177,12 @@
         <tr>
             <td><span class="ui">Find missing products</span></td>
             <td>Finds articles that are not in the sources and highlights their cells in pink in the saved file.</td>
+            <td>Articles of all sources</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Also mark them out of stock</span></td>
+            <td>A sub-option of the previous task (the arrow on its row). Products whose articles are not in any source get "Out of stock" and quantity <code>0</code>.
+                Only the columns present in the shop template are changed.</td>
             <td>Articles of all sources</td>
         </tr>
     </table>
@@ -206,14 +206,16 @@
             applied to the copied prices. Negative numbers and text are rejected — the field turns red.</p>
     </div>
 
-    <h2>Availability and "Mark missing as out of stock"</h2>
+    <h2>Availability and "Also mark them out of stock"</h2>
     <ul>
         <li>In a price list the status must be written with one of the recognised values
             (<a href="#availability-values">list</a>). Other values (for example <code>+</code> or <code>yes</code>)
             are not transferred and are listed under <span class="ui">Skipped</span>.</li>
-        <li><span class="ui">Mark missing as out of stock</span> needs at least one source — otherwise every product
+        <li><span class="ui">Also mark them out of stock</span> needs at least one source — otherwise every product
             would be "missing", so the program changes nothing and shows a warning. The same happens if no products
             could be read from one of the sources.</li>
+        <li>If more than 30% of the file's products (and at least ten) would go out of stock, the program asks first:
+            often it means a price list was not added.</li>
         <li>If the "Out of stock" value is empty in your shop template, only the quantity is set to zero and the
             program shows a warning.</li>
     </ul>
@@ -221,9 +223,13 @@
     <h2>Discounts and discount dates</h2>
     <ul>
         <li>The discount is <b>copied as is</b>: the program does not convert it (for example, 110% is not turned into 10%).
-            Make sure both shops write the discount the same way.</li>
+            “15”, “15%” and the Excel percent format are understood alike.</li>
         <li>To copy dates, the shop templates must have the date columns and the <span class="ui">Date Format</span>
             field filled in. Each date is copied only if its column exists in both shops.</li>
+        <li>If the end date in the source has already passed, the discount and its dates are not copied.
+            This is checked when the source shop template has the end-date column; if the date cannot be read, the discount
+            is copied and the row is listed under <span class="ui">Skipped</span>. A date stored as text also needs the
+            <span class="ui">Date Format</span>.</li>
     </ul>
 
     <h2>Find missing products</h2>
@@ -249,15 +255,18 @@
             <ul>
                 <li><span class="ui">Changes</span> — every changed cell: file, sheet, row, article, "Old" → "New"
                     and the change in %. The largest changes come first; changes of 50% or more are highlighted — check them.</li>
+                <li><span class="ui">Attention</span> — things that will be saved or were skipped but look odd: price 0, a discount
+                    over 100%, an old price below the new one, swapped discount dates, a similar article in the source,
+                    formulas (until the saved file is opened and saved in Excel, they keep the old result). The tab is shown only when there are any.</li>
                 <li><span class="ui">Skipped</span> — rows that could not be processed, with a reason
-                    (not in sources, empty article, not a number, unknown availability, merged cell).</li>
+                    (not in sources, empty article, not a number, unknown availability, merged cell, ended discount).</li>
                 <li><span class="ui">Errors</span> — problems with files and sheets.</li>
             </ul>
             Search and filters above the table narrow it down by reason, file, column or change. They do not affect what is saved.
         </li>
         <li><span class="ui">Save</span> writes the files; <span class="ui">Cancel</span> discards all changes.</li>
         <li>A <b>run report</b> (<code>.xlsx</code>) appears next to the saved file, with the same
-            "Changes", "Skipped" and "Errors" sheets — handy to keep or send.</li>
+            "Changes", "Attention", "Skipped" and "Errors" sheets — handy to keep or send.</li>
     </ol>
 
     <div class="Note Warn">
@@ -268,6 +277,7 @@
     <div class="Note">
         <p>Whether to overwrite the original file or save to a new one is set in <a href="#settings">Settings</a>.
             A new file is named <code>NameNew.xlsx</code> (then <code>NameNew (2).xlsx</code>, and so on).
+            A file in which nothing changed is not saved.
             When overwriting, the previous version is kept next to it as <code>Name.xlsx.bak</code>.</p>
     </div>
 
@@ -299,10 +309,10 @@
     <h3 id="availability-values">Availability values in a price list</h3>
     <table class="Ref">
         <tr><th>Status</th><th>What to write in the cell</th></tr>
-        <tr><td>In stock</td><td><code>InStock</code>, <code>В наличии</code>, <code>У наявності</code></td></tr>
+        <tr><td>In stock</td><td><code>InStock</code>, <code>В наличии</code>, <code>У наявності</code>, <code>В наявності</code></td></tr>
         <tr><td>On order</td><td><code>OnOrder</code>, <code>Под заказ</code>, <code>Під замовлення</code></td></tr>
-        <tr><td>Out of stock</td><td><code>OutOfStock</code>, <code>Нет в наличии</code>, <code>Немає у наявності</code></td></tr>
-        <tr><td>Ready to ship</td><td><code>ReadyToGo</code>, <code>Готов к отправке</code>, <code>Готове до відправки</code></td></tr>
+        <tr><td>Out of stock</td><td><code>OutOfStock</code>, <code>Нет в наличии</code>, <code>Немає у наявності</code>, <code>Немає в наявності</code></td></tr>
+        <tr><td>Ready to ship</td><td><code>ReadyToGo</code>, <code>Готов к отправке</code>, <code>Готово к отправке</code>, <code>Готове до відправки</code>, <code>Готово до відправки</code></td></tr>
     </table>
 
     <h2>Rules</h2>
@@ -331,7 +341,7 @@
         <tr><td>Артикул</td><td>Article</td><td>Price</td></tr>
         <tr><td>A-001</td><td></td><td>1200</td></tr>
     </table>
-    <p class="result">Result → the program may use the empty <code>Article</code> column, and A-001 will not be found.</p>
+    <p class="result">Result → the price belongs to the nearest article on its left — the empty <code>Article</code> column — so A-001 is found, but without a price.</p>
 
     <h3>✅ Correct: sections with their own headers</h3>
     <table class="Correct">
@@ -392,7 +402,8 @@
             <span class="ui">In stock</span>, <span class="ui">On order</span>, <span class="ui">Out of stock</span>,
             <span class="ui">Ready to ship</span> (for example <code>+</code>, <code>-</code>, <code>&amp;</code>).</li>
         <li>If you copy discount dates, fill in <span class="ui">Date Format</span> the way dates are written in the file
-            (for example <code>dd.MM.yyyy</code>).</li>
+            (for example <code>dd.MM.yyyy</code>). The <span class="ui">Build…</span> button works the format out from a
+            date pasted from the file, or lets you build it from parts.</li>
         <li>Click <span class="ui">Save</span> — template changes take effect right away.</li>
     </ol>
 

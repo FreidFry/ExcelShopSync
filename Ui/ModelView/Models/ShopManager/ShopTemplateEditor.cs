@@ -40,7 +40,11 @@ public class ShopTemplateEditor : ReactiveObject
         ColumnField Field(string key, string labelKey, string? value, bool required = false) =>
             new(key, localize(labelKey), value?.Trim(), required, texts, _onChanged);
         StatusField Status(string key) =>
-            new(key, localize(key), template.AvailabilityMap.GetValueOrDefault(key), _onChanged);
+            new(key, localize(key), template.AvailabilityMap.GetValueOrDefault(key), () =>
+            {
+                UpdateStatusHints();
+                _onChanged();
+            });
 
         Article = Field(ConstColumn.Article, "Article", template.Article, required: true);
         Columns =
@@ -64,8 +68,23 @@ public class ShopTemplateEditor : ReactiveObject
             Status(ConstAvailability.ReadyToGo),
         ];
 
+        DateBuilder = new DateFormatBuilder(localize, () => DateFormat, format => DateFormat = format);
+
         Headers.AddRange(template.UnmappedHeaders);
         UpdateHeaders();
+        UpdateStatusHints();
+    }
+
+    // Чтение файла взяло бы первый подходящий статус, и какой именно — по шаблону не видно.
+    private void UpdateStatusHints()
+    {
+        foreach (var status in Statuses)
+        {
+            var twin = Statuses.FirstOrDefault(s =>
+                s != status && s.Value != null && s.Value.Trim() == status.Value?.Trim()
+            );
+            status.Hint = twin == null ? null : string.Format(_localize("StatusDuplicate"), twin.Label);
+        }
     }
 
     public ColumnField Article { get; }
@@ -107,6 +126,7 @@ public class ShopTemplateEditor : ReactiveObject
             this.RaiseAndSetIfChanged(ref _dateFormat, normalized);
             this.RaisePropertyChanged(nameof(DatePreview));
             this.RaisePropertyChanged(nameof(IsDateInvalid));
+            this.RaisePropertyChanged(nameof(DateHint));
             _onChanged();
         }
     }
@@ -118,6 +138,14 @@ public class ShopTemplateEditor : ReactiveObject
         DateFormat is null ? null
         : FormatToday() is { } today ? string.Format(_localize("DatePreview"), today)
         : _localize("DateInvalid");
+
+    /// <summary>Что в формате похоже на ошибку. Сохранять его это не мешает: магазину может быть нужен именно такой.</summary>
+    public string? DateHint =>
+        !IsDateInvalid && DateFormatAnalyzer.FindProblem(DateFormat) is var (key, value)
+            ? string.Format(_localize(key), value)
+            : null;
+
+    public DateFormatBuilder DateBuilder { get; }
 
     public void ReplaceHeaders(IEnumerable<string> headers)
     {

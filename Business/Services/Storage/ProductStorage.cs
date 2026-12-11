@@ -19,6 +19,10 @@ namespace Business.Services.Storage
 
         public List<SkippedRow> Skipped { get; } = [];
 
+        public List<SkippedRow> Warnings { get; } = [];
+
+        public IEnumerable<string> Articles => Products.Keys;
+
         public int AddedCount { get; private set; }
 
         public void AddProduct(Product product)
@@ -41,6 +45,7 @@ namespace Business.Services.Storage
             Collisions.Clear();
             EmptySources.Clear();
             Skipped.Clear();
+            Warnings.Clear();
             AddedCount = 0;
         }
 

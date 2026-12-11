@@ -22,7 +22,7 @@
     <value>Предпросмотр изменений</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Изменено ячеек: {0}. Пропущено: {1}. Ошибок: {2}. Пока не нажата «Сохранить», файлы не меняются.</value>
+    <value>Изменено ячеек: {0}. Предупреждений: {3}. Пропущено: {1}. Ошибок: {2}. Пока не нажата «Сохранить», файлы не меняются.</value>
   </data>
   <data name="SortHint" xml:space="preserve">
     <value>Серым и зачёркнуто — было, жирным — стало: ▲ зелёным — выросло, ▼ красным — уменьшилось. Изменения от 50% выделены плашкой.</value>
@@ -205,7 +205,7 @@
     <value>«{0}» не перенесено: скидки и их даты читаются только из файлов магазинов, а все источники — прайс-листы.</value>
   </data>
   <data name="NoDatesInSources" xml:space="preserve">
-    <value>«{0}» не перенесено: у найденных товаров в источниках нет подходящей даты. Даты до {1} включительно считаются устаревшими.</value>
+    <value>«{0}» не перенесено: у найденных товаров в источниках нет такой даты или их скидки уже закончились.</value>
   </data>
   <data name="FilterSearch" xml:space="preserve">
     <value>Поиск</value>
@@ -236,5 +236,56 @@
   </data>
   <data name="FilterReset" xml:space="preserve">
     <value>Сбросить</value>
+  </data>
+  <data name="TabWarnings" xml:space="preserve">
+    <value>Внимание</value>
+  </data>
+  <data name="GroupWarnings" xml:space="preserve">
+    <value>предупреждений: {0}</value>
+  </data>
+  <data name="ReasonExpiredDiscount" xml:space="preserve">
+    <value>Скидка в источнике уже закончилась</value>
+  </data>
+  <data name="ReasonZeroPrice" xml:space="preserve">
+    <value>Цена стала нулевой</value>
+  </data>
+  <data name="ReasonDiscountOver100" xml:space="preserve">
+    <value>Скидка больше 100%</value>
+  </data>
+  <data name="ReasonOldPriceBelowPrice" xml:space="preserve">
+    <value>Старая цена ниже новой</value>
+  </data>
+  <data name="ReasonDiscountDatesSwapped" xml:space="preserve">
+    <value>Скидка начинается позже, чем заканчивается</value>
+  </data>
+  <data name="ReasonSimilarArticle" xml:space="preserve">
+    <value>Не найден, но похож на этот из источника</value>
+  </data>
+  <data name="ReasonLeadingZeros" xml:space="preserve">
+    <value>Excel рисует нули, которых в ячейке нет</value>
+  </data>
+  <data name="ReasonAmbiguousStatus" xml:space="preserve">
+    <value>Одно слово у разных статусов: взят первый</value>
+  </data>
+  <data name="MassRemovalTitle" xml:space="preserve">
+    <value>Много товаров снимается с наличия</value>
+  </data>
+  <data name="MassRemovalFile" xml:space="preserve">
+    <value>{0}: {1} из {2}</value>
+  </data>
+  <data name="MassRemovalText" xml:space="preserve">
+    <value>Эти товары не нашлись в источниках и станут недоступны для покупки:
+{0}
+
+Проверьте, что загружены все прайс-листы и они полные. Продолжить?</value>
+  </data>
+  <data name="NotChanged" xml:space="preserve">
+    <value>Без изменений, поэтому не сохранены: {0}</value>
+  </data>
+  <data name="ReasonTargetDiscountEnded" xml:space="preserve">
+    <value>Скидка обновлена, но срок её действия в файле уже прошёл</value>
+  </data>
+  <data name="ReasonFormulaNotRecalculated" xml:space="preserve">
+    <value>Формулы показывают старый результат: откройте и сохраните файл в Excel</value>
   </data>
 </root>

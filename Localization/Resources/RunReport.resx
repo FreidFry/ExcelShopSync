@@ -22,7 +22,7 @@
     <value>Preview changes</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Changed cells: {0}. Skipped: {1}. Errors: {2}. Nothing is saved until you press Save.</value>
+    <value>Changed cells: {0}. Warnings: {3}. Skipped: {1}. Errors: {2}. Nothing is saved until you press Save.</value>
   </data>
   <data name="SortHint" xml:space="preserve">
     <value>Struck-through grey is the old value, bold is the new one: ▲ green — increased, ▼ red — decreased. Changes of 50% or more are highlighted.</value>
@@ -205,7 +205,7 @@
     <value>"{0}" was not transferred: discounts and their dates are read only from shop files, and all the sources are price lists.</value>
   </data>
   <data name="NoDatesInSources" xml:space="preserve">
-    <value>"{0}" was not transferred: the found products have no suitable date in the sources. Dates up to and including {1} are considered outdated.</value>
+    <value>"{0}" was not transferred: the found products have no such date in the sources, or their discounts have ended.</value>
   </data>
   <data name="FilterSearch" xml:space="preserve">
     <value>Search</value>
@@ -236,5 +236,56 @@
   </data>
   <data name="FilterReset" xml:space="preserve">
     <value>Reset</value>
+  </data>
+  <data name="TabWarnings" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="GroupWarnings" xml:space="preserve">
+    <value>warnings: {0}</value>
+  </data>
+  <data name="ReasonExpiredDiscount" xml:space="preserve">
+    <value>The discount in the source has already ended</value>
+  </data>
+  <data name="ReasonZeroPrice" xml:space="preserve">
+    <value>The price became zero</value>
+  </data>
+  <data name="ReasonDiscountOver100" xml:space="preserve">
+    <value>The discount is over 100%</value>
+  </data>
+  <data name="ReasonOldPriceBelowPrice" xml:space="preserve">
+    <value>The old price is lower than the new one</value>
+  </data>
+  <data name="ReasonDiscountDatesSwapped" xml:space="preserve">
+    <value>The discount starts later than it ends</value>
+  </data>
+  <data name="ReasonSimilarArticle" xml:space="preserve">
+    <value>Not found, but similar to this source one</value>
+  </data>
+  <data name="ReasonLeadingZeros" xml:space="preserve">
+    <value>Excel shows zeros the cell does not hold</value>
+  </data>
+  <data name="ReasonAmbiguousStatus" xml:space="preserve">
+    <value>One word for several statuses: first taken</value>
+  </data>
+  <data name="MassRemovalTitle" xml:space="preserve">
+    <value>Many products are going out of stock</value>
+  </data>
+  <data name="MassRemovalFile" xml:space="preserve">
+    <value>{0}: {1} of {2}</value>
+  </data>
+  <data name="MassRemovalText" xml:space="preserve">
+    <value>These products were not found in the sources and will become unavailable:
+{0}
+
+Check that all price lists are loaded and complete. Continue?</value>
+  </data>
+  <data name="NotChanged" xml:space="preserve">
+    <value>Nothing changed, so not saved: {0}</value>
+  </data>
+  <data name="ReasonTargetDiscountEnded" xml:space="preserve">
+    <value>Discount updated, but its end date in the file has already passed</value>
+  </data>
+  <data name="ReasonFormulaNotRecalculated" xml:space="preserve">
+    <value>Formulas show old results: open the file in Excel and save it</value>
   </data>
 </root>

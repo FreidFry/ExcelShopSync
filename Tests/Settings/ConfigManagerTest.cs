@@ -112,6 +112,20 @@ namespace Tests.Settings
 
             Assert.True(manager.Current.CreateNewFileWhileSave);
             Assert.Single(_logger.Errors);
+            Assert.Equal("{ not json", File.ReadAllText(_paths.SettingsFilePath + ".bad"));
+        }
+
+        // Настройки действуют, но о том, что они не записались, надо сказать пользователю.
+        [Fact]
+        public void SaveSettings_FileNotWritable_AppliesAndReturnsFalse()
+        {
+            Directory.CreateDirectory(_paths.SettingsFilePath);
+            var manager = new ConfigManager(_paths, _logger);
+            var draft = manager.Load();
+            draft.CreateNewFileWhileSave = false;
+
+            Assert.False(manager.SaveSettings(draft));
+            Assert.False(manager.Current.CreateNewFileWhileSave);
         }
 
         public void Dispose() => _paths.Dispose();

@@ -121,7 +121,7 @@ namespace Business.Services.Operations
             if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
             {
                 var val = ReadNumber(
-                    ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices)),
+                    ws.GetPrice(row, priceCol),
                     ws,
                     row,
                     priceCol,

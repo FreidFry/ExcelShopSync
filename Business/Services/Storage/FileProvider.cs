@@ -1,4 +1,5 @@
 ﻿using Avalonia.Platform.Storage;
+using Business.Extensions;
 using Core.Exceptions;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
@@ -15,7 +16,10 @@ public class FileProvider(IExcelFileFactory excelFileFactory, ILocalizationServi
         try
         {
             foreach (var path in paths)
+            {
+                RunContext.ThrowIfCancellationRequested();
                 files.Add(FetchExcelFile(path));
+            }
             return files;
         }
         catch

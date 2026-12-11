@@ -32,9 +32,8 @@ namespace Ui.Windows
                 new(L("GroupFile"), L("GroupSheet"), L("GroupArticle"), L("NoArticle"), L(countKey), L("GroupMax"));
 
             var changes = report.Changes.Select(c => c with { Column = localization.GetColumnName(c.Column) }).ToList();
-            var skipped = report
-                .Skipped.Select(s => s.Column == null ? s : s with { Column = localization.GetColumnName(s.Column) })
-                .ToList();
+            List<SkippedRow> WithColumnNames(IEnumerable<SkippedRow> rows) =>
+                [.. rows.Select(s => s.Column == null ? s : s with { Column = localization.GetColumnName(s.Column) })];
 
             string Reason(SkipReason reason) => reason switch
             {
@@ -47,6 +46,16 @@ namespace Ui.Windows
                 SkipReason.BadSourceDate => L("ReasonBadSourceDate"),
                 SkipReason.DuplicateArticle => L("ReasonDuplicateArticle"),
                 SkipReason.NoValueInSource => L("ReasonNoValueInSource"),
+                SkipReason.ExpiredDiscount => L("ReasonExpiredDiscount"),
+                SkipReason.ZeroPrice => L("ReasonZeroPrice"),
+                SkipReason.DiscountOver100 => L("ReasonDiscountOver100"),
+                SkipReason.OldPriceBelowPrice => L("ReasonOldPriceBelowPrice"),
+                SkipReason.DiscountDatesSwapped => L("ReasonDiscountDatesSwapped"),
+                SkipReason.SimilarArticle => L("ReasonSimilarArticle"),
+                SkipReason.LeadingZeros => L("ReasonLeadingZeros"),
+                SkipReason.AmbiguousStatus => L("ReasonAmbiguousStatus"),
+                SkipReason.TargetDiscountEnded => L("ReasonTargetDiscountEnded"),
+                SkipReason.FormulaNotRecalculated => L("ReasonFormulaNotRecalculated"),
                 _ => reason.ToString(),
             };
 
@@ -72,20 +81,30 @@ namespace Ui.Windows
                 ],
                 L("FilterFound")
             );
-            Skipped = new PreviewPage<SkippedRow>(
-                skipped,
-                items => PreviewTree.ForSkipped(items, Reason, Labels("GroupSkipped")).Visible,
-                s => [s.Article, s.Value],
-                [
-                    PreviewFilter<SkippedRow>.By(skipped, L("FilterAllReasons"), s => s.Reason.ToString(), s => Reason(s.Reason)),
-                    PreviewFilter<SkippedRow>.By(skipped, L("FilterAllFiles"), s => s.FilePath, s => s.FileName),
-                    PreviewFilter<SkippedRow>.By(skipped, L("FilterAllColumns"), s => s.Column, s => s.Column!),
-                ],
-                L("FilterFound")
-            );
+            PreviewPage<SkippedRow> RowsPage(List<SkippedRow> rows, string countKey) =>
+                new(
+                    rows,
+                    items => PreviewTree.ForSkipped(items, Reason, Labels(countKey)).Visible,
+                    s => [s.Article, s.Value],
+                    [
+                        PreviewFilter<SkippedRow>.By(rows, L("FilterAllReasons"), s => s.Reason.ToString(), s => Reason(s.Reason)),
+                        PreviewFilter<SkippedRow>.By(rows, L("FilterAllFiles"), s => s.FilePath, s => s.FileName),
+                        PreviewFilter<SkippedRow>.By(rows, L("FilterAllColumns"), s => s.Column, s => s.Column!),
+                    ],
+                    L("FilterFound")
+                );
+            Warnings = RowsPage(WithColumnNames(report.Warnings), "GroupWarnings");
+            Skipped = RowsPage(WithColumnNames(report.Skipped), "GroupSkipped");
             Errors = new PreviewPage<string>(report.Errors, items => items.ToList(), e => [e], [], L("FilterFound"));
 
-            SummaryText = string.Format(L("Summary"), report.Changes.Count, report.Skipped.Count, report.Errors.Count);
+            SummaryText = string.Format(
+                L("Summary"),
+                report.Changes.Count,
+                report.Skipped.Count,
+                report.Errors.Count,
+                report.Warnings.Count
+            );
+            WarningsHeader = $"⚠ {L("TabWarnings")} ({report.Warnings.Count})";
             ChangesHeader = $"{L("TabChanges")} ({report.Changes.Count})";
             SkippedHeader = $"{L("TabSkipped")} ({report.Skipped.Count})";
             ErrorsHeader = $"{L("TabErrors")} ({report.Errors.Count})";
@@ -94,6 +113,8 @@ namespace Ui.Windows
         }
 
         public PreviewPage? Changes { get; }
+        public PreviewPage? Warnings { get; }
+        public string WarningsHeader { get; } = string.Empty;
         public PreviewPage? Skipped { get; }
         public PreviewPage? Errors { get; }
         public string SummaryText { get; } = string.Empty;

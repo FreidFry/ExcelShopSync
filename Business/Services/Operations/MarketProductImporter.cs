@@ -96,7 +96,7 @@ namespace Business.Services.Operations
             if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
             {
                 var val = ReadNumber(
-                    ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices)),
+                    ws.GetPrice(row, priceCol),
                     ws,
                     row,
                     priceCol,
@@ -128,9 +128,14 @@ namespace Business.Services.Operations
                 {
                     // В карте магазина значения нет: пробуем стандартные названия («Нет в наличии» и т. п.).
                     // Остальное не угадываем: отсутствующий товар мог бы попасть в продажу.
-                    product.Availability =
-                        ShopTemplate?.AvailabilityMap.FirstOrDefault(a => a.Value == val).Key
-                        ?? AvailabilityMappingPriceList.Identify(val);
+                    // Пробел в конце в Excel не виден, поэтому слова сравниваются без крайних пробелов.
+                    var statuses = (ShopTemplate?.AvailabilityMap ?? [])
+                        .Where(a => a.Value?.Trim() == val.Trim())
+                        .Select(a => a.Key)
+                        .ToList();
+                    if (statuses.Count > 1)
+                        WarnAmbiguousStatus(ws, row, article, val);
+                    product.Availability = statuses.FirstOrDefault() ?? AvailabilityMappingPriceList.Identify(val);
                     if (product.Availability == null)
                         productStorage.Skipped.Add(
                             CreateSkipped(
@@ -145,30 +150,73 @@ namespace Business.Services.Operations
                 }
             }
 
-            if (options.IsSelected(OperationIds.SyncDiscounts) && discount > 0)
-            {
-                var val = ReadNumber(
-                    ws.GetDiscount(row, discount),
-                    ws,
-                    row,
-                    discount,
-                    article,
-                    ConstColumn.Discount
-                );
-                if (val.HasValue)
-                    product.Discount = val.Value;
-            }
-
-            if (options.IsSelected(OperationIds.SyncDiscountDate))
-            {
-                product.DiscountFrom = ReadDate(ws, row, discountFrom, article, ConstColumn.DiscountFrom);
-                product.DiscountTo = ReadDate(ws, row, discountTo, article, ConstColumn.DiscountTo);
-            }
+            ReadDiscount(product, ws, row, discount, discountFrom, discountTo);
 
             productStorage.Skipped.AddRange(
                 CompareDuplicate(productStorage.FindProduct(article), product, ws.Name, row)
             );
             productStorage.AddProduct(product);
+        }
+
+        private void ReadDiscount(Product product, ExcelWorksheet ws, int row, int discount, int discountFrom, int discountTo)
+        {
+            var syncDiscounts = options.IsSelected(OperationIds.SyncDiscounts) && discount > 0;
+            var syncDates = options.IsSelected(OperationIds.SyncDiscountDate);
+            if (!syncDiscounts && !syncDates)
+                return;
+
+            // Законченная акция снова включила бы скидку, которой уже нет.
+            // Нечитаемая дата видна в «Пропущено» и тогда, когда переносится только скидка: её срок не проверен.
+            var end = ReadDate(ws, row, discountTo, product.Article, ConstColumn.DiscountTo);
+            if (end?.Date < DateTime.Today)
+            {
+                productStorage.Skipped.Add(
+                    CreateSkipped(
+                        ws.Name,
+                        row,
+                        product.Article,
+                        ConstColumn.DiscountTo,
+                        ws.GetString(row, discountTo),
+                        SkipReason.ExpiredDiscount
+                    )
+                );
+                return;
+            }
+
+            if (syncDiscounts)
+                product.Discount = ReadNumber(
+                    ws.GetDiscount(row, discount),
+                    ws,
+                    row,
+                    discount,
+                    product.Article,
+                    ConstColumn.Discount
+                );
+
+            if (syncDates)
+            {
+                product.DiscountFrom = ReadDate(ws, row, discountFrom, product.Article, ConstColumn.DiscountFrom);
+                product.DiscountTo = end;
+            }
+        }
+
+        // Одна запись на слово в файле: оно повторяется почти в каждой строке.
+        private void WarnAmbiguousStatus(ExcelWorksheet ws, int row, string article, string value)
+        {
+            var warning = CreateSkipped(
+                ws.Name,
+                row,
+                article,
+                ConstColumn.Availability,
+                value.Trim(),
+                SkipReason.AmbiguousStatus
+            );
+            if (
+                !productStorage.Warnings.Any(w =>
+                    w.Reason == warning.Reason && w.FilePath == warning.FilePath && w.Value == warning.Value
+                )
+            )
+                productStorage.Warnings.Add(warning);
         }
 
         private DateTime? ReadDate(ExcelWorksheet ws, int row, int column, string article, string name)
@@ -182,9 +230,7 @@ namespace Business.Services.Operations
                 productStorage.Skipped.Add(
                     CreateSkipped(ws.Name, row, article, name, text, SkipReason.BadSourceDate)
                 );
-
-            // Даты раньше MinDateActually считаются неактуальными (старые акции) и не переносятся.
-            return date > options.MinDateActually ? date : null;
+            return date;
         }
 
         // Непустое значение, которое не стало числом, показываем пользователю: иначе товар молча
