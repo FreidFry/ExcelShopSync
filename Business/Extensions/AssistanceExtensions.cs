@@ -64,34 +64,45 @@ namespace Business.Extensions
         /// Пишет значение, только если оно отличается от текущего, и подсвечивает ячейку —
         /// так пользователь видит в файле, что именно поменялось.
         /// </summary>
-        public static void WriteCell(
-            this ExcelWorksheet worksheet,
-            int row,
-            int column,
-            string value
-        )
+        public static void WriteCell(this IExcelSheet sheet, int row, int column, string value)
         {
-            var currentValue = worksheet.GetValue(row, column)?.ToString();
-            if (currentValue != value)
-            {
-                worksheet.Cells[row, column].Value = value;
-                worksheet.ChangeCellColor(row, column);
-            }
+            var worksheet = sheet.GetWorksheet();
+            if (worksheet.GetString(row, column) != value)
+                sheet.SetValue(worksheet, row, column, value);
         }
 
-        public static void WriteCell(
-            this ExcelWorksheet worksheet,
+        public static void WriteCell(this IExcelSheet sheet, int row, int column, decimal value)
+        {
+            var worksheet = sheet.GetWorksheet();
+            if (worksheet.GetDecimal(row, column) != value)
+                sheet.SetValue(worksheet, row, column, value);
+        }
+
+        /// <summary>Ячейка внутри объединения, но не левая верхняя: записанное в неё Excel не показывает.</summary>
+        public static bool IsHiddenByMerge(this ExcelWorksheet worksheet, int row, int column)
+        {
+            var address = worksheet.MergedCells[row, column];
+            if (address == null)
+                return false;
+            var start = new ExcelAddress(address).Start;
+            return start.Row != row || start.Column != column;
+        }
+
+        private static void SetValue(
+            this IExcelSheet sheet,
+            ExcelWorksheet worksheet,
             int row,
             int column,
-            decimal value
+            object value
         )
         {
-            var currentValue = worksheet.GetDecimal(row, column);
-            if (currentValue != value)
+            if (worksheet.IsHiddenByMerge(row, column))
             {
-                worksheet.Cells[row, column].Value = value;
-                worksheet.ChangeCellColor(row, column);
+                sheet.BlockedCells.Add((row, column));
+                return;
             }
+            worksheet.Cells[row, column].Value = value;
+            worksheet.ChangeCellColor(row, column);
         }
 
         // Жёлтый — изменено в этом запуске. Если ячейка уже жёлтая (изменена другой операцией

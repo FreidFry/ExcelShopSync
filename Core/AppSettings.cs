@@ -42,7 +42,8 @@ public class AppSettings(IAppPathsProvider appPathsProvider) : IAppSettings
     public bool CreateNewFileWhileSave { get; set; } = true;
 
     public bool AutoCheckUpdate { get; set; } = true;
-    public DateTime LastUpdateCheck { get; set; } = DateTime.Now.Date;
+    // «Ещё не проверяли»: с сегодняшней датой автопроверка откладывалась при каждом запуске.
+    public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
     public ThemeVariant ThemeVariant { get; set; } = ThemeVariant.Default;
 
     public event Action? SettingsChanged;

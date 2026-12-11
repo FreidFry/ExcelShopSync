@@ -25,6 +25,9 @@ namespace Business.Services.Storage
 
         public void ClearAllFiles()
         {
+            // Открытая книга целиком лежит в памяти.
+            foreach (var file in Target.Concat(Source))
+                (file as IDisposable)?.Dispose();
             Target.Clear();
             Source.Clear();
         }

@@ -3,6 +3,7 @@ using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.ViewModels;
 using Ui.Interfaces;
+using Ui.ModelView.Models;
 using Ui.Windows;
 
 namespace Ui.Services;
@@ -57,10 +58,47 @@ public class UnknownShopPrompt(
         return await OfferAsync(unknown);
     }
 
-    // Пустое имя магазина — заголовки не совпали ни с одним шаблоном.
+    public async Task<bool> ChooseShopsAsync(IEnumerable<IExcelFile> targets, IEnumerable<IExcelFile> sources)
+    {
+        static bool IsAmbiguous(IExcelFile file) => file.ShopCandidates.Count > 0;
+
+        // Источник может оказаться и обычным прайс-листом, случайно похожим на магазины.
+        var priceList = localizationService.GetMessageString("ChooseShopPriceList");
+        List<ShopChoice> choices =
+        [
+            .. targets
+                .Where(IsAmbiguous)
+                .Select(f => new ShopChoice(f, localizationService.GetMessageString("ChooseShopTarget"))),
+            .. sources
+                .Where(IsAmbiguous)
+                .Select(f => new ShopChoice(f, localizationService.GetMessageString("ChooseShopSource"), priceList)),
+        ];
+        if (choices.Count == 0)
+            return true;
+
+        var window = new ShopChoiceWindow(choices);
+        // Если приложение свёрнуто, окно показывается не модально и ShowDialogAsync возвращается сразу.
+        var closed = new TaskCompletionSource();
+        window.Closed += (_, _) => closed.TrySetResult();
+        await windowPresenter.ShowDialogAsync(window);
+        await closed.Task;
+        if (!window.Confirmed)
+            return false;
+
+        foreach (var choice in choices)
+        {
+            if (choice.Shop is { } shop)
+                excelFileFactory.AssignShop(choice.File, shop);
+            logger.LogInfo($"Shop chosen by user for {choice.File.FileName}: {choice.Selected}");
+        }
+        return true;
+    }
+
+    // Пустое имя магазина — заголовки не совпали ни с одним шаблоном. Если подошли несколько,
+    // новый шаблон не нужен: магазин выбирают при запуске (ChooseShopsAsync).
     private static UnknownFile? Find(IExcelFile file)
     {
-        if (!string.IsNullOrEmpty(file.ShopName))
+        if (!string.IsNullOrEmpty(file.ShopName) || file.ShopCandidates.Count > 0)
             return null;
 
         var headers = file.SheetList

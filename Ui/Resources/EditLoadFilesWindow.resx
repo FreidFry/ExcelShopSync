@@ -126,9 +126,6 @@
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="CheckBox" xml:space="preserve">
-    <value>✓</value>
-  </data>
   <data name="Delete" xml:space="preserve">
     <value>Remove</value>
   </data>

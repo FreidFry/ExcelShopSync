@@ -120,7 +120,7 @@
     <div class="Note Warn">
         <p><b>One article — one source.</b> If an article appears in several sources, the value is taken from the
             one where it was found first. If you have several price lists with the same products, merge them into
-            one file beforehand. Sources with different products can be added in any number.</p>
+            one file beforehand. Repeats with a different value are listed on the "Skipped" tab of the preview. Sources with different products can be added in any number.</p>
     </div>
 
     <div class="Split"></div>
@@ -160,7 +160,7 @@
         <tr>
             <td><span class="ui">Copy quantity</span></td>
             <td>Copies the quantity in stock.</td>
-            <td>Shop file only ("Quantity" column in its template)</td>
+            <td>Price list or shop file</td>
         </tr>
         <tr>
             <td><span class="ui">Mark missing as out of stock</span></td>
@@ -199,6 +199,8 @@
         <tr><td><code>0</code> or <code>100</code></td><td>1000</td><td>price unchanged</td></tr>
         <tr><td><code>250</code></td><td>2500</td><td>above 200 — the program asks for confirmation</td></tr>
     </table>
+    <p>The new price is written to the <b>"Old price"</b> column, and "Price" stays the same. If the shop template or the file
+        has no "Old price", "Price" itself is changed.</p>
     <div class="Note">
         <p>If both <span class="ui">Copy prices</span> and <span class="ui">Markup</span> are ticked, the markup is
             applied to the copied prices. Negative numbers and text are rejected — the field turns red.</p>
@@ -208,7 +210,7 @@
     <ul>
         <li>In a price list the status must be written with one of the recognised values
             (<a href="#availability-values">list</a>). Other values (for example <code>+</code> or <code>yes</code>)
-            are skipped.</li>
+            are not transferred and are listed under <span class="ui">Skipped</span>.</li>
         <li><span class="ui">Mark missing as out of stock</span> needs at least one source — otherwise every product
             would be "missing", so the program changes nothing and shows a warning. The same happens if no products
             could be read from one of the sources.</li>
@@ -248,7 +250,7 @@
                 <li><span class="ui">Changes</span> — every changed cell: file, sheet, row, article, "Old" → "New"
                     and the change in %. The largest changes come first; changes of 50% or more are highlighted — check them.</li>
                 <li><span class="ui">Skipped</span> — rows that could not be processed, with a reason
-                    (not in sources, empty article, not a number).</li>
+                    (not in sources, empty article, not a number, unknown availability, merged cell).</li>
                 <li><span class="ui">Errors</span> — problems with files and sheets.</li>
             </ul>
         </li>
@@ -264,7 +266,8 @@
 
     <div class="Note">
         <p>Whether to overwrite the original file or save to a new one is set in <a href="#settings">Settings</a>.
-            A new file is named <code>Name New.xlsx</code> (then <code>Name New (2).xlsx</code>, and so on).</p>
+            A new file is named <code>NameNew.xlsx</code> (then <code>NameNew (2).xlsx</code>, and so on).
+            When overwriting, the previous version is kept next to it as <code>Name.xlsx.bak</code>.</p>
     </div>
 
     <div class="Split"></div>
@@ -272,17 +275,24 @@
     <!-- ============================================================ -->
     <h1 id="pricelist">How to format a price list</h1>
 
+    <div class="Note Tip">
+        <p>In detail, with number rules and tips for complex price lists:
+            <a href="PriceList.html"><b>How to fill in a price list</b></a>.</p>
+    </div>
+
     <p>A price list needs no template: the program finds the header row by standard column names.
-        Headers must match <b>exactly</b> — no extra spaces or characters, same letter case.</p>
+        Letter case, extra spaces, a trailing colon and units ("Price, UAH") don't matter.</p>
 
     <table class="Ref">
         <tr><th>Value</th><th>Accepted headers</th></tr>
-        <tr><td>Article</td><td><code>Article</code>, <code>Артикул</code></td></tr>
+        <tr><td>Article</td><td><code>Article</code>, <code>Артикул</code>, <code>Артикул товара</code>, <code>Артикул товару</code></td></tr>
         <tr><td>Price</td><td><code>Price</code>, <code>Цена</code>, <code>Ціна</code></td></tr>
         <tr><td>Availability</td><td><code>Availability</code>, <code>Наличие</code>, <code>Наявність</code></td></tr>
+        <tr><td>Quantity</td><td><code>Quantity</code>, <code>Количество</code>, <code>Кількість</code>, <code>Остаток</code>, <code>Залишок</code></td></tr>
         <tr><td>Set article</td><td><code>ArticleComplect</code>, <code>Артикул комплекта</code>, <code>Артикул комплекту</code></td></tr>
         <tr><td>Set price</td><td><code>PriceComplect</code>, <code>Цена комплекта</code>, <code>Ціна комплекту</code></td></tr>
         <tr><td>Set availability</td><td><code>AvailabilityComplect</code>, <code>Наличие комплекта</code>, <code>Наявність комплекту</code></td></tr>
+        <tr><td>Set quantity</td><td><code>QuantityComplect</code>, <code>Количество комплекта</code>, <code>Кількість комплекту</code></td></tr>
     </table>
 
     <h3 id="availability-values">Availability values in a price list</h3>
@@ -301,9 +311,10 @@
         <li>One header row must not contain two columns with the same meaning (for example <code>Article</code>
             and <code>Артикул</code>) — the program will use only one of them.</li>
         <li>Headers may repeat further down the sheet (for example, each section has its own). Each new header row
-            applies to the rows below it until the next one.</li>
+            applies to the rows below it until the next one. List every column you need in it:
+            they are not taken from the previous headers.</li>
         <li>A set (bundle) is a second product in the same row. It needs its own columns: <code>ArticleComplect</code>
-            and <code>PriceComplect</code> / <code>AvailabilityComplect</code>.</li>
+            and <code>PriceComplect</code> / <code>AvailabilityComplect</code> / <code>QuantityComplect</code>.</li>
     </ul>
 
     <h2>Examples</h2>
@@ -390,10 +401,10 @@
 
     <div class="Note Warn">
         <p><b>How the program recognises a shop.</b> The file's headers are compared with the "Columns found" list of
-            each template: a template that matches completely wins; if there is none, the one with the most matches
-            is chosen. A few price-list headers such as <code>Article</code> or <code>Price</code> are not enough. That's why extra or "floating" columns in the list cause a file to be unrecognised or
+            each template. If exactly one template matches, the shop is recognised; if several match, the program asks
+            you to choose the shop at start. A few price-list headers such as <code>Article</code> or <code>Price</code> are not enough. That's why extra or "floating" columns in the list cause a file to be unrecognised or
             recognised as another shop.
-            A file whose shop is unknown, or that fits several templates equally, is not processed or saved.</p>
+            A file whose shop is unknown is not processed or saved.</p>
     </div>
 
     <div class="Split"></div>
@@ -434,7 +445,7 @@
         <tr><td><span class="ui">Shop templates</span></td><td>Opens the <a href="#shops">template</a> editor.</td></tr>
         <tr><td><span class="ui">Product links database</span></td><td>Where the <a href="#links">article links</a> file is stored.</td></tr>
         <tr><td><span class="ui">Save changes to a new file</span></td><td>On — original files stay untouched and the result
-            is saved next to them as <code>Name New.xlsx</code>. Off — files are overwritten.</td></tr>
+            is saved next to them as <code>NameNew.xlsx</code>. Off — files are overwritten.</td></tr>
         <tr><td><span class="ui">Check for updates automatically</span></td><td>Look for a new version on start-up.
             Manually — <span class="ui">Help → Check Updates</span>.</td></tr>
     </table>
@@ -467,8 +478,8 @@
             <td>Clean up the "Columns found" list in the template.</td>
         </tr>
         <tr>
-            <td>Quantity, discounts or dates are not copied</td>
-            <td>These values come only from shop files. The columns must be set in the templates of both shops; for dates,
+            <td>Discounts or dates are not copied</td>
+            <td>These values come only from shop files. The reason is on the <span class="ui">Errors</span> tab. The columns must be set in the templates of both shops; for dates,
                 <span class="ui">Date Format</span> too.</td>
         </tr>
         <tr>

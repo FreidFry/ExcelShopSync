@@ -5,6 +5,8 @@ using System.Text.Json;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Setup;
+using Ui.Interfaces;
+using Ui.Windows;
 
 namespace Ui.Utils;
 
@@ -12,7 +14,8 @@ public class UpdateManager(
     ILocalizationService localizationService,
     IConfigurationManager configurationManager,
     ILogger logger,
-    IDialogService dialogService
+    IDialogService dialogService,
+    IWindowPresenter windowPresenter
 )
 {
     private const string LatestReleaseUrl =
@@ -33,12 +36,17 @@ public class UpdateManager(
         Success,
         NoAssetForPlatform,
         Failed,
+        Cancelled,
     }
 
-    // Папка программы, а не рабочая папка процесса (её меняет ярлык или запуск из консоли).
+    // Папка exe, а не рабочая папка процесса (её меняет ярлык или запуск из консоли) и не
+    // AppContext.BaseDirectory: у релиза (один файл с распаковкой) это временная папка, обновлятора там нет.
     // Без завершающего разделителя: иначе "C:\App\" в аргументах экранирует кавычку.
     private static string AppDirectory =>
-        AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        (Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory).TrimEnd(
+            Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar
+        );
 
     private static bool IsWindows => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
@@ -174,7 +182,30 @@ public class UpdateManager(
         await ShowManualDownloadAsync("UpdateFailedTitle", "UpdateFailedText");
     }
 
-    private async Task<(DownloadResult result, string? filePath)> DownloadAsync()
+    // Архив большой, загрузка идёт минутами: показываем ход и даём отменить.
+    private async Task<(DownloadResult result, string? filePath)> DownloadWithProgressAsync()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var window = new UpdateProgressWindow();
+        EventHandler cancel = (_, _) => cancellation.Cancel();
+        window.Closed += cancel;
+        var shown = windowPresenter.ShowDialogAsync(window);
+        try
+        {
+            return await DownloadAsync(new Progress<double>(window.ShowProgress), cancellation.Token);
+        }
+        finally
+        {
+            window.Closed -= cancel;
+            window.Close();
+            await shown;
+        }
+    }
+
+    private async Task<(DownloadResult result, string? filePath)> DownloadAsync(
+        IProgress<double> progress,
+        CancellationToken cancellationToken
+    )
     {
         var assetName = IsWindows
             ? $"ExShSy-{GitVersion}-win-x64.zip"
@@ -189,16 +220,31 @@ public class UpdateManager(
             using var client = CreateClient(TimeSpan.FromMinutes(10));
 
             // Сначала подпись и суммы: если релиз не подписан, большой архив не качаем.
-            var expected = await GetVerifiedChecksumAsync(client, assetName);
+            var expected = await GetVerifiedChecksumAsync(client, assetName, cancellationToken);
             if (expected == null)
                 return (DownloadResult.Failed, null);
 
-            using (var response = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead))
+            using (var response = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
             {
                 response.EnsureSuccessStatusCode();
-                await using var stream = await response.Content.ReadAsStreamAsync();
+                var total = response.Content.Headers.ContentLength;
+                await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
                 await using var file = File.Create(savePath);
-                await stream.CopyToAsync(file);
+                var buffer = new byte[81920];
+                long done = 0;
+                var shown = 0;
+                int read;
+                while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
+                {
+                    await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                    done += read;
+                    // Окну достаточно целых процентов, а не каждого прочитанного куска.
+                    var percent = total > 0 ? (int)(done * 100 / total.Value) : 0;
+                    if (percent == shown)
+                        continue;
+                    shown = percent;
+                    progress.Report(percent / 100d);
+                }
             }
 
             if (!await UpdateVerifier.FileMatchesChecksumAsync(savePath, expected))
@@ -208,6 +254,13 @@ public class UpdateManager(
                 return (DownloadResult.Failed, null);
             }
             return (DownloadResult.Success, savePath);
+        }
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            logger.LogInfo("Update download cancelled by user.");
+            if (File.Exists(savePath))
+                File.Delete(savePath);
+            return (DownloadResult.Cancelled, null);
         }
         catch (Exception e)
         {
@@ -222,7 +275,11 @@ public class UpdateManager(
     /// Сумма архива из подписанного файла сумм. <c>null</c>, если подписи нет, она не сходится
     /// или в сборке нет открытого ключа: без проверенной подписи обновление не ставится.
     /// </summary>
-    private async Task<string?> GetVerifiedChecksumAsync(HttpClient client, string assetName)
+    private async Task<string?> GetVerifiedChecksumAsync(
+        HttpClient client,
+        string assetName,
+        CancellationToken cancellationToken
+    )
     {
         var publicKey = UpdateVerifier.LoadEmbeddedPublicKey();
         if (publicKey == null)
@@ -237,8 +294,8 @@ public class UpdateManager(
             return null;
         }
 
-        var checksums = await client.GetByteArrayAsync(checksumsUrl);
-        var signature = await client.GetByteArrayAsync(signatureUrl);
+        var checksums = await client.GetByteArrayAsync(checksumsUrl, cancellationToken);
+        var signature = await client.GetByteArrayAsync(signatureUrl, cancellationToken);
         if (!UpdateVerifier.VerifySignature(checksums, signature, publicKey))
         {
             logger.LogError($"{SignatureAssetName} does not match; update refused.");
@@ -263,11 +320,13 @@ public class UpdateManager(
                 return;
             }
 
-            var (result, updateArchive) = await DownloadAsync();
+            var (result, updateArchive) = await DownloadWithProgressAsync();
             switch (result)
             {
                 case DownloadResult.NoAssetForPlatform:
                     await ShowManualDownloadAsync("UnsupportedOSUpdateTitle", "UnsupportedOSUpdateText");
+                    return;
+                case DownloadResult.Cancelled:
                     return;
                 case DownloadResult.Failed:
                     await ShowManualDownloadAsync("UpdateDownloadFailedTitle", "UpdateDownloadFailedText");
@@ -365,11 +424,6 @@ public class UpdateManager(
         if (extra != null)
             msg += $"\n\n{extra}";
 
-        await dialogService.ShowStandardDialogAsWindowAsync(
-            title,
-            msg,
-            MyButtonEnum.Ok,
-            MyIcon.Error
-        );
+        await dialogService.ShowDefaultDialogAsync(title, msg, MyIcon.Error);
     }
 }

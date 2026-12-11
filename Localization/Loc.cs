@@ -7,7 +7,7 @@ namespace Localization;
 
 /// <summary>
 /// Источник строк для XAML (<c>{local:Loc Файл.Ключ}</c>). Один экземпляр: при смене языка
-/// <see cref="Refresh"/> заставляет все привязки перечитать строки.
+/// <see cref="Culture"/> заставляет все привязки перечитать строки.
 /// </summary>
 public class Loc : INotifyPropertyChanged
 {
@@ -18,7 +18,23 @@ public class Loc : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    /// <summary>
+    /// Язык программы. Хранится отдельно от культуры потока: та, изменённая внутри асинхронной команды,
+    /// после команды возвращается к прежней, и часть сообщений оставалась на старом языке.
+    /// </summary>
+    public CultureInfo Culture
+    {
+        get => _culture ?? CultureInfo.CurrentUICulture;
+        set
+        {
+            _culture = value;
+            Refresh();
+        }
+    }
+
+    private CultureInfo? _culture;
+
+    private void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
 
     public string this[string fullKey]
     {
@@ -30,7 +46,7 @@ public class Loc : INotifyPropertyChanged
 
             var rm = GetManager(parts[0]);
 
-            return rm.GetString(parts[1], CultureInfo.CurrentUICulture)
+            return rm.GetString(parts[1], Culture)
                 ?? rm.GetString(parts[1], CultureInfo.InvariantCulture)
                 // Ключ в скобках вместо пустоты — чтобы потерянную строку было видно в интерфейсе.
                 ?? $"[{parts[1]}]";

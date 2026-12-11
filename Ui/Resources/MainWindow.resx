@@ -262,7 +262,7 @@
     <value>Before saving you will see every change and can cancel it</value>
   </data>
   <data name="IncreasePriceRowHint" xml:space="preserve">
-    <value>Raise prices by a percentage</value>
+    <value>Raise prices by a percentage. The result goes to "Old price" if the shop has that column</value>
   </data>
   <data name="MarkupPercent" xml:space="preserve">
     <value>Markup percent</value>

@@ -94,7 +94,10 @@ namespace Tests.Ui
                 new ShopTemplate { Name = "TWIN", Article = "Код", Price = "Колір", UnmappedHeaders = ["Код", "Ціна", "Колір"] }
             );
 
-            Assert.Null(Read(s => Write(s, ["Код", "Ціна", "Колір"], ["A1", 10, "red"])).ShopName);
+            var details = Read(s => Write(s, ["Код", "Ціна", "Колір"], ["A1", 10, "red"]));
+            Assert.Null(details.ShopName);
+            Assert.Equal(["SHOP", "TWIN"], details.ShopCandidates.Order());
+            Assert.Contains("TWIN", ViewModel(details).ShopText);
         }
 
         // Новый магазин: сначала появляется пустой шаблон, колонки в нём указывают и сохраняют потом.

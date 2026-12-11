@@ -1,6 +1,4 @@
-﻿using Avalonia;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Threading;
+﻿using Avalonia.Threading;
 using Core.Interfaces.Common;
 using Core.Reports;
 using Ui.Interfaces;
@@ -16,9 +14,7 @@ namespace Ui.Services
             Dispatcher.UIThread.InvokeAsync(async () =>
             {
                 var window = new RunPreviewWindow(report, localization);
-                var owner =
-                    windowProvider.GetActiveWindow()
-                    ?? (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+                var owner = windowProvider.GetActiveWindow();
 
                 // Без владельца ShowDialog невозможен — показываем обычное окно и ждём его закрытия.
                 if (owner == null)

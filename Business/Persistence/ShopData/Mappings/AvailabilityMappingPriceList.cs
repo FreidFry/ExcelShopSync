@@ -33,8 +33,12 @@ namespace Business.Persistence.ShopData.Mappings
                 ],
             };
 
-        /// <summary>Статус по стандартному названию или <c>null</c>, если оно неизвестно.</summary>
+        /// <summary>
+        /// Статус по стандартному названию (без учёта регистра и пробелов по краям) или <c>null</c>, если оно неизвестно.
+        /// </summary>
         public static string? Identify(string? value) =>
-            value == null ? null : Template.FirstOrDefault(x => x.Value.Contains(value)).Key;
+            value == null
+                ? null
+                : Template.FirstOrDefault(x => x.Value.Contains(value.Trim(), StringComparer.OrdinalIgnoreCase)).Key;
     }
 }

@@ -17,11 +17,5 @@ namespace Core.Interfaces.Common
         Task<bool> QuestionDialogAsync(string title, string message, MyIcon icon = MyIcon.Question);
         Task<bool> OkCancelDialogAsync(string title, string message, MyIcon icon = MyIcon.None);
         Task ShowDefaultDialogAsync(string title, string message, MyIcon icon = MyIcon.None);
-        Task ShowStandardDialogAsWindowAsync(
-            string title,
-            string message,
-            MyButtonEnum buttons = MyButtonEnum.Ok,
-            MyIcon icon = MyIcon.None
-        );
     }
 }

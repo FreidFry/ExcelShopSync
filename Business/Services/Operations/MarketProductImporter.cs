@@ -11,6 +11,7 @@ using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Operations;
 using Core.Properties;
+using Core.Reports;
 using OfficeOpenXml;
 
 namespace Business.Services.Operations
@@ -94,14 +95,28 @@ namespace Business.Services.Operations
 
             if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
             {
-                var val = ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices));
+                var val = ReadNumber(
+                    ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices)),
+                    ws,
+                    row,
+                    priceCol,
+                    article,
+                    ConstColumn.Price
+                );
                 if (val.HasValue)
                     product.Price = val.Value;
             }
 
             if (options.IsSelected(OperationIds.SyncQuantities) && qtyCol > 0)
             {
-                var val = ws.GetQuantity(row, qtyCol);
+                var val = ReadNumber(
+                    ws.GetQuantity(row, qtyCol),
+                    ws,
+                    row,
+                    qtyCol,
+                    article,
+                    ConstColumn.Quantity
+                );
                 if (val.HasValue)
                     product.Quantity = val;
             }
@@ -109,40 +124,86 @@ namespace Business.Services.Operations
             if (options.IsSelected(OperationIds.SyncAvailability) && availCol > 0)
             {
                 var val = ws.GetString(row, availCol);
-                if (!string.IsNullOrEmpty(val))
+                if (!string.IsNullOrWhiteSpace(val))
+                {
+                    // В карте магазина значения нет: пробуем стандартные названия («Нет в наличии» и т. п.).
+                    // Остальное не угадываем: отсутствующий товар мог бы попасть в продажу.
                     product.Availability =
                         ShopTemplate?.AvailabilityMap.FirstOrDefault(a => a.Value == val).Key
-                        // В карте магазина значения нет: пробуем стандартные названия («Нет в наличии» и т. п.),
-                        // остальное считается «под заказ».
-                        ?? AvailabilityMappingPriceList.Identify(val)
-                        ?? ConstAvailability.OnOrder;
+                        ?? AvailabilityMappingPriceList.Identify(val);
+                    if (product.Availability == null)
+                        productStorage.Skipped.Add(
+                            CreateSkipped(
+                                ws.Name,
+                                row,
+                                article,
+                                ConstColumn.Availability,
+                                val,
+                                SkipReason.UnknownAvailability
+                            )
+                        );
+                }
             }
 
             if (options.IsSelected(OperationIds.SyncDiscounts) && discount > 0)
             {
-                var val = ws.GetDiscount(row, discount);
+                var val = ReadNumber(
+                    ws.GetDiscount(row, discount),
+                    ws,
+                    row,
+                    discount,
+                    article,
+                    ConstColumn.Discount
+                );
                 if (val.HasValue)
                     product.Discount = val.Value;
             }
 
-            if (options.IsSelected(OperationIds.SyncDiscountDate) && discountFrom > 0)
+            if (options.IsSelected(OperationIds.SyncDiscountDate))
             {
-                var val = ws.GetDate(row, discountFrom, ShopTemplate?.DataFormat);
-                if (val.HasValue)
-                    // Даты раньше MinDateActually считаются неактуальными (старые акции) и не переносятся.
-                    if (val > options.MinDateActually)
-                        product.DiscountFrom = val.Value;
+                product.DiscountFrom = ReadDate(ws, row, discountFrom, article, ConstColumn.DiscountFrom);
+                product.DiscountTo = ReadDate(ws, row, discountTo, article, ConstColumn.DiscountTo);
             }
 
-            if (options.IsSelected(OperationIds.SyncDiscountDate) && discountTo > 0)
-            {
-                var val = ws.GetDate(row, discountTo, ShopTemplate?.DataFormat);
-                if (val.HasValue)
-                    if (val > options.MinDateActually)
-                        product.DiscountTo = val.Value;
-            }
-
+            productStorage.Skipped.AddRange(
+                CompareDuplicate(productStorage.FindProduct(article), product, ws.Name, row)
+            );
             productStorage.AddProduct(product);
+        }
+
+        private DateTime? ReadDate(ExcelWorksheet ws, int row, int column, string article, string name)
+        {
+            if (column == 0)
+                return null;
+
+            var date = ws.GetDate(row, column, ShopTemplate?.DataFormat);
+            var text = ws.GetString(row, column);
+            if (date == null && !string.IsNullOrWhiteSpace(text))
+                productStorage.Skipped.Add(
+                    CreateSkipped(ws.Name, row, article, name, text, SkipReason.BadSourceDate)
+                );
+
+            // Даты раньше MinDateActually считаются неактуальными (старые акции) и не переносятся.
+            return date > options.MinDateActually ? date : null;
+        }
+
+        // Непустое значение, которое не стало числом, показываем пользователю: иначе товар молча
+        // остался бы со старым значением.
+        private decimal? ReadNumber(
+            decimal? value,
+            ExcelWorksheet ws,
+            int row,
+            int column,
+            string article,
+            string name
+        )
+        {
+            var text = ws.GetString(row, column);
+            if (value == null && !string.IsNullOrWhiteSpace(text))
+                productStorage.Skipped.Add(
+                    CreateSkipped(ws.Name, row, article, name, text, SkipReason.BadSourceNumber)
+                );
+            return value;
         }
     }
 }

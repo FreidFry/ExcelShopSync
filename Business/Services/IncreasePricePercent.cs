@@ -57,17 +57,22 @@ namespace Business.Services
 
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
-                var price = worksheet.GetDecimal(row, headers.neededColumn, options.IsSelected(OperationIds.RoundPrices));
-                if (price == null)
+                // Общая цена объединённых строк уже увеличена на первой из них: иначе наценка
+                // накрутилась бы столько раз, сколько строк в объединении.
+                if (worksheet.IsHiddenByMerge(row, oldPriceColumn))
                     continue;
-                var priceValue = (decimal)price * options.PriceIncreaseMultiplier;
 
-                priceValue = RoundDecimal(
-                    priceValue,
+                // Округляется только результат: округлённая заранее цена дала бы лишнюю единицу.
+                var price = worksheet.GetNumber(row, headers.neededColumn);
+                if (price is null or < 0)
+                    continue;
+
+                var priceValue = RoundDecimal(
+                    price.Value * options.PriceIncreaseMultiplier,
                     options.IsSelected(OperationIds.RoundPrices) ? 0 : 2
                 );
 
-                worksheet.WriteCell(row, oldPriceColumn, priceValue);
+                page.WriteCell(row, oldPriceColumn, priceValue);
             }
         }
     }

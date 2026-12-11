@@ -1,10 +1,11 @@
 ﻿using System.Diagnostics;
 using Core.Interfaces.Common;
+using Localization;
 using Ui.Interfaces;
 
 namespace Ui.Services
 {
-    public class GuideService(IDialogService dialogService, ILogger logger) : IGuideService
+    public class GuideService(IDialogService dialogService, ILocalizationService localizationService, ILogger logger) : IGuideService
     {
         public Task Open()
         {
@@ -19,7 +20,10 @@ namespace Ui.Services
             }
             catch
             {
-                dialogService.ShowDefaultDialogAsync("Error", "Cannot open guide page.");
+                dialogService.ShowDefaultDialogAsync(
+                    localizationService.GetErrorString("ActionFailedTitle"),
+                    string.Format(localizationService.GetErrorString("GuideNotOpened"), psi.FileName)
+                );
                 logger.LogError(
                     $"Guide files not found. (maybe moved or delete) exist status: {psi.FileName} {File.Exists(psi.FileName)}"
                 );
@@ -31,7 +35,7 @@ namespace Ui.Services
         // Справка лежит в Web/Guid.<культура>.html; для языка без перевода — английская Guid.html.
         private static string SelectGuidePage()
         {
-            var language = Thread.CurrentThread.CurrentCulture.Name;
+            var language = Loc.Instance.Culture.Name;
             const string fileName = "Guid";
             var fileDirectory = Path.Combine(AppContext.BaseDirectory, "Web");
             var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");

@@ -75,4 +75,7 @@
   <data name="OpenFailedText" xml:space="preserve">
     <value>«{0}» не відкрився: {1}</value>
   </data>
+  <data name="ShopAmbiguous" xml:space="preserve">
+    <value>Підходять кілька: {0} — вибір під час запуску</value>
+  </data>
 </root>

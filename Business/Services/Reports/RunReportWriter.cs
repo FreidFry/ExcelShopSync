@@ -1,3 +1,4 @@
+using Business.Extensions;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Reports;
@@ -23,7 +24,12 @@ namespace Business.Services.Reports
             foreach (var (file, savedPath) in savedPaths)
             {
                 var changes = report.Changes.Where(c => c.FilePath == file.FileLocation).ToList();
-                var skipped = report.Skipped.Where(s => s.FilePath == file.FileLocation).ToList();
+                // Пропущенное в источниках относится ко всем файлам: попадает в каждый отчёт.
+                var skipped = report
+                    .Skipped.Where(s =>
+                        s.FilePath == file.FileLocation || savedPaths.Keys.All(f => f.FileLocation != s.FilePath)
+                    )
+                    .ToList();
                 if (changes.Count == 0 && skipped.Count == 0 && report.Errors.Count == 0)
                     continue;
 
@@ -61,7 +67,7 @@ namespace Business.Services.Reports
                 [L("ColSheet"), L("ColRow"), L("ColArticle"), L("ColColumn"), L("ColOld"), L("ColNew"), L("ColPercent")],
                 changes.Select(c => new object?[]
                 {
-                    c.SheetName, c.Row, c.Article, c.Column,
+                    c.SheetName, c.Row, c.Article, localizationService.GetColumnName(c.Column),
                     AsNumberIfPossible(c.OldValue), AsNumberIfPossible(c.NewValue), c.PercentChange,
                 })
             );
@@ -69,10 +75,11 @@ namespace Business.Services.Reports
             var skippedSheet = package.Workbook.Worksheets.Add(L("SheetSkipped"));
             WriteTable(
                 skippedSheet,
-                [L("ColSheet"), L("ColRow"), L("ColArticle"), L("ColColumn"), L("ColValue"), L("ColReason")],
+                [L("ColSheet"), L("ColRow"), L("ColArticle"), L("ColColumn"), L("ColValue"), L("ColReason"), L("ColFile")],
                 skipped.Select(s => new object?[]
                 {
-                    s.SheetName, s.Row, s.Article, s.Column, s.Value, ReasonText(s.Reason),
+                    s.SheetName, s.Row, s.Article,
+                    s.Column == null ? null : localizationService.GetColumnName(s.Column), s.Value, ReasonText(s.Reason), s.FileName,
                 })
             );
 
@@ -106,7 +113,12 @@ namespace Business.Services.Reports
 
             sheet.View.FreezePanes(2, 1);
             sheet.Cells[1, 1, Math.Max(r - 1, 1), headers.Length].AutoFilter = true;
-            sheet.Cells[sheet.Dimension.Address].AutoFitColumns(8, 60);
+            // Не AutoFitColumns: ему нужна libgdiplus, которой на Linux обычно нет, и отчёт не создавался бы.
+            for (var c = 1; c <= headers.Length; c++)
+            {
+                var longest = Enumerable.Range(1, r - 1).Max(i => sheet.Cells[i, c].Text.Length);
+                sheet.Column(c).Width = Math.Clamp(longest + 2, 8, 60);
+            }
         }
 
         private static object? AsNumberIfPossible(string? value) =>
@@ -118,6 +130,12 @@ namespace Business.Services.Reports
                 SkipReason.NotFoundInSource => L("ReasonNotFound"),
                 SkipReason.NotANumber => L("ReasonNotANumber"),
                 SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
+                SkipReason.UnknownAvailability => L("ReasonUnknownAvailability"),
+                SkipReason.BadSourceNumber => L("ReasonBadSourceNumber"),
+                SkipReason.MergedCell => L("ReasonMergedCell"),
+                SkipReason.BadSourceDate => L("ReasonBadSourceDate"),
+                SkipReason.DuplicateArticle => L("ReasonDuplicateArticle"),
+                SkipReason.NoValueInSource => L("ReasonNoValueInSource"),
                 _ => reason.ToString(),
             };
 

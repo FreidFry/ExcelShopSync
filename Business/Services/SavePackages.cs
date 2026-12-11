@@ -37,9 +37,39 @@ namespace Business.Services
             else
                 await Save(file =>
                 {
-                    file.SavePackage();
+                    Overwrite(file);
                     return file.FileLocation;
                 });
+        }
+
+        // EPPlus при сохранении сначала удаляет исходный файл: сбой посередине оставил бы без него.
+        // Поэтому пишем во временный файл рядом, а прежний вариант остаётся как .bak.
+        private static void Overwrite(IExcelFile file)
+        {
+            var path = file.FileLocation;
+            if (!File.Exists(path))
+            {
+                file.SavePackage();
+                return;
+            }
+
+            // Занятый файл (например, открытый в Excel) обнаруживаем до записи.
+            using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+
+            var temp = Path.Combine(
+                Path.GetDirectoryName(path) ?? string.Empty,
+                $"{Guid.NewGuid():N}.tmp{Path.GetExtension(path)}"
+            );
+            try
+            {
+                file.SavePackageAs(temp);
+                File.Copy(path, path + ".bak", overwrite: true);
+                File.Move(temp, path, overwrite: true);
+            }
+            finally
+            {
+                File.Delete(temp);
+            }
         }
 
         private async Task Save(Func<IExcelFile, string> action)

@@ -1,4 +1,5 @@
-﻿using Avalonia;
+﻿using System.ComponentModel;
+using Avalonia;
 using Avalonia.Markup.Xaml;
 
 namespace Localization;
@@ -20,9 +21,21 @@ public class LocExtension(string key) : MarkupExtension
             // Вне свойства Avalonia (например, в сеттере стиля) подписаться не на что — отдаём строку один раз.
             return Loc.Instance[Key];
 
-        Loc.Instance.PropertyChanged += (_, _) => Update();
+        Subscribe(new WeakReference<AvaloniaObject>(ao), ap, Key);
         return Loc.Instance[Key];
+    }
 
-        void Update() => ao.SetValue(ap, Loc.Instance[Key]);
+    // Слабая ссылка: Loc живёт всё время работы программы и держал бы в памяти каждое закрытое окно.
+    private static void Subscribe(WeakReference<AvaloniaObject> target, AvaloniaProperty property, string key)
+    {
+        Loc.Instance.PropertyChanged += Update;
+
+        void Update(object? sender, PropertyChangedEventArgs e)
+        {
+            if (target.TryGetTarget(out var control))
+                control.SetValue(property, Loc.Instance[key]);
+            else
+                Loc.Instance.PropertyChanged -= Update;
+        }
     }
 }

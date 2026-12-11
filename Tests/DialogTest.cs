@@ -12,18 +12,6 @@ namespace Tests
             return Task.CompletedTask;
         }
 
-        public Task ShowStandardDialogAsWindowAsync(
-            string title,
-            string message,
-            MyButtonEnum buttons = MyButtonEnum.Ok,
-            MyIcon icon = MyIcon.None
-        )
-        {
-            Console.WriteLine($"=> {title}");
-            Console.WriteLine(message);
-            return Task.CompletedTask;
-        }
-
         public Task<bool> QuestionDialogAsync(
             string title,
             string message,

@@ -13,4 +13,10 @@ public interface IUnknownShopPrompt
 
     /// <summary>Проверяет уже открытые файлы. <c>true</c> — пользователь создал шаблон (файлы стоит открыть заново).</summary>
     Task<bool> CheckFilesAsync(IEnumerable<IExcelFile> files);
+
+    /// <summary>
+    /// Просит выбрать магазин для файлов, к которым подошли несколько шаблонов. Если таких нет, ничего не показывает.
+    /// </summary>
+    /// <returns><c>false</c> — пользователь отказался, запускать нельзя.</returns>
+    Task<bool> ChooseShopsAsync(IEnumerable<IExcelFile> targets, IEnumerable<IExcelFile> sources);
 }

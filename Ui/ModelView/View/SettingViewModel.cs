@@ -4,6 +4,7 @@ using Core.Enums;
 using Core.Helpers;
 using Core.Interfaces.Common;
 using Core.Interfaces.ViewModels;
+using Localization;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.Interfaces;
@@ -140,7 +141,7 @@ namespace Ui.ModelView.View
 
             var options = new FolderPickerOpenOptions
             {
-                Title = "Select a Folder",
+                Title = Loc.Instance["MessagesBox.PickFolderTitle"],
                 AllowMultiple = false,
             };
 

@@ -88,7 +88,7 @@
     <value>Not found in source files</value>
   </data>
   <data name="ReasonNotANumber" xml:space="preserve">
-    <value>Not a number</value>
+    <value>Not a number or ambiguous</value>
   </data>
   <data name="SaveCancelledTitle" xml:space="preserve">
     <value>Save cancelled</value>
@@ -167,5 +167,44 @@
   </data>
   <data name="GroupMax" xml:space="preserve">
     <value>max {0}</value>
+  </data>
+  <data name="ReasonUnknownAvailability" xml:space="preserve">
+    <value>Unknown availability status in the source</value>
+  </data>
+  <data name="ReasonBadSourceNumber" xml:space="preserve">
+    <value>Source value not transferred: not a number, negative or ambiguous</value>
+  </data>
+  <data name="ReasonMergedCell" xml:space="preserve">
+    <value>Merged cell: value not written</value>
+  </data>
+  <data name="ReasonBadSourceDate" xml:space="preserve">
+    <value>Source date could not be read</value>
+  </data>
+  <data name="ReasonDuplicateArticle" xml:space="preserve">
+    <value>Repeated article with another value: the first one is used</value>
+  </data>
+  <data name="ReasonNoValueInSource" xml:space="preserve">
+    <value>Found in the source, but without this value</value>
+  </data>
+  <data name="EmptySource" xml:space="preserve">
+    <value>{0}: no products were read. Check the column headers.</value>
+  </data>
+  <data name="NoValuesInSources" xml:space="preserve">
+    <value>"{0}" was not transferred: none of the found products has this value in the sources. Check that the source has this column and it is filled in.</value>
+  </data>
+  <data name="TaskNoColumnInTemplate" xml:space="preserve">
+    <value>{0}: task "{1}" did nothing. The template of shop {2} does not say which column holds: {3}. Set it in "Settings → Shop templates".</value>
+  </data>
+  <data name="TaskNoColumnInFile" xml:space="preserve">
+    <value>{0}: task "{1}" did nothing. The file has no column "{3}", which the template of shop {2} refers to. The header may have been renamed.</value>
+  </data>
+  <data name="NoArticlesFound" xml:space="preserve">
+    <value>{0}: none of its articles were found in the sources, so nothing was transferred from them. Articles must match character for character.</value>
+  </data>
+  <data name="NoDiscountInPriceList" xml:space="preserve">
+    <value>"{0}" was not transferred: discounts and their dates are read only from shop files, and all the sources are price lists.</value>
+  </data>
+  <data name="NoDatesInSources" xml:space="preserve">
+    <value>"{0}" was not transferred: the found products have no suitable date in the sources. Dates up to and including {1} are considered outdated.</value>
   </data>
 </root>

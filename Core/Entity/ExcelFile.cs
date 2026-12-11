@@ -8,6 +8,7 @@ namespace Core.Entity
         public string FileLocation { get; set; } = path;
         public string FileName { get; set; } = Path.GetFileName(path);
         public string? ShopName { get; set; }
+        public IReadOnlyList<string> ShopCandidates { get; set; } = [];
         public string? Language { get; set; }
 
         public IEnumerable<IExcelSheet> SheetList { get; } = [];

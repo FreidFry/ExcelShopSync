@@ -26,8 +26,8 @@
     <StreamGeometry x:Key="IconChevronDown">M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z</StreamGeometry>
   </Styles.Resources>
 
-  <StyleInclude Source="avares://Ui/Resources/Themes/Styles/Gaps.axaml" />
-  <StyleInclude Source="avares://Ui/Resources/Themes/Styles/TaskRowStyles.axaml" />
+  <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Styles/Gaps.axaml" />
+  <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Styles/TaskRowStyles.axaml" />
 
   <!-- ===== Основа ===== -->
 

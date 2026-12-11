@@ -5,6 +5,7 @@ using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Localization;
 using Ui.Interfaces;
+using Ui.ModelView.Models;
 using Ui.Services;
 
 namespace Tests.Ui
@@ -49,11 +50,46 @@ namespace Tests.Ui
             Assert.Contains("rozetka.xlsx", Assert.Single(_dialogs.Messages));
         }
 
+        // Подошли несколько магазинов: новый шаблон не предлагаем, магазин выбирают при запуске.
+        [Fact]
+        public async Task SeveralShops_NoTemplateOffer()
+        {
+            var file = File("", "Артикул");
+            file.ShopCandidates = ["A", "B"];
+
+            Assert.False(await Prompt().CheckFilesAsync([file]));
+            Assert.Empty(_dialogs.Questions);
+        }
+
+        [Fact]
+        public async Task NoAmbiguousFiles_RunContinuesWithoutWindow()
+        {
+            Assert.True(await Prompt().ChooseShopsAsync([File("A")], [File("")]));
+        }
+
+        [Fact]
+        public void ShopChoice_OnlySourceCanBePriceList()
+        {
+            var file = File("");
+            file.ShopCandidates = ["A", "B"];
+
+            Assert.Equal(["A", "B"], new ShopChoice(file, "target").Options);
+
+            var source = new ShopChoice(file, "source", "price");
+            Assert.Null(source.Selected);
+            Assert.Equal(["A", "B", "price"], source.Options);
+            source.Selected = "B";
+            Assert.Equal("B", source.Shop);
+            source.Selected = "price";
+            Assert.Null(source.Shop);
+        }
+
         private sealed class SheetFile(string name, string? shop, List<IExcelSheet> sheets) : IExcelFile
         {
             public string FileLocation { get; set; } = name;
             public string FileName { get; set; } = name;
             public string? ShopName { get; set; } = shop;
+            public IReadOnlyList<string> ShopCandidates { get; set; } = [];
             public IEnumerable<IExcelSheet> SheetList => sheets;
         }
 
@@ -79,9 +115,6 @@ namespace Tests.Ui
                 throw new NotSupportedException();
 
             public Task<bool> OkCancelDialogAsync(string title, string message, MyIcon icon = MyIcon.None) =>
-                throw new NotSupportedException();
-
-            public Task ShowStandardDialogAsWindowAsync(string title, string message, MyButtonEnum buttons = MyButtonEnum.Ok, MyIcon icon = MyIcon.None) =>
                 throw new NotSupportedException();
         }
 

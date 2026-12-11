@@ -31,6 +31,7 @@ namespace Tests.Reports
             var report = new RunReport();
             report.Changes.Add(new CellChange(file.FileLocation, file.FileName, "S", 2, "A1", "Price", "100", "150", 50));
             report.Skipped.Add(new SkippedRow(file.FileLocation, file.FileName, "S", 3, "A2", null, null, SkipReason.NotFoundInSource));
+            report.Skipped.Add(new SkippedRow(file.FileLocation, file.FileName, "S", 4, "A3", "PriceOld", "x", SkipReason.NotANumber));
             report.Errors.Add("boom");
 
             var writer = new RunReportWriter(new KeyEchoLocalization());
@@ -43,6 +44,8 @@ namespace Tests.Reports
             Assert.Equal("A1", sheets["SheetChanges"].Cells[2, 3].Value);
             Assert.Equal(150m, Convert.ToDecimal(sheets["SheetChanges"].Cells[2, 6].Value));
             Assert.Equal("ReasonNotFound", sheets["SheetSkipped"].Cells[2, 6].Value);
+            // Внутреннее имя колонки заменяется названием из окна шаблонов.
+            Assert.Equal("OldPrice", sheets["SheetSkipped"].Cells[3, 4].Value);
             Assert.Equal("boom", sheets["SheetErrors"].Cells[2, 1].Value);
         }
 

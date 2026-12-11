@@ -88,7 +88,7 @@ namespace Business.Services
 
                 var product = productStorage.FindProduct(article);
                 if (product != null && product.Discount != null)
-                    worksheet.WriteCell(row, headers.neededColumn, product.Discount.Value);
+                    page.WriteCell(row, headers.neededColumn, product.Discount.Value);
             }
         }
     }

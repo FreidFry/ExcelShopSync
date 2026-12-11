@@ -1,4 +1,5 @@
-﻿using Business.Extensions;
+﻿using System.Globalization;
+using Business.Extensions;
 using Core.Consts;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
@@ -41,16 +42,10 @@ namespace Business.Services
                     Errors.Add(formatted);
                     continue;
                 }
-                _shopFormat = SetDataFormat(file.ShopName);
+                _shopFormat = shopMapping.GetShopMapping(file.ShopName)?.DataFormat;
                 _shopName = file.ShopName;
                 ProcessFile(file);
             }
-        }
-
-        private string SetDataFormat(string shopName)
-        {
-            var shopTemplate = shopMapping.GetShopMapping(shopName);
-            return shopTemplate!.DataFormat!;
         }
 
         private void ProcessFile(IExcelFile file)
@@ -63,10 +58,10 @@ namespace Business.Services
                 return;
             }
             foreach (var page in file.SheetList)
-                OperationWrapper.Try(() => ProcessPage(page), Errors, file.FileName);
+                OperationWrapper.Try(() => ProcessPage(page, file.FileName), Errors, file.FileName);
         }
 
-        private void ProcessPage(IExcelSheet page)
+        private void ProcessPage(IExcelSheet page, string fileName)
         {
             var worksheet = page.GetWorksheet();
 
@@ -95,6 +90,16 @@ namespace Business.Services
             if (dataStart == 0 && dataEnd == 0)
                 return;
 
+            // Без формата неизвестно, какую запись даты примет магазин, поэтому не угадываем.
+            if (string.IsNullOrWhiteSpace(_shopFormat))
+            {
+                var msg = localizationService.GetErrorString("DateFormatNotSet");
+                var error = string.Format(msg, fileName, _shopName);
+                if (!Errors.Contains(error))
+                    Errors.Add(error);
+                return;
+            }
+
             // Товары без даты окончания и с подозрительными датами только пишутся в лог для разбора,
             // пользователю не показываются.
             var productTo = new List<string>();
@@ -110,14 +115,14 @@ namespace Business.Services
                 if (product != null)
                 {
                     if (product.DiscountFrom.HasValue && dataStart != 0)
-                        worksheet.WriteCell(
+                        page.WriteCell(
                             row,
                             dataStart,
                             ConvertDate(product.DiscountFrom.Value)
                         );
 
                     if (product.DiscountTo.HasValue && dataEnd != 0)
-                        worksheet.WriteCell(row, dataEnd, ConvertDate(product.DiscountTo.Value));
+                        page.WriteCell(row, dataEnd, ConvertDate(product.DiscountTo.Value));
                     else
                         productTo.Add(article);
 
@@ -138,7 +143,8 @@ namespace Business.Services
 
         private string ConvertDate(DateTime date)
         {
-            return date.ToString(_shopFormat);
+            // Не в культуре программы: у неё свои разделители, и «dd/MM/yyyy» превращалось в «05.03.2026».
+            return date.ToString(_shopFormat, CultureInfo.InvariantCulture);
         }
     }
 }

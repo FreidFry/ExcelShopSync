@@ -9,6 +9,22 @@ namespace Tests.Settings
         private readonly TempAppPaths _paths = new();
         private readonly NullLogger _logger = new();
 
+        // Язык системы бывает «ru-UA» или «uk»: раньше такая программа была на английском.
+        [Theory]
+        [InlineData("ru-UA", "ru-RU")]
+        [InlineData("uk", "uk-UA")]
+        [InlineData("de-DE", "en-US")]
+        public void SystemLanguage_IsMappedToSupportedOne(string system, string expected) =>
+            Assert.Equal(
+                expected,
+                Localization.LocalizationManager.ToSupported(new System.Globalization.CultureInfo(system)).Name
+            );
+
+        // С сегодняшней датой автопроверка обновлений откладывалась, пока настройки не сохранят.
+        [Fact]
+        public void NoSettingsFile_UpdateWasNeverChecked() =>
+            Assert.True(new ConfigManager(_paths, new NullLogger()).Current.LastUpdateCheck < DateTime.Now.Date);
+
         [Fact]
         public void Current_NoSettingsFile_UsesDefaults()
         {

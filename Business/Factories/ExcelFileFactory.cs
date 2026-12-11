@@ -19,10 +19,7 @@ namespace Business.Factories
 
             file.SheetList = BuildPageList(file.ExcelPackage);
 
-            file.ShopName = DetectShop(file.SheetList);
-            if (!string.IsNullOrEmpty(file.ShopName) && shopStorage.GetShopMapping(file.ShopName) is { } shop)
-                foreach (var page in file.SheetList)
-                    excelPageFactory.MapHeaders(page, shop);
+            DetectShop(file);
 
             file.Language = languageIdentifier.DetectLanguage(file.SheetList.AsBaseWorksheet());
 
@@ -37,23 +34,38 @@ namespace Business.Factories
             return [.. workbook.Worksheets.Select(excelPageFactory.BuildPage)];
         }
 
-        private string? DetectShop(List<IExcelSheet<ExcelWorksheet>> pages)
+        public void AssignShop(IExcelFile file, string shopName)
         {
-            List<string> shops = [];
-            foreach (var page in pages)
+            file.ShopName = shopName;
+            file.ShopCandidates = [];
+            if (shopStorage.GetShopMapping(shopName) is { } shop)
+                foreach (var page in file.SheetList)
+                    excelPageFactory.MapHeaders(page, shop);
+        }
+
+        // Листов с данными в книге немного; дальше седьмого обычно идут справочники.
+        private const int SheetsToCheck = 7;
+
+        private void DetectShop(ExcelFile file)
+        {
+            // Неузнанные листы (инструкция, справочник) не мешают, а подходящие магазины разных листов
+            // складываются: какой из них верный, неизвестно.
+            var candidates = file
+                .SheetList.Take(SheetsToCheck)
+                .SelectMany(page => page.GetMatchingShops(shopStorage))
+                .GroupBy(match => match.Shop, match => match.Score)
+                .OrderByDescending(scores => scores.Sum())
+                .Select(scores => scores.Key)
+                .ToList();
+
+            if (candidates.Count == 1)
             {
-                shops.Add(page.GetShop(shopStorage));
-                if (shops.Count > 6)
-                    break;
+                AssignShop(file, candidates[0]);
+                return;
             }
 
-            if (shops.Count == 0)
-                return null;
-
-            // Неузнанные листы (инструкция, справочник) не мешают, а листы разных магазинов — мешают:
-            // какой из них верный, неизвестно.
-            var known = shops.Where(shop => shop.Length > 0).Distinct().ToList();
-            return known.Count == 1 ? known[0] : string.Empty;
+            file.ShopName = file.SheetList.Count == 0 ? null : string.Empty;
+            file.ShopCandidates = candidates;
         }
     }
 }

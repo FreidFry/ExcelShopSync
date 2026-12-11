@@ -4,6 +4,8 @@
 по артикулам: перенос цен, наличия, количества, скидок и дат скидок из прайс-листов/других магазинов,
 наценка в процентах, поиск отсутствующих артикулов. Продукт: «Excel Shop Synchronizer», компания F4Labs.
 Пользовательская документация — `README.md` (+ `README_ru.md`, `README_ua.md`, держать все три в синхроне).
+Контракт поведения — `BEHAVIOR.md`: правила операций, границы, инварианты и известные ограничения. Читать перед изменением
+логики и обновлять вместе с ней.
 
 ## Команды
 
@@ -29,7 +31,7 @@ dotnet run --project Ui/Ui.csproj
 | `Business` | Операции синхронизации, работа с Excel (EPPlus 4.5.3.3), хранилища, фабрики, отчёт о запуске. |
 | `LocalDataBaseModule` | База сопоставлений артикулов («связи»), EF Core + SQLite: `LinksDatabase` (файл базы), `DatabaseSearcher` (поиск), `ProductLinkStore` (чтение и правка), `LegacyLinksImporter` (перенос из прежних версий). Без UI. |
 | `Localization` | `.resx` (en / ru / uk) + `LocalizationService` (`GetString(file, key)`, `GetErrorString`, `GetMessageString`). |
-| `Ui` | Avalonia-приложение (точка входа, MVVM, окна, контролы, DI-регистрация, `ConfigManager`, `SessionStateStore`). |
+| `Ui` | Avalonia-приложение (сборка `ExcelShopSyncronizer`: это имя и в `avares://…`, прежние версии запускают его после обновления; точка входа, MVVM, окна, контролы, DI-регистрация, `ConfigManager`, `SessionStateStore`). |
 | `Setup` | Отдельный exe `Updater` (без UI, trimmed) — обновлятор; копируется рядом с `Ui` при publish (таргет `CopyUpdater`). `UpdateInstaller` ставит архив с откатом и удаляет устаревшие файлы по манифесту `.update-manifest`. |
 | `WPFAboutF4Labs` | Окно «О программе» (несмотря на имя — Avalonia). |
 | `Themes` | Пустой/заготовка. |
@@ -77,6 +79,7 @@ dotnet run --project Ui/Ui.csproj
   запуске заменяется новой с теми же связями, старая остаётся рядом как `Products.old-*.db`; читает её `Legacy`.
 - **Шаблоны магазинов** (`ShopTemplate`): сопоставление колонок магазина с логическими (`Article`, `Price`, ...),
   карта наличия, формат даты. Имя нормализуется: пробелы → `_`, upper-case.
+- **Запись в ячейки** — только `page.WriteCell` (`IExcelSheet`): красит изменённое и не пишет в скрытые объединением ячейки.
 - Наценка: `ProductProcessingOptions.TryGetPriceMultiplier` (<100 — процент наценки, ≥100 — процент от цены;
   >200 требует подтверждения).
 
@@ -99,6 +102,8 @@ dotnet run --project Ui/Ui.csproj
 - Любой текст для пользователя — только через `.resx` в трёх культурах: `""` (en), `ru-RU`, `uk-UA`.
   В `Localization/Resources` файлы названы `*.ru-ru.resx` / `*.uk-ua.resx` (нижний регистр — так прописано в csproj,
   важно для Linux). В остальных проектах — `ru-RU`/`uk-UA`.
+- Язык программы — `Loc.Instance.Culture`, а не `CultureInfo.CurrentUICulture`: культура потока, изменённая в асинхронной
+  команде, после неё откатывается.
 - Avalonia: compiled bindings по умолчанию (`x:DataType` обязателен). Свойства UserControl'ов — обычные
   `StyledProperty` (`AvaloniaProperty.Register` + обёртка `GetValue`/`SetValue`), без генераторов.
   Темы/цвета в `Ui/Resources` подключены как `AvaloniaResource`, не `AvaloniaXaml`.

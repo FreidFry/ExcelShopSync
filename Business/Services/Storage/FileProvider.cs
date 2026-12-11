@@ -1,16 +1,49 @@
 ﻿using Avalonia.Platform.Storage;
+using Core.Exceptions;
+using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
 using static Core.Helpers.WindowHelper;
 
 namespace Business.Services.Storage;
 
-public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
+public class FileProvider(IExcelFileFactory excelFileFactory, ILocalizationService localizationService) : IFileProvider
 {
-    public List<IExcelFile> FetchExcelFile(List<string> paths) =>
-        [.. paths.Select(excelFileFactory.Create)];
+    public List<IExcelFile> FetchExcelFile(List<string> paths)
+    {
+        List<IExcelFile> files = [];
+        try
+        {
+            foreach (var path in paths)
+                files.Add(FetchExcelFile(path));
+            return files;
+        }
+        catch
+        {
+            // Один файл не открылся — запуска не будет, а уже открытые книги никто больше не закроет.
+            foreach (var file in files)
+                (file as IDisposable)?.Dispose();
+            throw;
+        }
+    }
 
-    public IExcelFile FetchExcelFile(string path) => excelFileFactory.Create(path);
+    public IExcelFile FetchExcelFile(string path)
+    {
+        try
+        {
+            return excelFileFactory.Create(path);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Сама EPPlus не говорит, какой из выбранных файлов не открылся.
+            var text = string.Format(
+                localizationService.GetErrorString("FileReadFailed"),
+                Path.GetFileName(path),
+                ex.Message
+            );
+            throw new AppException(text, ex);
+        }
+    }
 
     public async Task<List<string>?> PickExcelFilePaths()
     {
@@ -21,11 +54,11 @@ public class FileProvider(IExcelFileFactory excelFileFactory) : IFileProvider
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(
             new FilePickerOpenOptions
             {
-                Title = "Select Excel Files",
+                Title = localizationService.GetMessageString("PickExcelFilesTitle"),
                 AllowMultiple = true,
                 FileTypeFilter =
                 [
-                    new FilePickerFileType("Excel Files")
+                    new FilePickerFileType(localizationService.GetMessageString("ExcelFilesFilter"))
                     {
                         // .xls (старый двоичный формат) EPPlus не читает, поэтому его нет в фильтре.
                         Patterns = ["*.xlsx", "*.xlsm"],

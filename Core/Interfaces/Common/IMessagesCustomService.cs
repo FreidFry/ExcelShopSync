@@ -9,7 +9,8 @@ namespace Core.Interfaces.Common
             string title,
             string message,
             string[] buttons,
-            MyIcon icon = MyIcon.None
+            MyIcon icon = MyIcon.None,
+            bool withInput = true
         );
     }
 }

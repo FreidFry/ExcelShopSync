@@ -59,7 +59,9 @@ namespace Ui.ModelView.View
         public bool HasShop => _details.ShopName is not null;
 
         public string ShopText =>
-            _details.ShopName is { } shop ? string.Format(L("Shop"), shop) : L("ShopUnknown");
+            _details.ShopName is { } shop ? string.Format(L("Shop"), shop)
+            : _details.ShopCandidates.Count > 0 ? string.Format(L("ShopAmbiguous"), string.Join(", ", _details.ShopCandidates))
+            : L("ShopUnknown");
 
         public string TemplateText => L(HasShop ? "OpenTemplate" : "CreateTemplate");
         public string DataHint => string.Format(L("DataHint"), FileDetailsReader.PreviewRows);

@@ -1,7 +1,9 @@
 using Business.Extensions;
 using Business.Services;
 using Business.Services.Reports;
+using Core.Exceptions;
 using Core.Interfaces.Common;
+using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Operations;
@@ -48,6 +50,7 @@ namespace Business.Factories
                 var error = string.Format(localizationService.GetErrorString("ErrorNoShopName"), file.FileName);
                 logger.LogWarning(error);
                 errors.Add(error);
+                (file as IDisposable)?.Dispose();
             }
             return unknown.Count == 0 || targets.Count > 0;
         }
@@ -78,6 +81,21 @@ namespace Business.Factories
                 return;
             }
 
+            // Наценка берёт цены из самого файла: ни источники, ни связи ей не нужны.
+            var usesSources = tasksToRun.Any(t => t is not IncreasePricePercent);
+            if (usesSources)
+            {
+                await Task.Run(() =>
+                    services.GetRequiredService<IDatabaseSearcher>().EnsureAvailable(localizationService)
+                );
+                // Обычно это значит, что в источнике не узнаны заголовки. «Снять с наличия» скажет об этом сама.
+                var emptySources = tasksToRun.Any(t => t is ZeroMissingStock)
+                    ? []
+                    : services.GetRequiredService<IProductStorage>().EmptySources;
+                foreach (var file in emptySources)
+                    errors.Add(string.Format(localizationService.GetString(ReportResource, "EmptySource"), file));
+            }
+
             // Отчёт и предпросмотр необязательны: без регистрации в DI запуск идёт как раньше.
             var reportBuilder = services.GetService<RunReportBuilder>();
             var preview = services.GetService<IRunPreviewService>();
@@ -100,7 +118,7 @@ namespace Business.Factories
                 );
 
                 Report(new RunProgress(RunStage.Preparing));
-                var snapshot = await Task.Run(() => Try(() => reportBuilder?.Capture(), "Snapshot"));
+                var snapshot = await Task.Run(() => Prepare(() => reportBuilder?.Capture(), "Snapshot"));
 
                 for (var i = 0; i < tasksToRun.Count; i++)
                 {
@@ -114,16 +132,20 @@ namespace Business.Factories
                     snapshot == null || reportBuilder == null
                         ? null
                         : await Task.Run(() =>
-                            Try(
+                            Prepare(
                                 () =>
                                     reportBuilder.Build(
                                         snapshot,
-                                        checkSource: tasksToRun.Any(t => t is not IncreasePricePercent),
-                                        errors
+                                        checkSource: usesSources,
+                                        errors,
+                                        operations
                                     ),
                                 "Build report"
                             )
                         );
+                // Отчёт добавляет свои ошибки (нет колонки, нет значений): без них итог был бы «без ошибок».
+                if (report != null)
+                    errors.UnionWith(report.Errors);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -249,8 +271,9 @@ namespace Business.Factories
                 ? string.Empty
                 : "\n\n" + localizationService.GetString(ReportResource, "ReportSaved") + "\n" + string.Join("\n", paths);
 
-        private T? Try<T>(Func<T?> action, string what)
-            where T : class
+        // Без снимка или отчёта пользователь не увидел бы, что изменится, поэтому запуск прерывается:
+        // сохранять вслепую нельзя.
+        private T Prepare<T>(Func<T> action, string what)
         {
             try
             {
@@ -263,7 +286,10 @@ namespace Business.Factories
             catch (Exception ex)
             {
                 logger.LogError($"{what} failed: {ex}");
-                return null;
+                throw new AppException(
+                    string.Format(localizationService.GetErrorString("PreviewFailed"), ex.Message),
+                    ex
+                );
             }
         }
 

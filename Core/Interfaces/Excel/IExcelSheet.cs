@@ -9,6 +9,9 @@
 
         /// <summary>Логическая колонка (<c>ConstColumn</c>) → номер колонки на листе.</summary>
         Dictionary<string, int>? MappedHeaders { get; set; }
+
+        /// <summary>Ячейки, в которые операции не смогли записать значение: их скрывает объединение.</summary>
+        HashSet<(int Row, int Column)> BlockedCells { get; }
     }
 
     public interface IExcelSheet<T> : IExcelSheet

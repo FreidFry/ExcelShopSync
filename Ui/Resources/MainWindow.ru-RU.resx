@@ -262,7 +262,7 @@
     <value>Перед сохранением вы увидите все изменения и сможете их отменить</value>
   </data>
   <data name="IncreasePriceRowHint" xml:space="preserve">
-    <value>Поднять цены на процент</value>
+    <value>Поднять цены на процент. Результат — в «Старую цену», если такая колонка есть у магазина</value>
   </data>
   <data name="MarkupPercent" xml:space="preserve">
     <value>Процент наценки</value>

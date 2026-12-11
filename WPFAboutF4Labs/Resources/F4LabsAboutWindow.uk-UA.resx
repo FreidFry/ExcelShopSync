@@ -139,4 +139,7 @@
   <data name="Version" xml:space="preserve">
     <value>Версія</value>
   </data>
+  <data name="Donate" xml:space="preserve">
+    <value>Підтримати</value>
+  </data>
 </root>

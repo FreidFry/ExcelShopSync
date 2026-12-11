@@ -32,7 +32,7 @@ namespace Core.Entity
         public HashSet<string> UnmappedHeaders
         {
             get => _unmappedHeaders;
-            set => _unmappedHeaders = value is null ? [] : [.. value.Where(v => v is not null)];
+            set => _unmappedHeaders = value is null ? [] : [.. value.Where(v => v is not null).Select(v => v.Trim())];
         }
 
         public Dictionary<string, string?> AvailabilityMap
@@ -68,7 +68,7 @@ namespace Core.Entity
             void Add(string column, string? header)
             {
                 if (!string.IsNullOrWhiteSpace(header))
-                    columns[column] = header;
+                    columns[column] = header.Trim();
             }
         }
 
