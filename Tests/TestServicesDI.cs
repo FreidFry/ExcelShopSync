@@ -51,6 +51,7 @@ namespace Tests
             services.AddSingleton<IShopProvider, ShopProvider>();
 
             services.AddSingleton<ILogger, Logger>();
+            services.AddSingleton<LegacyDataImporter>();
 
             #endregion
 

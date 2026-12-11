@@ -52,12 +52,13 @@ namespace Business.Services.Operations
                 logger.LogWarning($"{page.SheetName} not found article");
                 return;
             }
+            var withoutArticle = 0;
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, articleCol);
                 if (string.IsNullOrEmpty(localArticle))
                 {
-                    logger.LogWarning($"In {row} row empty article");
+                    withoutArticle++;
                     continue;
                 }
                 var article =
@@ -77,6 +78,10 @@ namespace Business.Services.Operations
                     worksheet
                 );
             }
+
+            // Одна запись на лист: пустых оформленных строк бывают сотни тысяч, а каждая запись открывает файл журнала.
+            if (withoutArticle > 0)
+                logger.LogWarning($"{page.SheetName}: rows without article: {withoutArticle}");
         }
 
         private void SetProductData(

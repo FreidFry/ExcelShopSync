@@ -34,11 +34,14 @@ namespace Business.Services.PriceLists
             var grids = file.SheetList.Select(s => s.ToGrid()).ToList();
             List<PriceListLayout> own = [];
             List<PriceListLayout> others = [];
+            // Чужая разметка не отменяет ни узнанный магазин, ни выбор из нескольких подошедших: иначе файл
+            // читался бы как прайс-лист, без шаблона и связей, и товары оказались бы «отсутствующими».
+            var isShop = !string.IsNullOrEmpty(file.ShopName) || file.ShopCandidates.Count > 0;
             foreach (var layout in layouts)
             {
                 // Без шапок чужую разметку от своей не отличить: имена листов у всех «Лист1».
                 var isOwn = layout.FileKey == key;
-                if (!isOwn && layout.Sheets.All(s => s.Blocks.All(b => b.Header.Count == 0)))
+                if (!isOwn && (isShop || layout.Sheets.All(s => s.Blocks.All(b => b.Header.Count == 0))))
                     continue;
                 if (Locate(layout, grids) is { } located)
                     (isOwn ? own : others).Add(located);

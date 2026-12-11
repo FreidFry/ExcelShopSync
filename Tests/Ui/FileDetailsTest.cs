@@ -223,6 +223,55 @@ namespace Tests.Ui
             Assert.True(ViewModel(moved).Markup.NeedsCheck);
         }
 
+        // Шапка и лист совпали с размеченным прайсом поставщика: магазин терял шаблон и связи.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ForeignMarkup_DoesNotReplaceShop(bool severalShops)
+        {
+            if (severalShops)
+                _provider.GetRequiredService<IShopStorage>().AddShop(
+                    new ShopTemplate { Name = "TWIN", Article = "Код", UnmappedHeaders = ["Код", "Ціна", "Колір"] }
+                );
+            void Fill(ExcelWorksheet s) => Write(s, ["Код", "Колір", "Ціна"], ["A1", "red", 10]);
+            var layout = new PriceListLayout
+            {
+                Sheets =
+                [
+                    new SheetLayout
+                    {
+                        Sheet = "Лист",
+                        Blocks = [new LayoutBlock { StartRow = 2, Pairs = [new ColumnPair { Article = 1, Price = 3 }] }],
+                    },
+                ],
+            };
+            _provider.GetRequiredService<PriceListLayouts>()
+                .Save("supplier.xlsx", layout, [.. Read(Fill).Sheets.Select(s => s.ToGrid())]);
+            // Иначе тест ничего не проверяет: без шапки чужая разметка не подошла бы и так.
+            Assert.NotEmpty(layout.Sheets[0].Blocks[0].Header);
+
+            var details = Read(Fill);
+
+            Assert.Null(details.PriceList);
+            Assert.Equal(severalShops ? null : "SHOP", details.ShopName);
+            Assert.Equal(severalShops ? 2 : 0, details.ShopCandidates.Count);
+        }
+
+        // Просмотр показывает первые 100 колонок, а у выгрузок маркетплейсов их бывает больше.
+        [Fact]
+        public void ColumnBeyondPreview_DoesNotBreakWindow()
+        {
+            var details = Read(s =>
+            {
+                Write(s, ["Код", "Колір"], ["A1", "red"]);
+                s.Cells[1, 150].Value = "Ціна";
+                s.Cells[2, 150].Value = 10;
+            });
+
+            var price = Assert.Single(Assert.Single(ViewModel(details).Sheets).Recognized, c => c.Header == "Ціна");
+            Assert.Null(price.Sample);
+        }
+
         private FileDetailsViewModel ViewModel(FileDetails details)
         {
             var localization = new LocalizationService();

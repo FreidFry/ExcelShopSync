@@ -124,7 +124,8 @@ namespace Ui.ModelView.View
                 {
                     var sample = sheet
                         .Cells.Skip(sheet.HeaderRow)
-                        .Select(r => r[details.Number - 1])
+                        // В просмотр попадают только первые колонки, а найденная может быть и дальше.
+                        .Select(r => r.ElementAtOrDefault(details.Number - 1) ?? string.Empty)
                         .FirstOrDefault(v => v.Length > 0);
                     recognized.Add(new RecognizedColumn(label, details.Header, details.Letter, sample));
                 }
