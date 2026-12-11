@@ -2,7 +2,7 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Business.Extensions.Dependency;
+using Business.Extensions;
 using Business.Services.Storage;
 using Core.Enums;
 using Core.Exceptions;

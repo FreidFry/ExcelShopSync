@@ -167,7 +167,7 @@ namespace Business.Services
                 {
                     if (!IsSharedWithFound(worksheet, row, column, articleColumn, shopName))
                         return true;
-                    page.BlockedCells.Add((row, column));
+                    page.BlockedCells.Add(new (row, column));
                     return false;
                 }
             }

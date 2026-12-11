@@ -8,8 +8,6 @@
     {
         /// <summary>Наценка выше этого значения требует подтверждения пользователя.</summary>
         public const decimal ConfirmIncreaseAbove = 200;
-
-        // Имена, а не свойства: новая операция не должна требовать правки этого класса.
         private readonly HashSet<string> _selected = [];
 
         /// <summary>Выбрана ли операция или параметр (имена — <see cref="Operations.OperationIds"/>).</summary>
