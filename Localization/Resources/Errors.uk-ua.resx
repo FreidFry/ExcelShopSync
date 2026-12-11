@@ -53,6 +53,14 @@
     <data name="UnsupportedOSUpdateText" xml:space="preserve">
         <value>Ваша версія операційної системи не підтримується для цього оновлення. Будь ласка, оновіть ОС або зверніться до розробника.</value>
     </data>
+    <data name="ActionFailedTitle" xml:space="preserve">
+        <value>Дію не виконано</value>
+    </data>
+    <data name="FileReadFailed" xml:space="preserve">
+        <value>Не вдалося прочитати файл «{0}»: {1}
+
+Нічого не змінено. Перевірте, що файл відкривається в Excel і не захищений паролем, або приберіть його зі списку.</value>
+    </data>
     <data name="ErrorNoSheets" xml:space="preserve">
         <value>У файлі "{0}" відсутні листи.</value>
     </data>
@@ -102,4 +110,29 @@
     <data name="UpdateManualDownloadPrompt" xml:space="preserve">
         <value>Відкрити сторінку завантаження, щоб встановити нову версію вручну?</value>
     </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>Не вдалося підготувати попередній перегляд, тому файли не збережено: {0}</value>
+  </data>
+  <data name="LinksDatabaseFailed" xml:space="preserve">
+    <value>Не вдалося прочитати базу зв'язків товарів, тому запуск перервано і нічого не збережено.
+Перевірте папку бази в налаштуваннях. Якщо файл пошкоджено, перейменуйте Products.db і перезапустіть програму: буде створено нову порожню базу.
+
+{0}</value>
+  </data>
+  <data name="DateFormatNotSet" xml:space="preserve">
+    <value>{0}: у шаблоні магазину {1} не вказано формат дати, дати знижок не перенесено.</value>
+  </data>
+  <data name="GuideNotOpened" xml:space="preserve">
+    <value>Не вдалося відкрити інструкцію:
+{0}</value>
+  </data>
+  <data name="NoFilesTitle" xml:space="preserve">
+    <value>Не вибрано файли</value>
+  </data>
+  <data name="NoTargetFiles" xml:space="preserve">
+    <value>Додайте хоча б один файл для оновлення.</value>
+  </data>
+  <data name="NoSourceFiles" xml:space="preserve">
+    <value>Вибрані завдання беруть дані з файлів-джерел. Додайте хоча б одне джерело.</value>
+  </data>
 </root>

@@ -64,15 +64,15 @@ The program is intended for processing data from Excel files — synchronizing p
 <summary>Main Window</summary>
 
 ### 1. Loading Target Files
-- Button: **Add File for Changes**
+- Card **Files to update**, button **Add files**
 - Used for making changes.
 
 ### 2. Loading Source Files
-- Button: **Add Source File**
+- Card **Data sources**, button **Add files**
 - Used as data sources.
 
 > **Recommendation:** use a minimal number of Source files with duplicate article numbers to avoid conflicts.
-> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used.
+> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used. Repeats with a different value are listed on the "Skipped" tab of the preview.
 
 > **Tip:** if you have several price lists **WITH THE SAME PRODUCTS**, merge them into one file before processing to get the expected result.
 > - If you have no matching article numbers between files, then you can use multiple Source files.
@@ -94,13 +94,23 @@ The program is intended for processing data from Excel files — synchronizing p
 - **Checkbox:** `Copy availability`
 #### Required Fields:
 - `Availability`
-- Additionally: `Availability Complect` (in the price list)
+- Additionally: `AvailabilityComplect` (in the price list)
+
+---
+
+### Quantity Transfer
+- **Checkbox:** `Copy quantity`
+#### Required Fields:
+- `Quantity`
+- Additionally: `QuantityComplect` (in the price list)
 
 ---
 
 ### Price Increase
 - **Checkbox:** `Markup`
 - Specify the markup percentage within the range from `1` to `200`.
+
+> **Where it goes:** the new price is written to the `Old price` column, and `Price` stays the same. If the shop template or the file has no `Old price`, `Price` itself is changed.
 
 > **Details:** Treated as a percentage. 1 == 101%, 2 == 102%, 99 == 199%, 100 == 100%, 101 == 101%... 200 == 200%, 201 == 201%...  
 > entering `0` or `100` - the price will not change.
@@ -123,7 +133,7 @@ The program is intended for processing data from Excel files — synchronizing p
 #### Additional Fields:
 - `discount from/to` (only from store to store)
 
-> **Mandatory:** The store settings must specify the `Date Format` column.  
+> **Mandatory:** `Date Format` must be filled in in the shop template, otherwise dates are not copied.  
 > `Discount End Date` and `Discount Start Date` are used only if they are present in the store.  
 > There is actually no such field as "Discount Date". The date is taken from a column in one store and transferred to a column in another store if it is present.
 
@@ -149,10 +159,10 @@ The program is intended for processing data from Excel files — synchronizing p
 ---
 
 ### Launch
-- Button: **Start**
+- Button: **Execute**
 1. Make sure files are loaded
 2. Set parameters
-3. Click "Start"
+3. Click "Execute" and check the changes in the preview
 4. Wait for the `Done` message
 
 ---
@@ -161,10 +171,13 @@ The program is intended for processing data from Excel files — synchronizing p
 
 - Column names must be correct (If it's a price list):
     - **Article Number:** `Article`, `Артикул`, `ArticleComplect`
-    - **Price:** `Price`, `Ціна`, `Price Complect`
-    - **Availability:** `Availability`, `Наличие`, `Availability Complect`
+    - **Price:** `Price`, `Ціна`, `PriceComplect`
+    - **Availability:** `Availability`, `Наличие`, `AvailabilityComplect`
+    - **Quantity:** `Quantity`, `Количество`, `Остаток`, `QuantityComplect`
 
-❗All headers must be written **exactly**, without extra characters, spaces, or errors.
+❗Letter case, extra spaces, a trailing colon and units (`Price, UAH`) don't matter. Other words in a header do.
+
+> A row without an article is not a product. If a task transferred nothing, the reason is shown on the `Errors` tab of the preview.
 
 </details>
 
@@ -180,14 +193,14 @@ The program is intended for processing data from Excel files — synchronizing p
 - **Top right:** the columns found in the loaded file. Remove the extra ones with the cross.
 - **Below:** Fields for column names corresponding to various parameters (values are taken from the columns found).
 
-> **Mandatory:** since the program uses the "Columns found" list to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
-> Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.
+> **How the shop is recognized:** by the "Columns found" list. A file matches if it has more than half of these columns, or at least three that never occur in an ordinary price list.
+> Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) are better removed from the list: they get in the way of recognition. If several shops match, the program asks you to choose.
 
 ### Purpose
 - Allows saving column settings for various stores.
 - You can add, delete, and edit stores.
 
-> **Please note:** When saving, **changes will be available on the next program launch.**
+> **Please note:** Changes take effect as soon as you save them.
 
 ### Adding a Store
 - Button: `New shop`
@@ -224,7 +237,7 @@ The program is intended for processing data from Excel files — synchronizing p
 
 ✅ Correct View:
 
-| Article | Price | Article Complect | Price Complect |
+| Article | Price | ArticleComplect | PriceComplect |
  |---------|-------|------------------|----------------|
 | A001    | 100   | A001-C           | 80             |
 
@@ -243,19 +256,19 @@ The program is intended for processing data from Excel files — synchronizing p
 
 | Article  | Price    | Availability | any | any   | any |
  |----------|----------|--------------|-----|-------|-----|
-| Product1 | 200      | +            | ... | ...   | ... |
+| Product1 | 200      | InStock      | ... | ...   | ... |
 | any      | Article  | Availability | any | Price | any |
-| ...      | product2 | +            | ... | 300   | ... |
-| ...      | product3 | +            | ... | 700   | ... |
+| ...      | product2 | InStock      | ... | 300   | ... |
+| ...      | product3 | InStock      | ... | 700   | ... |
 
 ❌ Error:
 
 | Article  | Price    | Availability | any | any   | any |
  |----------|----------|--------------|-----|-------|-----|
-| Product1 | 200      | +            | ... | ...   | ... |
+| Product1 | 200      | InStock      | ... | ...   | ... |
 | any      | Article  | Availability | any | Price | any |
-| ...      | product2 | +            | ... | 300   | ... |
-| product3 | 700      | +            | ... | ...   | ... |
+| ...      | product2 | InStock      | ... | 300   | ... |
+| product3 | 700      | InStock      | ... | ...   | ... |
 
 > The output will be -> Product1 with price 200 in stock, Product2 with price 300 in stock, Product3 - ignored
 
@@ -293,7 +306,7 @@ The program is intended for processing data from Excel files — synchronizing p
 <summary> Operations </summary>
 
 > **Recommendation:** use a minimal number of Source files with duplicate article numbers to avoid conflicts.
-> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used.
+> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used. Repeats with a different value are listed on the "Skipped" tab of the preview.
 
 > **Tip:** if you have several price lists **WITH THE SAME PRODUCTS**, merge them into one file before processing to get the expected result.
 > - If you have no matching article numbers between files, then you can use multiple Source files.
@@ -311,7 +324,7 @@ The program is intended for processing data from Excel files — synchronizing p
 > **Important:** the transfer of discount percentages works in such a way that it **does not convert 110% to 10%**, but simply **copies the value from one column to another.** Be careful when using.
 
 ### Discount Date Transfer
-> **Mandatory:** The store settings must specify the `Date Format` column.  
+> **Mandatory:** `Date Format` must be filled in in the shop template, otherwise dates are not copied.  
 > `Discount End Date` and `Discount Start Date` are used only if they are present in the store.  
 > There is actually no such field as "Discount Date". The date is taken from a column in one store and transferred to a column in another store if it is present.
 
@@ -320,8 +333,8 @@ The program is intended for processing data from Excel files — synchronizing p
 <details>
 <summary>Shop templates</summary>
 
-> **Mandatory:** since the program uses the "Columns found" list to identify the store - leave only those columns that are in your file and are ALWAYS IN EVERY FILE.  
-> Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) - will interfere with normal operation, so they need to be removed from the list.
+> **How the shop is recognized:** by the "Columns found" list. A file matches if it has more than half of these columns, or at least three that never occur in an ordinary price list.
+> Columns that depend on the product category (e.g., `color`, `size`, `material`, `material|45234`, etc.) are better removed from the list: they get in the way of recognition. If several shops match, the program asks you to choose.
 
 </details>
 

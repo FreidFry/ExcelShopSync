@@ -4,7 +4,9 @@ using Business.Services.Storage;
 using Core.Entity;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
+using Core.Properties;
 using Core.Reports;
+using Localization;
 using OfficeOpenXml;
 
 namespace Tests.Reports
@@ -40,7 +42,7 @@ namespace Tests.Reports
             _files.AddTarget([_target]);
         }
 
-        private RunReportBuilder Builder() => new(_files, _products, new IdentitySearcher());
+        private RunReportBuilder Builder() => new(_files, _products, new IdentitySearcher(), null!, new ProductProcessingOptions(), new LocalizationService());
 
         [Fact]
         public void SheetList_ThroughInterface_ReturnsTypedSheets()
@@ -152,6 +154,8 @@ namespace Tests.Reports
         private sealed class IdentitySearcher : IDatabaseSearcher
         {
             public string SearchProduct(string shopName, string productName) => productName;
+
+            public void Load() { }
         }
     }
 }

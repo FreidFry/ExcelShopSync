@@ -1,4 +1,8 @@
-﻿using Core.Interfaces.Excel;
+﻿using Business.Extensions;
+using Core.Exceptions;
+using Core.Interfaces.Common;
+using Core.Interfaces.DataBase;
+using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 
@@ -12,19 +16,32 @@ namespace Business.Services.Operations
         IFileStorage fileStorage,
         IFetchPriceListProduct fromPrice,
         IFetchMarketProduct fromSources,
-        IProductStorage productStorage
+        IProductStorage productStorage,
+        IDatabaseSearcher databaseSearcher,
+        ILocalizationService localizationService
     ) : IGetProductManager
     {
         public void FetchAllProducts()
         {
+            if (fileStorage.Source.Count > 0)
+                databaseSearcher.EnsureAvailable(localizationService);
+
             foreach (var file in fileStorage.Source)
             {
                 var before = productStorage.AddedCount;
 
-                if (file.ShopName == string.Empty)
-                    fromPrice.FetchAllProducts(file);
-                else
-                    fromSources.FetchAllProducts(file);
+                try
+                {
+                    if (file.ShopName == string.Empty)
+                        fromPrice.FetchAllProducts(file);
+                    else
+                        fromSources.FetchAllProducts(file);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    var text = string.Format(localizationService.GetErrorString("FileReadFailed"), file.FileName, ex.Message);
+                    throw new AppException(text, ex);
+                }
 
                 // Обычно это значит, что не узнаны заголовки: такому файлу нельзя верить, что товаров «нет».
                 if (productStorage.AddedCount == before)

@@ -88,7 +88,7 @@
     <value>Нет в файлах-источниках</value>
   </data>
   <data name="ReasonNotANumber" xml:space="preserve">
-    <value>Не число</value>
+    <value>Не число или неоднозначная запись</value>
   </data>
   <data name="SaveCancelledTitle" xml:space="preserve">
     <value>Сохранение отменено</value>
@@ -167,5 +167,44 @@
   </data>
   <data name="GroupMax" xml:space="preserve">
     <value>макс. {0}</value>
+  </data>
+  <data name="ReasonUnknownAvailability" xml:space="preserve">
+    <value>Неизвестный статус наличия в источнике</value>
+  </data>
+  <data name="ReasonBadSourceNumber" xml:space="preserve">
+    <value>Значение источника не перенесено: не число, отрицательное или неоднозначное</value>
+  </data>
+  <data name="ReasonMergedCell" xml:space="preserve">
+    <value>Объединённая ячейка: значение не записано</value>
+  </data>
+  <data name="ReasonBadSourceDate" xml:space="preserve">
+    <value>Дата в источнике не распознана</value>
+  </data>
+  <data name="ReasonDuplicateArticle" xml:space="preserve">
+    <value>Артикул повторяется с другим значением: взято первое</value>
+  </data>
+  <data name="ReasonNoValueInSource" xml:space="preserve">
+    <value>В источнике товар есть, но без этого значения</value>
+  </data>
+  <data name="EmptySource" xml:space="preserve">
+    <value>{0}: не прочитано ни одного товара. Проверьте заголовки колонок.</value>
+  </data>
+  <data name="NoValuesInSources" xml:space="preserve">
+    <value>«{0}» не перенесено: ни у одного найденного товара в источниках нет этого значения. Проверьте, что такая колонка в источнике есть и заполнена.</value>
+  </data>
+  <data name="TaskNoColumnInTemplate" xml:space="preserve">
+    <value>{0}: задача «{1}» ничего не сделала. В шаблоне магазина {2} не указана колонка: {3}. Укажите её в «Настройки → Шаблоны магазинов».</value>
+  </data>
+  <data name="TaskNoColumnInFile" xml:space="preserve">
+    <value>{0}: задача «{1}» ничего не сделала. В файле нет колонки «{3}», которая указана в шаблоне магазина {2}. Возможно, заголовок переименовали.</value>
+  </data>
+  <data name="NoArticlesFound" xml:space="preserve">
+    <value>{0}: ни один артикул не найден в источниках, поэтому из них ничего не перенесено. Артикулы должны совпадать символ в символ.</value>
+  </data>
+  <data name="NoDiscountInPriceList" xml:space="preserve">
+    <value>«{0}» не перенесено: скидки и их даты читаются только из файлов магазинов, а все источники — прайс-листы.</value>
+  </data>
+  <data name="NoDatesInSources" xml:space="preserve">
+    <value>«{0}» не перенесено: у найденных товаров в источниках нет подходящей даты. Даты до {1} включительно считаются устаревшими.</value>
   </data>
 </root>

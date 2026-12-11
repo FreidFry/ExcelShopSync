@@ -1,4 +1,6 @@
 using Business.Services.Storage;
+using Core.Enums;
+using Core.Interfaces.Common;
 using Core.Operations;
 using Core.Properties;
 using Ui.AppConfigs;
@@ -16,6 +18,37 @@ namespace Tests.Settings
             var files = new FileManager(null!, null!, null!, null!, null!);
             var store = new SessionStateStore(_paths, new NullLogger());
             return (TestTasks.CreateMain(store, files, options), options, files);
+        }
+
+        // Раньше такой запуск завершался сообщением об успехе.
+        [Theory]
+        [InlineData(false, OperationIds.IncreasePrices)]
+        [InlineData(true, OperationIds.SyncPrices)]
+        public async Task Execute_WithoutNeededFiles_ShowsMessageAndDoesNotRun(bool withTarget, string task)
+        {
+            var dialogs = new RecordingDialogs();
+            var files = new FileManager(null!, null!, null!, null!, null!);
+            if (withTarget)
+                files.TargetPaths.Add("shop.xlsx");
+            var store = new SessionStateStore(_paths, new NullLogger());
+            var vm = TestTasks.CreateMain(store, files, dialogs: dialogs);
+            vm.Tasks.Check(task);
+
+            // Запуск без зависимостей упал бы: до него дело не доходит.
+            await vm.ExecuteTasks();
+
+            Assert.Equal(1, dialogs.Shown);
+        }
+
+        private sealed class RecordingDialogs : DialogTest, IDialogService
+        {
+            public int Shown { get; private set; }
+
+            Task IDialogService.ShowDefaultDialogAsync(string title, string message, MyIcon icon)
+            {
+                Shown++;
+                return Task.CompletedTask;
+            }
         }
 
         private static string Percent(MainViewModel vm) =>

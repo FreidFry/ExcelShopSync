@@ -1,7 +1,9 @@
 ﻿using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.ViewModels;
+using Localization;
 
 namespace Ui.Windows
 {
@@ -31,7 +33,16 @@ namespace Ui.Windows
                 return;
 
             e.Cancel = true;
-            await vm.OfferSaveAsync();
+            try
+            {
+                await vm.OfferSaveAsync();
+            }
+            catch (Exception ex)
+            {
+                // Без этого ошибка записи шаблона закрывала всю программу. Окно остаётся: правки не потеряны.
+                (Application.Current as App)?.HandleCommandError(ex);
+                return;
+            }
             _closing = true;
             Close();
         }
@@ -41,7 +52,7 @@ namespace Ui.Windows
 
         private static string SelectGuidePage()
         {
-            var language = Thread.CurrentThread.CurrentCulture.Name;
+            var language = Loc.Instance.Culture.Name;
             const string fileName = "Formats";
             var fileDirectory = Path.Combine(AppContext.BaseDirectory, "Web", "DataFormats");
             var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");

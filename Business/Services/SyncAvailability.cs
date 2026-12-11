@@ -114,7 +114,7 @@ namespace Business.Services
                     continue;
                 }
 
-                worksheet.WriteCell(row, headers.neededColumn, value);
+                page.WriteCell(row, headers.neededColumn, value);
             }
         }
 

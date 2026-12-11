@@ -1,7 +1,9 @@
-﻿using Core.Entity;
+﻿using Core.Consts;
+using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
+using Core.Reports;
 
 namespace Core.Abstracts
 {
@@ -15,8 +17,11 @@ namespace Core.Abstracts
 
         protected string? ShopName = string.Empty;
 
+        private IExcelFile? _file;
+
         public void FetchAllProducts(IExcelFile file)
         {
+            _file = file;
             ShopName = file.ShopName;
             if (!string.IsNullOrWhiteSpace(ShopName))
                 ShopTemplate = shopStorage.GetShopMapping(ShopName);
@@ -31,5 +36,55 @@ namespace Core.Abstracts
         }
 
         protected abstract void ProcessPage(IExcelSheet page);
+
+        /// <summary>
+        /// Записи для «Пропущено» о повторе артикула: значения, которые отличаются от взятых из первой строки
+        /// и потому не используются. Полные повторы не показываем.
+        /// </summary>
+        protected IEnumerable<SkippedRow> CompareDuplicate(Product? first, Product second, string sheetName, int row)
+        {
+            if (first == null)
+                yield break;
+
+            (string Column, object? Used, object? Ignored)[] values =
+            [
+                (ConstColumn.Price, first.Price, second.Price),
+                (ConstColumn.Quantity, first.Quantity, second.Quantity),
+                (ConstColumn.Availability, first.Availability, second.Availability),
+                (ConstColumn.Discount, first.Discount, second.Discount),
+                (ConstColumn.DiscountFrom, first.DiscountFrom, second.DiscountFrom),
+                (ConstColumn.DiscountTo, first.DiscountTo, second.DiscountTo),
+            ];
+            foreach (var (column, used, ignored) in values)
+                if (ignored != null && !ignored.Equals(used))
+                    yield return CreateSkipped(
+                        sheetName,
+                        row,
+                        second.Article,
+                        column,
+                        ignored.ToString(),
+                        SkipReason.DuplicateArticle
+                    );
+        }
+
+        /// <summary>Запись для «Пропущено» о значении текущего файла, которое не удалось прочитать.</summary>
+        protected SkippedRow CreateSkipped(
+            string sheetName,
+            int row,
+            string article,
+            string column,
+            string? value,
+            SkipReason reason
+        ) =>
+            new(
+                _file?.FileLocation ?? string.Empty,
+                _file?.FileName ?? string.Empty,
+                sheetName,
+                row,
+                article,
+                column,
+                value,
+                reason
+            );
     }
 }

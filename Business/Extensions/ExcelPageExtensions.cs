@@ -8,21 +8,17 @@ namespace Business.Extensions
     public static class ExcelPageExtensions
     {
         /// <summary>
-        /// Определяет магазин листа: шаблон с наибольшим числом общих заголовков. Пустая строка — ничего
-        /// не подошло или одинаково подошли несколько шаблонов: угадывать нельзя, файл останется без изменений.
+        /// Магазины, шаблоны которых подходят листу, с числом общих заголовков.
         /// Случайные совпадения («Артикул» есть и в прайс-листе) не считаются: см. <see cref="IsConvincing"/>.
         /// </summary>
-        public static string GetShop(this IExcelSheet? page, IShopStorage shopStorage)
+        public static IEnumerable<(string Shop, int Score)> GetMatchingShops(
+            this IExcelSheet? page,
+            IShopStorage shopStorage
+        )
         {
             var headers = page?.UnmappedHeaders;
             if (headers == null || headers.Count == 0)
-                return string.Empty;
-
-            var pageKeys = headers.Keys;
-            var headerCount = headers.Count;
-
-            string bestShop = string.Empty;
-            int maxScore = 0;
+                yield break;
 
             foreach (var shopKey in shopStorage.GetShopNames())
             {
@@ -30,23 +26,10 @@ namespace Business.Extensions
                 if (shopColumn == null || shopColumn.Count == 0)
                     continue;
 
-                var common = pageKeys.Intersect(shopColumn).ToList();
-                var score = common.Count;
-
-                if (!IsConvincing(common, headerCount, shopColumn.Count))
-                    continue;
-
-                if (score > maxScore)
-                {
-                    maxScore = score;
-                    bestShop = shopKey;
-                }
-                else if (score == maxScore)
-                {
-                    bestShop = string.Empty;
-                }
+                var common = headers.Keys.Intersect(shopColumn).ToList();
+                if (IsConvincing(common, headers.Count, shopColumn.Count))
+                    yield return (shopKey, common.Count);
             }
-            return bestShop;
         }
 
         // Достаточно ли общих заголовков, чтобы считать лист файлом магазина, а не прайс-листом.
@@ -78,7 +61,8 @@ namespace Business.Extensions
             bool skipFirstRow = false
         )
         {
-            if (worksheet == null)
+            // У пустого листа нет Dimension.
+            if (worksheet?.Dimension == null)
                 return [];
             var start = worksheet.Dimension.Start.Row + (skipFirstRow ? 1 : 0);
             var end = worksheet.Dimension.End.Row;
@@ -104,8 +88,9 @@ namespace Business.Extensions
                 return null;
             return range
                 .Where(cell => !string.IsNullOrWhiteSpace(cell.Value?.ToString()))
-                .GroupBy(cell => cell.Value.ToString())
-                .ToDictionary(g => g.Key, g => g.First().Start.Column)!;
+                // Пробелы по краям в Excel не видны: из-за них колонка не находилась без всякого сообщения.
+                .GroupBy(cell => cell.Value.ToString()!.Trim())
+                .ToDictionary(g => g.Key, g => g.First().Start.Column);
         }
     }
 }

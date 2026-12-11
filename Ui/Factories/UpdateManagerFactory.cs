@@ -8,8 +8,9 @@ public class UpdateManagerFactory(
     ILocalizationService localizationService,
     IConfigurationManager configurationManager,
     ILogger logger,
-    IDialogService dialogService
+    IDialogService dialogService,
+    IWindowPresenter windowPresenter
 ) : IUpdateManagerFactory
 {
-    public UpdateManager Create() => new(localizationService, configurationManager, logger, dialogService);
+    public UpdateManager Create() => new(localizationService, configurationManager, logger, dialogService, windowPresenter);
 }

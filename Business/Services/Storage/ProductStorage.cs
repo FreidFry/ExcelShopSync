@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using Core.Entity;
 using Core.Interfaces.Storage;
+using Core.Reports;
 
 namespace Business.Services.Storage
 {
@@ -15,6 +16,8 @@ namespace Business.Services.Storage
         public List<Product> Collisions { get; set; } = [];
 
         public List<string> EmptySources { get; } = [];
+
+        public List<SkippedRow> Skipped { get; } = [];
 
         public int AddedCount { get; private set; }
 
@@ -37,6 +40,7 @@ namespace Business.Services.Storage
 
             Collisions.Clear();
             EmptySources.Clear();
+            Skipped.Clear();
             AddedCount = 0;
         }
 

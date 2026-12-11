@@ -11,7 +11,7 @@ public class LocalizationService : ILocalizationService
     public string GetString(string resourceFile, string key)
     {
         var rm = GetManager(resourceFile);
-        return rm.GetString(key, CultureInfo.CurrentUICulture)
+        return rm.GetString(key, Loc.Instance.Culture)
             ?? rm.GetString(key, CultureInfo.InvariantCulture)
             ?? $"[{key}]";
     }

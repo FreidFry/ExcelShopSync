@@ -38,7 +38,7 @@ public class ShopTemplateEditor : ReactiveObject
             localize("HeaderMissing")
         );
         ColumnField Field(string key, string labelKey, string? value, bool required = false) =>
-            new(key, localize(labelKey), value, required, texts, _onChanged);
+            new(key, localize(labelKey), value?.Trim(), required, texts, _onChanged);
         StatusField Status(string key) =>
             new(key, localize(key), template.AvailabilityMap.GetValueOrDefault(key), _onChanged);
 
@@ -169,7 +169,7 @@ public class ShopTemplateEditor : ReactiveObject
     {
         try
         {
-            return DateTime.Now.ToString(DateFormat, CultureInfo.CurrentCulture);
+            return DateTime.Now.ToString(DateFormat, CultureInfo.InvariantCulture);
         }
         catch (FormatException)
         {

@@ -2,19 +2,17 @@
 using Core.Interfaces.Common;
 using MsBox.Avalonia.Base;
 using MsBox.Avalonia.Dto;
-using MsBox.Avalonia.Enums;
 using Ui.Interfaces;
 
 namespace Ui.Services
 {
     /// <summary>
-    /// Диалоги MsBox.Avalonia. Модальны к активному окну приложения; если активного нет
-    /// (например, приложение свёрнуто), показываются отдельным окном.
+    /// Диалоги MsBox.Avalonia. Модальны к активному окну приложения, а если активно чужое — к верхнему из своих.
     /// </summary>
     public class DialogService : IDialogService
     {
         private readonly IWindowProvider _windowProvider;
-        private readonly IMessagesService<IMsBox<ButtonResult>> _messageService;
+        private readonly ILocalizationService _localizationService;
         private readonly IMessagesCustomService<
             IMsBox<string>,
             MessageBoxCustomParams
@@ -22,12 +20,12 @@ namespace Ui.Services
 
         public DialogService(
             IWindowProvider windowProvider,
-            IMessagesService<IMsBox<ButtonResult>> messagesService,
+            ILocalizationService localizationService,
             IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams> messageCustom
         )
         {
             _windowProvider = windowProvider;
-            _messageService = messagesService;
+            _localizationService = localizationService;
             _messageCustom = messageCustom;
         }
 
@@ -70,20 +68,7 @@ namespace Ui.Services
             MyIcon icon = MyIcon.Question
         )
         {
-            ButtonResult userAction;
-            var activeWindow = _windowProvider.GetActiveWindow();
-
-            var msBox = _messageService.GetMessageBoxStandard(
-                title,
-                message,
-                MyButtonEnum.YesNo,
-                icon
-            );
-            if (activeWindow != null)
-                userAction = await msBox.ShowWindowDialogAsync(activeWindow);
-            else
-                userAction = await msBox.ShowAsync();
-            return userAction == ButtonResult.Yes;
+            return await ShowAsync(title, message, icon, "ButtonYes", "ButtonNo") == Text("ButtonYes");
         }
 
         public async Task<bool> OkCancelDialogAsync(
@@ -92,46 +77,26 @@ namespace Ui.Services
             MyIcon icon = MyIcon.None
         )
         {
-            ButtonResult userAction;
-            var activeWindow = _windowProvider.GetActiveWindow();
+            return await ShowAsync(title, message, icon, "ButtonOk", "ButtonCancel") == Text("ButtonOk");
+        }
 
-            var msBox = _messageService.GetMessageBoxStandard(
+        public Task ShowDefaultDialogAsync(string title, string message, MyIcon icon = MyIcon.None) =>
+            ShowAsync(title, message, icon, "ButtonOk");
+
+        private async Task<string?> ShowAsync(string title, string message, MyIcon icon, params string[] buttonKeys)
+        {
+            var msBox = _messageCustom.GetMessageBoxCustom(
                 title,
                 message,
-                MyButtonEnum.OkCancel,
-                icon
+                [.. buttonKeys.Select(Text)],
+                icon,
+                withInput: false
             );
-            if (activeWindow != null)
-                userAction = await msBox.ShowWindowDialogAsync(activeWindow);
-            else
-                userAction = await msBox.ShowAsync();
-            return userAction == ButtonResult.Ok;
+            var owner = _windowProvider.GetActiveWindow();
+            return owner != null ? await msBox.ShowWindowDialogAsync(owner) : await msBox.ShowAsync();
         }
 
-        public Task ShowDefaultDialogAsync(string title, string message, MyIcon icon = MyIcon.None)
-        {
-            var activeWindow = _windowProvider.GetActiveWindow();
-            var msBox = _messageService.GetMessageBoxStandard(
-                title,
-                message,
-                MyButtonEnum.Ok,
-                icon
-            );
-            if (activeWindow != null)
-                return msBox.ShowWindowDialogAsync(activeWindow);
-            else
-                return msBox.ShowAsync();
-        }
-
-        public Task ShowStandardDialogAsWindowAsync(
-            string title,
-            string message,
-            MyButtonEnum buttons = MyButtonEnum.Ok,
-            MyIcon icon = MyIcon.None
-        )
-        {
-            var msBox = _messageService.GetMessageBoxStandard(title, message, buttons, icon);
-            return msBox.ShowWindowAsync();
-        }
+        // Стандартные кнопки MsBox — только на английском, поэтому подписи задаём сами.
+        private string Text(string key) => _localizationService.GetMessageString(key);
     }
 }

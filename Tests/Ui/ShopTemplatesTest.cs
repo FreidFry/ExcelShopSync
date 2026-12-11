@@ -136,8 +136,6 @@ namespace Tests.Ui
                 Task.FromResult(false);
             public Task ShowDefaultDialogAsync(string title, string message, MyIcon icon = MyIcon.None) =>
                 Task.CompletedTask;
-            public Task ShowStandardDialogAsWindowAsync(string title, string message, MyButtonEnum buttons = MyButtonEnum.Ok, MyIcon icon = MyIcon.None) =>
-                Task.CompletedTask;
             public Task<T> RequiredReturnValueDialogAsync<T>(string title, string message, string[] buttons, MyIcon icon = MyIcon.None) =>
                 throw new NotSupportedException();
         }

@@ -262,7 +262,7 @@
     <value>Перед збереженням ви побачите всі зміни й зможете їх скасувати</value>
   </data>
   <data name="IncreasePriceRowHint" xml:space="preserve">
-    <value>Підняти ціни на відсоток</value>
+    <value>Підняти ціни на відсоток. Результат — у «Стару ціну», якщо така колонка є в магазину</value>
   </data>
   <data name="MarkupPercent" xml:space="preserve">
     <value>Відсоток націнки</value>

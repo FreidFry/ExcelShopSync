@@ -1,4 +1,5 @@
 using Core.Interfaces.Common;
+using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
 using Core.Operations;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,7 @@ namespace Tests.Factories
             services.AddSingleton<IAppPathsProvider>(_paths);
             services.AddSingleton<ILogger>(_logger);
             _provider = services.BuildServiceProvider();
+            _provider.GetRequiredService<IDataBaseInitializer>().InitializeDatabase();
         }
 
         [Fact]

@@ -45,9 +45,57 @@
         <value>Магазин не определён</value>
     </data>
     <data name="UnknownShopText" xml:space="preserve">
-        <value>Не удалось определить магазин для файла «{0}»: ни один шаблон магазина не подходит к его заголовкам, или одинаково подходят несколько. Этот файл не будет обработан.</value>
+        <value>Не удалось определить магазин для файла «{0}»: ни один шаблон магазина не подходит к его заголовкам. Этот файл не будет обработан.</value>
     </data>
     <data name="UnknownShopCreate" xml:space="preserve">
         <value>Создать шаблон магазина по заголовкам этого файла? Затем укажите, какая колонка — артикул, цена и т. д., сохраните шаблон и запустите снова.</value>
     </data>
+    <data name="ChooseShopTitle" xml:space="preserve">
+        <value>Выберите магазин</value>
+    </data>
+    <data name="ChooseShopText" xml:space="preserve">
+        <value>К этим файлам подходят несколько шаблонов магазинов. Укажите, какому магазину принадлежит каждый файл.</value>
+    </data>
+    <data name="ChooseShopTarget" xml:space="preserve">
+        <value>Файл для обновления</value>
+    </data>
+    <data name="ChooseShopSource" xml:space="preserve">
+        <value>Источник</value>
+    </data>
+    <data name="ChooseShopPriceList" xml:space="preserve">
+        <value>— прайс-лист, не магазин —</value>
+    </data>
+    <data name="ChooseShopPlaceholder" xml:space="preserve">
+        <value>Выберите магазин</value>
+    </data>
+    <data name="ChooseShopApply" xml:space="preserve">
+        <value>Продолжить</value>
+    </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="ButtonYes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="ButtonNo" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="PickExcelFilesTitle" xml:space="preserve">
+    <value>Выберите файлы Excel</value>
+  </data>
+  <data name="ExcelFilesFilter" xml:space="preserve">
+    <value>Файлы Excel</value>
+  </data>
+  <data name="PickFolderTitle" xml:space="preserve">
+    <value>Выберите папку</value>
+  </data>
+  <data name="UpdateProgressTitle" xml:space="preserve">
+    <value>Обновление</value>
+  </data>
+  <data name="UpdateProgressText" xml:space="preserve">
+    <value>Загрузка обновления…</value>
+  </data>
 </root>

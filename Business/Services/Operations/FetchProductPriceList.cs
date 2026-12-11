@@ -10,6 +10,7 @@ using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Operations;
 using Core.Properties;
+using Core.Reports;
 using OfficeOpenXml;
 
 namespace Business.Services.Operations
@@ -30,77 +31,56 @@ namespace Business.Services.Operations
         {
             var worksheet = page.GetWorksheet();
 
-            var article = 0;
-            var price = 0;
-            var quantity = 0;
-            var availability = 0;
-
-            var articleComp = 0;
-            var priceComp = 0;
-            var quantityComp = 0;
-            var availabilityComp = 0;
+            Dictionary<string, int> columns = [];
+            var hasProducts = false;
 
             // Первая строка тоже читается: в прайс-листах заголовки бывают в любой строке
             // и повторяются перед блоками, поэтому номера колонок обновляются на ходу.
             foreach (var row in worksheet.GetFullRowRange())
             {
-                var isHeader = false;
-                var range = worksheet.GetRowValueColumnMap(row);
-
-                article = article.GetColumnFromRange(range, ConstColumn.Article, ref isHeader);
-                price = price.GetColumnFromRange(range, ConstColumn.Price, ref isHeader);
-                quantity = quantity.GetColumnFromRange(range, ConstColumn.Quantity, ref isHeader);
-                availability = availability.GetColumnFromRange(
-                    range,
-                    ConstColumn.Availability,
-                    ref isHeader
-                );
-
-                articleComp = articleComp.GetColumnFromRange(
-                    range,
-                    ConstColumn.ComplectArticle,
-                    ref isHeader
-                );
-                priceComp = priceComp.GetColumnFromRange(
-                    range,
-                    ConstColumn.ComplectPrice,
-                    ref isHeader
-                );
-                quantityComp = quantityComp.GetColumnFromRange(
-                    range,
-                    ConstColumn.ComplectQuantity,
-                    ref isHeader
-                );
-                availabilityComp = availabilityComp.GetColumnFromRange(
-                    range,
-                    ConstColumn.ComplectAvailability,
-                    ref isHeader
-                );
-
-                if (isHeader)
+                var headers = ColumnMappingPriceList.FindColumns(worksheet.GetRowValueColumnMap(row));
+                if (headers.Count > 0)
                 {
                     logger.Log($"In {row} row headers");
+                    // Новый блок: без сброса колонка, которой в нём нет, читалась бы на прежнем месте,
+                    // и ценой становилось чужое число. Шапка из нескольких строк — один блок: товаров между ними нет.
+                    if (hasProducts && headers.ContainsKey(ConstColumn.Article))
+                        columns.Clear();
+                    foreach (var (column, number) in headers)
+                        columns[column] = number;
+                    hasProducts = false;
                     continue;
                 }
-                if (article != 0)
-                {
-                    var current = worksheet.GetArticle(row, article);
-                    if (current != null)
-                        SetProductData(current, price, quantity, availability, row, worksheet);
-                }
 
-                if (articleComp != 0)
+                hasProducts |= ReadProduct(
+                    ConstColumn.Article,
+                    ConstColumn.Price,
+                    ConstColumn.Quantity,
+                    ConstColumn.Availability
+                );
+                hasProducts |= ReadProduct(
+                    ConstColumn.ComplectArticle,
+                    ConstColumn.ComplectPrice,
+                    ConstColumn.ComplectQuantity,
+                    ConstColumn.ComplectAvailability
+                );
+
+                bool ReadProduct(string articleName, string price, string quantity, string availability)
                 {
-                    var currentComp = worksheet.GetArticle(row, articleComp);
-                    if (currentComp != null)
-                        SetProductData(
-                            currentComp,
-                            priceComp,
-                            quantityComp,
-                            availabilityComp,
-                            row,
-                            worksheet
-                        );
+                    if (
+                        !columns.TryGetValue(articleName, out var articleColumn)
+                        || worksheet.GetArticle(row, articleColumn) is not { } article
+                    )
+                        return false;
+                    SetProductData(
+                        article,
+                        columns.GetValueOrDefault(price),
+                        columns.GetValueOrDefault(quantity),
+                        columns.GetValueOrDefault(availability),
+                        row,
+                        worksheet
+                    );
+                    return true;
                 }
             }
         }
@@ -118,14 +98,28 @@ namespace Business.Services.Operations
             var product = new Product { Article = article };
             if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
             {
-                var val = ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices));
+                var val = ReadNumber(
+                    ws.GetDecimal(row, priceCol, options.IsSelected(OperationIds.RoundPrices)),
+                    ws,
+                    row,
+                    priceCol,
+                    article,
+                    ConstColumn.Price
+                );
                 if (val.HasValue)
                     product.Price = val.Value;
             }
 
             if (options.IsSelected(OperationIds.SyncQuantities) && qtyCol > 0)
             {
-                var val = ws.GetQuantity(row, qtyCol);
+                var val = ReadNumber(
+                    ws.GetQuantity(row, qtyCol),
+                    ws,
+                    row,
+                    qtyCol,
+                    article,
+                    ConstColumn.Quantity
+                );
                 if (val.HasValue)
                     product.Quantity = val.Value;
             }
@@ -136,9 +130,42 @@ namespace Business.Services.Operations
                 var val = AvailabilityMappingPriceList.Identify(unidentified);
                 if (!string.IsNullOrEmpty(val))
                     product.Availability = val;
+                else if (!string.IsNullOrWhiteSpace(unidentified))
+                    productStorage.Skipped.Add(
+                        CreateSkipped(
+                            ws.Name,
+                            row,
+                            article,
+                            ConstColumn.Availability,
+                            unidentified,
+                            SkipReason.UnknownAvailability
+                        )
+                    );
             }
 
+            productStorage.Skipped.AddRange(
+                CompareDuplicate(productStorage.FindProduct(article), product, ws.Name, row)
+            );
             productStorage.AddProduct(product);
+        }
+
+        // Непустое значение, которое не стало числом, показываем пользователю: иначе товар молча
+        // остался бы со старым значением.
+        private decimal? ReadNumber(
+            decimal? value,
+            ExcelWorksheet ws,
+            int row,
+            int column,
+            string article,
+            string name
+        )
+        {
+            var text = ws.GetString(row, column);
+            if (value == null && !string.IsNullOrWhiteSpace(text))
+                productStorage.Skipped.Add(
+                    CreateSkipped(ws.Name, row, article, name, text, SkipReason.BadSourceNumber)
+                );
+            return value;
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Business.Extensions;
 using Core.Interfaces.Common;
 using Core.Reports;
 
@@ -30,14 +31,23 @@ namespace Ui.Windows
             PreviewLabels Labels(string countKey) =>
                 new(L("GroupFile"), L("GroupSheet"), L("GroupArticle"), L("NoArticle"), L(countKey), L("GroupMax"));
 
-            Changes = PreviewTree.ForChanges(report.Changes, Labels("GroupChanges"));
+            Changes = PreviewTree.ForChanges(
+                report.Changes.Select(c => c with { Column = localization.GetColumnName(c.Column) }),
+                Labels("GroupChanges")
+            );
             Skipped = PreviewTree.ForSkipped(
-                report.Skipped,
+                report.Skipped.Select(s => s.Column == null ? s : s with { Column = localization.GetColumnName(s.Column) }),
                 reason => reason switch
                 {
                     SkipReason.NotFoundInSource => L("ReasonNotFound"),
                     SkipReason.NotANumber => L("ReasonNotANumber"),
                     SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
+                    SkipReason.UnknownAvailability => L("ReasonUnknownAvailability"),
+                    SkipReason.BadSourceNumber => L("ReasonBadSourceNumber"),
+                    SkipReason.MergedCell => L("ReasonMergedCell"),
+                    SkipReason.BadSourceDate => L("ReasonBadSourceDate"),
+                    SkipReason.DuplicateArticle => L("ReasonDuplicateArticle"),
+                    SkipReason.NoValueInSource => L("ReasonNoValueInSource"),
                     _ => reason.ToString(),
                 },
                 Labels("GroupSkipped")

@@ -10,8 +10,18 @@
     {
         string FileLocation { get; set; }
         string FileName { get; set; }
-        /// <summary>Магазин, определённый по заголовкам; <c>null</c> — шаблон не подошёл.</summary>
+        /// <summary>
+        /// Магазин файла; пустая строка — не определён (или подошло несколько, см. <see cref="ShopCandidates"/>),
+        /// <c>null</c> — в книге нет листов.
+        /// </summary>
         string? ShopName { get; set; }
+
+        /// <summary>
+        /// Магазины, из которых должен выбрать пользователь: подошли несколько шаблонов. Лучшее совпадение — первое.
+        /// Пусто, если магазин определён однозначно, уже выбран или не подошёл ни один шаблон.
+        /// </summary>
+        IReadOnlyList<string> ShopCandidates { get; set; }
+
         IEnumerable<IExcelSheet> SheetList { get; }
     }
 }

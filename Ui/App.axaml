@@ -17,7 +17,7 @@
     </FluentTheme>
     <!-- Без своей темы DataGrid не рисуется вовсе — таблица остаётся пустой. -->
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
-    <StyleInclude Source="avares://Ui/Resources/Themes/Theme.axaml" />
+    <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Theme.axaml" />
   </Application.Styles>
 
   <Application.Resources>
@@ -25,13 +25,13 @@
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
           <ResourceDictionary.MergedDictionaries>
-            <ResourceInclude Source="avares://Ui/Resources/Colors/Dark.axaml" />
+            <ResourceInclude Source="avares://ExcelShopSyncronizer/Resources/Colors/Dark.axaml" />
           </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
           <ResourceDictionary.MergedDictionaries>
-            <ResourceInclude Source="avares://Ui/Resources/Colors/Light.axaml" />
+            <ResourceInclude Source="avares://ExcelShopSyncronizer/Resources/Colors/Light.axaml" />
           </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>

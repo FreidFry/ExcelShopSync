@@ -3,6 +3,7 @@ using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
+using Core.Operations;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.AppConfigs;
@@ -10,7 +11,6 @@ using Ui.Extensions;
 using Ui.Interfaces;
 using Ui.ModelView.Base;
 using Ui.ModelView.Models.Tasks;
-using Ui.Windows;
 
 namespace Ui.ModelView.View
 {
@@ -18,7 +18,6 @@ namespace Ui.ModelView.View
         IFileManager fileManager,
         IOperationTaskFactory taskFactory,
         IMainWindowNavigation mainWindowNavigation,
-        IWindowPresenter windowPresenter,
         IUpdateManagerFactory updateManagerFactory,
         ILocalizationService localizationService,
         IDialogService dialogService,
@@ -139,29 +138,6 @@ namespace Ui.ModelView.View
         [ReactiveCommand]
         public async Task CheckForUpdates()
         {
-            var process = true;
-            var showProgress = false;
-
-            var window = windowPresenter.Create<CheckConnectionWindow>();
-            window.CancelToken += (_, _) => process = false;
-            await Task.Delay(1000);
-            var task = window.CheckGitHubConnection(window.TimerBlock, window.ProgressBar);
-            var owner = windowPresenter.GetActiveWindow();
-            await Task.Delay(1000);
-            while (process)
-            {
-                if (task.IsCompleted)
-                    break;
-                if (showProgress)
-                    if (owner != null)
-                        await window.ShowDialog(owner);
-                    else
-                        window.Show();
-                await Task.Delay(100);
-            }
-            if (!await task)
-                return;
-
             var updater = updateManagerFactory.Create();
             if (!await updater.CheckUpdateAsync(true))
                 return;
@@ -218,26 +194,36 @@ namespace Ui.ModelView.View
             if (IsRunning)
                 return;
 
-            try
+            if (Tasks.Effective.Count == 0)
             {
-                if (Tasks.Effective.Count == 0)
-                {
-                    var message = localizationService.GetString("MainWindow", "NoSetExecute_");
-                    var title = localizationService.GetString("MainWindow", "NoSetExecuteTitle_");
-                    await dialogService.ShowDefaultDialogAsync(title, message, MyIcon.Error);
-                    return;
-                }
-
-                if (!await Tasks.PrepareRunAsync())
-                    return;
-
-                SaveSession();
-                await RunAsync();
+                var message = localizationService.GetString("MainWindow", "NoSetExecute_");
+                var title = localizationService.GetString("MainWindow", "NoSetExecuteTitle_");
+                await dialogService.ShowDefaultDialogAsync(title, message, MyIcon.Error);
+                return;
             }
-            catch (Exception exception)
+
+            // Наценка берёт цены из самого файла, остальным задачам нужен источник.
+            var missing =
+                fileManager.TargetPaths.Count == 0 ? "NoTargetFiles"
+                : fileManager.SourcePaths.Count == 0 && Tasks.Effective.Any(id => id != OperationIds.IncreasePrices)
+                    ? "NoSourceFiles"
+                : null;
+            if (missing != null)
             {
-                logger.LogError(exception.ToString());
+                await dialogService.ShowDefaultDialogAsync(
+                    localizationService.GetErrorString("NoFilesTitle"),
+                    localizationService.GetErrorString(missing),
+                    MyIcon.Warning
+                );
+                return;
             }
+
+            if (!await Tasks.PrepareRunAsync())
+                return;
+
+            SaveSession();
+            // Ошибки не ловим: их покажет и запишет в лог общий обработчик команд (App.HandleCommandError).
+            await RunAsync();
         }
 
         private async Task RunAsync()
@@ -253,12 +239,23 @@ namespace Ui.ModelView.View
                 await Task.Run(() =>
                 {
                     using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
-                    fileManager.InitializeAllFiles();
+                    fileManager.OpenFiles();
                 });
                 // Файлы могли выбрать в прошлой сессии, до появления шаблона. Если шаблон создали сейчас,
                 // файлы уже открыты со старым определением магазина — запуск надо повторить.
                 if (await unknownShopPrompt.CheckFilesAsync(fileStorage.Target))
                     return;
+                // До чтения товаров: от магазина зависит, какие колонки источника читать.
+                if (!await unknownShopPrompt.ChooseShopsAsync(fileStorage.Target, fileStorage.Source))
+                {
+                    logger.LogInfo("Run cancelled by user while choosing shops.");
+                    return;
+                }
+                await Task.Run(() =>
+                {
+                    using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
+                    fileManager.LoadProducts();
+                });
                 await taskFactory.ExecuteOperations(Tasks.Effective, progress, cancellation.Token);
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)

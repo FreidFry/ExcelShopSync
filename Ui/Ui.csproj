@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>Ui</AssemblyName>
+    <!-- Имя exe менять нельзя: после обновления прежние версии запускают именно ExcelShopSyncronizer.exe. -->
+    <AssemblyName>ExcelShopSyncronizer</AssemblyName>
+    <RootNamespace>Ui</RootNamespace>
     <OutputType>WinExe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>AppIco.ico</ApplicationIcon>
@@ -80,6 +82,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Web\Guid.uk-UA.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Web\PriceList*.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Web\Style.css">

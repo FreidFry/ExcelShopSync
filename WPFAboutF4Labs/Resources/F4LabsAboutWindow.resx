@@ -139,4 +139,7 @@ Even a small contribution makes a difference. Thank you for your support!</value
   <data name="Version" xml:space="preserve">
     <value>Version</value>
   </data>
+  <data name="Donate" xml:space="preserve">
+    <value>Donate</value>
+  </data>
 </root>

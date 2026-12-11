@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How to fill in a price list — Excel Shop Synchronizer</title>
+    <link rel="stylesheet" href="Style.css" />
+</head>
+
+<body>
+<div class="root">
+    <h1 align="center">How to fill in a price list</h1>
+
+    <p class="lang-switch">
+        <a href="PriceList.ru-RU.html">Русский</a> · <a href="PriceList.uk-UA.html">Українська</a> · <b>English</b>
+    </p>
+
+    <p class="lead">
+        Rules for the price list the program takes prices and availability from.
+        You can send this page to whoever prepares the price list.
+    </p>
+
+    <div class="toc">
+        <b>Contents</b>
+        <ol>
+            <li><a href="#quick">In short</a></li>
+            <li><a href="#headers">Headers</a></li>
+            <li><a href="#article">Article</a></li>
+            <li><a href="#numbers">Price: how to write numbers</a></li>
+            <li><a href="#availability">Availability</a></li>
+            <li><a href="#sets">Several products in a row</a></li>
+            <li><a href="#complex">If the price list is complex</a></li>
+            <li><a href="#check">Checklist</a></li>
+        </ol>
+    </div>
+
+    <div class="Split"></div>
+
+    <h1 id="quick">In short</h1>
+
+    <p>This price list will definitely be read:</p>
+    <table class="Correct">
+        <tr><td><b>Article</b></td><td><b>Name</b></td><td><b>Price</b></td><td><b>Availability</b></td></tr>
+        <tr><td>A-001</td><td>Kettle</td><td>1200</td><td>InStock</td></tr>
+        <tr><td>A-002</td><td>Toaster</td><td>900.50</td><td>OnOrder</td></tr>
+        <tr><td>A-003</td><td>Mixer</td><td>1450</td><td>OutOfStock</td></tr>
+    </table>
+
+    <ol class="steps">
+        <li>One row — one product.</li>
+        <li>Headers are <code>Article</code>, <code>Price</code>, <code>Availability</code>, <code>Quantity</code>.</li>
+        <li>A price is just a number: <code>1200</code> or <code>1200.50</code>. No words or foreign currency.</li>
+        <li>If the price is unknown, leave the cell <b>empty</b>; don't type <code>0</code>.</li>
+        <li>Each article appears once in the whole file.</li>
+        <li>The file is <code>.xlsx</code> or <code>.xlsm</code>, without a password, saved in Excel.</li>
+    </ol>
+
+    <div class="Split"></div>
+
+    <h1 id="headers">Headers</h1>
+
+    <table class="Ref">
+        <tr><th>Column</th><th>Accepted names</th><th>Won't work</th></tr>
+        <tr>
+            <td>Article <b>(required)</b></td>
+            <td><code>Article</code>, <code>Артикул</code>, <code>Артикул товара</code></td>
+            <td><code>Articles</code>, <code>Article number</code>, <code>SKU</code></td>
+        </tr>
+        <tr>
+            <td>Price</td>
+            <td><code>Price</code>, <code>Цена</code>, <code>Ціна</code></td>
+            <td><code>РРЦ грн</code>, <code>Price (wholesale)</code>, <code>Price, $</code></td>
+        </tr>
+        <tr>
+            <td>Availability</td>
+            <td><code>Availability</code>, <code>Наличие</code>, <code>Наявність</code></td>
+            <td><code>Stock</code>, <code>Warehouse</code></td>
+        </tr>
+        <tr>
+            <td>Quantity</td>
+            <td><code>Quantity</code>, <code>Количество</code>, <code>Кількість</code>, <code>Остаток</code>, <code>Залишок</code></td>
+            <td><code>Qty</code>, <code>Pcs</code></td>
+        </tr>
+    </table>
+
+    <ul>
+        <li>Letter case, extra spaces, line breaks, a trailing colon and units (<code>Price, UAH</code>) don't matter.</li>
+        <li>Columns can be in any order; other columns (photo, name, weight) don't hurt.</li>
+        <li>Headers can be in any row: a logo and contacts may stay above them.</li>
+        <li>Each sheet is read separately and needs its own headers.</li>
+        <li>Don't make two columns with the same meaning, such as <code>Price</code> and <code>Цена</code>: only one is used.</li>
+        <li>Don't put these words alone in a cell among the products: the whole row becomes a header and isn't read.</li>
+        <li>A row without an article (an empty cell or only spaces) is not a product.</li>
+    </ul>
+
+    <div class="Split"></div>
+
+    <h1 id="article">Article</h1>
+
+    <ul>
+        <li>It must match the shop's article <b>character for character</b>: case, spaces, hyphens.</li>
+        <li>Cyrillic and Latin letters differ: <code>А</code> and <code>A</code>, <code>К</code> and <code>K</code>,
+            <code>О</code> and <code>O</code>, <code>х</code> and <code>x</code>. Copy rather than retype.</li>
+        <li>If articles consist of digits, set the column format to <b>Text</b> before typing. Otherwise Excel drops leading zeros
+            (<code>00123</code> → <code>123</code>) and damages codes longer than 15 digits.</li>
+        <li>If an article appears twice, <b>only the first</b> row works, even if its price is empty.</li>
+        <li>Several articles in one cell are not split: give each its own row.</li>
+    </ul>
+
+    <p>Articles differ between the price list and the shop and can't be changed? Add <a href="Guid.html#links">product links</a>.</p>
+
+    <div class="Split"></div>
+
+    <h1 id="numbers">Price: how to write numbers</h1>
+
+    <div class="Note Tip">
+        <p><b>The main rule.</b> It is best when the cell holds <b>only a number</b>. Add currency, thousands separators and decimals with
+            the cell format, not from the keyboard.</p>
+    </div>
+
+    <table class="Ref">
+        <tr><th>You need</th><th>✅ Write</th><th>❌ Don't write</th></tr>
+        <tr><td>Whole price</td><td><code>1200</code> or <code>1 200</code></td><td><code>1,200</code>, <code>1.200</code>, <code>1'200</code></td></tr>
+        <tr><td>With decimals</td><td><code>1200.50</code> or <code>1200,50</code></td><td><code>1,200.50</code>, <code>1.200,50</code></td></tr>
+        <tr><td>With currency</td><td><code>1200</code>, <code>1200 UAH</code> or <code>1200₴</code></td><td><code>$30</code>, <code>30 €</code>, <code>1200.-</code></td></tr>
+        <tr><td>One price</td><td><code>1200</code></td><td><code>from 1200</code>, <code>~1200</code>, <code>1200-1500</code>, <code>1200/1300</code></td></tr>
+        <tr><td>No price</td><td>empty cell</td><td><code>0</code>, <code>-</code>, <code>on request</code></td></tr>
+    </table>
+
+    <h3>Why</h3>
+    <ul>
+        <li><b>If a price can't be read</b>, the shop price stays the same and the row is listed under "Skipped" in the preview.</li>
+        <li><b>Text such as <code>1,200</code> or <code>12.345</code> is ambiguous</b>: it could be twelve hundred or one point two.
+            The program doesn't guess and skips text with one to three digits, a comma or point, and exactly three more digits.</li>
+        <li><b>A negative price</b> is not transferred and is listed under "Skipped".</li>
+        <li><b>An empty cell</b> keeps the current shop price.</li>
+        <li><b>Extra decimals</b> are rounded to two: <code>120.4567</code> → 120.46. With price rounding turned on, to whole numbers:
+            <code>10.5</code> → 11.</li>
+    </ul>
+
+    <div class="Note Danger">
+        <p><b>Dangerous — the program won't see these as errors:</b></p>
+        <ul>
+            <li><b><code>0</code> is transferred as a price</b>: the product becomes free in the shop.</li>
+            <li><b>A date instead of a price.</b> Excel may turn <code>1.05</code> into a date, stored as a number like <b>45778</b>,
+                and that becomes the price. If you see a date, set the Number format and type the price again.</li>
+            <li><b>A percentage instead of a price.</b> <code>10%</code> in a percent-formatted cell is <b>0.1</b>.</li>
+        </ul>
+    </div>
+
+    <h3>Setting up the price column in Excel</h3>
+    <ol class="steps">
+        <li>Select the column → <span class="ui">Ctrl+1</span> → Number, 2 decimals. You can turn on the thousands separator:
+            it appears only on screen, the cell still holds <code>1200</code>.</li>
+        <li>If you need a currency sign, choose the Currency format. The program reads the plain number.</li>
+        <li>Numbers aligned left or marked with a green corner are text. Select them, click the yellow icon and choose
+            Convert to Number.</li>
+        <li>To remove spaces and currency at once: <span class="ui">Ctrl+H</span>, find a space or the currency, replace with nothing,
+            Replace All. Select only the price column first, so names aren't damaged. If the space isn't found, copy it from
+            the cell: it may be a non-breaking one.</li>
+    </ol>
+
+    <div class="Note">
+        <p><b>Formulas are fine.</b> The last result calculated by Excel is used, so open the file in Excel and save it
+            before sending. The cell must not show errors such as <code>#VALUE!</code>.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <h1 id="availability">Availability</h1>
+
+    <p>Only these words (letter case doesn't matter):</p>
+    <table class="Ref">
+        <tr><th>Status</th><th>What to write</th></tr>
+        <tr><td>In stock</td><td><code>InStock</code>, <code>В наличии</code>, <code>У наявності</code></td></tr>
+        <tr><td>On order</td><td><code>OnOrder</code>, <code>Под заказ</code>, <code>Під замовлення</code></td></tr>
+        <tr><td>Out of stock</td><td><code>OutOfStock</code>, <code>Нет в наличии</code>, <code>Немає у наявності</code></td></tr>
+        <tr><td>Ready to ship</td><td><code>ReadyToGo</code>, <code>Готов к отправке</code>, <code>Готове до відправки</code></td></tr>
+    </table>
+    <p>Other values (<code>+</code>, <code>yes</code>, <code>5 pcs</code>) are not transferred and are listed under "Skipped".
+        An empty cell keeps the current availability.</p>
+
+    <div class="Split"></div>
+
+    <h1 id="sets">Several products in a row</h1>
+
+    <p>It's best to give each variant its own row:</p>
+
+    <h3>❌ Wrong</h3>
+    <table class="NotCorrect">
+        <tr><td>Frame article</td><td>Turnkey article</td><td>Frame price</td><td>Turnkey price</td></tr>
+        <tr><td>T-10</td><td>T-10-KEY</td><td>10000</td><td>15000</td></tr>
+    </table>
+    <p class="result">Result → the program doesn't know these headers, so nothing is read.</p>
+
+    <h3>✅ Correct</h3>
+    <table class="Correct">
+        <tr><td>Article</td><td>Name</td><td>Price</td></tr>
+        <tr><td>T-10</td><td>Frame</td><td>10000</td></tr>
+        <tr><td>T-10-KEY</td><td>Turnkey</td><td>15000</td></tr>
+    </table>
+
+    <p>A product and its set may stay in one row. The set has its own headers:</p>
+    <table class="Correct">
+        <tr><td>Article</td><td>Price</td><td>Availability</td><td>ArticleComplect</td><td>PriceComplect</td><td>AvailabilityComplect</td></tr>
+        <tr><td>A-001</td><td>200</td><td>InStock</td><td>A-001-SET</td><td>350</td><td>OnOrder</td></tr>
+    </table>
+
+    <div class="Split"></div>
+
+    <h1 id="complex">If the price list is complex</h1>
+
+    <p>You don't need to redo a price list with pictures, merged cells and differently shaped tables. Add a simple sheet for
+        the program to the same file:</p>
+
+    <ol class="steps">
+        <li>Create a new sheet and drag it to be <b>the very first</b>.</li>
+        <li>In the first row, type <code>Article</code>, <code>Price</code>, <code>Availability</code>.</li>
+        <li>List the products from all sheets, one per row.</li>
+        <li>In the price column, link to the original sheet: type <code>=</code>, click the cell with the price and press Enter.
+            You get something like <code>=Sheet2!G10</code>. From then on, change prices on the original sheet; the first one
+            updates by itself.</li>
+        <li>Save the file in Excel.</li>
+    </ol>
+
+    <div class="Note Warn">
+        <p><b>Why first.</b> The program reads the other sheets too. If a product appears earlier on a sheet without a
+            <code>Price</code> column, it is remembered <b>without a price</b> and your row with the price has no effect.
+            Hidden sheets and rows are read as well.</p>
+    </div>
+
+    <p>Don't merge cells in the table made for the program.</p>
+
+    <div class="Split"></div>
+
+    <h1 id="check">Checklist</h1>
+
+    <p><b>Before sending:</b></p>
+    <ul>
+        <li>headers are copied from this page;</li>
+        <li>prices are aligned right (they are numbers), with no dates, zeros or currency;</li>
+        <li>articles don't repeat;</li>
+        <li>the file is saved in Excel as <code>.xlsx</code> or <code>.xlsm</code> and closed.</li>
+    </ul>
+
+    <p><b>In the program:</b></p>
+    <ul>
+        <li>In the file list, open the price list's details: article, price and availability must be found.</li>
+        <li>If the program asks which shop it is, choose "price list, not a shop".</li>
+        <li>In the preview, look through the changes for odd prices, and through the skipped rows.</li>
+    </ul>
+
+    <table class="Ref">
+        <tr><th>What you see</th><th>The cause</th></tr>
+        <tr><td>Prices don't change and "Skipped" is empty</td><td>The <code>Price</code> header isn't recognised, the price is empty, or the article appeared earlier without a price</td></tr>
+        <tr><td>"Skipped" shows an unreadable number</td><td>The cell contains text: words, a foreign currency, a comma in thousands. See <a href="#numbers">numbers</a></td></tr>
+        <tr><td>The product is not in the sources</td><td>The article differs by at least one character, or the <code>Article</code> header isn't recognised</td></tr>
+        <tr><td>The price is around 45000</td><td>Excel turned the price into a date</td></tr>
+    </table>
+
+    <p><a href="Guid.html">← General guide</a></p>
+</div>
+</body>
+</html>

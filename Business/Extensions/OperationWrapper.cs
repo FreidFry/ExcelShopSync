@@ -25,7 +25,7 @@ namespace Business.Extensions
             }
             catch (Exception ex)
             {
-                errors.Add($"[{context}] Неизвестная ошибка: {ex.Message}");
+                errors.Add($"[{context}] {ex.Message}");
             }
         }
     }

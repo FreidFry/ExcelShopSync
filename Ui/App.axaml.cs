@@ -1,10 +1,10 @@
-﻿using System.Globalization;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Business.Extensions.Dependency;
 using Core.Enums;
+using Core.Exceptions;
 using Core.Interfaces;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
@@ -64,13 +64,12 @@ namespace Ui
                 try
                 {
                     var localization = _serviceProvider.GetRequiredService<ILocalizationService>();
+                    var (title, text) = exception is AppException
+                        ? (localization.GetErrorString("ActionFailedTitle"), exception.Message)
+                        : (localization.GetErrorString("UnknownErrorTitle"), localization.GetErrorString("UnknownErrorText"));
                     await _serviceProvider
                         .GetRequiredService<IDialogService>()
-                        .ShowDefaultDialogAsync(
-                            localization.GetErrorString("UnknownErrorTitle"),
-                            localization.GetErrorString("UnknownErrorText"),
-                            MyIcon.Error
-                        );
+                        .ShowDefaultDialogAsync(title, text, MyIcon.Error);
                 }
                 catch (Exception ex)
                 {
@@ -157,17 +156,7 @@ namespace Ui
 
         private void ApplyRuntimeSettings(IAppSettings settings)
         {
-            CultureInfo culture;
-            try
-            {
-                culture = new CultureInfo(settings.LanguageCode ?? string.Empty);
-            }
-            catch (CultureNotFoundException)
-            {
-                // Повреждённый код языка в settings.json не должен ронять запуск.
-                culture = CultureInfo.InvariantCulture;
-            }
-            _localizationManager.SetCulture(culture);
+            _localizationManager.SetCulture(settings.LanguageCode);
 
             if (settings.ThemeVariant != null)
             {

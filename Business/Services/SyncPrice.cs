@@ -70,7 +70,7 @@ namespace Business.Services
                 var product = productStorage.FindProduct(article);
 
                 if (product != null && product.Price.HasValue)
-                    worksheet.WriteCell(row, headers.neededColumn, product.Price.Value);
+                    page.WriteCell(row, headers.neededColumn, product.Price.Value);
             }
         }
     }

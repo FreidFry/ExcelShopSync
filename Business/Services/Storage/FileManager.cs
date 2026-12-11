@@ -38,10 +38,17 @@ namespace Business.Services.Storage
 
         public void InitializeAllFiles()
         {
+            OpenFiles();
+            LoadProducts();
+        }
+
+        public void OpenFiles()
+        {
             InitializeTargetFiles();
             InitializeSourceFiles();
-            getProductManager.FetchAllProducts();
         }
+
+        public void LoadProducts() => getProductManager.FetchAllProducts();
 
         public void ClearAfterComplete()
         {

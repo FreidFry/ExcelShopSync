@@ -20,7 +20,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MsBox.Avalonia.Base;
 using MsBox.Avalonia.Dto;
-using MsBox.Avalonia.Enums;
 using Ui.Factories;
 using Ui.Interfaces;
 using Ui.ModelView.Models.Tasks;
@@ -103,7 +102,6 @@ namespace Ui.AppConfigs
             #region Factory
             services.AddTransient<IUpdateManagerFactory, UpdateManagerFactory>();
 
-            services.AddTransient<IMessagesService<IMsBox<ButtonResult>>, Messages>();
             services.AddTransient<IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>, Messages>();
             #endregion
 
@@ -120,7 +118,6 @@ namespace Ui.AppConfigs
 
             #region UI
             services.AddTransient<ILocalizationManager, LocalizationManager>();
-            services.AddTransient<CheckConnectionWindow>();
             services.AddTransient<F4LabsAboutWindow>();
             services.AddTransient<EditLoadFilesWindow>();
             services.AddTransient<SettingWindow>();

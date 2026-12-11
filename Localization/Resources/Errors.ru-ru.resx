@@ -53,6 +53,14 @@
     <data name="UnsupportedOSUpdateText" xml:space="preserve">
         <value>Ваша версия операционной системы не поддерживается для этого обновления. Пожалуйста, обновите ОС или свяжитесь с разработчиком.</value>
     </data>
+    <data name="ActionFailedTitle" xml:space="preserve">
+        <value>Действие не выполнено</value>
+    </data>
+    <data name="FileReadFailed" xml:space="preserve">
+        <value>Не удалось прочитать файл «{0}»: {1}
+
+Ничего не изменено. Проверьте, что файл открывается в Excel и не защищён паролем, или уберите его из списка.</value>
+    </data>
     <data name="ErrorNoSheets" xml:space="preserve">
         <value>В файле "{0}" отсутствуют листы.</value>
     </data>
@@ -102,4 +110,29 @@
     <data name="UpdateManualDownloadPrompt" xml:space="preserve">
         <value>Открыть страницу загрузки, чтобы установить новую версию вручную?</value>
     </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>Не удалось подготовить предпросмотр, поэтому файлы не сохранены: {0}</value>
+  </data>
+  <data name="LinksDatabaseFailed" xml:space="preserve">
+    <value>Не удалось прочитать базу связей товаров, поэтому запуск прерван и ничего не сохранено.
+Проверьте папку базы в настройках. Если файл повреждён, переименуйте Products.db и перезапустите программу: создастся новая пустая база.
+
+{0}</value>
+  </data>
+  <data name="DateFormatNotSet" xml:space="preserve">
+    <value>{0}: в шаблоне магазина {1} не указан формат даты, даты скидок не перенесены.</value>
+  </data>
+  <data name="GuideNotOpened" xml:space="preserve">
+    <value>Не удалось открыть инструкцию:
+{0}</value>
+  </data>
+  <data name="NoFilesTitle" xml:space="preserve">
+    <value>Не выбраны файлы</value>
+  </data>
+  <data name="NoTargetFiles" xml:space="preserve">
+    <value>Добавьте хотя бы один файл для обновления.</value>
+  </data>
+  <data name="NoSourceFiles" xml:space="preserve">
+    <value>Выбранные задачи берут данные из файлов-источников. Добавьте хотя бы один источник.</value>
+  </data>
 </root>

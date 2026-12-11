@@ -19,9 +19,11 @@ namespace Ui.Services
                 _windows.Remove(window);
         }
 
+        // Активного окна нет, когда пользователь ушёл в другую программу, — тогда владелец верхнее из открытых.
+        // Иначе сообщение о конце запуска открывалось отдельно и терялось за чужими окнами.
         public Window? GetActiveWindow()
         {
-            return _windows.FirstOrDefault(w => w.IsActive);
+            return _windows.FirstOrDefault(w => w.IsActive) ?? _windows.LastOrDefault(w => w.IsVisible);
         }
 
         public Window? GetWindowByViewModel(object viewModel)

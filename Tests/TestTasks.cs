@@ -1,7 +1,9 @@
 using Business.Extensions.Dependency;
 using Business.Services.Storage;
+using Core.Interfaces.Common;
 using Core.Operations;
 using Core.Properties;
+using Localization;
 using Microsoft.Extensions.DependencyInjection;
 using global::Ui.AppConfigs;
 using global::Ui.ModelView.Models.Tasks;
@@ -29,9 +31,10 @@ namespace Tests
         public static MainViewModel CreateMain(
             SessionStateStore store,
             FileManager files,
-            ProductProcessingOptions? options = null
+            ProductProcessingOptions? options = null,
+            IDialogService? dialogs = null
         ) =>
-            new(files, null!, null!, null!, null!, null!, null!, null!, null!, Create(options), store, null!, null!);
+            new(files, null!, null!, null!, new LocalizationService(), dialogs!, null!, null!, Create(options), store, null!, null!);
 
         public static void Check(this TaskList tasks, string id, bool value = true) =>
             tasks.Find(id)!.IsChecked = value;

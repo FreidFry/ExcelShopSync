@@ -18,6 +18,8 @@ public class DatabaseSearcher(LinksDatabase database) : IDatabaseSearcher
         return GetLinks().GetValueOrDefault((shopName, productName), productName);
     }
 
+    public void Load() => GetLinks();
+
     private Dictionary<(string Shop, string Article), string> GetLinks()
     {
         // Номер берём до чтения: изменение во время чтения приведёт к лишнему перечитыванию, а не к потере.

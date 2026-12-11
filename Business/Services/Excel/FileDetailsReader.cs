@@ -24,6 +24,7 @@ namespace Business.Services.Excel
                     path,
                     Path.GetFileName(path),
                     string.IsNullOrEmpty(file.ShopName) ? null : file.ShopName,
+                    file.ShopCandidates,
                     [.. file.SheetList.Select(Describe)]
                 );
             }
@@ -86,12 +87,7 @@ namespace Business.Services.Excel
                 if (headers == null)
                     continue;
 
-                Dictionary<string, int> mapped = [];
-                foreach (var (column, names) in ColumnMappingPriceList.Template)
-                {
-                    if (names.FirstOrDefault(headers.ContainsKey) is { } name)
-                        mapped[column] = headers[name];
-                }
+                var mapped = ColumnMappingPriceList.FindColumns(headers);
                 if (mapped.ContainsKey(ConstColumn.Article))
                     return (row, headers, mapped);
             }

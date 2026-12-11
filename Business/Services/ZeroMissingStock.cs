@@ -7,6 +7,7 @@ using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Properties;
+using OfficeOpenXml;
 
 namespace Business.Services
 {
@@ -129,11 +130,39 @@ namespace Business.Services
                 if (productStorage.FindProduct(article) != null)
                     continue;
 
-                if (availabilityColumn > 0)
-                    worksheet.WriteCell(row, availabilityColumn, outOfStock!);
-                if (quantityColumn > 0)
-                    worksheet.WriteCell(row, quantityColumn, 0m);
+                if (availabilityColumn > 0 && CanZero(availabilityColumn))
+                    page.WriteCell(row, availabilityColumn, outOfStock!);
+                if (quantityColumn > 0 && CanZero(quantityColumn))
+                    page.WriteCell(row, quantityColumn, 0m);
+
+                // Ячейка объединена со строкой товара, который в источнике есть: обнулять её нельзя.
+                bool CanZero(int column)
+                {
+                    if (!IsSharedWithFound(worksheet, row, column, articleColumn, shopName))
+                        return true;
+                    page.BlockedCells.Add((row, column));
+                    return false;
+                }
             }
+        }
+
+        private bool IsSharedWithFound(ExcelWorksheet worksheet, int row, int column, int articleColumn, string shopName)
+        {
+            var address = worksheet.MergedCells[row, column];
+            if (address == null)
+                return false;
+
+            var range = new ExcelAddress(address);
+            for (var other = range.Start.Row; other <= range.End.Row; other++)
+            {
+                var article = other == row ? null : worksheet.GetArticle(other, articleColumn);
+                if (
+                    !string.IsNullOrWhiteSpace(article)
+                    && productStorage.FindProduct(databaseSearcher.SearchProduct(shopName, article)) != null
+                )
+                    return true;
+            }
+            return false;
         }
     }
 }

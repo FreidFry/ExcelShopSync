@@ -8,48 +8,8 @@ using MsBox.Avalonia.Models;
 namespace Ui.Services
 {
     public class Messages
-        : IMessagesService<IMsBox<ButtonResult>>,
-            IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>
+        : IMessagesCustomService<IMsBox<string>, MessageBoxCustomParams>
     {
-        public IMsBox<ButtonResult> GetMessageBoxStandard(string title, string message)
-        {
-            return MsBox.Avalonia.MessageBoxManager.GetMessageBoxStandard(
-                title,
-                message,
-                MapButton(MyButtonEnum.Ok),
-                MapIcon(MyIcon.None)
-            );
-        }
-
-        public IMsBox<ButtonResult> GetMessageBoxStandard(
-            string title,
-            string message,
-            MyButtonEnum buttons
-        )
-        {
-            return MsBox.Avalonia.MessageBoxManager.GetMessageBoxStandard(
-                title,
-                message,
-                MapButton(buttons),
-                MapIcon(MyIcon.None)
-            );
-        }
-
-        public IMsBox<ButtonResult> GetMessageBoxStandard(
-            string title,
-            string message,
-            MyButtonEnum buttons,
-            MyIcon icon
-        )
-        {
-            return MsBox.Avalonia.MessageBoxManager.GetMessageBoxStandard(
-                title,
-                message,
-                MapButton(buttons),
-                MapIcon(icon)
-            );
-        }
-
         public IMsBox<string> GetMessageBoxCustom(MessageBoxCustomParams CustomParams)
         {
             return MsBox.Avalonia.MessageBoxManager.GetMessageBoxCustom(CustomParams);
@@ -59,14 +19,24 @@ namespace Ui.Services
             string title,
             string message,
             string[] buttons,
-            MyIcon icon = MyIcon.None
+            MyIcon icon = MyIcon.None,
+            bool withInput = true
         )
         {
             var customParams = new MessageBoxCustomParams
             {
-                ButtonDefinitions = buttons.Select(b => new ButtonDefinition() { Name = b }),
+                ButtonDefinitions = buttons.Select(
+                    (b, i) =>
+                        new ButtonDefinition
+                        {
+                            Name = b,
+                            // Enter — первая кнопка, Esc — последняя.
+                            IsDefault = i == 0,
+                            IsCancel = i == buttons.Length - 1,
+                        }
+                ),
                 ContentTitle = title,
-                InputParams = new InputParams(),
+                InputParams = withInput ? new InputParams() : null,
                 ContentMessage = message,
                 Icon = MapIcon(icon),
             };
@@ -74,18 +44,6 @@ namespace Ui.Services
         }
 
         #region MAPS
-
-        private static ButtonEnum MapButton(MyButtonEnum b)
-        {
-            return b switch
-            {
-                MyButtonEnum.Ok => ButtonEnum.Ok,
-                MyButtonEnum.OkCancel => ButtonEnum.OkCancel,
-                MyButtonEnum.YesNo => ButtonEnum.YesNo,
-                MyButtonEnum.YesNoCancel => ButtonEnum.YesNoCancel,
-                _ => ButtonEnum.Ok,
-            };
-        }
 
         private static Icon MapIcon(MyIcon i)
         {

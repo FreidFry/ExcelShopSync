@@ -60,6 +60,14 @@
     <data name="UnsupportedOSUpdateText" xml:space="preserve">
         <value>Your operating system version is not supported for this update. Please update your OS or contact the developer.</value>
     </data>
+    <data name="ActionFailedTitle" xml:space="preserve">
+        <value>Action not completed</value>
+    </data>
+    <data name="FileReadFailed" xml:space="preserve">
+        <value>Could not read file "{0}": {1}
+
+Nothing has been changed. Check that the file opens in Excel and is not password protected, or remove it from the list.</value>
+    </data>
     <data name="ErrorNoSheets" xml:space="preserve">
         <value>No sheets found in file "{0}".</value>
     </data>
@@ -109,4 +117,29 @@ Close the file if it is open and press OK to retry, or Cancel to skip it.</value
     <data name="UpdateManualDownloadPrompt" xml:space="preserve">
         <value>Open the download page to install the new version manually?</value>
     </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>Could not prepare the preview, so nothing was saved: {0}</value>
+  </data>
+  <data name="LinksDatabaseFailed" xml:space="preserve">
+    <value>The product links database could not be read, so the run was stopped and nothing was saved.
+Check the database folder in Settings. If the file is damaged, rename Products.db and restart the program: a new empty database will be created.
+
+{0}</value>
+  </data>
+  <data name="DateFormatNotSet" xml:space="preserve">
+    <value>{0}: no date format is set in the template of shop {1}, so discount dates were not transferred.</value>
+  </data>
+  <data name="GuideNotOpened" xml:space="preserve">
+    <value>Could not open the guide:
+{0}</value>
+  </data>
+  <data name="NoFilesTitle" xml:space="preserve">
+    <value>No files selected</value>
+  </data>
+  <data name="NoTargetFiles" xml:space="preserve">
+    <value>Add at least one file to update.</value>
+  </data>
+  <data name="NoSourceFiles" xml:space="preserve">
+    <value>The selected tasks take data from source files. Add at least one source file.</value>
+  </data>
 </root>
