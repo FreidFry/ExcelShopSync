@@ -17,8 +17,5 @@ namespace Core.Reports
 
         /// <summary>Время работы программы, без ожидания ответов.</summary>
         public TimeSpan WorkTime => new(Times.Where(t => !t.IsWaiting).Sum(t => t.Time.Ticks));
-
-        public IEnumerable<string> FilePaths =>
-            Changes.Select(c => c.FilePath).Concat(Skipped.Select(s => s.FilePath)).Distinct();
     }
 }

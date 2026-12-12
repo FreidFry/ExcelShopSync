@@ -21,7 +21,6 @@
   <ItemGroup>
     <AvaloniaXaml Remove="Resources\Colors\Dark.axaml" />
     <AvaloniaXaml Remove="Resources\Colors\Light.axaml" />
-    <AvaloniaXaml Remove="Resources\Themes\Gaps.axaml" />
     <AvaloniaXaml Remove="Resources\Themes\Styles\TaskRowStyles.axaml" />
     <AvaloniaXaml Remove="Resources\Themes\Theme.axaml" />
   </ItemGroup>
@@ -33,7 +32,6 @@
   <ItemGroup>
     <Compile Remove="Resources\Colors\Dark.axaml.cs" />
     <Compile Remove="Resources\Colors\Light.axaml.cs" />
-    <Compile Remove="Resources\Themes\Theme - Copy.axaml.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -99,9 +97,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="UserControls\ComboBoxTaskRowControl.axaml.cs">
-      <DependentUpon>ComboBoxTaskRowControl.axaml</DependentUpon>
-    </Compile>
     <Compile Update="UserControls\CheckBoxTaskRowControl.axaml.cs">
       <DependentUpon>CheckBoxTaskRowControl.axaml</DependentUpon>
     </Compile>
@@ -131,6 +126,18 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\update-signing.pub.pem" LogicalName="update-signing.pub.pem" Condition="Exists('Assets\update-signing.pub.pem')" />
   </ItemGroup>
+
+  <!-- Лицензии обязаны идти вместе с программой; ExcludeFromSingleFile кладёт их рядом с exe, а не внутрь. -->
+  <ItemGroup>
+    <None Include="..\LICENSE;..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <!-- Символы SkiaSharp и HarfBuzzSharp весят больше 100 МБ и пользователю не нужны. -->
+  <Target Name="RemovePublishSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 
   <Target Name="CopyUpdater" AfterTargets="Publish">
     <PropertyGroup>

@@ -11,28 +11,6 @@ namespace Business.Extensions
 {
     public static class AssistanceExtensions
     {
-        /// <summary>
-        /// Колонка артикула и колонка <paramref name="columnName"/>. <c>(0, 0)</c>, если нужной колонки на листе нет —
-        /// тогда лист пропускается (см. <see cref="AnyIsNullOrEmpty"/>).
-        /// </summary>
-        public static (int articleColumn, int neededColumn) InitialHeadersTuple(
-            this IExcelSheet page,
-            string columnName
-        )
-        {
-            if (
-                page.MappedHeaders == null
-                || page.MappedHeaders.IsNullOrEmpty()
-                || !page.MappedHeaders.ContainsKey(columnName)
-            )
-                return (0, 0);
-
-            var article = page.FindColumnInHeaders(ConstColumn.Article);
-            var needColumn = page.FindColumnInHeaders(columnName);
-
-            return (article, needColumn);
-        }
-
         public static int InitialHeadersTuple(this IExcelSheet page)
         {
             if (page.MappedHeaders == null || page.MappedHeaders.IsNullOrEmpty())
@@ -58,9 +36,6 @@ namespace Business.Extensions
             page.MappedHeaders.TryGetValue(columnName, out var value);
             return value;
         }
-
-        public static bool AnyIsNullOrEmpty(this (int, int) tuple) =>
-            tuple.Item1 is 0 || tuple.Item2 is 0;
 
         /// <summary>
         /// Пишет значение, только если оно отличается от текущего, и подсвечивает ячейку —

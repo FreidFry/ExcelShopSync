@@ -12,10 +12,6 @@ namespace Core.Interfaces.Storage
 
         void AddSource(List<IExcelFile> file);
 
-        void ClearTargetFiles();
-
-        void ClearSourceFiles();
-
         void ClearAllFiles();
     }
 }

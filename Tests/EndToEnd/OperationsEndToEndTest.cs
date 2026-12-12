@@ -668,6 +668,22 @@ namespace Tests.EndToEnd
             Assert.Single(preview.Seen!.Skipped, s => s.Reason == SkipReason.BadSourceNumber && s.Article == "A1");
         }
 
+        [Fact]
+        public async Task SyncPrices_Negative_IsNotTransferred()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", -5m], ["A2", 7m]]);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Equal(100m, ReadColumn(SavedPath, 2)["A1"]);
+            Assert.Equal(7m, ReadColumn(SavedPath, 2)["A2"]);
+            Assert.Single(preview.Seen!.Skipped, s => s.Reason == SkipReason.BadSourceNumber && s.Article == "A1");
+        }
+
         // «1,200» текстом раньше читалось как 1.2; настоящее число 1.234 неоднозначным не считается.
         [Fact]
         public async Task SyncPrices_AmbiguousText_IsNotTransferred()

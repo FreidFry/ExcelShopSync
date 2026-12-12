@@ -21,6 +21,8 @@ dotnet run --project Ui/Ui.csproj
 - Обновление: CI подписывает `SHA256SUMS.txt` ключом ECDSA P-256 из секрета `UPDATE_SIGNING_KEY` (`SHA256SUMS.txt.sig`);
   приложение проверяет подпись открытым ключом `Ui/Assets/update-signing.pub.pem` (`UpdateVerifier`) и без неё не обновляется.
 - Версия задаётся в одном месте — `Directory.Build.props` (`Version`/`AssemblyVersion`/`FileVersion`), CI берёт её оттуда.
+- `LICENSE` и `THIRD-PARTY-NOTICES.txt` попадают в архив релиза рядом с exe. Добавили или убрали пакет — обновить список в
+  `THIRD-PARTY-NOTICES.txt`; лицензия пакета должна быть совместима с GPL-3.0 (MediatR 13+ и EPPlus 5+ — нет).
 - В Debug определена константа `DESIGNER`.
 
 ## Проекты
@@ -34,7 +36,6 @@ dotnet run --project Ui/Ui.csproj
 | `Ui` | Avalonia-приложение (сборка `ExcelShopSyncronizer`: это имя и в `avares://…`, прежние версии запускают его после обновления; точка входа, MVVM, окна, контролы, DI-регистрация, `ConfigManager`, `SessionStateStore`). |
 | `Setup` | Отдельный exe `Updater` (без UI, trimmed) — обновлятор; копируется рядом с `Ui` при publish (таргет `CopyUpdater`). `UpdateInstaller` ставит архив с откатом и удаляет устаревшие файлы по манифесту `.update-manifest`. |
 | `WPFAboutF4Labs` | Окно «О программе» (несмотря на имя — Avalonia). |
-| `Themes` | Пустой/заготовка. |
 | `Tests` | Юнит- и end-to-end тесты; ссылается на `Ui`, поэтому видит всё. |
 
 Зависимости: `Core` ← `Localization`, `Business`, `LocalDataBaseModule` ← `Ui` ← `Tests`.
@@ -48,7 +49,7 @@ dotnet run --project Ui/Ui.csproj
   (`ShopStorageHostedService` — загрузка шаблонов магазинов) и инициализация БД запускаются асинхронно после
   открытия главного окна.
 - **Настройки**: `ConfigManager` — единственный владелец `IAppSettings` (`settings.json`). Пути — `AppPathsProvider`:
-  данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`), `UserData/` рядом с exe.
+  данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`).
   Состояние сессии (выбранные задачи, наценка, файлы) — `SessionStateStore`.
 - **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `RoundPrices`, `FindMissingProducts`, `ZeroMissingStock`):
   реализуют `ISyncOperation`, описание `OperationInfo` — в статическом свойстве `Info` класса, регистрация — в
