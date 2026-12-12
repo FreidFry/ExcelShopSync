@@ -46,13 +46,13 @@ namespace Business.Services.PriceLists
                 while (start - 1 > previousEnd && IsProduct(grid, start - 1, columns))
                     start--;
 
-                List<HeaderCell> headers = [.. columns.Select(c => new HeaderCell(c, ConstColumn.Article, false, 0))];
+                List<HeaderCell> headers = [.. columns.Select(c => new HeaderCell(c, ConstColumn.Article, 0))];
                 for (var row = start - 1; row > Math.Max(previousEnd, start - 1 - HeaderSearchRows); row--)
                 {
                     var found = FindHeaders(grid, row).FindAll(h => h.Name != ConstColumn.Article && !columns.Contains(h.Column));
                     if (found.Count == 0)
                         continue;
-                    headers.AddRange(found.Select(h => h with { IsSet = false }));
+                    headers.AddRange(found);
                     break;
                 }
 

@@ -98,6 +98,7 @@ namespace Tests
             services.AddScoped<IShopTemplateFactory, ShopTemplateFactory>();
 
             services.AddScoped<IDialogService, DialogTest>();
+            services.AddSingleton<IQuestionDialog>(new TestQuestionDialog());
 
             services.AddSingleton<IWindowPresenter, WindowPresenter>();
             services.AddTransient<IUnknownShopPrompt, UnknownShopPrompt>();

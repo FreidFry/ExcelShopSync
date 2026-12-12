@@ -39,6 +39,10 @@
     <Style Selector="DataGrid#DataTable DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
       <Setter Property="Fill" Value="Transparent" />
     </Style>
+    <!-- Под указателем подсвечивается ячейка (объединённая — целиком), а полоса строки разрезала бы объединения. -->
+    <Style Selector="DataGrid#DataTable DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="Transparent" />
+    </Style>
     <Style Selector="DataGrid#DataTable DataGridRow">
       <Setter Property="MinHeight" Value="28" />
     </Style>
@@ -274,7 +278,7 @@
                   AutoGenerateColumns="False"
                   CanUserSortColumns="False"
                   CanUserResizeColumns="True"
-                  GridLinesVisibility="All"
+                  GridLinesVisibility="None"
                 />
               </DockPanel>
             </Border>

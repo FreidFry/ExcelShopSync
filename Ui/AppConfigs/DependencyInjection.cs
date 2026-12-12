@@ -98,6 +98,7 @@ namespace Ui.AppConfigs
             services.AddScoped<Business.Services.Reports.RunReportBuilder>();
             services.AddScoped<Business.Services.Reports.RunReportWriter>();
             services.AddSingleton<IRunPreviewService, RunPreviewService>();
+            services.AddSingleton<IQuestionDialog, QuestionDialog>();
 
             #endregion
 

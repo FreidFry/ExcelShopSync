@@ -1,0 +1,42 @@
+<Window
+  x:Class="Ui.Windows.QuestionWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:loc="clr-namespace:Localization;assembly=Localization"
+  xmlns:sys="using:System"
+  Width="620"
+  MinWidth="520"
+  MaxHeight="640"
+  SizeToContent="Height"
+  WindowStartupLocation="CenterOwner"
+>
+  <DockPanel>
+    <Border Classes="footerBar" DockPanel.Dock="Bottom">
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Classes="cardBtn" MinWidth="120" Content="{loc:Loc RunReport.Cancel}" Click="OnCancel" IsCancel="True" />
+        <Button x:Name="ApplyAllButton" Classes="cardBtn" MinWidth="160" IsEnabled="False"
+                Content="{loc:Loc MessagesBox.QuestionApplyAll}" Click="OnApplyAll" />
+        <Button x:Name="ApplyOneButton" Classes="primary" MinWidth="160" IsEnabled="False"
+                Content="{loc:Loc MessagesBox.QuestionApplyOne}" Click="OnApply" />
+        <Button x:Name="ApplyButton" Classes="primary" MinWidth="160" IsEnabled="False"
+                Content="{loc:Loc MessagesBox.QuestionApply}" Click="OnApply" />
+        <Button x:Name="ContinueButton" Classes="primary" MinWidth="160"
+                Content="{loc:Loc MessagesBox.PriceListCheckContinue}" Click="OnApply" />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="20,16" Spacing="12">
+        <TextBlock x:Name="TitleText" Classes="pageTitle" TextWrapping="Wrap" />
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        <ListBox x:Name="OptionsList">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="sys:String">
+              <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

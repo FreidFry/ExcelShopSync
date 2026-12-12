@@ -41,7 +41,7 @@ dotnet run --project Ui/Ui.csproj
 
 ## Архитектура и ключевые потоки
 
-- **DI**: всё регистрируется в `Ui/AppConfigs/DependencyInjection.cs` + `Business/Extensions/Dependency/DependencyCollentions.cs`.
+- **DI**: всё регистрируется в `Ui/AppConfigs/DependencyInjection.cs` + `Business/Extensions/DependencyCollentions.cs`.
   В тестах — **отдельная копия** регистрации `Tests/TestServicesDI.cs`: при добавлении сервиса обновлять обе.
   Исключения — операции (`AddOperations()`) и база связей (`AddProductLinks()`): они одни на всех.
 - **Старт** (`Ui/App.axaml.cs`): строится ServiceProvider, применяются язык/тема из настроек; hosted-сервисы
@@ -51,23 +51,29 @@ dotnet run --project Ui/Ui.csproj
   данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`), `UserData/` рядом с exe.
   Состояние сессии (выбранные задачи, наценка, файлы) — `SessionStateStore`.
 - **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `FindMissingProducts`, `ZeroMissingStock`):
-  реализуют `ISyncOperation` и регистрируются вместе с описанием `OperationInfo` (`AddOperations` в
-  `DependencyCollentions`). По файлам сами не ходят: `OpenSheet` готовит обработчик строки, строки подаёт пайплайн.
-  Порядок выполнения — по `RunPhase`, не по порядку галочек (наценка идёт после переноса цен);
-  порядок в окне — порядок регистрации. `SavePackages` — не задача: всегда последний и выполняется отдельно.
+  реализуют `ISyncOperation`, описание `OperationInfo` — в статическом свойстве `Info` класса, регистрация — в
+  `AddOperations` (`DependencyCollentions`). По файлам сами не ходят: `OpenSheet` готовит обработчик строки, строки подаёт пайплайн.
+  Порядок выполнения считает `OperationGraph` по зависимостям из `Info`: `DependsOn` (обязательная), `RunAfter`/`RunBefore`
+  (если такая операция есть), где их нет — порядок регистрации. Граф строится один раз по всем операциям (`OperationCatalog`),
+  выбранные берутся из него. Порядок строк в `AddOperations` — порядок в окне; если операции важно место, объявлять зависимость, а не полагаться на него. `SavePackages` — не задача: всегда последний и выполняется отдельно.
   Имена операций (`OperationIds`) менять нельзя: под ними выбор хранится в `session.json`.
 - **Список задач** (`Ui/ModelView/Models/Tasks`): `TaskList` строит строки окна по `OperationCatalog` и передаёт выбор
   в `ProductProcessingOptions` (`IsSelected`/`SetSelected`). Подпункты: параметр-флажок — `OperationInfo.Options`,
   операция-подпункт — `ParentId`, сложная настройка (процент наценки) — `ITaskEditor` + DataTemplate в `MainWindow`.
 - **Запуск** (`Business/Factories/OperationTaskFactory.cs`): новый DI-scope на каждый запуск →
-  `ITaskPipeline.Prepare` (товары из источников) → `ITaskPipeline.Process` (один проход) → вопросы задач
-  (`ISyncOperation.GetQuestion`) → предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) →
+  `ITaskPipeline.Prepare` (товары из источников) → `ITaskPipeline.Process` (один проход, в конце —
+  `ISyncOperation.AfterPass`) → предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) →
   `ISyncOperation.BeforeSave` (подсветка отсутствующих) → сохранение (в UI-потоке, т.к. там диалоги) → запись отчёта
   `.xlsx` рядом с файлом.
 - **Пайплайн** (`Business/Pipeline`): на каждой строке — значения «до» → все задачи → отчёт (`RunReportBuilder`); о конкретных
   задачах ни он, ни фабрика не знают. Строки, связанные вертикальным объединением, идут одной группой
   (`SheetContext.GetRowGroups`): задача проходит всю группу, потом следующая задача. Иначе наценка первой строки изменила бы
   общую цену раньше, чем перенос дойдёт до второй.
+- **Вопросы по ходу запуска**: `RunQuestions` в конструкторе задачи. `Ask` возвращает значение выбранного варианта прямо в код
+  задачи, `Confirm` — «Продолжить / Отмена»; «Отмена» прерывает запуск (`RunCancelledException`). `RepeatKey` добавляет «Применить
+  ко всем» до конца запуска. Спрашивать только в фоновом потоке (`Start`, `OpenSheet`, обработчик строки, `AfterPass`), не в
+  `BeforeSave`. Если от ответа зависят значения — до записи в ячейку: в `AfterPass` отчёт о строках уже собран.
+  В тестах отвечает `TestQuestionDialog`.
 - **Отмена/прогресс**: `RunContext` (AsyncLocal). Строки перебирают через `ExcelPageExtensions.GetFullRowRange*` —
   там же проверка отмены и отчёт о строках. Операциям об этом думать не нужно, это делает пайплайн.
 - **Ошибки в операциях**: локализованные строки в `Errors`. Исключение задачи ловит пайплайн: она снимается с листа,
@@ -97,10 +103,12 @@ dotnet run --project Ui/Ui.csproj
 
 ## Добавление новой операции
 
-1. Класс в `Business/Services`, реализующий `ISyncOperation`: обязательны `Errors` и `OpenSheet`.
-2. `services.AddOperation<Xxx>(new OperationInfo(...))` в `AddOperations` — строка в окне появится сама. Там же:
-   `SourceColumns` — что читать из источников, `Columns` — без каких колонок файла сообщить об ошибке,
-   `NeedsSource = false` — источники не нужны. Пайплайн, фабрику запуска и отчёт править не нужно.
+1. Класс в `Business/Services`, реализующий `ISyncOperation`: обязательны `Errors` и `OpenSheet`. Описание —
+   `public static OperationInfo Info`: `SourceColumns` — что читать из источников, `Columns` — без каких колонок файла
+   сообщить об ошибке, `NeedsSource = false` — источники не нужны, `RunAfter`/`RunBefore`/`DependsOn` — место среди
+   других операций (по `Id`; встроенные о новой не знают).
+2. `services.AddOperation<Xxx>(Xxx.Info)` в `AddOperations` или в регистрации своего модуля — строка в окне
+   появится сама. Пайплайн, фабрику запуска и отчёт править не нужно.
 3. Строки локализации в 3 языках (ключи — в `OperationInfo`).
 4. Только если нужно поле, которого ещё нет в `Product`, — его чтение в `MarketProductImporter`/`FetchProductPriceList`
    и строка в `Product.HasValue`.

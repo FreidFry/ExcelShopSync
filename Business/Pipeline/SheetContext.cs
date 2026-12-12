@@ -42,6 +42,9 @@ namespace Business.Pipeline
         /// <summary>Основной артикул по связям; нет связи — тот же артикул.</summary>
         public string GetMasterArticle(string article) => databaseSearcher.SearchProduct(ShopName, article);
 
+        /// <summary>Артикулы этого магазина, у которых есть связь.</summary>
+        public IEnumerable<string> GetLinkedArticles() => databaseSearcher.GetLinkedArticles(ShopName);
+
         /// <summary>Товар из источников по артикулу этого магазина.</summary>
         public Product? FindProduct(string article) => productStorage.FindProduct(GetMasterArticle(article));
 

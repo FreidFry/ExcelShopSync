@@ -1,6 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Ui.ModelView.Models.PriceLists;
 using Ui.ModelView.View;
 using Ui.UserControls;
@@ -58,7 +61,12 @@ namespace Ui.Windows
 
             var markup = DataContext is FileDetailsViewModel { CanMark: true } vm ? vm.Markup : null;
             DataTable.Columns.Add(
-                new DataGridTextColumn { Header = "", Binding = new Binding(nameof(GridRow.Number)), CanUserResize = false }
+                new DataGridTemplateColumn
+                {
+                    Header = "",
+                    CellTemplate = new FuncDataTemplate<GridRow>((_, _) => CreateNumberCell()),
+                    CanUserResize = false,
+                }
             );
             DataTable.FrozenColumnCount = 1;
             for (var i = 0; i < sheet.Columns.Count; i++)
@@ -69,7 +77,7 @@ namespace Ui.Windows
                     new DataGridTemplateColumn
                     {
                         Header = column.Label is null ? column.Letter : $"{column.Letter} · {column.Label}",
-                        CellTemplate = new FuncDataTemplate<GridRow>((_, _) => new MarkupCell(markup, number)),
+                        CellTemplate = new FuncDataTemplate<GridRow>((_, _) => new MarkupCell(markup, sheet.Merges, number)),
                         // Длинные описания товаров не должны растягивать таблицу на несколько экранов.
                         MaxWidth = 260,
                         MinWidth = 64,
@@ -78,5 +86,19 @@ namespace Ui.Windows
             }
             DataTable.ItemsSource = sheet.Rows;
         }
+
+        // Линии — как у MarkupCell: сетка самой таблицы выключена.
+        private static Border CreateNumberCell() =>
+            new()
+            {
+                Padding = new Thickness(12, 0),
+                BorderThickness = new Thickness(0, 0, 1, 1),
+                [!Border.BorderBrushProperty] = new DynamicResourceExtension("Divider"),
+                Child = new TextBlock
+                {
+                    VerticalAlignment = VerticalAlignment.Center,
+                    [!TextBlock.TextProperty] = new Binding(nameof(GridRow.Number)),
+                },
+            };
     }
 }

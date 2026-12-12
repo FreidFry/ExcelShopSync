@@ -8,11 +8,22 @@ using static Business.Extensions.ExcelRangeExtensions;
 namespace Business.Services
 {
     /// <summary>
-    /// Наценка на цены целевых файлов. Идёт после переноса цен (этап <c>RunPhase.Adjust</c>),
+    /// Наценка на цены целевых файлов. Идёт после переноса цен,
     /// чтобы наценка применялась к уже обновлённой цене. Множитель — <c>ProductProcessingOptions.PriceIncreaseMultiplier</c>.
     /// </summary>
     public class IncreasePricePercent(ProductProcessingOptions options) : ISyncOperation
     {
+        public static OperationInfo Info { get; } =
+            new(OperationIds.IncreasePrices, "MainWindow.IncreasePricePercent")
+            {
+                RunAfter = [OperationIds.SyncPrices],
+                DescriptionKey = "MainWindow.IncreasePriceRowHint",
+                NeedsSource = false,
+                Columns = [ConstColumn.Price],
+                GroupKey = "MainWindow.GroupPrices",
+                Options = [SyncPrice.Round],
+            };
+
         public List<string> Errors { get; } = [];
 
         public Action<RowContext>? OpenSheet(SheetContext sheet)

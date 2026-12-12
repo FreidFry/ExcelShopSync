@@ -35,10 +35,50 @@ namespace Tests.PriceLists
             Assert.Equal([(1, 2, null), (3, 4, 5)], Pairs(("Артикул", 1), ("Цена", 2), ("Артикул", 3), ("Цена", 4), ("Остаток", 5)));
             // Колонка левее артикула — его же.
             Assert.Equal([(2, 1, null)], Pairs(("Цена", 1), ("Артикул", 2)));
-            // Прежние комплекты — обычная вторая пара.
-            Assert.Equal([(1, 4, null), (2, 3, null)], Pairs(("Артикул", 1), ("Артикул комплекта", 2), ("Цена комплекта", 3), ("Цена", 4)));
             // Пара без цены не опережает полную: при повторе артикула выигрывает первая.
             Assert.Equal([(2, 3, null), (1, null, null)], Pairs(("Артикул", 1), ("Article", 2), ("Цена", 3)));
+            // Цены слева от артикулов, остатки справа.
+            Assert.Equal(
+                [(2, 1, 3), (5, 4, 6)],
+                Pairs(("Цена", 1), ("Артикул", 2), ("Остаток", 3), ("Цена", 4), ("Артикул", 5), ("Остаток", 6))
+            );
+            // Две колонки количества у каждого товара: берётся предпочтительная.
+            Assert.Equal(
+                [(1, null, 4), (2, null, 6)],
+                Pairs(("Артикул", 1), ("Артикул", 2), ("Остаток", 3), ("Количество", 4), ("Остаток", 5), ("Количество", 6))
+            );
+            // Две цены между артикулами: чья вторая, неизвестно, поэтому второму товару она не достаётся.
+            Assert.Equal([(1, 2, null), (4, null, null)], Pairs(("Артикул", 1), ("Цена", 2), ("Цена", 3), ("Артикул", 4)));
+        }
+
+        // Десять товаров в строке: колонка артикула и цены товара i при каждом порядке колонок.
+        public static TheoryData<int, int, int, int> TenProducts =>
+            new()
+            {
+                { 1, 2, 2, 2 }, // артикул, цена, артикул, цена…
+                { 2, 2, 1, 2 }, // цена, артикул, цена, артикул…
+                { 1, 1, 11, 1 }, // все артикулы, потом все цены
+                { 11, 1, 1, 1 }, // все цены, потом все артикулы
+            };
+
+        [Theory]
+        [MemberData(nameof(TenProducts))]
+        public void TenProducts_GetTheirOwnPrices(int article, int articleStep, int price, int priceStep)
+        {
+            List<(int Article, int Price)> expected =
+            [
+                .. Enumerable.Range(0, 10).Select(i => (article + i * articleStep, price + i * priceStep)),
+            ];
+            var headers = expected.SelectMany(p => new[] { ("Артикул", p.Article), ("Цена", p.Price) }).OrderBy(h => h.Item2);
+            Assert.Equal(expected, Pairs([.. headers]).Select(p => (p.Item1, p.Item2!.Value)));
+
+            // Отметка вручную: сначала все артикулы, потом все цены.
+            var markup = new SheetMarkup("Лист", []);
+            foreach (var pair in expected)
+                markup.Click(MarkTool.Article, 1, pair.Article);
+            foreach (var pair in expected)
+                markup.Click(MarkTool.Price, 1, pair.Price);
+            Assert.Equal(expected, Assert.Single(markup.Layout.Blocks).Pairs.Select(p => (p.Article, p.Price!.Value)));
         }
 
         [Fact]

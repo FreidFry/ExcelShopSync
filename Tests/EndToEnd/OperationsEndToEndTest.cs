@@ -205,7 +205,7 @@ namespace Tests.EndToEnd
             AddPaths(provider);
             provider.GetRequiredService<ProductProcessingOptions>().PriceIncreaseMultiplier = 1.5m;
 
-            // Порядок флажков обратный: порядок выполнения задаёт RunPhase.
+            // Порядок флажков обратный: порядок выполнения задают зависимости.
             await RunAsync(
                 provider,
                 OperationIds.IncreasePrices,
@@ -790,7 +790,7 @@ namespace Tests.EndToEnd
             var provider = Build(
                 preview,
                 register: services =>
-                    services.AddOperation<FailingOperation>(new(FailingOperation.Id, RunPhase.Transfer, "MainWindow.FindMissing"))
+                    services.AddOperation<FailingOperation>(new(FailingOperation.Id, "MainWindow.FindMissing"))
             );
             AddPaths(provider);
 
@@ -800,6 +800,27 @@ namespace Tests.EndToEnd
             Assert.Null(ReadColumn(SavedPath, 3)["A2"]);
             Assert.Equal(180m, ReadColumn(SavedPath, 2)["A2"]);
             Assert.Equal("[shop.xlsx] boom", Assert.Single(preview.Seen!.Errors));
+        }
+
+        [Fact]
+        public async Task HardDependency_NotSelected_StopsRunWithBothTitles()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(
+                preview,
+                register: services =>
+                    services.AddOperation<FailingOperation>(
+                        new(FailingOperation.Id, "MainWindow.FindMissing") { DependsOn = [OperationIds.SyncPrices] }
+                    )
+            );
+            AddPaths(provider);
+
+            var error = await Assert.ThrowsAsync<Core.Exceptions.AppException>(() => RunAsync(provider, FailingOperation.Id));
+
+            var localization = provider.GetRequiredService<ILocalizationService>();
+            Assert.Contains(localization.GetString("MainWindow", "FindMissing"), error.Message);
+            Assert.Contains(localization.GetString("MainWindow", "SyncPrice"), error.Message);
+            Assert.Null(preview.Seen);
         }
 
         /// <summary>Пишет 1 в «старую цену» первой строки, на второй падает.</summary>
@@ -816,6 +837,99 @@ namespace Tests.EndToEnd
                         throw new InvalidOperationException("boom");
                     sheet.Page.WriteCell(row.Number, sheet.Column(ConstColumn.PriceOld), 1m);
                 };
+        }
+
+        [Fact]
+        public async Task RepeatedPrice_UserChoosesWhichToUse()
+        {
+            // A1 — меньшая, A2 — большая и так же для всех остальных: об A3 уже не спрашиваем.
+            var questions = new TestQuestionDialog((0, false), (1, true));
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithRepeatedPrices(questions, preview);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            // A1 стоит в файле дважды, но вопрос о нём один; о «нет в файле» не спрашиваем вовсе.
+            Assert.Equal(2, questions.Asked.Count);
+            Assert.Contains("A1", questions.Asked[0].Text);
+            Assert.Contains("90; 100; 110", questions.Asked[0].Text);
+            Assert.Contains("A2", questions.Asked[1].Text);
+            Assert.True(questions.Asked[0].CanApplyToAll);
+            // У каждого варианта видно, какая это цена и откуда она: меньшая, большая, первая.
+            Assert.Equal(3, questions.Asked[0].Options.Length);
+            var expected = new[] { ("90", "6"), ("110", "2"), ("110", "2") };
+            foreach (var (option, (price, row)) in questions.Asked[0].Options.Zip(expected))
+            {
+                Assert.Contains($" {price} — {Path.GetFileName(_sourcePath)}", option);
+                Assert.EndsWith($" {row}", option);
+            }
+
+            var prices = ReadColumn(SavedPath, 2);
+            Assert.Equal((90m, 180m, 300m), (prices["A1"], prices["A2"], prices["A3"]));
+
+            // В «Пропущено» — цены, которые не взяты, в том числе первая.
+            var skipped = preview.Seen!.Skipped.Where(s => s.Reason == SkipReason.DuplicateArticle && s.Article != "нет в файле");
+            Assert.Equal([("A1", 2), ("A1", 9), ("A2", 7), ("A3", 4)], skipped.Select(s => (s.Article!, s.Row)).Order());
+        }
+
+        [Fact]
+        public async Task RepeatedPrice_FirstCanBeKeptForAll()
+        {
+            var questions = new TestQuestionDialog((2, true));
+            var provider = BuildWithRepeatedPrices(questions, new FakePreview(confirm: true));
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Single(questions.Asked);
+            var prices = ReadColumn(SavedPath, 2);
+            Assert.Equal((110m, 180m, 250m), (prices["A1"], prices["A2"], prices["A3"]));
+        }
+
+        [Fact]
+        public async Task Question_Cancelled_StopsRunAndSavesNothing()
+        {
+            var questions = new TestQuestionDialog((0, false), null);
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithRepeatedPrices(questions, preview);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Equal(2, questions.Asked.Count);
+            Assert.Null(preview.Seen);
+            Assert.False(File.Exists(SavedPath));
+        }
+
+        private ServiceProvider BuildWithRepeatedPrices(TestQuestionDialog questions, FakePreview preview)
+        {
+            File.Delete(_targetPath);
+            WriteWorkbook(
+                _targetPath,
+                [HeaderArticle, HeaderPrice, HeaderOldPrice],
+                [["A1", 1m, null], ["A2", 1m, null], ["A3", 1m, null], ["A1", 1m, null]]
+            );
+            File.Delete(_sourcePath);
+            WriteWorkbook(
+                _sourcePath,
+                ["Артикул", "Цена"],
+                [
+                    ["A1", 110m],
+                    ["A2", 180m],
+                    ["A3", 250m],
+                    ["нет в файле", 1m],
+                    ["A1", 90m],
+                    ["A2", 170m],
+                    ["A3", 300m],
+                    ["A1", 100m],
+                    ["нет в файле", 2m],
+                ]
+            );
+            var provider = Build(
+                preview,
+                shop => shop.OldPrice = null,
+                register: services => services.AddSingleton<IQuestionDialog>(questions)
+            );
+            AddPaths(provider);
+            return provider;
         }
 
         // Листы без товаров (инструкция, справочник) не мешают узнать магазин.
@@ -1031,13 +1145,13 @@ namespace Tests.EndToEnd
         }
 
         [Fact]
-        public async Task PriceList_SetQuantity_IsRead()
+        public async Task PriceList_SeveralProductsInRow_AreRead()
         {
             File.Delete(_sourcePath);
             WriteWorkbook(
                 _sourcePath,
-                ["Артикул", "Количество", "Артикул комплекта", "Количество комплекта"],
-                [["A1", 7m, "A2", 2m]]
+                ["Артикул", "Артикул", "Количество", "Количество"],
+                [["A1", "A2", 7m, 2m]]
             );
             var provider = BuildWithStock(new FakePreview(confirm: true), outOfStock: "Немає");
             AddPaths(provider);
@@ -1142,6 +1256,24 @@ namespace Tests.EndToEnd
             var prices = ReadColumn(SavedPath, 2);
             Assert.Equal(110m, prices["A1"]);
             Assert.Equal(200m, prices["A2"]);
+        }
+
+        // Раньше колонка с двумя заголовками становилась и артикулом, и наличием, и чтение прайс-листа падало.
+        [Theory]
+        [InlineData("Артикул", "Наличие")]
+        [InlineData("Наличие", "Артикул")]
+        public async Task PriceList_TwoHeadersInArticleColumn_ReadsArticles(string first, string second)
+        {
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, [first, "Цена"], [[second, null], ["A1", 110m], ["A2", 220m]]);
+            var provider = Build();
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            var prices = ReadColumn(SavedPath, 2);
+            Assert.Equal(110m, prices["A1"]);
+            Assert.Equal(220m, prices["A2"]);
         }
 
         [Theory]
@@ -1523,7 +1655,7 @@ namespace Tests.EndToEnd
             package.Save();
         }
 
-        // Раньше 15% в процентном формате (0.15) переносилось как 0.
+        // Раньше 15% в процентном формате (0.15) переносилось как 0. Пишется всегда число, даже вместо текста «10%».
         [Theory]
         [InlineData(false, 15)]
         [InlineData(true, 0.15)]
@@ -1532,7 +1664,7 @@ namespace Tests.EndToEnd
             var preview = new FakePreview(confirm: true);
             var provider = BuildWithDiscounts(
                 preview,
-                [["A1", 100m, null, 0m], ["A2", 100m, null, 0m], ["A3", 100m, null, 0m]],
+                [["A1", 100m, null, 0m], ["A2", 100m, null, "10%"], ["A3", 100m, null, 0m]],
                 [["A1", 100m, null, 0.15], ["A2", 100m, null, "15%"], ["A3", 100m, null, "15"]]
             );
             FormatDiscountAsPercent(_sourcePath);
@@ -1699,6 +1831,40 @@ namespace Tests.EndToEnd
             );
         }
 
+        // Связь в базе записана латиницей, а в файлах — кириллица: связь не срабатывала без всякого объяснения.
+        [Fact]
+        public async Task ArticleSimilarToLink_IsHintedButNotUsed()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview);
+            provider.GetRequiredService<IShopStorage>().AddShop(
+                new ShopTemplate { Name = "OTHER", UnmappedHeaders = ["Код", "Сума", "Фото"], Article = "Код", Price = "Сума" }
+            );
+            using (var scope = provider.CreateScope())
+            {
+                var links = scope.ServiceProvider.GetRequiredService<IProductLinkStore>();
+                links.Add("M1", new Dictionary<string, string?> { [ShopName] = "K-1" });
+                links.Add("M2", new Dictionary<string, string?> { ["OTHER"] = "B-2" });
+                links.Add("M3", new Dictionary<string, string?> { [ShopName] = "C3", ["OTHER"] = "D3" });
+            }
+            File.Delete(_targetPath);
+            File.Delete(_sourcePath);
+            WriteWorkbook(_targetPath, [HeaderArticle, HeaderPrice, HeaderOldPrice], [["К-1", 1m], ["M2", 1m], ["C3", 1m]]);
+            WriteWorkbook(_sourcePath, ["Код", "Сума", "Фото"], [["M1", 2m], ["В-2", 2m], ["D3", 2m]]);
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            Assert.Equal(["C3"], preview.Seen!.Changes.Select(c => c.Article).Distinct());
+            Assert.Equal(
+                [
+                    (_sourcePath, "В-2", "B-2", SkipReason.SimilarLink),
+                    (_targetPath, "К-1", "K-1", SkipReason.SimilarLink),
+                ],
+                preview.Seen.Warnings.Select(w => (w.FilePath, w.Article, w.Value, w.Reason))
+            );
+        }
+
         // Пробел в конце слова в Excel не виден. Слово двух статусов читается как первый, но об этом сказано.
         [Fact]
         public async Task SyncAvailability_SpacesAndAmbiguousWord()
@@ -1732,7 +1898,7 @@ namespace Tests.EndToEnd
         [InlineData(9, false)]
         public async Task ZeroMissingStock_ManyArticles_AsksFirst(int missing, bool asks)
         {
-            var dialogs = new AnsweringDialogs(answer: false);
+            var questions = new TestQuestionDialog([null]);
             File.Delete(_targetPath);
             WriteWorkbook(
                 _targetPath,
@@ -1746,13 +1912,13 @@ namespace Tests.EndToEnd
                     shop.UnmappedHeaders = [.. shop.UnmappedHeaders, HeaderQuantity];
                     shop.Quantity = HeaderQuantity;
                 },
-                dialogs
+                register: services => services.AddSingleton<IQuestionDialog>(questions)
             );
             AddPaths(provider);
 
             await RunAsync(provider, OperationIds.ZeroMissingStock);
 
-            Assert.Equal(asks ? 1 : 0, dialogs.Asked);
+            Assert.Equal(asks ? 1 : 0, questions.Asked.Count);
             // Отказ — ничего не сохранено.
             Assert.Equal(!asks, File.Exists(SavedPath));
         }

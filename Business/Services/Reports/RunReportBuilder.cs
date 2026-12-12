@@ -155,6 +155,8 @@ namespace Business.Services.Reports
             public List<(string Name, int Column)> Numeric { get; } =
                 [.. NumericColumns.Select(name => (name, context.Column(name))).Where(c => c.Item2 > 0)];
 
+            public Lazy<SimilarArticles> SimilarLinks { get; } = new(() => new SimilarArticles(context.GetLinkedArticles()));
+
             // Формат у колонки общий: одного примера на лист достаточно.
             public bool ZerosReported { get; set; }
         }
@@ -339,6 +341,9 @@ namespace Business.Services.Reports
             var similar = _similar.Value.Find(sheet.GetMasterArticle(article)) ?? _similar.Value.Find(article);
             if (similar != null)
                 _hints.Add(CreateRow(sheet, row, article, ConstColumn.Article, similar, SkipReason.SimilarArticle));
+            // Связь есть, но записана другими символами: товар искали не под основным артикулом.
+            else if (state.SimilarLinks.Value.Find(article) is { } linked)
+                _hints.Add(CreateRow(sheet, row, article, ConstColumn.Article, linked, SkipReason.SimilarLink));
             else if (!state.ZerosReported && sheet.Worksheet.GetHiddenZeros(row, sheet.ArticleColumn) is { } shown)
             {
                 _hints.Add(CreateRow(sheet, row, article, ConstColumn.Article, shown, SkipReason.LeadingZeros));

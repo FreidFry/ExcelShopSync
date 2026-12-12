@@ -1,5 +1,6 @@
 ﻿using Business.Extensions;
 using Business.Persistence.ShopData.Mappings;
+using Business.Services.Reports;
 using Core.Consts;
 using Core.Abstracts;
 using Core.Entity;
@@ -50,6 +51,7 @@ namespace Business.Services.Operations
                 return;
             }
             var withoutArticle = 0;
+            var links = new SimilarArticles(string.IsNullOrEmpty(ShopName) ? [] : databaseSearcher.GetLinkedArticles(ShopName));
             foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
             {
                 var localArticle = worksheet.GetArticle(row, articleCol);
@@ -62,6 +64,12 @@ namespace Business.Services.Operations
                     ShopName == null
                         ? localArticle
                         : databaseSearcher.SearchProduct(ShopName, localArticle);
+
+                // Связь записана другими символами: товар останется под артикулом магазина, и по основному его не найти.
+                if (links.Find(localArticle) is { } linked)
+                    productStorage.Warnings.Add(
+                        CreateSkipped(page.SheetName, row, localArticle, ConstColumn.Article, linked, SkipReason.SimilarLink)
+                    );
 
                 SetProductData(
                     article,
@@ -93,7 +101,7 @@ namespace Business.Services.Operations
             ExcelWorksheet ws
         )
         {
-            var product = new Product { Article = article };
+            var product = CreateProduct(article, ws.Name, row);
 
             if (Reads(ConstColumn.Price) && priceCol > 0)
             {

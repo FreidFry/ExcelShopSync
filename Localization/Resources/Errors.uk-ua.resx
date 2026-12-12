@@ -110,6 +110,9 @@
     <data name="UpdateManualDownloadPrompt" xml:space="preserve">
         <value>Відкрити сторінку завантаження, щоб встановити нову версію вручну?</value>
     </data>
+  <data name="TaskDependencyNotSelected" xml:space="preserve">
+    <value>Завданню «{0}» потрібне завдання «{1}». Позначте і його або зніміть «{0}».</value>
+  </data>
   <data name="PreviewFailed" xml:space="preserve">
     <value>Не вдалося підготувати попередній перегляд, тому файли не збережено: {0}</value>
   </data>

@@ -122,4 +122,13 @@
   <data name="PriceListStateMoved" xml:space="preserve">
     <value>Строки сдвинулись, разметка не подходит. Чтобы продолжить, измените колонки.</value>
   </data>
+  <data name="QuestionApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="QuestionApplyOne" xml:space="preserve">
+    <value>Применить к этому</value>
+  </data>
+  <data name="QuestionApplyAll" xml:space="preserve">
+    <value>Применить ко всем</value>
+  </data>
 </root>

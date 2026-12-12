@@ -43,6 +43,13 @@ namespace Core.Abstracts
 
         protected abstract void ProcessPage(IExcelSheet page);
 
+        protected Product CreateProduct(string article, string sheetName, int row) =>
+            new()
+            {
+                Article = article,
+                Source = new(SourceFile?.FileLocation ?? string.Empty, SourceFile?.FileName ?? string.Empty, sheetName, row),
+            };
+
         /// <summary>
         /// Записи для «Пропущено» о повторе артикула: значения, которые отличаются от взятых из первой строки
         /// и потому не используются. Полные повторы не показываем.

@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Business.Pipeline
 {
     /// <summary>
-    /// Каждая строка проходит через все задачи сразу: снимок значений → задачи по <see cref="RunPhase"/> → отчёт.
+    /// Каждая строка проходит через все задачи сразу: снимок значений → задачи по порядку (<see cref="OperationGraph"/>) → отчёт.
     /// О самих задачах не знает ничего, поэтому при добавлении новой не меняется.
     /// </summary>
     public class TaskPipeline(
@@ -59,6 +59,10 @@ namespace Business.Pipeline
                 foreach (var page in file.SheetList)
                     ProcessSheet(file, page, active);
             }
+
+            // Без Try: задача, которая не смогла проверить итог, не должна пропустить его к сохранению.
+            foreach (var operation in active)
+                operation.AfterPass();
 
             // Порядок ошибок — по задачам, а не по файлам.
             foreach (var operation in Operations)

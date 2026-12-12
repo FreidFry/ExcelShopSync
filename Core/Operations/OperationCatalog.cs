@@ -1,17 +1,17 @@
 namespace Core.Operations
 {
-    /// <summary>Все зарегистрированные операции в порядке регистрации — он же порядок в окне.</summary>
+    /// <summary>Все зарегистрированные операции: порядок в окне и порядок выполнения.</summary>
     public sealed class OperationCatalog
     {
+        // Граф строится по всем операциям, а не по выбранным: иначе порядок «A → B → C» терялся бы, когда B не выбрана.
+        private readonly IReadOnlyList<OperationInfo> _runOrder;
+
         public OperationCatalog(IEnumerable<OperationInfo> operations)
         {
             Operations = [.. operations];
 
             // Ошибки в описаниях должны находиться сразу при старте, а не пропажей задачи из окна.
-            var ids = new HashSet<string>();
-            foreach (var operation in Operations)
-                if (!ids.Add(operation.Id))
-                    throw new InvalidOperationException($"Operation '{operation.Id}' is registered twice.");
+            _runOrder = OperationGraph.Sort(Operations);
 
             foreach (var operation in Operations.Where(o => o.ParentId != null))
                 if (Find(operation.ParentId!) is not { ParentId: null })
@@ -20,6 +20,7 @@ namespace Core.Operations
                     );
         }
 
+        /// <summary>В порядке регистрации — он же порядок в окне.</summary>
         public IReadOnlyList<OperationInfo> Operations { get; }
 
         public OperationInfo? Find(string id) => Operations.FirstOrDefault(o => o.Id == id);
@@ -28,13 +29,25 @@ namespace Core.Operations
             Operations.Where(o => o.ParentId == parentId);
 
         /// <summary>
-        /// Выбранные операции в порядке выполнения — по этапам, а не по порядку флажков.
+        /// Выбранные операции в порядке выполнения — по зависимостям, а не по порядку флажков.
         /// Повторы и неизвестные имена отбрасываются.
         /// </summary>
         public List<OperationInfo> InRunOrder(IEnumerable<string> ids)
         {
             var selected = ids.ToHashSet();
-            return [.. Operations.Where(o => selected.Contains(o.Id)).OrderBy(o => o.Phase)];
+            return [.. _runOrder.Where(o => selected.Contains(o.Id))];
+        }
+
+        /// <summary>Операция и её обязательная зависимость, которой нет среди выбранных; <c>null</c> — всё на месте.</summary>
+        public (OperationInfo Operation, OperationInfo Dependency)? FindUnselectedDependency(
+            IReadOnlyCollection<OperationInfo> selected
+        )
+        {
+            foreach (var operation in selected)
+                foreach (var id in operation.DependsOn)
+                    if (selected.All(o => o.Id != id))
+                        return (operation, Find(id)!);
+            return null;
         }
     }
 }

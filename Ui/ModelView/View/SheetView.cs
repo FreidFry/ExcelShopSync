@@ -1,3 +1,4 @@
+using Core.Objects;
 using Ui.ModelView.Models.PriceLists;
 
 namespace Ui.ModelView.View
@@ -10,7 +11,8 @@ namespace Ui.ModelView.View
         IReadOnlyList<RecognizedColumn> Recognized,
         IReadOnlyList<string> Others,
         IReadOnlyList<PreviewColumn> Columns,
-        IReadOnlyList<GridRow> Rows
+        IReadOnlyList<GridRow> Rows,
+        IReadOnlyDictionary<Cell, (Cell First, Cell Last)> Merges
     )
     {
         public bool HasOthers => Others.Count > 0;

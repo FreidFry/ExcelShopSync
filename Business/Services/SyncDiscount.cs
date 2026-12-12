@@ -1,11 +1,21 @@
 ﻿using Business.Extensions;
 using Business.Pipeline;
 using Core.Consts;
+using Core.Operations;
 
 namespace Business.Services
 {
     public class SyncDiscount : ISyncOperation
     {
+        public static OperationInfo Info { get; } =
+            new(OperationIds.SyncDiscounts, "MainWindow.SyncDiscount")
+            {
+                DescriptionKey = "MainWindow.SyncDiscountHint",
+                SourceColumns = [ConstColumn.Discount],
+                Columns = [ConstColumn.Discount],
+                GroupKey = "MainWindow.GroupDiscounts",
+            };
+
         public List<string> Errors { get; } = [];
 
         public Action<RowContext>? OpenSheet(SheetContext sheet)

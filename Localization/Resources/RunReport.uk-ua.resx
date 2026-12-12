@@ -178,7 +178,7 @@
     <value>Дату в джерелі не розпізнано</value>
   </data>
   <data name="ReasonDuplicateArticle" xml:space="preserve">
-    <value>Артикул повторюється з іншим значенням: узято перше</value>
+    <value>Артикул повторюється: це значення не використано</value>
   </data>
   <data name="ReasonNoValueInSource" xml:space="preserve">
     <value>У джерелі товар є, але без цього значення</value>
@@ -258,6 +258,9 @@
   <data name="ReasonSimilarArticle" xml:space="preserve">
     <value>Не знайдено, але схожий на цей із джерела</value>
   </data>
+  <data name="ReasonSimilarLink" xml:space="preserve">
+    <value>Зв'язку немає, але схожий на цей із бази зв'язків</value>
+  </data>
   <data name="ReasonLeadingZeros" xml:space="preserve">
     <value>Excel малює нулі, яких у клітинці немає</value>
   </data>
@@ -284,5 +287,21 @@
   </data>
   <data name="ReasonFormulaNotRecalculated" xml:space="preserve">
     <value>Формули показують старий результат: відкрийте й збережіть файл в Excel</value>
+  </data>
+  <data name="RepeatedPriceTitle" xml:space="preserve">
+    <value>Різні ціни в одного артикулу</value>
+  </data>
+  <data name="RepeatedPriceText" xml:space="preserve">
+    <value>Артикул {0} трапляється в джерелах з різними цінами: {1}.
+Яку взяти?</value>
+  </data>
+  <data name="RepeatedPriceLowest" xml:space="preserve">
+    <value>Меншу: {0} — {1}, аркуш «{2}», рядок {3}</value>
+  </data>
+  <data name="RepeatedPriceHighest" xml:space="preserve">
+    <value>Більшу: {0} — {1}, аркуш «{2}», рядок {3}</value>
+  </data>
+  <data name="RepeatedPriceFirst" xml:space="preserve">
+    <value>Першу знайдену: {0} — {1}, аркуш «{2}», рядок {3}</value>
   </data>
 </root>
