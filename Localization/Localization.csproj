@@ -10,15 +10,4 @@
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <ProjectReference Include="..\Core\Core.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Remove="Resources\Errors.ru-RU.resx" />
-    <EmbeddedResource Include="Resources\Errors.ru-ru.resx" />
-    <EmbeddedResource Remove="Resources\Errors.uk-UA.resx" />
-    <EmbeddedResource Include="Resources\Errors.uk-ua.resx" />
-    <EmbeddedResource Remove="Resources\MessagesBox.ru-RU.resx" />
-    <EmbeddedResource Include="Resources\MessagesBox.ru-ru.resx" />
-    <EmbeddedResource Remove="Resources\MessagesBox.uk-UA.resx" />
-    <EmbeddedResource Include="Resources\MessagesBox.uk-ua.resx" />
-  </ItemGroup>
 </Project>

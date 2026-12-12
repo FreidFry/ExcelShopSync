@@ -128,8 +128,8 @@ dotnet run --project Ui/Ui.csproj
 - Primary constructors используются для сервисов, но IDE0290 отключён — не навязывать их.
 - `Nullable` включён глобально; `ImplicitUsings` включены.
 - Любой текст для пользователя — только через `.resx` в трёх культурах: `""` (en), `ru-RU`, `uk-UA`.
-  В `Localization/Resources` файлы названы `*.ru-ru.resx` / `*.uk-ua.resx` (нижний регистр — так прописано в csproj,
-  важно для Linux). В остальных проектах — `ru-RU`/`uk-UA`.
+  Файлы называть `*.ru-RU.resx` / `*.uk-UA.resx` во всех проектах: при разном регистре сборка на Linux падает
+  (`ru-ru` и `ru-RU` там — разные папки).
 - Язык программы — `Loc.Instance.Culture`, а не `CultureInfo.CurrentUICulture`: культура потока, изменённая в асинхронной
   команде, после неё откатывается.
 - Avalonia: compiled bindings по умолчанию (`x:DataType` обязателен). Свойства UserControl'ов — обычные
