@@ -18,6 +18,10 @@
     <!-- Без своей темы DataGrid не рисуется вовсе — таблица остаётся пустой. -->
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Theme.axaml" />
+    <!-- Заголовок и панель задач берут иконку окна, а не exe; стиль — чтобы не забыть её в новом окне. -->
+    <Style Selector="Window">
+      <Setter Property="Icon" Value="avares://ExcelShopSyncronizer/AppIco.ico" />
+    </Style>
   </Application.Styles>
 
   <Application.Resources>

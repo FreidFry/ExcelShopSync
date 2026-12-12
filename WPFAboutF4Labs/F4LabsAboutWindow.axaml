@@ -4,7 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:local="clr-namespace:Localization;assembly=Localization"
   Title="{local:Loc F4LabsAboutWindow.Title}"
-  WindowStartupLocation="CenterScreen"
+  WindowStartupLocation="CenterOwner"
   SizeToContent="WidthAndHeight"
 >
   <Grid RowDefinitions="*,Auto,Auto" Margin="20">
