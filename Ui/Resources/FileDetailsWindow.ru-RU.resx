@@ -72,6 +72,9 @@
   <data name="DataHint" xml:space="preserve">
     <value>Первые {0} строк листа</value>
   </data>
+  <data name="DataCut" xml:space="preserve">
+    <value>Показаны и доступны для разметки только первые {0} строк листа. Строки ниже читаются по колонкам последнего диапазона: проверьте, что порядок колонок там тот же.</value>
+  </data>
   <data name="OpenFailedTitle" xml:space="preserve">
     <value>Не удалось открыть файл</value>
   </data>

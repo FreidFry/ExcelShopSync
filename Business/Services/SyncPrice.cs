@@ -5,10 +5,8 @@ using Core.Entity;
 using Core.Interfaces.Common;
 using Core.Interfaces.Storage;
 using Core.Operations;
-using Core.Properties;
 using Core.Reports;
 using System.Globalization;
-using static Business.Extensions.ExcelRangeExtensions;
 
 namespace Business.Services
 {
@@ -16,7 +14,6 @@ namespace Business.Services
     /// Перенос цен. Если артикул повторяется в источниках с разными ценами, какую взять, решает пользователь.
     /// </summary>
     public class SyncPrice(
-        ProductProcessingOptions options,
         IProductStorage productStorage,
         RunQuestions questions,
         ILocalizationService localizationService
@@ -34,15 +31,6 @@ namespace Business.Services
         // Товары, цена которых уже выбрана: артикул бывает в нескольких строках и файлах.
         private readonly HashSet<Product> _chosen = [];
 
-        /// <summary>Округление — общий флажок переноса цен и наценки.</summary>
-        public static OperationOption Round { get; } =
-            new(
-                OperationIds.RoundPrices,
-                "MainWindow.RoundUp",
-                "MainWindow.RoundUpHint",
-                "MainWindow.SummaryRounded"
-            );
-
         public static OperationInfo Info { get; } =
             new(OperationIds.SyncPrices, "MainWindow.SyncPrice")
             {
@@ -50,7 +38,6 @@ namespace Business.Services
                 SourceColumns = [ConstColumn.Price],
                 Columns = [ConstColumn.Price],
                 GroupKey = "MainWindow.GroupPrices",
-                Options = [Round],
             };
 
         public List<string> Errors { get; } = [];
@@ -61,7 +48,6 @@ namespace Business.Services
             if (column == 0)
                 return null;
 
-            var round = options.IsSelected(OperationIds.RoundPrices);
             return row =>
             {
                 if (row.Product is not { Price: not null } product)
@@ -70,11 +56,7 @@ namespace Business.Services
                 // Здесь, а не до прохода: о товарах, которых в обновляемых файлах нет, спрашивать незачем.
                 if (_chosen.Add(product))
                     ChoosePrice(product);
-                var price = product.Price.Value;
-
-                if (round && !sheet.Worksheet.IsHiddenByMerge(row.Number, column))
-                    page.ExactPrices[row.Number] = price;
-                page.WriteCell(row.Number, column, RoundDecimal(price, round ? 0 : 2));
+                page.WritePrice(row.Number, column, product.Price.Value);
             };
         }
 

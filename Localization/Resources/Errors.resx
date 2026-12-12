@@ -168,6 +168,14 @@ Cancel — do not save this file.</value>
 
 They are in the folder {1}. Create the templates again or restore the files from a backup.</value>
   </data>
+  <data name="DuplicateTemplatesText" xml:space="preserve">
+    <value>These template files were skipped because another file already holds the shop with the same name: {0}.
+
+They are in the folder {1}. Delete the extra copies or move them to another folder.</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>the file was not found. It may have been moved or deleted, or the drive is not connected.</value>
+  </data>
   <data name="SettingsNotSaved" xml:space="preserve">
     <value>The settings are in effect now but could not be written to disk: after a restart the previous ones will return. Check free disk space and access to the settings folder.</value>
   </data>

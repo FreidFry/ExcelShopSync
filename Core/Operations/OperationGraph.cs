@@ -11,8 +11,35 @@ namespace Core.Operations
         /// </exception>
         public static IReadOnlyList<OperationInfo> Sort(IReadOnlyList<OperationInfo> operations)
         {
-            var previous = GetPrevious(operations);
+            var sorted = Sort(operations, GetPrevious(operations), "Operations depend on each other: ");
 
+            // Порядок тут не нужен, только проверка: при цикле «A вместо B, B вместо A» не выполнилась бы ни одна.
+            Sort(operations, operations.ToDictionary(o => o.Id, o => GetKnown(o.SkipWhen, operations)), "Operations skip each other: ");
+            return sorted;
+        }
+
+        /// <summary>
+        /// Оставляет операции, которые действительно выполнятся. Пропущенная операция других не отменяет:
+        /// её работу никто не сделал бы.
+        /// </summary>
+        /// <param name="selected">Выбранные операции.</param>
+        public static List<OperationInfo> RemoveSkipped(IReadOnlyCollection<OperationInfo> selected)
+        {
+            return [.. selected.Where(Runs)];
+
+            bool Runs(OperationInfo operation) =>
+                !selected.Any(other => operation.SkipWhen.Contains(other.Id) && Runs(other));
+        }
+
+        private static HashSet<string> GetKnown(IReadOnlyList<string> ids, IReadOnlyList<OperationInfo> operations) =>
+            [.. ids.Where(id => operations.Any(o => o.Id == id))];
+
+        private static List<OperationInfo> Sort(
+            IReadOnlyList<OperationInfo> operations,
+            Dictionary<string, HashSet<string>> previous,
+            string cycleError
+        )
+        {
             // Алгоритм Кана: каждый раз берём первую по регистрации операцию, у которой выполнено всё предыдущее.
             var waiting = operations.ToList();
             List<OperationInfo> sorted = [];
@@ -22,7 +49,7 @@ namespace Core.Operations
                 var next =
                     waiting.Find(o => previous[o.Id].IsSubsetOf(done))
                     ?? throw new InvalidOperationException(
-                        "Operations depend on each other: " + string.Join(" -> ", FindCycle(waiting[0].Id, previous, done)) + "."
+                        cycleError + string.Join(" -> ", FindCycle(waiting[0].Id, previous, done)) + "."
                     );
                 waiting.Remove(next);
                 sorted.Add(next);

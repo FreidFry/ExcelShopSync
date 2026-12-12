@@ -165,7 +165,7 @@
     <!-- Колонки у всех строк одни: артикул (с отступом уровня), строка, колонка, было, стало, %. -->
     <DataTemplate x:DataType="w:PreviewGroup">
       <Button Classes="groupRow" Command="{Binding ToggleCommand}">
-        <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,120">
+        <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,180">
           <!-- DockPanel, а не StackPanel: так длинное название обрезается и не залезает на соседние колонки. -->
           <DockPanel Grid.ColumnSpan="{Binding TitleSpan}" Margin="{Binding Indent}" ClipToBounds="True">
             <PathIcon DockPanel.Dock="Left" Classes="chevron" Classes.collapsed="{Binding !IsExpanded}"
@@ -181,18 +181,19 @@
                      Text="{Binding CountText}" />
           <Border Grid.Column="5" Classes="pct" Classes.big="{Binding IsBig}"
                   Classes.up="{Binding IsUp}" Classes.down="{Binding IsDown}">
-            <StackPanel Orientation="Horizontal" Spacing="4">
-              <TextBlock Text="▲" FontSize="10" IsVisible="{Binding IsUp}" />
-              <TextBlock Text="▼" FontSize="10" IsVisible="{Binding IsDown}" />
-              <TextBlock Text="{Binding Percent}" />
-            </StackPanel>
+            <!-- DockPanel, а не StackPanel: иначе огромный процент не обрезается, а вылезает за плашку. -->
+            <DockPanel HorizontalSpacing="4">
+              <TextBlock DockPanel.Dock="Left" Text="▲" FontSize="10" IsVisible="{Binding IsUp}" />
+              <TextBlock DockPanel.Dock="Left" Text="▼" FontSize="10" IsVisible="{Binding IsDown}" />
+              <TextBlock Text="{Binding Percent}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
           </Border>
         </Grid>
       </Button>
     </DataTemplate>
 
     <DataTemplate x:DataType="w:ChangeRow">
-      <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,120">
+      <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,180">
         <TextBlock Grid.Column="0" Text="{Binding Article}" Margin="{Binding Indent}" Padding="26,0,0,0" />
         <TextBlock Grid.Column="1" Text="{Binding Row}" />
         <TextBlock Grid.Column="2" Text="{Binding Column}" />
@@ -201,17 +202,17 @@
                    Text="{Binding New}" />
         <Border Grid.Column="5" Classes="pct" Classes.big="{Binding IsBig}"
                 Classes.up="{Binding IsUp}" Classes.down="{Binding IsDown}">
-          <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock Text="▲" FontSize="10" IsVisible="{Binding IsUp}" />
-            <TextBlock Text="▼" FontSize="10" IsVisible="{Binding IsDown}" />
-            <TextBlock Text="{Binding Percent}" />
-          </StackPanel>
+          <DockPanel HorizontalSpacing="4">
+            <TextBlock DockPanel.Dock="Left" Text="▲" FontSize="10" IsVisible="{Binding IsUp}" />
+            <TextBlock DockPanel.Dock="Left" Text="▼" FontSize="10" IsVisible="{Binding IsDown}" />
+            <TextBlock Text="{Binding Percent}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
         </Border>
       </Grid>
     </DataTemplate>
 
     <DataTemplate x:DataType="w:SkippedRowView">
-      <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,120">
+      <Grid Classes="tableRow" ColumnDefinitions="*,80,140,*,*,180">
         <TextBlock Grid.Column="0" Text="{Binding Article}" Margin="{Binding Indent}" Padding="26,0,0,0" />
         <TextBlock Grid.Column="1" Text="{Binding Row}" />
         <TextBlock Grid.Column="2" Text="{Binding Column}" />
@@ -242,7 +243,7 @@
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
           <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Changes}" />
-          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,180">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
             <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
             <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColColumn}" />
@@ -259,7 +260,7 @@
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
           <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Warnings}" />
-          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,180">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
             <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
             <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColColumn}" />
@@ -275,7 +276,7 @@
         <Border Classes="card" Padding="0" Margin="0,8,0,0">
         <DockPanel>
           <ContentControl DockPanel.Dock="Top" HorizontalContentAlignment="Stretch" Content="{Binding Skipped}" />
-          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,120">
+          <Grid DockPanel.Dock="Top" Classes="tableHeader" ColumnDefinitions="*,80,140,*,*,180">
             <TextBlock Grid.Column="0" Text="{local:Loc RunReport.ColArticle}" />
             <TextBlock Grid.Column="1" Text="{local:Loc RunReport.ColRow}" />
             <TextBlock Grid.Column="2" Text="{local:Loc RunReport.ColColumn}" />

@@ -16,7 +16,7 @@ namespace Business.Services.Excel
         /// Сколько строк листа показывать: блоки прайс-листа бывают и далеко внизу, но на огромных листах окно
         /// не должно тормозить.
         /// </summary>
-        public const int PreviewRows = 5000;
+        public const int PreviewRows = 20000;
 
         private const int PreviewColumns = 100;
 
@@ -82,9 +82,15 @@ namespace Business.Services.Excel
                 worksheet.Dimension.End.Row - headerRow,
                 columns,
                 cells,
-                merges
+                merges,
+                HasRowsBelowPreview(worksheet)
             );
         }
+
+        // По последней строке листа судить нельзя: ниже данных часто тянется пустое оформление.
+        private static bool HasRowsBelowPreview(ExcelWorksheet worksheet) =>
+            worksheet.Dimension.End is { Row: > PreviewRows } end
+            && worksheet.Cells[PreviewRows + 1, 1, end.Row, end.Column].Any(cell => cell.Value != null);
 
         private static (List<List<string>> Cells, Dictionary<Cell, (Cell First, Cell Last)> Merges) ReadCells(
             ExcelWorksheet worksheet

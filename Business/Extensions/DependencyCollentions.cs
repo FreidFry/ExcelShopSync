@@ -53,6 +53,7 @@ namespace Business.Extensions
 
             services.AddOperation<SyncPrice>(SyncPrice.Info);
             services.AddOperation<IncreasePricePercent>(IncreasePricePercent.Info);
+            services.AddOperation<RoundPrices>(RoundPrices.Info);
             services.AddOperation<SyncAvailability>(SyncAvailability.Info);
             services.AddOperation<SyncQuantity>(SyncQuantity.Info);
             services.AddOperation<SyncDiscount>(SyncDiscount.Info);

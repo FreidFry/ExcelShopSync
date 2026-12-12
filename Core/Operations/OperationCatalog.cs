@@ -13,11 +13,12 @@ namespace Core.Operations
             // Ошибки в описаниях должны находиться сразу при старте, а не пропажей задачи из окна.
             _runOrder = OperationGraph.Sort(Operations);
 
-            foreach (var operation in Operations.Where(o => o.ParentId != null))
-                if (Find(operation.ParentId!) is not { ParentId: null })
-                    throw new InvalidOperationException(
-                        $"Operation '{operation.Id}': parent '{operation.ParentId}' is missing or is a sub-operation itself."
-                    );
+            foreach (var operation in Operations)
+                foreach (var parentId in operation.ParentIds)
+                    if (Find(parentId) is not { ParentIds.Count: 0 })
+                        throw new InvalidOperationException(
+                            $"Operation '{operation.Id}': parent '{parentId}' is missing or is a sub-operation itself."
+                        );
         }
 
         /// <summary>В порядке регистрации — он же порядок в окне.</summary>
@@ -26,7 +27,7 @@ namespace Core.Operations
         public OperationInfo? Find(string id) => Operations.FirstOrDefault(o => o.Id == id);
 
         public IEnumerable<OperationInfo> SubOperations(string parentId) =>
-            Operations.Where(o => o.ParentId == parentId);
+            Operations.Where(o => o.ParentIds.Contains(parentId));
 
         /// <summary>
         /// Выбранные операции в порядке выполнения — по зависимостям, а не по порядку флажков.

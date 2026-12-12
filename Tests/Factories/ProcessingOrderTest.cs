@@ -65,7 +65,7 @@ namespace Tests.Factories
         [Fact]
         public void Catalog_UnknownParent_Throws() =>
             Assert.Throws<InvalidOperationException>(() =>
-                new OperationCatalog([new("A", "F.A") { ParentId = "B" }])
+                new OperationCatalog([new("A", "F.A") { ParentIds = ["B"] }])
             );
 
         private static string RunOrder(params OperationInfo[] operations) =>
@@ -89,6 +89,7 @@ namespace Tests.Factories
                 [
                     OperationIds.SyncPrices,
                     OperationIds.IncreasePrices,
+                    OperationIds.RoundPrices,
                     OperationIds.SyncAvailability,
                     OperationIds.SyncQuantities,
                     OperationIds.SyncDiscounts,
@@ -146,6 +147,49 @@ namespace Tests.Factories
             );
 
             Assert.Equal(["A", "C"], catalog.InRunOrder(["C", "A"]).Select(o => o.Id));
+        }
+
+        // A пропускается из-за B, но если B сама пропущена из-за C, работу A никто не сделал бы.
+        [Theory]
+        [InlineData("A", "A")]
+        [InlineData("A B", "B")]
+        [InlineData("B C", "C")]
+        [InlineData("A B C", "A C")]
+        public void RemoveSkipped_LooksAtRunningOperationsOnly(string selected, string expected)
+        {
+            var catalog = new OperationCatalog(
+                [new("A", "F.A") { SkipWhen = ["B", "X"] }, new("B", "F.B") { SkipWhen = ["C"] }, new("C", "F.C")]
+            );
+
+            var running = OperationGraph.RemoveSkipped(catalog.InRunOrder(selected.Split(' ')));
+
+            Assert.Equal(expected, string.Join(" ", running.Select(o => o.Id)));
+        }
+
+        [Fact]
+        public void Graph_OperationsSkippingEachOther_Throw()
+        {
+            var error = Assert.Throws<InvalidOperationException>(() =>
+                RunOrder(new("A", "F.A") { SkipWhen = ["B"] }, new("B", "F.B") { SkipWhen = ["A"] })
+            );
+            Assert.Equal("Operations skip each other: A -> B -> A.", error.Message);
+        }
+
+        [Fact]
+        public void NeedsSource_IgnoresSkippedTask()
+        {
+            var catalog = new OperationCatalog(
+                [
+                    new("A", "MainWindow.FindMissing") { GroupKey = "MainWindow.GroupCheck", SkipWhen = ["B"] },
+                    new("B", "MainWindow.FindMissing") { GroupKey = "MainWindow.GroupCheck", NeedsSource = false },
+                ]
+            );
+            var tasks = new TaskList(catalog, new ProductProcessingOptions(), []);
+
+            tasks.Check("A");
+            Assert.True(tasks.NeedsSource);
+            tasks.Check("B");
+            Assert.False(tasks.NeedsSource);
         }
 
         // Ради этого всё и сделано: описания достаточно, чтобы операция появилась в окне.
@@ -263,16 +307,18 @@ namespace Tests.Factories
             Assert.Contains(nameof(TaskItem.IsPartial), raised);
         }
 
-        [Fact]
-        public void RoundPrices_IsOptionNotTask()
+        [Theory]
+        [InlineData(OperationIds.SyncPrices)]
+        [InlineData(OperationIds.IncreasePrices)]
+        public void RoundPrices_RunsWithAnyOfItsTasks(string parent)
         {
-            var options = new ProductProcessingOptions();
-            var tasks = TestTasks.Create(options);
+            var tasks = TestTasks.Create();
 
             tasks.Check(OperationIds.RoundPrices);
+            Assert.Empty(tasks.Effective);
 
-            Assert.True(options.IsSelected(OperationIds.RoundPrices));
-            Assert.Empty(tasks.Selected);
+            tasks.Check(parent);
+            Assert.Equal([parent, OperationIds.RoundPrices], tasks.Effective);
         }
 
         [Theory]

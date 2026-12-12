@@ -12,13 +12,15 @@ namespace Core.Entity
     /// Именно List: таблице в окне нужен индексатор.
     /// </param>
     /// <param name="Merges">Каждая ячейка объединения → его первая и последняя ячейки.</param>
+    /// <param name="IsCut">В <paramref name="Cells"/> попал не весь лист: ниже есть ещё данные.</param>
     public record SheetDetails(
         string Name,
         int HeaderRow,
         int RowCount,
         IReadOnlyList<ColumnDetails> Columns,
         IReadOnlyList<List<string>> Cells,
-        IReadOnlyDictionary<Cell, (Cell First, Cell Last)> Merges
+        IReadOnlyDictionary<Cell, (Cell First, Cell Last)> Merges,
+        bool IsCut = false
     )
     {
         public SheetGrid ToGrid() =>

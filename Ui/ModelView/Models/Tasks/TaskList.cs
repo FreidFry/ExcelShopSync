@@ -25,7 +25,7 @@ public sealed class TaskList : ViewModelBase
         Groups =
         [
             .. catalog
-                .Operations.Where(o => o.ParentId == null)
+                .Operations.Where(o => o.ParentIds.Count == 0)
                 .GroupBy(o => o.GroupKey)
                 .Select(g => new TaskGroup(g.Key, [.. g.Select(CreateTask)])),
         ];
@@ -50,20 +50,20 @@ public sealed class TaskList : ViewModelBase
         [.. _catalog.Operations.Where(o => _items[o.Id].IsChecked).Select(o => o.Id)];
 
     /// <summary>
-    /// Задачи, которые реально запустятся. Подпункт выполняется, только пока основная задача
-    /// включена, но его выбор запоминается и при выключенной основной.
+    /// Задачи для запуска. Подпункт выполняется, только пока включена основная задача (хотя бы одна из них),
+    /// но его выбор запоминается и при выключенной основной.
     /// </summary>
     public List<string> Effective =>
         [
             .. _catalog
                 .Operations.Where(o =>
-                    _items[o.Id].IsChecked && (o.ParentId == null || _items[o.ParentId].IsChecked)
+                    _items[o.Id].IsChecked && (o.ParentIds.Count == 0 || o.ParentIds.Any(id => _items[id].IsChecked))
                 )
                 .Select(o => o.Id),
         ];
 
-    /// <summary>Нужны ли запускаемым задачам источники.</summary>
-    public bool NeedsSource => Effective.Any(id => _catalog.Find(id)!.NeedsSource);
+    /// <summary>Нужны ли источники задачам, которые выполнятся: пропущенная другой задачей их не требует.</summary>
+    public bool NeedsSource => OperationGraph.RemoveSkipped(_catalog.InRunOrder(Effective)).Any(o => o.NeedsSource);
 
     public TaskItem? Find(string id) => _items.GetValueOrDefault(id);
 
@@ -113,15 +113,17 @@ public sealed class TaskList : ViewModelBase
         );
     }
 
+    // Общий подпункт (округление у двух задач цены) — один объект: строки переключаются вместе.
     private TaskItem CreateSubTask(OperationInfo info) =>
-        _items[info.Id] = new TaskItem(
-            info.Id,
-            info.SubTitleKey ?? info.TitleKey,
-            info.DescriptionKey,
-            info.SummaryKey
-        );
+        _items.TryGetValue(info.Id, out var existing)
+            ? existing
+            : _items[info.Id] = new TaskItem(
+                info.Id,
+                info.SubTitleKey ?? info.TitleKey,
+                info.DescriptionKey,
+                info.SummaryKey
+            );
 
-    // Общий параметр (округление у двух задач цены) — один объект: строки переключаются вместе.
     private TaskItem CreateOption(OperationOption option) =>
         _items.TryGetValue(option.Id, out var existing)
             ? existing

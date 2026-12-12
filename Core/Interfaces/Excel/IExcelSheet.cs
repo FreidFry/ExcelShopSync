@@ -1,4 +1,6 @@
-﻿namespace Core.Interfaces.Excel
+﻿using Core.Entity;
+
+namespace Core.Interfaces.Excel
 {
     public interface IExcelSheet
     {
@@ -10,8 +12,10 @@
         /// <summary>Логическая колонка (<c>ConstColumn</c>) → номер колонки на листе.</summary>
         Dictionary<string, int>? MappedHeaders { get; set; }
 
-        /// <summary>Строка → перенесённая цена до округления: наценка считается от неё.</summary>
-        Dictionary<int, decimal> ExactPrices { get; }
+        /// <summary>
+        /// Ячейка → записанная в этом запуске цена. У объединения — его первая ячейка: цена у всех строк общая.
+        /// </summary>
+        Dictionary<(int Row, int Column), WrittenPrice> WrittenPrices { get; }
     }
 
     public interface IExcelSheet<T> : IExcelSheet

@@ -301,7 +301,7 @@
                   <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="16,10" Text="{Binding DataHint}" IsVisible="{Binding !CanMark}" />
 
                   <!-- ===== Разметка прайс-листа ===== -->
-                  <Panel x:Name="MarkupBar" DockPanel.Dock="Top" IsVisible="{Binding CanMark}">
+                  <StackPanel x:Name="MarkupBar" DockPanel.Dock="Top" IsVisible="{Binding CanMark}">
                   <StackPanel Margin="12,10" Spacing="8" DataContext="{Binding Markup}">
                     <StackPanel Spacing="8">
                       <DockPanel>
@@ -404,7 +404,14 @@
                       </Grid>
                     </StackPanel>
                   </StackPanel>
-                  </Panel>
+                  <TextBlock
+                    Classes="hint warning"
+                    Margin="12,0,12,10"
+                    TextWrapping="Wrap"
+                    Text="{Binding DataCutHint}"
+                    IsVisible="{Binding DataCutHint, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  />
+                  </StackPanel>
 
                   <Grid x:Name="TableArea">
                     <DataGrid

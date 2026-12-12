@@ -72,6 +72,9 @@
   <data name="DataHint" xml:space="preserve">
     <value>The first {0} rows of the sheet</value>
   </data>
+  <data name="DataCut" xml:space="preserve">
+    <value>Only the first {0} rows of the sheet are shown, they can be marked. Rows below are read by the columns of the last range: make sure the order of columns there is the same.</value>
+  </data>
   <data name="OpenFailedTitle" xml:space="preserve">
     <value>Cannot open the file</value>
   </data>
