@@ -2,6 +2,7 @@ using Business.Pipeline;
 using Business.Services.Reports;
 using Core.Interfaces.Common;
 using Core.Interfaces.Storage;
+using Core.Operations;
 using Core.Reports;
 
 namespace Business.Services
@@ -16,6 +17,14 @@ namespace Business.Services
     public class FindMissingProducts(IFileStorage fileStorage, ILocalizationService localizationService, ILogger logger)
         : ISyncOperation
     {
+        public static OperationInfo Info { get; } =
+            new(OperationIds.FindMissingProducts, "MainWindow.FindMissing")
+            {
+                DescriptionKey = "MainWindow.FindMissingHint",
+                Columns = [],
+                GroupKey = "MainWindow.GroupCheck",
+            };
+
         public List<string> Errors { get; } = [];
 
         public bool Start()

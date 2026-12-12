@@ -72,7 +72,7 @@ The program is intended for processing data from Excel files — synchronizing p
 - Used as data sources.
 
 > **Recommendation:** use a minimal number of Source files with duplicate article numbers to avoid conflicts.
-> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used. Repeats with a different value are listed on the "Skipped" tab of the preview.
+> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used; if the prices differ, the program asks which one to take. Values that were not used are listed on the "Skipped" tab of the preview.
 
 > **Tip:** if you have several price lists **WITH THE SAME PRODUCTS**, merge them into one file before processing to get the expected result.
 > - If you have no matching article numbers between files, then you can use multiple Source files.
@@ -182,7 +182,7 @@ The marks are saved and applied to the next price list with the same structure. 
 
 ❗Letter case, extra spaces, a trailing colon and units (`Price, UAH`) don't matter. Other words in a header do.
 
-> A row without an article is not a product. If a task transferred nothing, the reason is shown on the `Errors` tab of the preview. Odd values (price 0, discount over 100%, a similar article in the source, formulas to be recalculated in Excel) are listed on the `Attention` tab.
+> A row without an article is not a product. If a task transferred nothing, the reason is shown on the `Errors` tab of the preview. Odd values (price 0, discount over 100%, a similar article in the source or in the links database, formulas to be recalculated in Excel) are listed on the `Attention` tab.
 
 </details>
 
@@ -311,7 +311,7 @@ The marks are saved and applied to the next price list with the same structure. 
 <summary> Operations </summary>
 
 > **Recommendation:** use a minimal number of Source files with duplicate article numbers to avoid conflicts.
-> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used. Repeats with a different value are listed on the "Skipped" tab of the preview.
+> - **Reason:** if the same article number appears in several Source files, the value from the first found product with this article number will be used; if the prices differ, the program asks which one to take. Values that were not used are listed on the "Skipped" tab of the preview.
 
 > **Tip:** if you have several price lists **WITH THE SAME PRODUCTS**, merge them into one file before processing to get the expected result.
 > - If you have no matching article numbers between files, then you can use multiple Source files.

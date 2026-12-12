@@ -9,6 +9,9 @@ namespace Core.Interfaces.Storage
         void AddProduct(Product product);
         Product? FindProduct(string article);
 
+        /// <summary>Остальные товары с тем же артикулом в порядке чтения — кроме того, что отдаёт <see cref="FindProduct"/>.</summary>
+        IReadOnlyList<Product> FindRepeats(string article);
+
         /// <summary>Имена файлов-источников, из которых не прочитано ни одного товара.</summary>
         List<string> EmptySources { get; }
 

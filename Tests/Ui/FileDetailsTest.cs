@@ -5,6 +5,7 @@ using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
+using Core.Objects;
 using Localization;
 using Microsoft.Extensions.DependencyInjection;
 using OfficeOpenXml;
@@ -135,6 +136,51 @@ namespace Tests.Ui
             Assert.Equal([ConstColumn.Article, ConstColumn.Price], sheet.Columns.Select(c => c.LogicalColumn));
         }
 
+        // Запуск собирает шапку из всех строк, а окно видело только строку с артикулом.
+        [Fact]
+        public void PriceList_HeadersInSeveralRows_AreAllRecognized()
+        {
+            var details = Read(s => Write(s, ["Артикул", "Условия"], [null, "Цена", "Цвет"], ["A1", 5, "red"]));
+
+            var sheet = Assert.Single(details.Sheets);
+            Assert.Equal((2, 1), (sheet.HeaderRow, sheet.RowCount));
+            Assert.Equal(
+                [("Артикул", ConstColumn.Article), ("Цена", ConstColumn.Price), ("Цвет", null)],
+                sheet.Columns.Select(c => (c.Header, c.LogicalColumn))
+            );
+        }
+
+        // Второй блок с другими колонками и далеко внизу: запуск его читает, значит, и окно показывает.
+        [Fact]
+        public void PriceList_LaterBlockWithOtherColumns_IsShown()
+        {
+            var details = Read(s =>
+            {
+                Write(s, ["Артикул", "Цена", "Цвет"], ["A1", 5, "red"]);
+                s.Cells["A80"].Value = "Цена";
+                s.Cells["B80"].Value = "Артикул";
+                s.Cells["A81"].Value = 7;
+                s.Cells["B81"].Value = "B1";
+            });
+
+            var sheet = Assert.Single(ViewModel(details).Sheets);
+            Assert.Equal(
+                [("A", "A1"), ("B", "B1"), ("B", "5"), ("A", "7")],
+                sheet.Recognized.Where(c => c.IsFound).Select(c => (c.Letter, c.Sample))
+            );
+            Assert.Equal(["Цвет"], sheet.Others);
+        }
+
+        // Лист магазина без колонки артикула запуск пропускает: заголовок прайс-листа его не заменяет.
+        [Fact]
+        public void ShopSheetWithoutArticle_IsNotShownAsPriceList()
+        {
+            var details = Read(s => Write(s, ["Артикул", "Ціна", "Колір"], ["A1", 10, "red"]));
+
+            Assert.Equal("SHOP", details.ShopName);
+            Assert.True(Assert.Single(ViewModel(details).Sheets).IsArticleMissing);
+        }
+
         [Fact]
         public void EmptySheet_IsDescribed()
         {
@@ -170,7 +216,7 @@ namespace Tests.Ui
         }
 
         [Fact]
-        public void MergedCells_ShowValueOnceAndClickMarksFirstColumn()
+        public void MergedCells_ClickMarksFirstCell()
         {
             var details = Read(s =>
             {
@@ -181,11 +227,30 @@ namespace Tests.Ui
             var vm = ViewModel(details);
 
             Assert.Equal("5", vm.SelectedSheet!.Rows[0].Cells[4]);
-            Assert.True(vm.Markup.IsMergedInto(1, 5));
+            Assert.Equal((new Cell(1, 4), new Cell(1, 5)), vm.SelectedSheet.Merges[new Cell(1, 5)]);
             vm.Markup.Click(1, 1);
             vm.Markup.Click(1, 5);
             Assert.Equal(MarkTool.Price, vm.Markup.RoleAt(1, 4));
             Assert.Null(vm.Markup.RoleAt(1, 5));
+        }
+
+        // Объединение выглядит одной ячейкой: щелчок по его нижней части начинал блок с середины.
+        [Fact]
+        public void RowsMergedCell_ClickMarksFirstRowButNotPreviousBlock()
+        {
+            var vm = ViewModel(Read(s =>
+            {
+                Write(s, ["A1", 5], [null, null], ["B1", null], [null, null]);
+                s.Cells["A1:A2"].Merge = true;
+                s.Cells["A3:A4"].Merge = true;
+                s.Cells["B1:C4"].Merge = true;
+                s.Cells["D4"].Value = "x";
+            }));
+
+            vm.Markup.Click(4, 1);
+            vm.Markup.Click(4, 3); // цена общая с товаром выше, но блок начинается с третьей строки
+            var block = Assert.Single(vm.Markup.Blocks).Block;
+            Assert.Equal((3, 1, 2), (block.StartRow, block.Pairs[0].Article, block.Pairs[0].Price));
         }
 
         // Артикул → цена → артикул: инструмент переключается сам, разметка сохраняется и находится снова.

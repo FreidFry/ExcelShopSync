@@ -2,20 +2,23 @@ using Core.Objects;
 
 namespace Core.Entity
 {
-    /// <param name="HeaderRow">Строка, в которой найдены заголовки.</param>
+    /// <param name="HeaderRow">Строка, в которой найдены заголовки; у шапки из нескольких строк — последняя.</param>
+    /// <param name="Columns">
+    /// Колонки листа. В прайс-листе из нескольких блоков одна колонка может повторяться с разным назначением.
+    /// </param>
     /// <param name="RowCount">Число строк под заголовками.</param>
     /// <param name="Cells">
     /// Значения листа с первой строки и первой колонки; объединённые ячейки повторяют общее значение.
     /// Именно List: таблице в окне нужен индексатор.
     /// </param>
-    /// <param name="MergedInto">Ячейка, объединённая с левой соседней → колонка, в которой начинается объединение.</param>
+    /// <param name="Merges">Каждая ячейка объединения → его первая и последняя ячейки.</param>
     public record SheetDetails(
         string Name,
         int HeaderRow,
         int RowCount,
         IReadOnlyList<ColumnDetails> Columns,
         IReadOnlyList<List<string>> Cells,
-        IReadOnlyDictionary<Cell, int> MergedInto
+        IReadOnlyDictionary<Cell, (Cell First, Cell Last)> Merges
     )
     {
         public SheetGrid ToGrid() =>

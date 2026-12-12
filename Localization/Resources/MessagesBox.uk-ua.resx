@@ -122,4 +122,13 @@
   <data name="PriceListStateMoved" xml:space="preserve">
     <value>Рядки зсунулися, розмітка не підходить. Щоб продовжити, змініть колонки.</value>
   </data>
+  <data name="QuestionApply" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="QuestionApplyOne" xml:space="preserve">
+    <value>Застосувати до цього</value>
+  </data>
+  <data name="QuestionApplyAll" xml:space="preserve">
+    <value>Застосувати до всіх</value>
+  </data>
 </root>

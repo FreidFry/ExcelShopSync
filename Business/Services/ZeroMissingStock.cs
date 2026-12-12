@@ -4,6 +4,7 @@ using Core.Consts;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Storage;
+using Core.Operations;
 using OfficeOpenXml;
 
 namespace Business.Services
@@ -17,7 +18,8 @@ namespace Business.Services
     public class ZeroMissingStock(
         IProductStorage productStorage,
         IFileStorage fileStorage,
-        ILocalizationService localizationService
+        ILocalizationService localizationService,
+        RunQuestions questions
     ) : ISyncOperation
     {
         private const string ReportResource = "RunReport";
@@ -27,6 +29,17 @@ namespace Business.Services
         private const int MassRemovalPercent = 30;
 
         private readonly Dictionary<IExcelFile, FileStats> _files = [];
+
+        public static OperationInfo Info { get; } =
+            new(OperationIds.ZeroMissingStock, "MainWindow.ZeroMissingStock")
+            {
+                RunAfter = [OperationIds.SyncAvailability, OperationIds.SyncQuantities],
+                DescriptionKey = "MainWindow.ZeroMissingStockHint",
+                Columns = [ConstColumn.Availability, ConstColumn.Quantity],
+                ParentId = OperationIds.FindMissingProducts,
+                SubTitleKey = "MainWindow.ZeroMissingStockOption",
+                SummaryKey = "MainWindow.SummaryOutOfStock",
+            };
 
         public List<string> Errors { get; } = [];
 
@@ -118,16 +131,15 @@ namespace Business.Services
         /// Если в каком-то файле с наличия снята заметная часть товаров, часто это значит,
         /// что загружен не тот или неполный источник.
         /// </summary>
-        public (string Title, string Text)? GetQuestion()
+        public void AfterPass()
         {
             var line = localizationService.GetString(ReportResource, "MassRemovalFile");
             var files = _files
                 .Where(f => f.Value.Removed >= MassRemovalMin && f.Value.Removed * 100 > f.Value.Total * MassRemovalPercent)
                 .Select(f => string.Format(line, f.Key.FileName, f.Value.Removed, f.Value.Total))
                 .ToList();
-            return files.Count == 0
-                ? null
-                : (
+            if (files.Count > 0)
+                questions.Confirm(
                     localizationService.GetString(ReportResource, "MassRemovalTitle"),
                     string.Format(localizationService.GetString(ReportResource, "MassRemovalText"), string.Join("\n", files))
                 );

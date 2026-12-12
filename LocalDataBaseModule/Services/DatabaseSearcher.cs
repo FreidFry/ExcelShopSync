@@ -18,6 +18,9 @@ public class DatabaseSearcher(LinksDatabase database) : IDatabaseSearcher
         return GetLinks().GetValueOrDefault((shopName, productName), productName);
     }
 
+    public IEnumerable<string> GetLinkedArticles(string shopName) =>
+        GetLinks().Keys.Where(k => k.Shop == shopName).Select(k => k.Article);
+
     public void Load() => GetLinks();
 
     private Dictionary<(string Shop, string Article), string> GetLinks()

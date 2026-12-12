@@ -117,6 +117,9 @@ Close the file if it is open and press OK to retry, or Cancel to skip it.</value
     <data name="UpdateManualDownloadPrompt" xml:space="preserve">
         <value>Open the download page to install the new version manually?</value>
     </data>
+  <data name="TaskDependencyNotSelected" xml:space="preserve">
+    <value>Task “{0}” needs task “{1}”. Select it too, or clear “{0}”.</value>
+  </data>
   <data name="PreviewFailed" xml:space="preserve">
     <value>Could not prepare the preview, so nothing was saved: {0}</value>
   </data>

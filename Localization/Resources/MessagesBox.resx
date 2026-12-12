@@ -129,4 +129,13 @@
   <data name="PriceListStateMoved" xml:space="preserve">
     <value>The rows have moved, the marks no longer fit. Edit the columns to continue.</value>
   </data>
+  <data name="QuestionApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="QuestionApplyOne" xml:space="preserve">
+    <value>Apply to this one</value>
+  </data>
+  <data name="QuestionApplyAll" xml:space="preserve">
+    <value>Apply to all</value>
+  </data>
 </root>

@@ -123,7 +123,7 @@ namespace Ui.ModelView.View
                 foreach (var details in found)
                 {
                     var sample = sheet
-                        .Cells.Skip(sheet.HeaderRow)
+                        .Cells.Skip(details.HeaderRow)
                         // В просмотр попадают только первые колонки, а найденная может быть и дальше.
                         .Select(r => r.ElementAtOrDefault(details.Number - 1) ?? string.Empty)
                         .FirstOrDefault(v => v.Length > 0);
@@ -134,7 +134,7 @@ namespace Ui.ModelView.View
             var isEmpty = sheet.Columns.Count == 0;
             return new SheetView(
                 sheet.Name,
-                isEmpty ? L("SheetEmpty") : string.Format(L("SheetSummary"), sheet.RowCount, sheet.Columns.Count),
+                isEmpty ? L("SheetEmpty") : string.Format(L("SheetSummary"), sheet.RowCount, sheet.Columns.DistinctBy(c => c.Number).Count()),
                 isEmpty,
                 sheet.Columns.All(c => c.LogicalColumn != ConstColumn.Article),
                 recognized,
@@ -144,10 +144,11 @@ namespace Ui.ModelView.View
                         .Range(1, sheet.Cells.Count == 0 ? 0 : sheet.Cells[0].Count)
                         .Select(number => new PreviewColumn(
                             ExcelCellAddress.GetColumnLetter(number),
-                            labels.Find(l => l.Column == sheet.Columns.FirstOrDefault(c => c.Number == number)?.LogicalColumn).Label
+                            labels.Find(l => sheet.Columns.Any(c => c.Number == number && c.LogicalColumn == l.Column)).Label
                         )),
                 ],
-                [.. sheet.Cells.Select((cells, i) => new GridRow(i + 1, cells))]
+                [.. sheet.Cells.Select((cells, i) => new GridRow(i + 1, cells))],
+                sheet.Merges
             );
         }
 

@@ -5,9 +5,12 @@ namespace Ui.ModelView.Models.PriceLists
     /// <summary>Разметка одного листа: превращает клики по ячейкам в блоки и пары колонок.</summary>
     public class SheetMarkup
     {
-        // К какому товару относится следующий клик по цене: только что отмеченный артикул.
-        private ColumnPair? _current;
-        private int _currentRow;
+        // К каким товарам относятся следующие клики по ценам: артикулы, отмеченные последними подряд в одной строке.
+        private readonly List<ColumnPair> _marked = [];
+        private int _markedRow;
+
+        // После клика по значению следующий артикул начинает новый ряд.
+        private bool _hasValueClick;
 
         public SheetMarkup(string sheet, IEnumerable<LayoutBlock> blocks) =>
             // Копия: правка не должна менять сохранённую разметку до нажатия «Сохранить».
@@ -27,16 +30,15 @@ namespace Ui.ModelView.Models.PriceLists
             switch (tool)
             {
                 case MarkTool.Article:
-                    _currentRow = row;
                     // Колонка здесь и так артикул: новый блок повторил бы её, но остался бы без цены.
                     if (!startsHere && block?.Pairs.Find(p => p.Article == column) is { } same)
                     {
-                        _current = same;
+                        MarkArticle(same, row);
                         return true;
                     }
                     if (block == null || !startsHere)
                         block = Insert(row);
-                    ToggleArticle(block, column);
+                    ToggleArticle(block, row, column);
                     return true;
 
                 case MarkTool.Stop:
@@ -86,7 +88,16 @@ namespace Ui.ModelView.Models.PriceLists
             return block;
         }
 
-        private void ToggleArticle(LayoutBlock block, int column)
+        private void MarkArticle(ColumnPair pair, int row)
+        {
+            if (_hasValueClick || row != _markedRow)
+                _marked.Clear();
+            (_hasValueClick, _markedRow) = (false, row);
+            if (!_marked.Contains(pair))
+                _marked.Add(pair);
+        }
+
+        private void ToggleArticle(LayoutBlock block, int row, int column)
         {
             if (block.Pairs.RemoveAll(p => p.Article == column) > 0)
             {
@@ -95,8 +106,28 @@ namespace Ui.ModelView.Models.PriceLists
                 return;
             }
             ClearValue(block, column);
-            _current = new ColumnPair { Article = column };
-            block.Pairs.Add(_current);
+            var pair = new ColumnPair { Article = column };
+            block.Pairs.Add(pair);
+            MarkArticle(pair, row);
+        }
+
+        /// <summary>К какому товару отнести отмеченную колонку.</summary>
+        private ColumnPair FindPair(LayoutBlock block, MarkTool tool, int row, int column)
+        {
+            var nearest = block.Pairs.OrderBy(p => p.Article).LastOrDefault(p => p.Article < column) ?? block.Pairs[0];
+            var marked = _marked.FindAll(block.Pairs.Contains);
+            if (marked.Count == 0)
+                return nearest;
+            // Артикул отмечали давно и значение у него уже есть — значит, речь не о нём.
+            if (marked.Count == 1)
+                return row == _markedRow || Get(marked[0], tool) == null ? marked[0] : nearest;
+
+            // Отметили несколько артикулов подряд: колонка между ними — того, что слева, а остальные идут по порядку —
+            // первая цена первому артикулу, вторая второму.
+            var isBetween = nearest.Article < column && marked.Contains(nearest) && marked.Exists(p => p.Article > column);
+            if (isBetween && Get(nearest, tool) == null)
+                return nearest;
+            return marked.Find(p => Get(p, tool) == null) ?? nearest;
         }
 
         private bool ToggleValue(LayoutBlock block, MarkTool tool, int row, int column)
@@ -112,13 +143,8 @@ namespace Ui.ModelView.Models.PriceLists
                 return true;
             }
 
-            var pair =
-                _current != null
-                && block.Pairs.Contains(_current)
-                // Артикул отмечали давно и значение у него уже есть — значит, речь не о нём.
-                && (row == _currentRow || Get(_current, tool) == null)
-                    ? _current
-                    : block.Pairs.OrderBy(p => p.Article).LastOrDefault(p => p.Article < column) ?? block.Pairs[0];
+            var pair = FindPair(block, tool, row, column);
+            _hasValueClick = true;
 
             // Колонка меняется посреди блока: строки выше должны читаться как прежде.
             if (row > block.StartRow && (Get(pair, tool) != null || block.Pairs.Exists(p => IsValue(p, column))))
@@ -127,7 +153,9 @@ namespace Ui.ModelView.Models.PriceLists
                 var next = Insert(row);
                 next.Pairs.AddRange(Copy(block).Pairs);
                 (block, pair) = (next, next.Pairs[index]);
-                (_current, _currentRow) = (pair, row);
+                _marked.Clear();
+                _marked.Add(pair);
+                _markedRow = row;
             }
             ClearValue(block, column);
             Set(pair, tool, column);

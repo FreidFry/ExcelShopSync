@@ -113,15 +113,14 @@ namespace Business.Extensions
                 sheet.WriteCell(row, column, text);
         }
 
-        /// <summary>Пишет скидку в том же виде, в каком её хранит ячейка: долей для процентного формата, «15%» для текста.</summary>
+        /// <summary>
+        /// Пишет скидку только числом, без знака «%», даже если раньше в ячейке был текст «15%».
+        /// В ячейке с процентным форматом число — доля: 15 Excel показал бы как 1500%.
+        /// </summary>
         public static void WriteDiscount(this IExcelSheet sheet, int row, int column, decimal value)
         {
             var worksheet = sheet.GetWorksheet();
-            if (worksheet.GetDiscountNumber(row, column) == value)
-                return;
-            if (worksheet.Cells[row, column].Value is string text && text.TrimEnd().EndsWith('%'))
-                worksheet.SetMergedValue(row, column, value.ToString(CultureInfo.InvariantCulture) + "%");
-            else
+            if (worksheet.GetDiscountNumber(row, column) != value)
                 worksheet.SetMergedValue(row, column, worksheet.IsPercent(row, column) ? value / 100 : value);
         }
 

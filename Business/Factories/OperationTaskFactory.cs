@@ -2,7 +2,7 @@ using Business.Extensions;
 using Business.Pipeline;
 using Business.Services;
 using Business.Services.Reports;
-using Core.Enums;
+using Core.Exceptions;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
@@ -32,9 +32,25 @@ namespace Business.Factories
             CancellationToken cancellationToken
         )
         {
+            var operations = catalog.InRunOrder(tasks);
+            if (catalog.FindUnselectedDependency(operations) is var (operation, dependency))
+                throw new AppException(
+                    string.Format(
+                        localizationService.GetErrorString("TaskDependencyNotSelected"),
+                        Title(operation),
+                        Title(dependency)
+                    )
+                );
+
             using var scope = scopeFactory.CreateScope();
-            await RunAsync(catalog.InRunOrder(tasks), scope.ServiceProvider, progress, cancellationToken);
+            await RunAsync(operations, scope.ServiceProvider, progress, cancellationToken);
         }
+
+        // Ключ строки — «Файл.Ключ».
+        private string Title(OperationInfo operation) =>
+            operation.TitleKey.Split('.', 2) is [var file, var key]
+                ? localizationService.GetString(file, key)
+                : operation.Id;
 
         /// <summary>
         /// Убирает из запуска файлы, магазин которых не узнан: без шаблона неизвестно, какие колонки
@@ -109,17 +125,17 @@ namespace Business.Factories
                 );
                 return;
             }
+            catch (RunCancelledException)
+            {
+                logger.LogInfo("Run cancelled by user in a question.");
+                await ShowSaveCancelledAsync();
+                return;
+            }
 
-            if (
-                !await ConfirmQuestionsAsync(pipeline.Operations)
-                || preview != null && !await preview.ConfirmSaveAsync(report)
-            )
+            if (preview != null && !await preview.ConfirmSaveAsync(report))
             {
                 logger.LogInfo("Save cancelled by user after preview.");
-                await dialogService.ShowDefaultDialogAsync(
-                    localizationService.GetString(ReportResource, "SaveCancelledTitle"),
-                    localizationService.GetString(ReportResource, "SaveCancelledText")
-                );
+                await ShowSaveCancelledAsync();
                 return;
             }
 
@@ -157,17 +173,11 @@ namespace Business.Factories
 
         private const string ReportResource = "RunReport";
 
-        /// <returns><c>false</c> — пользователь отказался на вопросе одной из задач.</returns>
-        private async Task<bool> ConfirmQuestionsAsync(IEnumerable<ISyncOperation> operations)
-        {
-            foreach (var operation in operations)
-                if (
-                    operation.GetQuestion() is { } question
-                    && !await dialogService.QuestionDialogAsync(question.Title, question.Text, MyIcon.Warning)
-                )
-                    return false;
-            return true;
-        }
+        private Task ShowSaveCancelledAsync() =>
+            dialogService.ShowDefaultDialogAsync(
+                localizationService.GetString(ReportResource, "SaveCancelledTitle"),
+                localizationService.GetString(ReportResource, "SaveCancelledText")
+            );
 
         private string UnchangedText(List<IExcelFile> files) =>
             files.Count == 0

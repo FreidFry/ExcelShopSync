@@ -2,12 +2,22 @@
 using Business.Pipeline;
 using Core.Consts;
 using Core.Interfaces.Common;
+using Core.Operations;
 
 namespace Business.Services
 {
     /// <summary>Перенос наличия: статус записывается тем словом, которое задано в шаблоне магазина.</summary>
     public class SyncAvailability(ILocalizationService localizationService) : ISyncOperation
     {
+        public static OperationInfo Info { get; } =
+            new(OperationIds.SyncAvailability, "MainWindow.SyncAvailability")
+            {
+                DescriptionKey = "MainWindow.SyncAvailabilityHint",
+                SourceColumns = [ConstColumn.Availability],
+                Columns = [ConstColumn.Availability],
+                GroupKey = "MainWindow.GroupStock",
+            };
+
         public List<string> Errors { get; } = [];
 
         public Action<RowContext>? OpenSheet(SheetContext sheet)

@@ -110,6 +110,9 @@
     <data name="UpdateManualDownloadPrompt" xml:space="preserve">
         <value>Открыть страницу загрузки, чтобы установить новую версию вручную?</value>
     </data>
+  <data name="TaskDependencyNotSelected" xml:space="preserve">
+    <value>Задаче «{0}» нужна задача «{1}». Отметьте и её или снимите «{0}».</value>
+  </data>
   <data name="PreviewFailed" xml:space="preserve">
     <value>Не удалось подготовить предпросмотр, поэтому файлы не сохранены: {0}</value>
   </data>

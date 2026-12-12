@@ -120,7 +120,7 @@
     <div class="Note Warn">
         <p><b>One article — one source.</b> If an article appears in several sources, the value is taken from the
             one where it was found first. If you have several price lists with the same products, merge them into
-            one file beforehand. Repeats with a different value are listed on the "Skipped" tab of the preview. Sources with different products can be added in any number.</p>
+            one file beforehand. If the prices differ, the program asks which one to take. Values that were not used are listed on the "Skipped" tab of the preview. Sources with different products can be added in any number.</p>
     </div>
 
     <div class="Split"></div>
@@ -256,7 +256,7 @@
                 <li><span class="ui">Changes</span> — every changed cell: file, sheet, row, article, "Old" → "New"
                     and the change in %. The largest changes come first; changes of 50% or more are highlighted — check them.</li>
                 <li><span class="ui">Attention</span> — things that will be saved or were skipped but look odd: price 0, a discount
-                    over 100%, an old price below the new one, swapped discount dates, a similar article in the source,
+                    over 100%, an old price below the new one, swapped discount dates, a similar article in the source or in the links database,
                     formulas (until the saved file is opened and saved in Excel, they keep the old result). The tab is shown only when there are any.</li>
                 <li><span class="ui">Skipped</span> — rows that could not be processed, with a reason
                     (not in sources, empty article, not a number, unknown availability, ended discount).</li>
@@ -323,7 +323,7 @@
             applies to the rows below it until the next one. List every column you need in it:
             they are not taken from the previous headers.</li>
         <li>One row may hold any number of products: repeat the headers (<code>Article</code>, <code>Price</code>, <code>Article</code>, <code>Price</code>).
-            A column belongs to the nearest article on its left. The older <code>ArticleComplect</code>, <code>PriceComplect</code> headers still work.</li>
+            You can also list all the articles first and then all the prices in the same order.</li>
     </ul>
 
     <h2>Examples</h2>

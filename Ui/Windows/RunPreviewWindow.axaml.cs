@@ -51,6 +51,7 @@ namespace Ui.Windows
                 SkipReason.OldPriceBelowPrice => L("ReasonOldPriceBelowPrice"),
                 SkipReason.DiscountDatesSwapped => L("ReasonDiscountDatesSwapped"),
                 SkipReason.SimilarArticle => L("ReasonSimilarArticle"),
+                SkipReason.SimilarLink => L("ReasonSimilarLink"),
                 SkipReason.LeadingZeros => L("ReasonLeadingZeros"),
                 SkipReason.AmbiguousStatus => L("ReasonAmbiguousStatus"),
                 SkipReason.TargetDiscountEnded => L("ReasonTargetDiscountEnded"),

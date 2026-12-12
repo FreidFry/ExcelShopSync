@@ -9,6 +9,7 @@ namespace Core.Entity
     public class Product
     {
         public string Article { get; set; } = null!;
+        public ProductSource? Source { get; init; }
         public decimal? Price { get; set; }
         public decimal? Quantity { get; set; }
         public string? Availability { get; set; }

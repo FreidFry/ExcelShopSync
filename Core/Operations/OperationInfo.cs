@@ -1,12 +1,24 @@
 namespace Core.Operations
 {
     /// <summary>
-    /// Описание операции: по нему строится список задач в окне и порядок запуска.
+    /// Описание операции: по нему строится список задач в окне и порядок запуска (<see cref="OperationGraph"/>).
     /// Ключи строк — полные, «Файл.Ключ»; сами строки могут лежать в .resx любого модуля.
     /// </summary>
     /// <param name="Id">Постоянное имя: под ним выбор задачи хранится в session.json.</param>
-    public sealed record OperationInfo(string Id, RunPhase Phase, string TitleKey)
+    public sealed record OperationInfo(string Id, string TitleKey)
     {
+        /// <summary>
+        /// Операции, без которых эта не работает: выполняются раньше. Не зарегистрирована — ошибка при старте,
+        /// не выбрана — запуск не начинается.
+        /// </summary>
+        public IReadOnlyList<string> DependsOn { get; init; } = [];
+
+        /// <summary>Операции, после которых выполняется эта. Тех, которых нет, порядок не касается.</summary>
+        public IReadOnlyList<string> RunAfter { get; init; } = [];
+
+        /// <summary>Операции, до которых выполняется эта. Тех, которых нет, порядок не касается.</summary>
+        public IReadOnlyList<string> RunBefore { get; init; } = [];
+
         public string? DescriptionKey { get; init; }
 
         /// <summary>Заголовок группы в списке задач. У подпункта не нужен.</summary>

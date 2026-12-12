@@ -7,13 +7,13 @@ namespace Business.Services.Storage
 {
     /// <summary>
     /// Товары из всех источников по артикулу. При повторе артикула выигрывает первый источник,
-    /// остальные копятся в <see cref="Collisions"/>.
+    /// остальные отдаёт <see cref="FindRepeats"/>.
     /// </summary>
     public class ProductStorage : IProductStorage
     {
         private ConcurrentDictionary<string, Product> Products { get; set; } = [];
 
-        public List<Product> Collisions { get; set; } = [];
+        private readonly Dictionary<string, List<Product>> _repeats = [];
 
         public List<string> EmptySources { get; } = [];
 
@@ -28,8 +28,11 @@ namespace Business.Services.Storage
         public void AddProduct(Product product)
         {
             AddedCount++;
-            if (!Products.TryAdd(product.Article, product))
-                Collisions.Add(product);
+            if (Products.TryAdd(product.Article, product))
+                return;
+            if (!_repeats.TryGetValue(product.Article, out var repeats))
+                _repeats[product.Article] = repeats = [];
+            repeats.Add(product);
         }
 
         public Product? FindProduct(string article)
@@ -38,32 +41,17 @@ namespace Business.Services.Storage
             return product;
         }
 
+        public IReadOnlyList<Product> FindRepeats(string article) => _repeats.GetValueOrDefault(article) ?? [];
+
         public void ClearData()
         {
             Products.Clear();
 
-            Collisions.Clear();
+            _repeats.Clear();
             EmptySources.Clear();
             Skipped.Clear();
             Warnings.Clear();
             AddedCount = 0;
-        }
-
-        // Заготовка отчёта о повторах: пока не реализована и не вызывается.
-        public Dictionary<string, List<string>> GetCollisions()
-        {
-            if (Collisions.Count == 0)
-                return [];
-            var result = new Dictionary<string, List<string>>();
-
-            foreach (var product in Collisions)
-            {
-                //var strings = product.Split();
-                //if (!result.ContainsKey(strings[0]))
-                //    result[strings[0]] = [];
-                //result[strings[0]].Add(strings[1]);
-            }
-            return result;
         }
     }
 }

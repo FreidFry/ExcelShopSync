@@ -26,7 +26,7 @@ namespace Tests.Factories
             Assert.False(ProductProcessingOptions.TryGetPriceMultiplier(-5, out _));
 
         [Fact]
-        public void InRunOrder_UsesPhase_RemovesDuplicatesAndUnknown()
+        public void InRunOrder_IgnoresCheckOrder_RemovesDuplicatesAndUnknown()
         {
             var order = TestTasks
                 .Catalog()
@@ -47,10 +47,10 @@ namespace Tests.Factories
             Assert.Equal(
                 [
                     OperationIds.SyncPrices,
-                    OperationIds.SyncAvailability,
                     OperationIds.IncreasePrices,
-                    OperationIds.ZeroMissingStock,
+                    OperationIds.SyncAvailability,
                     OperationIds.FindMissingProducts,
+                    OperationIds.ZeroMissingStock,
                 ],
                 order
             );
@@ -59,14 +59,94 @@ namespace Tests.Factories
         [Fact]
         public void Catalog_DuplicateId_Throws() =>
             Assert.Throws<InvalidOperationException>(() =>
-                new OperationCatalog([new("A", RunPhase.Transfer, "F.A"), new("A", RunPhase.Check, "F.A")])
+                new OperationCatalog([new("A", "F.A"), new("A", "F.A")])
             );
 
         [Fact]
         public void Catalog_UnknownParent_Throws() =>
             Assert.Throws<InvalidOperationException>(() =>
-                new OperationCatalog([new("A", RunPhase.Transfer, "F.A") { ParentId = "B" }])
+                new OperationCatalog([new("A", "F.A") { ParentId = "B" }])
             );
+
+        private static string RunOrder(params OperationInfo[] operations) =>
+            string.Join(" ", OperationGraph.Sort(operations).Select(o => o.Id));
+
+        // Модуль знает только имена встроенных операций и зарегистрирован последним.
+        [Fact]
+        public void Graph_ModuleOperation_IsPlacedBetweenBuiltIn()
+        {
+            List<OperationInfo> operations =
+            [
+                .. TestTasks.Catalog().Operations,
+                new("Custom", "F.C")
+                {
+                    RunAfter = [OperationIds.IncreasePrices],
+                    RunBefore = [OperationIds.ZeroMissingStock],
+                },
+            ];
+
+            Assert.Equal(
+                [
+                    OperationIds.SyncPrices,
+                    OperationIds.IncreasePrices,
+                    OperationIds.SyncAvailability,
+                    OperationIds.SyncQuantities,
+                    OperationIds.SyncDiscounts,
+                    OperationIds.SyncDiscountDate,
+                    OperationIds.FindMissingProducts,
+                    "Custom",
+                    OperationIds.ZeroMissingStock,
+                ],
+                OperationGraph.Sort(operations).Select(o => o.Id)
+            );
+        }
+
+        [Fact]
+        public void Graph_WithoutDependencies_KeepsRegistrationOrder() =>
+            Assert.Equal("B C A", RunOrder(new("B", "F.B"), new("C", "F.C"), new("A", "F.A")));
+
+        [Fact]
+        public void Graph_DependsOn_WinsOverRegistrationOrder() =>
+            Assert.Equal("B A", RunOrder(new("A", "F.A") { DependsOn = ["B"] }, new("B", "F.B")));
+
+        [Fact]
+        public void Graph_UnknownSoftDependency_IsIgnored() =>
+            Assert.Equal("A", RunOrder(new OperationInfo("A", "F.A") { RunAfter = ["X"], RunBefore = ["Y"] }));
+
+        [Fact]
+        public void Graph_UnknownHardDependency_NamesBoth()
+        {
+            var error = Assert.Throws<InvalidOperationException>(() =>
+                RunOrder(new OperationInfo("A", "F.A") { DependsOn = ["X"] })
+            );
+            Assert.Equal("Operation 'A' depends on 'X', which is not registered.", error.Message);
+        }
+
+        // D от цикла зависит, но сама в него не входит.
+        [Fact]
+        public void Graph_Cycle_IsShownInRunOrder()
+        {
+            var error = Assert.Throws<InvalidOperationException>(() =>
+                RunOrder(
+                    new("D", "F.D") { RunAfter = ["C"] },
+                    new("A", "F.A") { RunAfter = ["C"], RunBefore = ["B"] },
+                    new("B", "F.B"),
+                    new("C", "F.C") { DependsOn = ["B"] }
+                )
+            );
+            Assert.Equal("Operations depend on each other: C -> A -> B -> C.", error.Message);
+        }
+
+        // B не выбрана, но порядок «A → B → C» остаётся.
+        [Fact]
+        public void InRunOrder_KeepsOrderThroughUnselectedOperation()
+        {
+            var catalog = new OperationCatalog(
+                [new("C", "F.C") { RunAfter = ["B"] }, new("B", "F.B") { RunAfter = ["A"] }, new("A", "F.A")]
+            );
+
+            Assert.Equal(["A", "C"], catalog.InRunOrder(["C", "A"]).Select(o => o.Id));
+        }
 
         // Ради этого всё и сделано: описания достаточно, чтобы операция появилась в окне.
         [Fact]
@@ -76,7 +156,7 @@ namespace Tests.Factories
             var catalog = new OperationCatalog(
                 [
                     .. TestTasks.Catalog().Operations,
-                    new("Custom", RunPhase.Check, "MainWindow.FindMissing") { GroupKey = "MainWindow.GroupCheck" },
+                    new("Custom", "MainWindow.FindMissing") { GroupKey = "MainWindow.GroupCheck" },
                 ]
             );
             var tasks = new TaskList(catalog, options, []);

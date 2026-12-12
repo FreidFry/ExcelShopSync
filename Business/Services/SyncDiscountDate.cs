@@ -2,6 +2,7 @@
 using Business.Pipeline;
 using Core.Consts;
 using Core.Interfaces.Common;
+using Core.Operations;
 
 namespace Business.Services
 {
@@ -11,6 +12,15 @@ namespace Business.Services
     /// </summary>
     public class SyncDiscountDate(ILocalizationService localizationService) : ISyncOperation
     {
+        public static OperationInfo Info { get; } =
+            new(OperationIds.SyncDiscountDate, "MainWindow.DiscountDate")
+            {
+                DescriptionKey = "MainWindow.DiscountDateHint",
+                SourceColumns = [ConstColumn.DiscountFrom, ConstColumn.DiscountTo],
+                Columns = [ConstColumn.DiscountFrom, ConstColumn.DiscountTo],
+                GroupKey = "MainWindow.GroupDiscounts",
+            };
+
         public List<string> Errors { get; } = [];
 
         public Action<RowContext>? OpenSheet(SheetContext sheet)

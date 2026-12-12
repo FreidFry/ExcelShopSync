@@ -55,7 +55,7 @@ namespace Tests.Reports
             var sheet = Sheet();
             var rows = sheet.GetRowGroups().SelectMany(g => g).ToList();
 
-            builder.Begin([new OperationInfo("Test", RunPhase.Transfer, "F.Test") { NeedsSource = needsSource }]);
+            builder.Begin([new OperationInfo("Test", "F.Test") { NeedsSource = needsSource }]);
             builder.OpenSheet(sheet);
             builder.BeforeRows(rows);
             change?.Invoke();
@@ -253,6 +253,8 @@ namespace Tests.Reports
         private sealed class IdentitySearcher : IDatabaseSearcher
         {
             public string SearchProduct(string shopName, string productName) => productName;
+
+            public IEnumerable<string> GetLinkedArticles(string shopName) => [];
 
             public void Load() { }
         }

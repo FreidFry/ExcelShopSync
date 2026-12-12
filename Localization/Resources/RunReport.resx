@@ -178,7 +178,7 @@
     <value>Source date could not be read</value>
   </data>
   <data name="ReasonDuplicateArticle" xml:space="preserve">
-    <value>Repeated article with another value: the first one is used</value>
+    <value>Repeated article: this value is not used</value>
   </data>
   <data name="ReasonNoValueInSource" xml:space="preserve">
     <value>Found in the source, but without this value</value>
@@ -258,6 +258,9 @@
   <data name="ReasonSimilarArticle" xml:space="preserve">
     <value>Not found, but similar to this source one</value>
   </data>
+  <data name="ReasonSimilarLink" xml:space="preserve">
+    <value>No link, but similar to this one in the links database</value>
+  </data>
   <data name="ReasonLeadingZeros" xml:space="preserve">
     <value>Excel shows zeros the cell does not hold</value>
   </data>
@@ -284,5 +287,21 @@ Check that all price lists are loaded and complete. Continue?</value>
   </data>
   <data name="ReasonFormulaNotRecalculated" xml:space="preserve">
     <value>Formulas show old results: open the file in Excel and save it</value>
+  </data>
+  <data name="RepeatedPriceTitle" xml:space="preserve">
+    <value>Different prices for one article</value>
+  </data>
+  <data name="RepeatedPriceText" xml:space="preserve">
+    <value>Article {0} appears in the sources with different prices: {1}.
+Which one to use?</value>
+  </data>
+  <data name="RepeatedPriceLowest" xml:space="preserve">
+    <value>Lowest: {0} — {1}, sheet "{2}", row {3}</value>
+  </data>
+  <data name="RepeatedPriceHighest" xml:space="preserve">
+    <value>Highest: {0} — {1}, sheet "{2}", row {3}</value>
+  </data>
+  <data name="RepeatedPriceFirst" xml:space="preserve">
+    <value>First found: {0} — {1}, sheet "{2}", row {3}</value>
   </data>
 </root>
