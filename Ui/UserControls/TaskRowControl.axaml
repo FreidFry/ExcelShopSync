@@ -1,0 +1,40 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:CompileBindings="False"
+  x:Class="Ui.TaskRowControl"
+>
+  <Border Classes="taskRow">
+    <Button
+      Click="OnRowButtonClick"
+      AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+    >
+      <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+        <ContentPresenter
+          Grid.Column="0"
+          VerticalAlignment="Center"
+          Content="{Binding LeftContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        />
+
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock
+            Classes="taskTitle"
+            Text="{Binding Text, RelativeSource={RelativeSource AncestorType=UserControl}}"
+          />
+          <TextBlock
+            Classes="taskDescription"
+            Text="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            IsVisible="{Binding Description, RelativeSource={RelativeSource AncestorType=UserControl},
+                                Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+          />
+        </StackPanel>
+
+        <ContentPresenter
+          Grid.Column="2"
+          VerticalAlignment="Center"
+          Content="{Binding RightContent, RelativeSource={RelativeSource AncestorType=UserControl}}"
+        />
+      </Grid>
+    </Button>
+  </Border>
+</UserControl>

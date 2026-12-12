@@ -1,0 +1,169 @@
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="NoFetchShops" xml:space="preserve">
+        <value>Відсутні завантажені магазини!</value>
+    </data>
+    <data name="CloseWarning" xml:space="preserve">
+        <value>Будь ласка, закрийте вікно!</value>
+    </data>
+    <data name="ShopNotFound" xml:space="preserve">
+        <value>Магазин {0} не найден. Хочете додати його?</value>
+    </data>
+    <data name="NoShopFile" xml:space="preserve">
+        <value>Файл магазину не знайдено</value>
+    </data>
+    <data name="NoShopFileText" xml:space="preserve">
+        <value>Файл цього магазину не знайдено</value>
+    </data>
+    <data name="ShopExistText" xml:space="preserve">
+        <value>Магазин з такою назвою вже існує.</value>
+    </data>
+    <data name="ShopExist" xml:space="preserve">
+        <value>Конфлікт імені магазину</value>
+    </data>
+    <data name="NetworkErrorTitle" xml:space="preserve">
+        <value>Помилка мережі</value>
+    </data>
+    <data name="NetworkErrorText" xml:space="preserve">
+        <value>Сталася помилка мережі. Перевірте підключення до інтернету та спробуйте ще раз.</value>
+    </data>
+    <data name="UnknownErrorTitle" xml:space="preserve">
+        <value>Невідома помилка</value>
+    </data>
+    <data name="UnknownErrorText" xml:space="preserve">
+        <value>Сталася непередбачена помилка. Спробуйте ще раз або зверніться до розробника, якщо проблема не зникне.</value>
+    </data>
+    <data name="UnsupportedOSUpdateTitle" xml:space="preserve">
+        <value>Оновлення не підтримується</value>
+    </data>
+    <data name="UnsupportedOSUpdateText" xml:space="preserve">
+        <value>Ваша версія операційної системи не підтримується для цього оновлення. Будь ласка, оновіть ОС або зверніться до розробника.</value>
+    </data>
+    <data name="ActionFailedTitle" xml:space="preserve">
+        <value>Дію не виконано</value>
+    </data>
+    <data name="FileReadFailed" xml:space="preserve">
+        <value>Не вдалося прочитати файл «{0}»: {1}
+
+Нічого не змінено. Перевірте, що файл відкривається в Excel і не захищений паролем, або приберіть його зі списку.</value>
+    </data>
+    <data name="ErrorNoShopName" xml:space="preserve">
+        <value>Не вдалося точно визначити магазин файлу "{0}", тому файл не оброблено. Будь ласка, перевірте вміст файлу або створіть шаблон.</value>
+    </data>
+    <data name="SaveFailedText" xml:space="preserve">
+        <value>Не вдалося зберегти «{0}».
+
+{1}
+
+Закрийте файл, якщо він відкритий, і натисніть ОК, щоб повторити, або Скасувати, щоб пропустити його.</value>
+    </data>
+    <data name="SaveSkipped" xml:space="preserve">
+        <value>Файл «{0}» не збережено: {1}</value>
+    </data>
+    <data name="InvalidShopName" xml:space="preserve">
+        <value>Неприпустима назва магазину</value>
+    </data>
+    <data name="InvalidShopNameText" xml:space="preserve">
+        <value>Назву «{0}» не можна використати. Вона не повинна бути порожньою, містити символи \ / : * ? " &lt; &gt; | або збігатися із зарезервованою системною назвою.</value>
+    </data>
+    <data name="InvalidPercent" xml:space="preserve">
+        <value>Неправильна націнка</value>
+    </data>
+    <data name="InvalidPercentText" xml:space="preserve">
+        <value>«{0}» — неприпустиме значення націнки. Введіть невід’ємне число, наприклад 10 або 110.</value>
+    </data>
+    <data name="UpdateDownloadFailedTitle" xml:space="preserve">
+        <value>Не вдалося оновити</value>
+    </data>
+    <data name="UpdateDownloadFailedText" xml:space="preserve">
+        <value>Не вдалося завантажити або перевірити оновлення. Спробуйте пізніше.</value>
+    </data>
+    <data name="UpdateNoWriteAccessTitle" xml:space="preserve">
+        <value>Немає доступу до папки</value>
+    </data>
+    <data name="UpdateNoWriteAccessText" xml:space="preserve">
+        <value>Програма не може оновитися: немає прав на запис до її папки. Перенесіть програму до своєї папки (наприклад, до папки користувача).</value>
+    </data>
+    <data name="UpdateFailedTitle" xml:space="preserve">
+        <value>Оновлення не встановлено</value>
+    </data>
+    <data name="UpdateFailedText" xml:space="preserve">
+        <value>Оновлення не вдалося встановити, тому залишено попередню версію. Подробиці — у файлі update-error.old.log у папці програми.</value>
+    </data>
+    <data name="UpdateManualDownloadPrompt" xml:space="preserve">
+        <value>Відкрити сторінку завантаження, щоб встановити нову версію вручну?</value>
+    </data>
+  <data name="TaskDependencyNotSelected" xml:space="preserve">
+    <value>Завданню «{0}» потрібне завдання «{1}». Позначте і його або зніміть «{0}».</value>
+  </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>Не вдалося підготувати попередній перегляд, тому файли не збережено: {0}</value>
+  </data>
+  <data name="LinksDatabaseFailed" xml:space="preserve">
+    <value>Не вдалося прочитати базу зв'язків товарів, тому запуск перервано і нічого не збережено.
+Перевірте папку бази в налаштуваннях. Якщо файл пошкоджено, перейменуйте Products.db і перезапустіть програму: буде створено нову порожню базу.
+
+{0}</value>
+  </data>
+  <data name="DateFormatNotSet" xml:space="preserve">
+    <value>{0}: у шаблоні магазину {1} не вказано формат дати, дати знижок не перенесено.</value>
+  </data>
+  <data name="GuideNotOpened" xml:space="preserve">
+    <value>Не вдалося відкрити інструкцію:
+{0}</value>
+  </data>
+  <data name="NoFilesTitle" xml:space="preserve">
+    <value>Не вибрано файли</value>
+  </data>
+  <data name="NoTargetFiles" xml:space="preserve">
+    <value>Додайте хоча б один файл для оновлення.</value>
+  </data>
+  <data name="NoSourceFiles" xml:space="preserve">
+    <value>Вибрані завдання беруть дані з файлів-джерел. Додайте хоча б одне джерело.</value>
+  </data>
+  <data name="PriceListNeedsCheck" xml:space="preserve">
+    <value>Розмітка не підходить прайс-листу ({0}): рядки в ньому зсунулися. Відкрийте «Відомості про файл» і перевірте розмітку на вкладці «Дані». Файли не змінено.</value>
+  </data>
+  <data name="FileChangedTitle" xml:space="preserve">
+    <value>Файл змінено</value>
+  </data>
+  <data name="FileChangedText" xml:space="preserve">
+    <value>Файл «{0}» змінено іншою програмою (наприклад, збережено в Excel) уже після початку обробки.
+
+ОК — зберегти поверх: ті правки зникнуть (попередній варіант залишиться поруч як .bak).
+Скасувати — не зберігати цей файл.</value>
+  </data>
+  <data name="FileChangedReason" xml:space="preserve">
+    <value>під час обробки його змінила інша програма</value>
+  </data>
+  <data name="BrokenTemplatesTitle" xml:space="preserve">
+    <value>Шаблони магазинів не завантажено</value>
+  </data>
+  <data name="BrokenTemplatesText" xml:space="preserve">
+    <value>Ці файли шаблонів пошкоджені й пропущені: {0}.
+
+Вони лежать у папці {1}. Створіть шаблони заново або відновіть файли з копії.</value>
+  </data>
+  <data name="DuplicateTemplatesText" xml:space="preserve">
+    <value>Ці файли шаблонів пропущено: магазин із такою самою назвою вже є в іншому файлі: {0}.
+
+Вони лежать у папці {1}. Видаліть зайві копії або перенесіть їх до іншої папки.</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>файл не знайдено. Можливо, його переміщено, видалено або диск не підключено.</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>Налаштування діють, але записати їх на диск не вдалося: після перезапуску повернуться попередні. Перевірте вільне місце й доступ до папки налаштувань.</value>
+  </data>
+</root>

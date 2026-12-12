@@ -1,0 +1,134 @@
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="Confirm" xml:space="preserve">
+        <value>Подтверждение</value>
+    </data>
+    <data name="ConfirmText" xml:space="preserve">
+        <value>Вы уверены, что хотите увеличение на {0}%?</value>
+    </data>
+    <data name="Finish" xml:space="preserve">
+        <value>Завершено</value>
+    </data>
+    <data name="FinishText" xml:space="preserve">
+        <value>Завершено без ошибок.</value>
+    </data>
+    <data name="FinishWithProblems" xml:space="preserve">
+        <value>Завершено с проблемами.</value>
+    </data>
+    <data name="FinishWithProblemsText" xml:space="preserve">
+        <value>Завершено с проблемами:</value>
+    </data>
+    <data name="ThisVersionLatestTitle" xml:space="preserve">
+        <value>Обновление не требуется</value>
+    </data>
+    <data name="ThisVersionLatestText" xml:space="preserve">
+        <value>У вас уже установлена последняя версия программы.</value>
+    </data>
+    <data name="UpdatesAvailableTitle" xml:space="preserve">
+        <value>Доступны обновления</value>
+    </data>
+    <data name="UpdatesAvailableText" xml:space="preserve">
+        <value>Доступна новая версия приложения. Хотите обновить сейчас?</value>
+    </data>
+    <data name="UnknownShopTitle" xml:space="preserve">
+        <value>Магазин не определён</value>
+    </data>
+    <data name="UnknownShopText" xml:space="preserve">
+        <value>Не удалось определить магазин для файла «{0}»: ни один шаблон магазина не подходит к его заголовкам. Этот файл не будет обработан.</value>
+    </data>
+    <data name="UnknownShopCreate" xml:space="preserve">
+        <value>Создать шаблон магазина по заголовкам этого файла? Затем укажите, какая колонка — артикул, цена и т. д., сохраните шаблон и закройте окно.</value>
+    </data>
+    <data name="ChooseShopTitle" xml:space="preserve">
+        <value>Выберите магазин</value>
+    </data>
+    <data name="ChooseShopText" xml:space="preserve">
+        <value>К этим файлам подходят несколько шаблонов магазинов. Укажите, какому магазину принадлежит каждый файл.</value>
+    </data>
+    <data name="ChooseShopTarget" xml:space="preserve">
+        <value>Файл для обновления</value>
+    </data>
+    <data name="ChooseShopSource" xml:space="preserve">
+        <value>Источник</value>
+    </data>
+    <data name="ChooseShopPriceList" xml:space="preserve">
+        <value>— прайс-лист, не магазин —</value>
+    </data>
+    <data name="ChooseShopPlaceholder" xml:space="preserve">
+        <value>Выберите магазин</value>
+    </data>
+    <data name="ChooseShopApply" xml:space="preserve">
+        <value>Продолжить</value>
+    </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="ButtonYes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="ButtonNo" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="PickExcelFilesTitle" xml:space="preserve">
+    <value>Выберите файлы Excel</value>
+  </data>
+  <data name="ExcelFilesFilter" xml:space="preserve">
+    <value>Файлы Excel</value>
+  </data>
+  <data name="PickFolderTitle" xml:space="preserve">
+    <value>Выберите папку</value>
+  </data>
+  <data name="UpdateProgressTitle" xml:space="preserve">
+    <value>Обновление</value>
+  </data>
+  <data name="UpdateProgressText" xml:space="preserve">
+    <value>Загрузка обновления…</value>
+  </data>
+  <data name="PriceListCheckTitle" xml:space="preserve">
+    <value>Колонки прайс-листов</value>
+  </data>
+  <data name="PriceListCheckText" xml:space="preserve">
+    <value>Проверьте, откуда программа возьмёт артикулы и цены. Колонки можно отметить самому — щелчками по ячейкам.</value>
+  </data>
+  <data name="PriceListCheckEdit" xml:space="preserve">
+    <value>Изменить колонки</value>
+  </data>
+  <data name="PriceListCheckContinue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="PriceListStateMarked" xml:space="preserve">
+    <value>Читается по вашей разметке.</value>
+  </data>
+  <data name="PriceListStateByHeaders" xml:space="preserve">
+    <value>Колонки узнаны по заголовкам.</value>
+  </data>
+  <data name="PriceListStateUnknown" xml:space="preserve">
+    <value>Колонки не узнаны: из файла ничего не прочитается.</value>
+  </data>
+  <data name="PriceListStateMoved" xml:space="preserve">
+    <value>Строки сдвинулись, разметка не подходит. Чтобы продолжить, измените колонки.</value>
+  </data>
+  <data name="QuestionApply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="QuestionApplyOne" xml:space="preserve">
+    <value>Применить к этому</value>
+  </data>
+  <data name="QuestionApplyAll" xml:space="preserve">
+    <value>Применить ко всем</value>
+  </data>
+</root>

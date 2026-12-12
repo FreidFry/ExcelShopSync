@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Связи товаров</value>
+  </data>
+  <data name="Hint" xml:space="preserve">
+    <value>Если артикул товара в прайс-листе и в магазине отличается, свяжите их здесь. Где совпадает — оставьте ячейку пустой. Изменения сохраняются сразу.</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Добавить новый товар</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="DeleteRows" xml:space="preserve">
+    <value>Удалить строки</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Поиск…</value>
+  </data>
+  <data name="Master" xml:space="preserve">
+    <value>Основной артикул</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Очистить ячейку</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Товаров: {0}</value>
+  </data>
+  <data name="CountFiltered" xml:space="preserve">
+    <value>Показано: {0} из {1}</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Связей пока нет. Нажмите «Добавить новый товар».</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Ничего не найдено</value>
+  </data>
+  <data name="NoShops" xml:space="preserve">
+    <value>Связывать пока не с чем: сначала создайте шаблон магазина в настройках.</value>
+  </data>
+  <data name="NewRowHint" xml:space="preserve">
+    <value>Введите основной артикул — после этого строка сохранится</value>
+  </data>
+  <data name="MasterRequired" xml:space="preserve">
+    <value>Основной артикул не может быть пустым</value>
+  </data>
+  <data name="MasterExists" xml:space="preserve">
+    <value>Основной артикул «{0}» уже есть в таблице</value>
+  </data>
+  <data name="DuplicateLink" xml:space="preserve">
+    <value>«{0}» уже связан с «{1}» — сработает только одна из связей</value>
+  </data>
+  <data name="SaveError" xml:space="preserve">
+    <value>Не удалось сохранить: {0}</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Удаление связей</value>
+  </data>
+  <data name="DeleteOneText" xml:space="preserve">
+    <value>Удалить связи товара «{0}»?</value>
+  </data>
+  <data name="DeleteManyText" xml:space="preserve">
+    <value>Удалить выбранные строки ({0})?</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Перенести из старой базы</value>
+  </data>
+  <data name="ImportHint" xml:space="preserve">
+    <value>Добавить связи из файла Products.db прежней версии. Уже имеющиеся связи не изменятся.</value>
+  </data>
+  <data name="Imported" xml:space="preserve">
+    <value>Перенесено товаров: {0}, артикулов магазинов: {1}</value>
+  </data>
+  <data name="ImportedWithConflicts" xml:space="preserve">
+    <value>Перенесено товаров: {0}, артикулов магазинов: {1}. Пропущено, потому что уже указан другой артикул: {2}</value>
+  </data>
+  <data name="ImportNothing" xml:space="preserve">
+    <value>В этом файле нет связей прежней версии</value>
+  </data>
+  <data name="ImportError" xml:space="preserve">
+    <value>Не удалось перенести: {0}</value>
+  </data>
+</root>

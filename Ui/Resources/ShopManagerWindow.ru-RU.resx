@@ -1,0 +1,351 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AllColumnList" xml:space="preserve">
+    <value>Найденные колонки</value>
+  </data>
+  <data name="Article" xml:space="preserve">
+    <value>Артикул</value>
+  </data>
+  <data name="Availability" xml:space="preserve">
+    <value>Наличие</value>
+  </data>
+  <data name="DataFormat" xml:space="preserve">
+    <value>Формат даты</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>Скидка</value>
+  </data>
+  <data name="DiscountEnd" xml:space="preserve">
+    <value>Дата окончания скидки</value>
+  </data>
+  <data name="DiscountStart" xml:space="preserve">
+    <value>Дата начала скидки</value>
+  </data>
+  <data name="InStock" xml:space="preserve">
+    <value>В наличии</value>
+  </data>
+  <data name="OldPrice" xml:space="preserve">
+    <value>Старая цена</value>
+  </data>
+  <data name="OnOrder" xml:space="preserve">
+    <value>Под заказ</value>
+  </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Нет в наличии</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Количество</value>
+  </data>
+  <data name="ReadyToGo" xml:space="preserve">
+    <value>Готово к отправке</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Шаблоны магазинов</value>
+  </data>
+  <data name="CreateNewShop" xml:space="preserve">
+    <value>Новый магазин</value>
+  </data>
+  <data name="CreateNewShopTitle" xml:space="preserve">
+    <value>Создать новый магазин</value>
+  </data>
+  <data name="CreateNewShopText" xml:space="preserve">
+    <value>Введите название магазина</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="CreateButton" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="UnsavedChanges" xml:space="preserve">
+    <value>Несохраненные изменения</value>
+  </data>
+  <data name="UnsavedChangesText" xml:space="preserve">
+    <value>У вас есть несохраненные изменения. Хотите их сохранить?</value>
+  </data>
+  <data name="RemoveButton" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ShopEdit" xml:space="preserve">
+    <value>Магазины</value>
+  </data>
+  <data name="GetFirstLine" xml:space="preserve">
+    <value>Загрузить заголовки из файла…</value>
+  </data>
+  <data name="DeleteShopTitle" xml:space="preserve">
+    <value>Подтверждение удаления</value>
+  </data>
+  <data name="RenameButton" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="RenameShopTitle" xml:space="preserve">
+    <value>Переименование магазина</value>
+  </data>
+  <data name="RenameShopText" xml:space="preserve">
+    <value>Введите новое название для магазина {0}</value>
+  </data>
+  <data name="ColumnsSection" xml:space="preserve">
+    <value>Колонки в файле магазина</value>
+  </data>
+  <data name="AvailabilitySection" xml:space="preserve">
+    <value>Значения наличия</value>
+  </data>
+  <data name="AvailabilityHint" xml:space="preserve">
+    <value>Как этот магазин записывает статус наличия</value>
+  </data>
+  <data name="NotUsed" xml:space="preserve">
+    <value>— не используется —</value>
+  </data>
+  <data name="ArticleRequired" xml:space="preserve">
+    <value>Укажите колонку артикула — без неё файл не обработать</value>
+  </data>
+  <data name="HeaderMissing" xml:space="preserve">
+    <value>Этой колонки нет среди найденных</value>
+  </data>
+  <data name="DiscountSection" xml:space="preserve">
+    <value>Скидки</value>
+  </data>
+  <data name="DiscountHint" xml:space="preserve">
+    <value>Заполните, если магазин ведёт скидки в файле</value>
+  </data>
+  <data name="HeadersHint" xml:space="preserve">
+    <value>По этим заголовкам программа узнаёт файл магазина. Оставьте только те, что есть в каждом его файле.</value>
+  </data>
+  <data name="HeadersEmpty" xml:space="preserve">
+    <value>Заголовков пока нет — загрузите их из файла магазина.</value>
+  </data>
+  <data name="DatePreview" xml:space="preserve">
+    <value>Сегодня будет: {0}</value>
+  </data>
+  <data name="DateInvalid" xml:space="preserve">
+    <value>Такой формат использовать нельзя</value>
+  </data>
+  <data name="Unsaved" xml:space="preserve">
+    <value>Есть несохранённые изменения</value>
+  </data>
+  <data name="SavedNote" xml:space="preserve">
+    <value>Сохранено.</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Отменить изменения</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Заполнено колонок: {0} из {1}</value>
+  </data>
+  <data name="EmptyTitle" xml:space="preserve">
+    <value>Магазинов пока нет</value>
+  </data>
+  <data name="EmptyHint" xml:space="preserve">
+    <value>Шаблон подсказывает программе, в какой колонке файла магазина лежат артикул, цена и наличие. Нажмите «Новый магазин» слева.</value>
+  </data>
+  <data name="ColumnsHint" xml:space="preserve">
+    <value>Укажите, в какой колонке лежит каждое значение. Заполняйте только то, что есть в файле.</value>
+  </data>
+  <data name="DeleteShopText" xml:space="preserve">
+    <value>Удалить магазин «{0}»? Его шаблон и связи товаров пропадут.</value>
+  </data>
+  <data name="DateBuilder" xml:space="preserve">
+    <value>Подобрать…</value>
+  </data>
+  <data name="SampleTitle" xml:space="preserve">
+    <value>Вставьте дату из файла магазина</value>
+  </data>
+  <data name="SampleFound" xml:space="preserve">
+    <value>Формат найден. Эта дата значит: {0}</value>
+  </data>
+  <data name="SampleAmbiguous" xml:space="preserve">
+    <value>День не отличить от месяца. Выберите, что значит эта дата:</value>
+  </data>
+  <data name="SampleUnknown" xml:space="preserve">
+    <value>Не удалось узнать дату. Соберите формат из частей ниже.</value>
+  </data>
+  <data name="PartsTitle" xml:space="preserve">
+    <value>Или соберите из частей</value>
+  </data>
+  <data name="ReadyTitle" xml:space="preserve">
+    <value>Или выберите готовый</value>
+  </data>
+  <data name="RemoveLastPart" xml:space="preserve">
+    <value>Убрать последнее</value>
+  </data>
+  <data name="ClearFormat" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="PartDay" xml:space="preserve">
+    <value>dd — день (05)</value>
+  </data>
+  <data name="PartMonth" xml:space="preserve">
+    <value>MM — месяц (03)</value>
+  </data>
+  <data name="PartYear" xml:space="preserve">
+    <value>yyyy — год (2026)</value>
+  </data>
+  <data name="PartHour" xml:space="preserve">
+    <value>HH — часы (18)</value>
+  </data>
+  <data name="PartMinute" xml:space="preserve">
+    <value>mm — минуты (31)</value>
+  </data>
+  <data name="PartSecond" xml:space="preserve">
+    <value>ss — секунды (42)</value>
+  </data>
+  <data name="PartDayShort" xml:space="preserve">
+    <value>d — день без нуля (5)</value>
+  </data>
+  <data name="PartMonthShort" xml:space="preserve">
+    <value>M — месяц без нуля (3)</value>
+  </data>
+  <data name="PartYearShort" xml:space="preserve">
+    <value>yy — год коротко (26)</value>
+  </data>
+  <data name="PartSpace" xml:space="preserve">
+    <value>пробел</value>
+  </data>
+  <data name="DateHintMinutes" xml:space="preserve">
+    <value>«mm» — это минуты. Если нужен месяц, напишите «MM».</value>
+  </data>
+  <data name="DateHintMonthTwice" xml:space="preserve">
+    <value>«MM» рядом с часами — это месяц. Минуты пишутся «mm».</value>
+  </data>
+  <data name="DateHintLetter" xml:space="preserve">
+    <value>Буква «{0}» не часть даты и попадёт в файл как есть. Регистр важен: день — «d», месяц — «M», год — «y».</value>
+  </data>
+  <data name="DateHintHalfDay" xml:space="preserve">
+    <value>«hh» считает часы до 12: 18:00 станет 06:00. Для 24 часов напишите «HH».</value>
+  </data>
+  <data name="DateHintMissing" xml:space="preserve">
+    <value>В дате не хватает дня, месяца или года.</value>
+  </data>
+  <data name="StatusDuplicate" xml:space="preserve">
+    <value>Такое же слово, как у «{0}»: при чтении файла программа их не различит.</value>
+  </data>
+  <data name="LinksNotRenamed" xml:space="preserve">
+    <value>Магазин не переименован: не удалось обновить его связи товаров. {0}</value>
+  </data>
+  <data name="LinksNotRemoved" xml:space="preserve">
+    <value>Магазин удалён, но его связи товаров удалить не удалось — они остались в базе. {0}</value>
+  </data>
+</root>

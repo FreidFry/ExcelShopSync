@@ -1,0 +1,123 @@
+<Window
+  x:Class="Ui.Windows.ProductLinksWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:loc="clr-namespace:Localization;assembly=Localization"
+  xmlns:view="using:Ui.ModelView.View"
+  x:DataType="view:ProductLinksViewModel"
+  Title="{loc:Loc ProductLinksWindow.Title}"
+  WindowStartupLocation="CenterOwner"
+  Width="980"
+  Height="640"
+  MinWidth="860"
+  MinHeight="400"
+>
+  <DockPanel>
+    <Border Classes="footerBar" DockPanel.Dock="Bottom">
+      <Grid ColumnDefinitions="Auto, *" ColumnSpacing="16">
+        <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding CountText}" />
+        <TextBlock
+          Grid.Column="1"
+          Classes="hint"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Center"
+          Foreground="{DynamicResource Warning}"
+          Text="{Binding Status}"
+        />
+      </Grid>
+    </Border>
+
+    <DockPanel Margin="20,16,20,20">
+      <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,12" Text="{loc:Loc ProductLinksWindow.Hint}" />
+
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto, Auto, Auto, *" ColumnSpacing="8" Margin="0,0,0,12">
+        <Button
+          Classes="cardBtn"
+          Command="{Binding AddCommand}"
+          AutomationProperties.Name="{loc:Loc ProductLinksWindow.Add}"
+        >
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Classes="small" Data="{DynamicResource IconPlus}" />
+            <TextBlock Text="{loc:Loc ProductLinksWindow.Add}" />
+          </StackPanel>
+        </Button>
+        <Panel
+          Grid.Column="1"
+          IsEnabled="{Binding SelectedRow, Converter={x:Static ObjectConverters.IsNotNull}}"
+        >
+          <Button
+            Classes="cardBtn"
+            Command="{Binding RemoveCommand}"
+            CommandParameter="{Binding #Table.SelectedItems}"
+            AutomationProperties.Name="{loc:Loc ProductLinksWindow.Delete}"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Classes="small" Data="{DynamicResource IconDelete}" />
+              <TextBlock Text="{loc:Loc ProductLinksWindow.Delete}" />
+            </StackPanel>
+          </Button>
+        </Panel>
+        <Button
+          Grid.Column="2"
+          Classes="cardBtn"
+          Command="{Binding ImportCommand}"
+          ToolTip.Tip="{loc:Loc ProductLinksWindow.ImportHint}"
+          AutomationProperties.Name="{loc:Loc ProductLinksWindow.Import}"
+        >
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Classes="small" Data="{DynamicResource IconDatabase}" />
+            <TextBlock Text="{loc:Loc ProductLinksWindow.Import}" />
+          </StackPanel>
+        </Button>
+        <TextBox
+          x:Name="SearchBox"
+          Grid.Column="3"
+          HorizontalAlignment="Right"
+          Width="280"
+          PlaceholderText="{loc:Loc ProductLinksWindow.Search}"
+          Text="{Binding SearchText, Mode=TwoWay}"
+        />
+      </Grid>
+
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <Panel>
+          <DataGrid
+            x:Name="Table"
+            AutoGenerateColumns="False"
+            CanUserReorderColumns="False"
+            CanUserResizeColumns="True"
+            ClipboardCopyMode="None"
+            GridLinesVisibility="All"
+            SelectionMode="Extended"
+            ItemsSource="{Binding View}"
+            SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+          >
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{loc:Loc ProductLinksWindow.Copy}" InputGesture="Ctrl+C" Click="CopyCell" />
+                <MenuItem Header="{loc:Loc ProductLinksWindow.Clear}" InputGesture="Delete" Click="ClearCell" />
+                <Separator />
+                <MenuItem
+                  Header="{loc:Loc ProductLinksWindow.DeleteRows}"
+                  InputGesture="Shift+Delete"
+                  Command="{Binding RemoveCommand}"
+                  CommandParameter="{Binding #Table.SelectedItems}"
+                />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+          </DataGrid>
+          <TextBlock
+            Classes="hint"
+            FontSize="13"
+            MaxWidth="420"
+            TextAlignment="Center"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsHitTestVisible="False"
+            Text="{Binding EmptyText}"
+          />
+        </Panel>
+      </Border>
+    </DockPanel>
+  </DockPanel>
+</Window>

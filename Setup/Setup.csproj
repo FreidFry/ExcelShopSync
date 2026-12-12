@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Updater</AssemblyName>
+    <!-- WinExe: на Windows обновлятор работает без окна консоли. -->
+    <OutputType>WinExe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Обновлятор публикуется отдельным self-contained exe: обрезка и инвариантная
+         культура уменьшают его в несколько раз. Интерфейса у него нет. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

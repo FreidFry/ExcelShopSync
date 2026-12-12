@@ -1,0 +1,132 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Имя exe менять нельзя: после обновления прежние версии запускают именно ExcelShopSyncronizer.exe. -->
+    <AssemblyName>ExcelShopSyncronizer</AssemblyName>
+    <RootNamespace>Ui</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>AppIco.ico</ApplicationIcon>
+
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+
+    <!-- Настройки для single-file публикации с поддержкой локализации -->
+    <!-- Включаем извлечение всех ресурсов для поддержки динамической смены языка -->
+    <IncludeAllContentForSelfExtract Condition="'$(PublishSingleFile)' == 'true'"
+      >true</IncludeAllContentForSelfExtract>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaXaml Remove="Resources\Colors\Dark.axaml" />
+    <AvaloniaXaml Remove="Resources\Colors\Light.axaml" />
+    <AvaloniaXaml Remove="Resources\Themes\Styles\TaskRowStyles.axaml" />
+    <AvaloniaXaml Remove="Resources\Themes\Theme.axaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Resources\Themes\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Resources\Colors\Dark.axaml.cs" />
+    <Compile Remove="Resources\Colors\Light.axaml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Resources\Colors\Dark.axaml" />
+    <AvaloniaResource Include="Resources\Colors\Dark.axaml.cs" />
+    <AvaloniaResource Include="Resources\Colors\Light.axaml" />
+    <AvaloniaResource Include="Resources\Colors\Light.axaml.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.0.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="HotAvalonia" Version="3.1.3" />
+    <PackageReference Include="MessageBox.Avalonia" Version="12.0.0" />
+    <PackageReference Include="ReactiveUI" Version="26.0.1" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.6" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="4.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Localization\Localization.csproj" />
+    <ProjectReference Include="..\Business\Business.csproj" />
+    <ProjectReference Include="..\LocalDataBaseModule\LocalDataBaseModule.csproj" />
+    <ProjectReference Include="..\Setup\Setup.csproj" />
+    <ProjectReference Include="..\WPFAboutF4Labs\WPFAboutF4Labs.csproj" />
+    <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="AppIco.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Справка лежит рядом с exe, а не внутри него: её открывает браузер. -->
+    <None Update="Web\**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="UserControls\CheckBoxTaskRowControl.axaml.cs">
+      <DependentUpon>CheckBoxTaskRowControl.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="UserControls\TaskRowControl.axaml.cs">
+      <DependentUpon>TaskRowControl.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="Windows\EditLoadFilesWindow.axaml.cs">
+      <DependentUpon>EditLoadFilesWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Windows\MainWindow.axaml.cs">
+      <DependentUpon>MainWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Windows\SettingWindow.axaml.cs">
+      <DependentUpon>SettingWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Windows\ShopManagerWindow.axaml.cs">
+      <DependentUpon>ShopManagerWindow.axaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <!-- Открытый ключ для проверки подписи релизов (см. UpdateVerifier). Без него
+       сборка соберётся, но устанавливать обновления откажется. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\update-signing.pub.pem" LogicalName="update-signing.pub.pem" Condition="Exists('Assets\update-signing.pub.pem')" />
+  </ItemGroup>
+
+  <!-- Лицензии обязаны идти вместе с программой; ExcludeFromSingleFile кладёт их рядом с exe, а не внутрь. -->
+  <ItemGroup>
+    <None Include="..\LICENSE;..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <!-- Символы SkiaSharp и HarfBuzzSharp весят больше 100 МБ и пользователю не нужны. -->
+  <Target Name="RemovePublishSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyUpdater" AfterTargets="Publish">
+    <PropertyGroup>
+      <UpdaterFileName Condition="'$(RuntimeIdentifier)' == 'win-x64'">Updater.exe</UpdaterFileName>
+      <UpdaterFileName Condition="'$(RuntimeIdentifier)' == 'linux-x64'">Updater</UpdaterFileName>
+    </PropertyGroup>
+
+    <Copy
+      SourceFiles="..\Setup\bin\$(Configuration)\net10.0\$(RuntimeIdentifier)\publish\$(UpdaterFileName)"
+      DestinationFolder="$(PublishDir)"
+      SkipUnchangedFiles="true"
+    />
+  </Target>
+</Project>

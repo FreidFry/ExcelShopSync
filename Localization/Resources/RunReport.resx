@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Title" xml:space="preserve">
+    <value>Preview changes</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Changed cells: {0}. Warnings: {3}. Skipped: {1}. Errors: {2}. Nothing is saved until you press Save.</value>
+  </data>
+  <data name="SortHint" xml:space="preserve">
+    <value>Struck-through grey is the old value, bold is the new one: ▲ green — increased, ▼ red — decreased. Changes of 50% or more are highlighted.</value>
+  </data>
+  <data name="TabChanges" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="TabSkipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="TabErrors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SheetChanges" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="SheetSkipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="SheetErrors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="ColFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="ColSheet" xml:space="preserve">
+    <value>Sheet</value>
+  </data>
+  <data name="ColRow" xml:space="preserve">
+    <value>Row</value>
+  </data>
+  <data name="ColArticle" xml:space="preserve">
+    <value>Article</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Column</value>
+  </data>
+  <data name="ColOld" xml:space="preserve">
+    <value>Was</value>
+  </data>
+  <data name="ColNew" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="ColPercent" xml:space="preserve">
+    <value>Change, %</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="ColReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ColError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ReasonNotFound" xml:space="preserve">
+    <value>Not found in source files</value>
+  </data>
+  <data name="ReasonNotANumber" xml:space="preserve">
+    <value>Not a number or ambiguous</value>
+  </data>
+  <data name="SaveCancelledTitle" xml:space="preserve">
+    <value>Save cancelled</value>
+  </data>
+  <data name="SaveCancelledText" xml:space="preserve">
+    <value>Files were not saved; the changes were discarded.</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>Report:</value>
+  </data>
+  <data name="ReportFailed" xml:space="preserve">
+    <value>Could not write the report: {0}</value>
+  </data>
+  <data name="RunStoppedTitle" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="RunStoppedText" xml:space="preserve">
+    <value>The run was stopped. Files were not saved.</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Loading files…</value>
+  </data>
+  <data name="ProgressPreparing" xml:space="preserve">
+    <value>Preparing…</value>
+  </data>
+  <data name="ProgressFile" xml:space="preserve">
+    <value>{0} ({1} of {2})</value>
+  </data>
+  <data name="ProgressRows" xml:space="preserve">
+    <value>row {0} of {1}</value>
+  </data>
+  <data name="ProgressReport" xml:space="preserve">
+    <value>Collecting changes…</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="ReasonEmptyArticle" xml:space="preserve">
+    <value>Empty article</value>
+  </data>
+  <data name="FindMissingNoSource" xml:space="preserve">
+    <value>Find missing: add at least one source file to compare with.</value>
+  </data>
+  <data name="ZeroMissingNoSource" xml:space="preserve">
+    <value>Mark missing as out of stock: add at least one source file, otherwise every product would be marked as missing. Nothing was changed.</value>
+  </data>
+  <data name="ZeroMissingEmptySource" xml:space="preserve">
+    <value>Mark missing as out of stock: no products were read from {0}. Check the headers of the file; otherwise its products would be marked as missing. Nothing was changed.</value>
+  </data>
+  <data name="AvailabilityNotMapped" xml:space="preserve">
+    <value>Availability transfer: shop "{1}" has no "{2}" value in its availability map, so such cells in "{0}" were not changed.</value>
+  </data>
+  <data name="ZeroMissingNoOutOfStock" xml:space="preserve">
+    <value>Mark missing as out of stock: shop "{1}" has no "Out of stock" value in its availability map, so availability in "{0}" was not changed.</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>(no article)</value>
+  </data>
+  <data name="GroupFile" xml:space="preserve">
+    <value>FILE</value>
+  </data>
+  <data name="GroupSheet" xml:space="preserve">
+    <value>SHEET</value>
+  </data>
+  <data name="GroupArticle" xml:space="preserve">
+    <value>ARTICLE</value>
+  </data>
+  <data name="GroupChanges" xml:space="preserve">
+    <value>changes: {0}</value>
+  </data>
+  <data name="GroupSkipped" xml:space="preserve">
+    <value>skipped: {0}</value>
+  </data>
+  <data name="GroupMax" xml:space="preserve">
+    <value>max {0}</value>
+  </data>
+  <data name="ReasonUnknownAvailability" xml:space="preserve">
+    <value>Unknown availability status in the source</value>
+  </data>
+  <data name="ReasonBadSourceNumber" xml:space="preserve">
+    <value>Source value not transferred: not a number, negative or ambiguous</value>
+  </data>
+  <data name="ReasonBadSourceDate" xml:space="preserve">
+    <value>Source date could not be read</value>
+  </data>
+  <data name="ReasonDuplicateArticle" xml:space="preserve">
+    <value>Repeated article: this value is not used</value>
+  </data>
+  <data name="ReasonNoValueInSource" xml:space="preserve">
+    <value>Found in the source, but without this value</value>
+  </data>
+  <data name="EmptySource" xml:space="preserve">
+    <value>{0}: no products were read. Check the column headers.</value>
+  </data>
+  <data name="NoValuesInSources" xml:space="preserve">
+    <value>"{0}" was not transferred: none of the found products has this value in the sources. Check that the source has this column and it is filled in.</value>
+  </data>
+  <data name="TaskNoColumnInTemplate" xml:space="preserve">
+    <value>{0}: task "{1}" did nothing. The template of shop {2} does not say which column holds: {3}. Set it in "Settings → Shop templates".</value>
+  </data>
+  <data name="TaskNoColumnInFile" xml:space="preserve">
+    <value>{0}: task "{1}" did nothing. The file has no column "{3}", which the template of shop {2} refers to. The header may have been renamed.</value>
+  </data>
+  <data name="NoArticlesFound" xml:space="preserve">
+    <value>{0}: none of its articles were found in the sources, so nothing was transferred from them. Articles must match character for character.</value>
+  </data>
+  <data name="NoDiscountInPriceList" xml:space="preserve">
+    <value>"{0}" was not transferred: discounts and their dates are read only from shop files, and all the sources are price lists.</value>
+  </data>
+  <data name="NoDatesInSources" xml:space="preserve">
+    <value>"{0}" was not transferred: the found products have no such date in the sources, or their discounts have ended.</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="FilterAllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="FilterAllColumns" xml:space="preserve">
+    <value>All columns</value>
+  </data>
+  <data name="FilterAllReasons" xml:space="preserve">
+    <value>All reasons</value>
+  </data>
+  <data name="FilterAllChanges" xml:space="preserve">
+    <value>Up and down</value>
+  </data>
+  <data name="FilterUp" xml:space="preserve">
+    <value>Increased</value>
+  </data>
+  <data name="FilterDown" xml:space="preserve">
+    <value>Decreased</value>
+  </data>
+  <data name="FilterBig" xml:space="preserve">
+    <value>Changed by {0}% or more</value>
+  </data>
+  <data name="FilterFound" xml:space="preserve">
+    <value>Shown: {0} of {1}</value>
+  </data>
+  <data name="FilterReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="TabWarnings" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="GroupWarnings" xml:space="preserve">
+    <value>warnings: {0}</value>
+  </data>
+  <data name="ReasonExpiredDiscount" xml:space="preserve">
+    <value>The discount in the source has already ended</value>
+  </data>
+  <data name="ReasonZeroPrice" xml:space="preserve">
+    <value>The price became zero</value>
+  </data>
+  <data name="ReasonDiscountOver100" xml:space="preserve">
+    <value>The discount is over 100%</value>
+  </data>
+  <data name="ReasonOldPriceBelowPrice" xml:space="preserve">
+    <value>The old price is lower than the new one</value>
+  </data>
+  <data name="ReasonDiscountDatesSwapped" xml:space="preserve">
+    <value>The discount starts later than it ends</value>
+  </data>
+  <data name="ReasonSimilarArticle" xml:space="preserve">
+    <value>Not found, but similar to this source one</value>
+  </data>
+  <data name="ReasonSimilarLink" xml:space="preserve">
+    <value>No link, but similar to this one in the links database</value>
+  </data>
+  <data name="ReasonLeadingZeros" xml:space="preserve">
+    <value>Excel shows zeros the cell does not hold</value>
+  </data>
+  <data name="ReasonAmbiguousStatus" xml:space="preserve">
+    <value>One word for several statuses: first taken</value>
+  </data>
+  <data name="MassRemovalTitle" xml:space="preserve">
+    <value>Many products are going out of stock</value>
+  </data>
+  <data name="MassRemovalFile" xml:space="preserve">
+    <value>{0}: {1} of {2}</value>
+  </data>
+  <data name="MassRemovalText" xml:space="preserve">
+    <value>These products were not found in the sources and will become unavailable:
+{0}
+
+Check that all price lists are loaded and complete. Continue?</value>
+  </data>
+  <data name="NotChanged" xml:space="preserve">
+    <value>Nothing changed, so not saved: {0}</value>
+  </data>
+  <data name="ReasonTargetDiscountEnded" xml:space="preserve">
+    <value>Discount updated, but its end date in the file has already passed</value>
+  </data>
+  <data name="ReasonFormulaNotRecalculated" xml:space="preserve">
+    <value>Formulas show old results: open the file in Excel and save it</value>
+  </data>
+  <data name="RepeatedPriceTitle" xml:space="preserve">
+    <value>Different prices for one article</value>
+  </data>
+  <data name="RepeatedPriceText" xml:space="preserve">
+    <value>Article {0} appears in the sources with different prices: {1}.
+Which one to use?</value>
+  </data>
+  <data name="RepeatedPriceLowest" xml:space="preserve">
+    <value>Lowest: {0} — {1}, sheet "{2}", row {3}</value>
+  </data>
+  <data name="RepeatedPriceHighest" xml:space="preserve">
+    <value>Highest: {0} — {1}, sheet "{2}", row {3}</value>
+  </data>
+  <data name="RepeatedPriceFirst" xml:space="preserve">
+    <value>First found: {0} — {1}, sheet "{2}", row {3}</value>
+  </data>
+  <data name="TabTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="TimeOpen" xml:space="preserve">
+    <value>Open “{0}”</value>
+  </data>
+  <data name="TimeRead" xml:space="preserve">
+    <value>Read products from “{0}”</value>
+  </data>
+  <data name="TimeTask" xml:space="preserve">
+    <value>Task “{0}”</value>
+  </data>
+  <data name="TimeSearch" xml:space="preserve">
+    <value>Find products by article</value>
+  </data>
+  <data name="TimeRows" xml:space="preserve">
+    <value>Read rows</value>
+  </data>
+  <data name="TimeReport" xml:space="preserve">
+    <value>Collect changes</value>
+  </data>
+  <data name="TimeWaiting" xml:space="preserve">
+    <value>Waiting for your answers (not in the total)</value>
+  </data>
+  <data name="TimeTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="TimeTiny" xml:space="preserve">
+    <value>less than 0.01 s</value>
+  </data>
+  <data name="TimeHint" xml:space="preserve">
+    <value>Saving time is shown in the final message after the files are saved. All stages are also written to the log.</value>
+  </data>
+  <data name="TimeFinal" xml:space="preserve">
+    <value>Run time: {0}, including saving: {1}.</value>
+  </data>
+</root>

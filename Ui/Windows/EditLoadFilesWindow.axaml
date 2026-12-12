@@ -1,0 +1,147 @@
+<Window
+  x:Class="Ui.Windows.EditLoadFilesWindow"
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="d"
+  xmlns:enum="clr-namespace:Core.Enums;assembly=Core"
+  xmlns:loc="clr-namespace:Localization;assembly=Localization"
+  xmlns:vm="clr-namespace:Ui.ModelView.View"
+  xmlns:models="clr-namespace:Ui.ModelView.Models.EditLoadFiles"
+  x:DataType="vm:EditLoadFilesViewModel"
+  Title="{loc:Loc EditLoadFilesWindow.Title}"
+  WindowStartupLocation="CenterOwner"
+  Width="560"
+  Height="520"
+  MinWidth="440"
+  MinHeight="400"
+>
+  <Window.Resources>
+    <!-- Строка файла: флажок «убрать», имя файла, кнопка со сведениями о листах. -->
+    <DataTemplate x:Key="FileItemTemplate" x:DataType="models:ExcelFileItem">
+      <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="10">
+        <CheckBox IsChecked="{Binding IsSelectedToRemove}" MinWidth="0" Padding="0" />
+        <PathIcon Grid.Column="1" Classes="small" Foreground="{DynamicResource TextMuted}" Data="{DynamicResource IconFile}" />
+        <TextBlock
+          Grid.Column="2"
+          Text="{Binding Name}"
+          VerticalAlignment="Center"
+          TextTrimming="CharacterEllipsis"
+          ToolTip.Tip="{Binding FilePath}"
+        />
+        <Button
+          Grid.Column="3"
+          Classes="iconButton"
+          Command="{Binding ShowInfoCommand}"
+          CommandParameter="{Binding FilePath}"
+          ToolTip.Tip="{loc:Loc EditLoadFilesWindow.Info}"
+          AutomationProperties.Name="{loc:Loc EditLoadFilesWindow.Info}"
+        >
+          <PathIcon Data="{DynamicResource IconInfo}" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="ListBox.fileList">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="ListBox.fileList ListBoxItem">
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <Border Classes="footerBar" DockPanel.Dock="Bottom">
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Classes="cardBtn" MinWidth="110" Content="{loc:Loc EditLoadFilesWindow.Cancel}" Click="OnCancel" IsCancel="True" />
+        <Button Classes="primary" MinWidth="130" Content="{loc:Loc EditLoadFilesWindow.Apply}" Click="OnApply" />
+      </StackPanel>
+    </Border>
+
+    <TextBlock
+      DockPanel.Dock="Top"
+      Classes="hint"
+      Margin="20,16,20,0"
+      Text="{loc:Loc EditLoadFilesWindow.Hint}"
+    />
+
+    <TabControl x:Name="Tabs" Margin="12,4,12,12">
+      <TabItem Header="{loc:Loc EditLoadFilesWindow.TargetFiles}">
+        <DockPanel Margin="0,8,0,0">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+            <Button
+              Classes="cardBtn"
+              Command="{Binding AddFileCommand}"
+              CommandParameter="{x:Static enum:FileTagEnum.Target}"
+              AutomationProperties.Name="{loc:Loc EditLoadFilesWindow.AddFile}"
+            >
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="small" Data="{DynamicResource IconPlus}" />
+                <TextBlock Text="{loc:Loc EditLoadFilesWindow.AddFile}" />
+              </StackPanel>
+            </Button>
+            <Button
+              Classes="cardBtn"
+              Command="{Binding RemoveFileCommand}"
+              CommandParameter="{x:Static enum:FileTagEnum.Target}"
+              AutomationProperties.Name="{loc:Loc EditLoadFilesWindow.Delete}"
+            >
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="small" Data="{DynamicResource IconDelete}" />
+                <TextBlock Text="{loc:Loc EditLoadFilesWindow.Delete}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Border Classes="card" Padding="0">
+            <ListBox
+              Classes="fileList"
+              ItemsSource="{Binding TargetFiles}"
+              ItemTemplate="{StaticResource FileItemTemplate}"
+            />
+          </Border>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="{loc:Loc EditLoadFilesWindow.Sourcefiles}">
+        <DockPanel Margin="0,8,0,0">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+            <Button
+              Classes="cardBtn"
+              Command="{Binding AddFileCommand}"
+              CommandParameter="{x:Static enum:FileTagEnum.Source}"
+              AutomationProperties.Name="{loc:Loc EditLoadFilesWindow.AddFile}"
+            >
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="small" Data="{DynamicResource IconPlus}" />
+                <TextBlock Text="{loc:Loc EditLoadFilesWindow.AddFile}" />
+              </StackPanel>
+            </Button>
+            <Button
+              Classes="cardBtn"
+              Command="{Binding RemoveFileCommand}"
+              CommandParameter="{x:Static enum:FileTagEnum.Source}"
+              AutomationProperties.Name="{loc:Loc EditLoadFilesWindow.Delete}"
+            >
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Classes="small" Data="{DynamicResource IconDelete}" />
+                <TextBlock Text="{loc:Loc EditLoadFilesWindow.Delete}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Border Classes="card" Padding="0">
+            <ListBox
+              Classes="fileList"
+              ItemsSource="{Binding SourceFiles}"
+              ItemTemplate="{StaticResource FileItemTemplate}"
+            />
+          </Border>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

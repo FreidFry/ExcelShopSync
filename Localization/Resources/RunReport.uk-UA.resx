@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Title" xml:space="preserve">
+    <value>Попередній перегляд змін</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Змінено клітинок: {0}. Попереджень: {3}. Пропущено: {1}. Помилок: {2}. Доки не натиснуто «Зберегти», файли не змінюються.</value>
+  </data>
+  <data name="SortHint" xml:space="preserve">
+    <value>Сірим і закреслено — було, жирним — стало: ▲ зеленим — зросло, ▼ червоним — зменшилось. Зміни від 50% виділено плашкою.</value>
+  </data>
+  <data name="TabChanges" xml:space="preserve">
+    <value>Зміни</value>
+  </data>
+  <data name="TabSkipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="TabErrors" xml:space="preserve">
+    <value>Помилки</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="SheetChanges" xml:space="preserve">
+    <value>Зміни</value>
+  </data>
+  <data name="SheetSkipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="SheetErrors" xml:space="preserve">
+    <value>Помилки</value>
+  </data>
+  <data name="ColFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="ColSheet" xml:space="preserve">
+    <value>Аркуш</value>
+  </data>
+  <data name="ColRow" xml:space="preserve">
+    <value>Рядок</value>
+  </data>
+  <data name="ColArticle" xml:space="preserve">
+    <value>Артикул</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Колонка</value>
+  </data>
+  <data name="ColOld" xml:space="preserve">
+    <value>Було</value>
+  </data>
+  <data name="ColNew" xml:space="preserve">
+    <value>Стало</value>
+  </data>
+  <data name="ColPercent" xml:space="preserve">
+    <value>Зміна, %</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="ColReason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="ColError" xml:space="preserve">
+    <value>Помилка</value>
+  </data>
+  <data name="ReasonNotFound" xml:space="preserve">
+    <value>Немає у файлах-джерелах</value>
+  </data>
+  <data name="ReasonNotANumber" xml:space="preserve">
+    <value>Не число або неоднозначний запис</value>
+  </data>
+  <data name="SaveCancelledTitle" xml:space="preserve">
+    <value>Збереження скасовано</value>
+  </data>
+  <data name="SaveCancelledText" xml:space="preserve">
+    <value>Файли не збережено, зміни відкинуто.</value>
+  </data>
+  <data name="ReportSaved" xml:space="preserve">
+    <value>Звіт:</value>
+  </data>
+  <data name="ReportFailed" xml:space="preserve">
+    <value>Не вдалося записати звіт: {0}</value>
+  </data>
+  <data name="RunStoppedTitle" xml:space="preserve">
+    <value>Зупинено</value>
+  </data>
+  <data name="RunStoppedText" xml:space="preserve">
+    <value>Виконання зупинено. Файли не збережено.</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Зупинити</value>
+  </data>
+  <data name="ProgressLoading" xml:space="preserve">
+    <value>Завантаження файлів…</value>
+  </data>
+  <data name="ProgressPreparing" xml:space="preserve">
+    <value>Підготовка…</value>
+  </data>
+  <data name="ProgressFile" xml:space="preserve">
+    <value>{0} ({1} з {2})</value>
+  </data>
+  <data name="ProgressRows" xml:space="preserve">
+    <value>рядок {0} з {1}</value>
+  </data>
+  <data name="ProgressReport" xml:space="preserve">
+    <value>Збір змін…</value>
+  </data>
+  <data name="ProgressSaving" xml:space="preserve">
+    <value>Збереження…</value>
+  </data>
+  <data name="ReasonEmptyArticle" xml:space="preserve">
+    <value>Порожній артикул</value>
+  </data>
+  <data name="FindMissingNoSource" xml:space="preserve">
+    <value>Пошук відсутніх: додайте хоча б один файл-джерело для порівняння.</value>
+  </data>
+  <data name="ZeroMissingNoSource" xml:space="preserve">
+    <value>Зняти з наявності відсутні: додайте хоча б один файл-джерело, інакше відсутніми виявляться всі товари. Нічого не змінено.</value>
+  </data>
+  <data name="ZeroMissingEmptySource" xml:space="preserve">
+    <value>Зняти з наявності відсутні: з файлу {0} не прочитано жодного товару. Перевірте його заголовки, інакше товари з нього виявляться відсутніми. Нічого не змінено.</value>
+  </data>
+  <data name="AvailabilityNotMapped" xml:space="preserve">
+    <value>Перенесення наявності: у карті наявності магазину "{1}" не задано значення «{2}», тому такі клітинки в "{0}" не змінено.</value>
+  </data>
+  <data name="ZeroMissingNoOutOfStock" xml:space="preserve">
+    <value>Зняти з наявності відсутні: у карті наявності магазину "{1}" не задано значення «Немає в наявності», тому наявність у "{0}" не змінено.</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>(без артикула)</value>
+  </data>
+  <data name="GroupFile" xml:space="preserve">
+    <value>ФАЙЛ</value>
+  </data>
+  <data name="GroupSheet" xml:space="preserve">
+    <value>АРКУШ</value>
+  </data>
+  <data name="GroupArticle" xml:space="preserve">
+    <value>АРТИКУЛ</value>
+  </data>
+  <data name="GroupChanges" xml:space="preserve">
+    <value>змін: {0}</value>
+  </data>
+  <data name="GroupSkipped" xml:space="preserve">
+    <value>пропущено: {0}</value>
+  </data>
+  <data name="GroupMax" xml:space="preserve">
+    <value>макс. {0}</value>
+  </data>
+  <data name="ReasonUnknownAvailability" xml:space="preserve">
+    <value>Невідомий статус наявності у джерелі</value>
+  </data>
+  <data name="ReasonBadSourceNumber" xml:space="preserve">
+    <value>Значення джерела не перенесено: не число, від’ємне або неоднозначне</value>
+  </data>
+  <data name="ReasonBadSourceDate" xml:space="preserve">
+    <value>Дату в джерелі не розпізнано</value>
+  </data>
+  <data name="ReasonDuplicateArticle" xml:space="preserve">
+    <value>Артикул повторюється: це значення не використано</value>
+  </data>
+  <data name="ReasonNoValueInSource" xml:space="preserve">
+    <value>У джерелі товар є, але без цього значення</value>
+  </data>
+  <data name="EmptySource" xml:space="preserve">
+    <value>{0}: не прочитано жодного товару. Перевірте заголовки колонок.</value>
+  </data>
+  <data name="NoValuesInSources" xml:space="preserve">
+    <value>«{0}» не перенесено: у жодного знайденого товару в джерелах немає цього значення. Перевірте, що така колонка в джерелі є та заповнена.</value>
+  </data>
+  <data name="TaskNoColumnInTemplate" xml:space="preserve">
+    <value>{0}: завдання «{1}» нічого не зробило. У шаблоні магазину {2} не вказано колонку: {3}. Вкажіть її в «Налаштування → Шаблони магазинів».</value>
+  </data>
+  <data name="TaskNoColumnInFile" xml:space="preserve">
+    <value>{0}: завдання «{1}» нічого не зробило. У файлі немає колонки «{3}», яку вказано в шаблоні магазину {2}. Можливо, заголовок перейменували.</value>
+  </data>
+  <data name="NoArticlesFound" xml:space="preserve">
+    <value>{0}: жодного артикулу не знайдено в джерелах, тому з них нічого не перенесено. Артикули мають збігатися символ у символ.</value>
+  </data>
+  <data name="NoDiscountInPriceList" xml:space="preserve">
+    <value>«{0}» не перенесено: знижки та їхні дати читаються лише з файлів магазинів, а всі джерела — прайс-листи.</value>
+  </data>
+  <data name="NoDatesInSources" xml:space="preserve">
+    <value>«{0}» не перенесено: у знайдених товарів у джерелах немає такої дати або їхні знижки вже закінчилися.</value>
+  </data>
+  <data name="FilterSearch" xml:space="preserve">
+    <value>Пошук</value>
+  </data>
+  <data name="FilterAllFiles" xml:space="preserve">
+    <value>Усі файли</value>
+  </data>
+  <data name="FilterAllColumns" xml:space="preserve">
+    <value>Усі колонки</value>
+  </data>
+  <data name="FilterAllReasons" xml:space="preserve">
+    <value>Усі причини</value>
+  </data>
+  <data name="FilterAllChanges" xml:space="preserve">
+    <value>Будь-яка зміна</value>
+  </data>
+  <data name="FilterUp" xml:space="preserve">
+    <value>Зросло</value>
+  </data>
+  <data name="FilterDown" xml:space="preserve">
+    <value>Зменшилось</value>
+  </data>
+  <data name="FilterBig" xml:space="preserve">
+    <value>Змінилося від {0}%</value>
+  </data>
+  <data name="FilterFound" xml:space="preserve">
+    <value>Показано: {0} з {1}</value>
+  </data>
+  <data name="FilterReset" xml:space="preserve">
+    <value>Скинути</value>
+  </data>
+  <data name="TabWarnings" xml:space="preserve">
+    <value>Увага</value>
+  </data>
+  <data name="GroupWarnings" xml:space="preserve">
+    <value>попереджень: {0}</value>
+  </data>
+  <data name="ReasonExpiredDiscount" xml:space="preserve">
+    <value>Знижка в джерелі вже закінчилася</value>
+  </data>
+  <data name="ReasonZeroPrice" xml:space="preserve">
+    <value>Ціна стала нульовою</value>
+  </data>
+  <data name="ReasonDiscountOver100" xml:space="preserve">
+    <value>Знижка більша за 100%</value>
+  </data>
+  <data name="ReasonOldPriceBelowPrice" xml:space="preserve">
+    <value>Стара ціна нижча за нову</value>
+  </data>
+  <data name="ReasonDiscountDatesSwapped" xml:space="preserve">
+    <value>Знижка починається пізніше, ніж закінчується</value>
+  </data>
+  <data name="ReasonSimilarArticle" xml:space="preserve">
+    <value>Не знайдено, але схожий на цей із джерела</value>
+  </data>
+  <data name="ReasonSimilarLink" xml:space="preserve">
+    <value>Зв'язку немає, але схожий на цей із бази зв'язків</value>
+  </data>
+  <data name="ReasonLeadingZeros" xml:space="preserve">
+    <value>Excel малює нулі, яких у клітинці немає</value>
+  </data>
+  <data name="ReasonAmbiguousStatus" xml:space="preserve">
+    <value>Одне слово у різних статусів: узято перший</value>
+  </data>
+  <data name="MassRemovalTitle" xml:space="preserve">
+    <value>Багато товарів знімається з наявності</value>
+  </data>
+  <data name="MassRemovalFile" xml:space="preserve">
+    <value>{0}: {1} з {2}</value>
+  </data>
+  <data name="MassRemovalText" xml:space="preserve">
+    <value>Ці товари не знайшлися в джерелах і стануть недоступними для купівлі:
+{0}
+
+Перевірте, що завантажено всі прайс-листи й вони повні. Продовжити?</value>
+  </data>
+  <data name="NotChanged" xml:space="preserve">
+    <value>Без змін, тому не збережено: {0}</value>
+  </data>
+  <data name="ReasonTargetDiscountEnded" xml:space="preserve">
+    <value>Знижку оновлено, але термін її дії у файлі вже минув</value>
+  </data>
+  <data name="ReasonFormulaNotRecalculated" xml:space="preserve">
+    <value>Формули показують старий результат: відкрийте й збережіть файл в Excel</value>
+  </data>
+  <data name="RepeatedPriceTitle" xml:space="preserve">
+    <value>Різні ціни в одного артикулу</value>
+  </data>
+  <data name="RepeatedPriceText" xml:space="preserve">
+    <value>Артикул {0} трапляється в джерелах з різними цінами: {1}.
+Яку взяти?</value>
+  </data>
+  <data name="RepeatedPriceLowest" xml:space="preserve">
+    <value>Меншу: {0} — {1}, аркуш «{2}», рядок {3}</value>
+  </data>
+  <data name="RepeatedPriceHighest" xml:space="preserve">
+    <value>Більшу: {0} — {1}, аркуш «{2}», рядок {3}</value>
+  </data>
+  <data name="RepeatedPriceFirst" xml:space="preserve">
+    <value>Першу знайдену: {0} — {1}, аркуш «{2}», рядок {3}</value>
+  </data>
+  <data name="TabTime" xml:space="preserve">
+    <value>Час</value>
+  </data>
+  <data name="TimeOpen" xml:space="preserve">
+    <value>Відкриття «{0}»</value>
+  </data>
+  <data name="TimeRead" xml:space="preserve">
+    <value>Читання товарів із «{0}»</value>
+  </data>
+  <data name="TimeTask" xml:space="preserve">
+    <value>Завдання «{0}»</value>
+  </data>
+  <data name="TimeSearch" xml:space="preserve">
+    <value>Пошук товарів за артикулами</value>
+  </data>
+  <data name="TimeRows" xml:space="preserve">
+    <value>Читання рядків</value>
+  </data>
+  <data name="TimeReport" xml:space="preserve">
+    <value>Збір змін</value>
+  </data>
+  <data name="TimeWaiting" xml:space="preserve">
+    <value>Очікування ваших відповідей (не входить до підсумку)</value>
+  </data>
+  <data name="TimeTotal" xml:space="preserve">
+    <value>Разом</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0} с</value>
+  </data>
+  <data name="TimeTiny" xml:space="preserve">
+    <value>менше 0,01 с</value>
+  </data>
+  <data name="TimeHint" xml:space="preserve">
+    <value>Час збереження буде в підсумковому повідомленні, коли файли запишуться. Усі етапи є й у журналі.</value>
+  </data>
+  <data name="TimeFinal" xml:space="preserve">
+    <value>Час роботи: {0}, з них збереження: {1}.</value>
+  </data>
+</root>

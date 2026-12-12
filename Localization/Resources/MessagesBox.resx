@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="Confirm" xml:space="preserve">
+        <value>Confirm</value>
+    </data>
+    <data name="ConfirmText" xml:space="preserve">
+        <value>Are you sure you want a {0}% increase?</value>
+    </data>
+    <data name="Finish" xml:space="preserve">
+        <value>Finished</value>
+    </data>
+    <data name="FinishText" xml:space="preserve">
+        <value>Finished without errors.</value>
+    </data>
+    <data name="FinishWithProblems" xml:space="preserve">
+        <value>Finished with problems.</value>
+    </data>
+    <data name="FinishWithProblemsText" xml:space="preserve">
+        <value>Finished with on problems:</value>
+    </data>
+    <data name="ThisVersionLatestTitle" xml:space="preserve">
+        <value>No Update Needed</value>
+    </data>
+    <data name="ThisVersionLatestText" xml:space="preserve">
+        <value>You already have the latest version of the application.</value>
+    </data>
+    <data name="UpdatesAvailableTitle" xml:space="preserve">
+        <value>Updates Available</value>
+    </data>
+    <data name="UpdatesAvailableText" xml:space="preserve">
+        <value>A new version of the application is available. Would you like to update now?</value>
+    </data>
+    <data name="UnknownShopTitle" xml:space="preserve">
+        <value>Shop not detected</value>
+    </data>
+    <data name="UnknownShopText" xml:space="preserve">
+        <value>Could not detect the shop for "{0}": none of the shop templates matches its column headers. This file will not be processed.</value>
+    </data>
+    <data name="UnknownShopCreate" xml:space="preserve">
+        <value>Create a shop template from this file's headers? After that, specify which column is the article, price and so on, save the template and close the window.</value>
+    </data>
+    <data name="ChooseShopTitle" xml:space="preserve">
+        <value>Choose the shop</value>
+    </data>
+    <data name="ChooseShopText" xml:space="preserve">
+        <value>Several shop templates match these files. Choose which shop each file belongs to.</value>
+    </data>
+    <data name="ChooseShopTarget" xml:space="preserve">
+        <value>File to update</value>
+    </data>
+    <data name="ChooseShopSource" xml:space="preserve">
+        <value>Source</value>
+    </data>
+    <data name="ChooseShopPriceList" xml:space="preserve">
+        <value>— price list, not a shop —</value>
+    </data>
+    <data name="ChooseShopPlaceholder" xml:space="preserve">
+        <value>Choose a shop</value>
+    </data>
+    <data name="ChooseShopApply" xml:space="preserve">
+        <value>Continue</value>
+    </data>
+  <data name="ButtonOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ButtonYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ButtonNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="PickExcelFilesTitle" xml:space="preserve">
+    <value>Select Excel files</value>
+  </data>
+  <data name="ExcelFilesFilter" xml:space="preserve">
+    <value>Excel files</value>
+  </data>
+  <data name="PickFolderTitle" xml:space="preserve">
+    <value>Select a folder</value>
+  </data>
+  <data name="UpdateProgressTitle" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateProgressText" xml:space="preserve">
+    <value>Downloading the update…</value>
+  </data>
+  <data name="PriceListCheckTitle" xml:space="preserve">
+    <value>Price list columns</value>
+  </data>
+  <data name="PriceListCheckText" xml:space="preserve">
+    <value>Check where the program takes articles and prices from. You can mark the columns yourself by clicking cells.</value>
+  </data>
+  <data name="PriceListCheckEdit" xml:space="preserve">
+    <value>Edit columns</value>
+  </data>
+  <data name="PriceListCheckContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="PriceListStateMarked" xml:space="preserve">
+    <value>Read by your marks.</value>
+  </data>
+  <data name="PriceListStateByHeaders" xml:space="preserve">
+    <value>Columns recognized by their headers.</value>
+  </data>
+  <data name="PriceListStateUnknown" xml:space="preserve">
+    <value>Columns not recognized: nothing will be read from this file.</value>
+  </data>
+  <data name="PriceListStateMoved" xml:space="preserve">
+    <value>The rows have moved, the marks no longer fit. Edit the columns to continue.</value>
+  </data>
+  <data name="QuestionApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="QuestionApplyOne" xml:space="preserve">
+    <value>Apply to this one</value>
+  </data>
+  <data name="QuestionApplyAll" xml:space="preserve">
+    <value>Apply to all</value>
+  </data>
+</root>

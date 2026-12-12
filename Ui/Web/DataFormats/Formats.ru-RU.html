@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Формат даты — Excel Shop Synchronizer</title>
+    <link rel="stylesheet" href="../Style.css" />
+</head>
+
+<body>
+<div class="root">
+    <h1 align="center">Формат даты</h1>
+
+    <p class="lang-switch">
+        <b>Русский</b> · <a href="Formats.uk-UA.html">Українська</a> · <a href="Formats.html">English</a>
+    </p>
+
+    <p class="lead">
+        Формат говорит программе, как магазин записывает даты скидок: какую запись читать в его файле и как писать новую. Формат может быть любым — главное, чтобы он совпадал с тем, что требует ваша площадка.
+    </p>
+
+    <h2>Как быстро заполнить</h2>
+    <ol>
+        <li>Откройте файл магазина и скопируйте любую дату скидки.</li>
+        <li>В шаблоне магазина рядом с «Формат даты» нажмите <span class="ui">Подобрать…</span></li>
+        <li>Вставьте дату в поле <span class="ui">Вставьте дату из файла магазина</span> — программа сама определит формат.</li>
+        <li>Проверьте подпись «Сегодня будет: …» — она показывает, как дата попадёт в файл.</li>
+    </ol>
+    <p>Если дату не удалось узнать, соберите формат кнопками там же или выберите готовый.</p>
+
+    <h2>Из чего состоит формат</h2>
+    <table class="Ref">
+        <tr><th>Пишется</th><th>Значит</th><th>Пример</th></tr>
+        <tr><td><code>dd</code></td><td>день, всегда две цифры</td><td>05</td></tr>
+        <tr><td><code>d</code></td><td>день без нуля</td><td>5</td></tr>
+        <tr><td><code>MM</code></td><td>месяц, всегда две цифры</td><td>03</td></tr>
+        <tr><td><code>M</code></td><td>месяц без нуля</td><td>3</td></tr>
+        <tr><td><code>yyyy</code></td><td>год</td><td>2026</td></tr>
+        <tr><td><code>yy</code></td><td>год коротко</td><td>26</td></tr>
+        <tr><td><code>HH</code></td><td>часы, от 00 до 23</td><td>18</td></tr>
+        <tr><td><code>mm</code></td><td>минуты</td><td>31</td></tr>
+        <tr><td><code>ss</code></td><td>секунды</td><td>42</td></tr>
+    </table>
+    <p>Остальные знаки (точка, дефис, косая черта, двоеточие, пробел) пишутся как есть. Слова берутся в апострофы: <code>dd.MM.yyyy 'г.'</code> → 05.03.2026 г.</p>
+
+    <h2>Частые форматы</h2>
+    <table class="Ref">
+        <tr><th>Дата в файле</th><th>Формат</th></tr>
+        <tr><td>05.03.2026</td><td><code>dd.MM.yyyy</code></td></tr>
+        <tr><td>5.3.2026</td><td><code>d.M.yyyy</code></td></tr>
+        <tr><td>05.03.2026 18:31</td><td><code>dd.MM.yyyy HH:mm</code></td></tr>
+        <tr><td>2026-03-05</td><td><code>yyyy-MM-dd</code></td></tr>
+        <tr><td>2026-03-05 18:31:42</td><td><code>yyyy-MM-dd HH:mm:ss</code></td></tr>
+        <tr><td>2026-03-05T18:31:42</td><td><code>yyyy-MM-ddTHH:mm:ss</code></td></tr>
+        <tr><td>05/03/2026</td><td><code>dd/MM/yyyy</code></td></tr>
+        <tr><td>03/05/2026</td><td><code>MM/dd/yyyy</code></td></tr>
+        <tr><td>20260305</td><td><code>yyyyMMdd</code></td></tr>
+    </table>
+
+    <h2>Частые ошибки</h2>
+    <table class="Ref">
+        <tr><th>Неправильно</th><th>Правильно</th><th>Почему</th></tr>
+        <tr><td><code>dd.mm.yyyy</code></td><td><code>dd.MM.yyyy</code></td><td>Маленькие <code>mm</code> — это минуты: вместо месяца в файл попадут они.</td></tr>
+        <tr><td><code>DD.MM.YYYY</code></td><td><code>dd.MM.yyyy</code></td><td>Большие <code>D</code> и <code>Y</code> ничего не значат и попадут в файл буквами.</td></tr>
+        <tr><td><code>dd.MM.yyyy HH:MM</code></td><td><code>dd.MM.yyyy HH:mm</code></td><td>Большие <code>MM</code> — месяц, даже рядом с часами.</td></tr>
+        <tr><td><code>dd.MM.yyyy hh:mm</code></td><td><code>dd.MM.yyyy HH:mm</code></td><td>Маленькие <code>hh</code> считают до 12: 18:00 станет 06:00.</td></tr>
+    </table>
+    <div class="Attention">
+        <p>Похожий на ошибку формат программа отмечает подсказкой, но сохранить его не мешает.</p>
+    </div>
+</div>
+</body>
+
+</html>

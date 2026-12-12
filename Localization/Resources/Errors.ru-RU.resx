@@ -1,0 +1,169 @@
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="NoFetchShops" xml:space="preserve">
+        <value>Нет загруженных магазинов!</value>
+    </data>
+    <data name="CloseWarning" xml:space="preserve">
+        <value>Пожалуйста, закройте окно!</value>
+    </data>
+    <data name="ShopNotFound" xml:space="preserve">
+        <value>Магазин {0} не найден. Хотите добавить его?</value>
+    </data>
+    <data name="NoShopFile" xml:space="preserve">
+        <value>Файл магазина не найден</value>
+    </data>
+    <data name="NoShopFileText" xml:space="preserve">
+        <value>Файл этого магазина не найден.</value>
+    </data>
+    <data name="ShopExistText" xml:space="preserve">
+        <value>Магазин с таким именем уже существует.</value>
+    </data>
+    <data name="ShopExist" xml:space="preserve">
+        <value>Конфликт имени магазина</value>
+    </data>
+    <data name="NetworkErrorTitle" xml:space="preserve">
+        <value>Ошибка сети</value>
+    </data>
+    <data name="NetworkErrorText" xml:space="preserve">
+        <value>Произошла ошибка сети. Проверьте подключение к интернету и попробуйте снова.</value>
+    </data>
+    <data name="UnknownErrorTitle" xml:space="preserve">
+        <value>Неизвестная ошибка</value>
+    </data>
+    <data name="UnknownErrorText" xml:space="preserve">
+        <value>Произошла непредвиденная ошибка. Попробуйте снова или свяжитесь с разработчиком, если проблема сохраняется.</value>
+    </data>
+    <data name="UnsupportedOSUpdateTitle" xml:space="preserve">
+        <value>Обновление не поддерживается</value>
+    </data>
+    <data name="UnsupportedOSUpdateText" xml:space="preserve">
+        <value>Ваша версия операционной системы не поддерживается для этого обновления. Пожалуйста, обновите ОС или свяжитесь с разработчиком.</value>
+    </data>
+    <data name="ActionFailedTitle" xml:space="preserve">
+        <value>Действие не выполнено</value>
+    </data>
+    <data name="FileReadFailed" xml:space="preserve">
+        <value>Не удалось прочитать файл «{0}»: {1}
+
+Ничего не изменено. Проверьте, что файл открывается в Excel и не защищён паролем, или уберите его из списка.</value>
+    </data>
+    <data name="ErrorNoShopName" xml:space="preserve">
+        <value>Не удалось точно определить магазин файла "{0}", поэтому файл не обработан. Пожалуйста, проверьте содержимое файла или создайте шаблон.</value>
+    </data>
+    <data name="SaveFailedText" xml:space="preserve">
+        <value>Не удалось сохранить «{0}».
+
+{1}
+
+Закройте файл, если он открыт, и нажмите ОК, чтобы повторить, или Отмена, чтобы пропустить его.</value>
+    </data>
+    <data name="SaveSkipped" xml:space="preserve">
+        <value>Файл «{0}» не сохранён: {1}</value>
+    </data>
+    <data name="InvalidShopName" xml:space="preserve">
+        <value>Недопустимое имя магазина</value>
+    </data>
+    <data name="InvalidShopNameText" xml:space="preserve">
+        <value>Имя «{0}» нельзя использовать. Оно не должно быть пустым, содержать символы \ / : * ? " &lt; &gt; | или совпадать с зарезервированным системным именем.</value>
+    </data>
+    <data name="InvalidPercent" xml:space="preserve">
+        <value>Неверная наценка</value>
+    </data>
+    <data name="InvalidPercentText" xml:space="preserve">
+        <value>«{0}» — недопустимое значение наценки. Введите неотрицательное число, например 10 или 110.</value>
+    </data>
+    <data name="UpdateDownloadFailedTitle" xml:space="preserve">
+        <value>Не удалось обновить</value>
+    </data>
+    <data name="UpdateDownloadFailedText" xml:space="preserve">
+        <value>Не удалось скачать или проверить обновление. Попробуйте позже.</value>
+    </data>
+    <data name="UpdateNoWriteAccessTitle" xml:space="preserve">
+        <value>Нет доступа к папке</value>
+    </data>
+    <data name="UpdateNoWriteAccessText" xml:space="preserve">
+        <value>Программа не может обновиться: нет прав на запись в её папку. Перенесите программу в свою папку (например, в папку пользователя).</value>
+    </data>
+    <data name="UpdateFailedTitle" xml:space="preserve">
+        <value>Обновление не установлено</value>
+    </data>
+    <data name="UpdateFailedText" xml:space="preserve">
+        <value>Обновление не удалось установить, поэтому оставлена прежняя версия. Подробности — в файле update-error.old.log в папке программы.</value>
+    </data>
+    <data name="UpdateManualDownloadPrompt" xml:space="preserve">
+        <value>Открыть страницу загрузки, чтобы установить новую версию вручную?</value>
+    </data>
+  <data name="TaskDependencyNotSelected" xml:space="preserve">
+    <value>Задаче «{0}» нужна задача «{1}». Отметьте и её или снимите «{0}».</value>
+  </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>Не удалось подготовить предпросмотр, поэтому файлы не сохранены: {0}</value>
+  </data>
+  <data name="LinksDatabaseFailed" xml:space="preserve">
+    <value>Не удалось прочитать базу связей товаров, поэтому запуск прерван и ничего не сохранено.
+Проверьте папку базы в настройках. Если файл повреждён, переименуйте Products.db и перезапустите программу: создастся новая пустая база.
+
+{0}</value>
+  </data>
+  <data name="DateFormatNotSet" xml:space="preserve">
+    <value>{0}: в шаблоне магазина {1} не указан формат даты, даты скидок не перенесены.</value>
+  </data>
+  <data name="GuideNotOpened" xml:space="preserve">
+    <value>Не удалось открыть инструкцию:
+{0}</value>
+  </data>
+  <data name="NoFilesTitle" xml:space="preserve">
+    <value>Не выбраны файлы</value>
+  </data>
+  <data name="NoTargetFiles" xml:space="preserve">
+    <value>Добавьте хотя бы один файл для обновления.</value>
+  </data>
+  <data name="NoSourceFiles" xml:space="preserve">
+    <value>Выбранные задачи берут данные из файлов-источников. Добавьте хотя бы один источник.</value>
+  </data>
+  <data name="PriceListNeedsCheck" xml:space="preserve">
+    <value>Разметка не подходит прайс-листу ({0}): строки в нём сдвинулись. Откройте «Сведения о файле» и проверьте разметку на вкладке «Данные». Файлы не изменены.</value>
+  </data>
+  <data name="FileChangedTitle" xml:space="preserve">
+    <value>Файл изменён</value>
+  </data>
+  <data name="FileChangedText" xml:space="preserve">
+    <value>Файл «{0}» изменён другой программой (например, сохранён в Excel) уже после начала обработки.
+
+ОК — сохранить поверх: те правки пропадут (прежний вариант останется рядом как .bak).
+Отмена — не сохранять этот файл.</value>
+  </data>
+  <data name="FileChangedReason" xml:space="preserve">
+    <value>во время обработки его изменила другая программа</value>
+  </data>
+  <data name="BrokenTemplatesTitle" xml:space="preserve">
+    <value>Шаблоны магазинов не загружены</value>
+  </data>
+  <data name="BrokenTemplatesText" xml:space="preserve">
+    <value>Эти файлы шаблонов повреждены и пропущены: {0}.
+
+Они лежат в папке {1}. Создайте шаблоны заново или восстановите файлы из копии.</value>
+  </data>
+  <data name="DuplicateTemplatesText" xml:space="preserve">
+    <value>Эти файлы шаблонов пропущены: магазин с таким же именем уже есть в другом файле: {0}.
+
+Они лежат в папке {1}. Удалите лишние копии или перенесите их в другую папку.</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>файл не найден. Возможно, он перемещён, удалён или диск не подключён.</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>Настройки действуют, но записать их на диск не удалось: после перезапуска вернутся прежние. Проверьте свободное место и доступ к папке настроек.</value>
+  </data>
+</root>

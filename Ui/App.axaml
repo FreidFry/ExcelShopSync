@@ -1,0 +1,44 @@
+﻿<Application
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="d"
+  x:Class="Ui.App"
+>
+  <Application.Styles>
+    <!-- Акцент Fluent (флажки, прогресс, фокус, выделение) — тот же зелёный, что и у кнопок;
+         оттенки для наведения и нажатия FluentTheme рассчитывает сам. -->
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#1F7A4D" />
+        <ColorPaletteResources x:Key="Dark" Accent="#2FA36A" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <!-- Без своей темы DataGrid не рисуется вовсе — таблица остаётся пустой. -->
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Theme.axaml" />
+    <!-- Заголовок и панель задач берут иконку окна, а не exe; стиль — чтобы не забыть её в новом окне. -->
+    <Style Selector="Window">
+      <Setter Property="Icon" Value="avares://ExcelShopSyncronizer/AppIco.ico" />
+    </Style>
+  </Application.Styles>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://ExcelShopSyncronizer/Resources/Colors/Dark.axaml" />
+          </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+          <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://ExcelShopSyncronizer/Resources/Colors/Light.axaml" />
+          </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

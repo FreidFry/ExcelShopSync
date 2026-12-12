@@ -1,0 +1,166 @@
+<Styles
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+>
+  <!--
+    Строка задачи: вся строка — одна большая кнопка (флажок слева, название и пояснение,
+    справа — дополнительное поле). Разделителей нет: строки отделяет наведение и отступы.
+  -->
+  <Style Selector=":is(Border).taskRow">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+
+  <Style Selector=":is(Border).taskRow > Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+
+  <Style Selector=":is(Border).taskRow > Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
+
+  <Style Selector=":is(Border).taskRow > Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBackground}" />
+  </Style>
+
+  <!-- Включённая задача слегка подсвечена — выбор видно издалека. -->
+  <Style Selector=":is(Control).checked Border.taskRow">
+    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+  </Style>
+
+  <Style Selector="Border.taskRow TextBlock.taskTitle">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="Border.taskRow TextBlock.taskDescription">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- Ошибка ввода показывается прямо в пояснении строки, а не только во всплывающей подсказке. -->
+  <Style Selector=":is(Control).hasError Border.taskRow TextBlock.taskDescription">
+    <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+  </Style>
+
+  <!--
+    Группа «задача + подпункты». Раскрытая группа обведена, а подпункты висят на линии
+    слева от флажка задачи: видно, что это настройки задачи, а не отдельные задачи.
+  -->
+  <Style Selector="Border.taskGroup">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+
+  <Style Selector="Border.taskGroup.expanded">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoft}" />
+    <Setter Property="Margin" Value="0,4" />
+  </Style>
+
+  <Style Selector="Border.subOptions">
+    <Setter Property="Margin" Value="21,0,8,8" />
+    <Setter Property="Padding" Value="10,0,0,0" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+  </Style>
+
+  <!-- Подпункт: строка поменьше, чем у задачи. -->
+  <Style Selector=":is(Control).subOption Border.taskGroup">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+
+  <Style Selector=":is(Control).subOption Border.taskRow > Button">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+
+  <Style Selector=":is(Control).subOption Border.taskRow TextBlock.taskTitle">
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- Поле настройки внутри панели подпунктов (процент наценки). -->
+  <Style Selector="Grid.subOptionField">
+    <Setter Property="Margin" Value="10,6" />
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+
+  <Style Selector="Grid.subOptionField TextBlock.taskTitle">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="Grid.subOptionField TextBlock.taskDescription">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- Сводка включённых подпунктов справа от названия задачи. -->
+  <Style Selector="Border.optionsSummary">
+    <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.optionsSummary > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+  </Style>
+
+  <!-- Стрелка подпунктов видна всегда; у раскрытой панели она отражена по вертикали. -->
+  <Style Selector="Button.expandBtn">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+  </Style>
+
+  <Style Selector="Button.expandBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+  </Style>
+
+  <Style Selector="Button.expandBtn PathIcon">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Button.expandBtn.expanded PathIcon">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+
+  <!-- Флажок только отображает состояние: щелчок обрабатывает вся строка. -->
+  <Style Selector="CheckBox.taskRowBtn">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+</Styles>

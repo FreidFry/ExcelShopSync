@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="NoFetchShops" xml:space="preserve">
+        <value>No fetch shops!</value>
+    </data>
+    <data name="ShopNotFound" xml:space="preserve">
+        <value>Shop {0} not found. Do you want to add it?</value>
+    </data>
+    <data name="CloseWarning" xml:space="preserve">
+        <value>Please close window!</value>
+    </data>
+    <data name="NoShopFile" xml:space="preserve">
+        <value>File store not found</value>
+    </data>
+    <data name="NoShopFileText" xml:space="preserve">
+        <value>The file for this store was not found.</value>
+    </data>
+    <data name="ShopExist" xml:space="preserve">
+        <value>Conflict over the name of the store</value>
+    </data>
+    <data name="ShopExistText" xml:space="preserve">
+        <value>A store with that name already exists.</value>
+    </data>
+    <data name="NetworkErrorTitle" xml:space="preserve">
+        <value>Network Error</value>
+    </data>
+    <data name="NetworkErrorText" xml:space="preserve">
+        <value>A network error occurred. Please check your internet connection and try again.</value>
+    </data>
+    <data name="UnknownErrorTitle" xml:space="preserve">
+        <value>Unknown Error</value>
+    </data>
+    <data name="UnknownErrorText" xml:space="preserve">
+        <value>An unexpected error occurred. Please try again or contact the developer if the problem persists.</value>
+    </data>
+    <data name="UnsupportedOSUpdateTitle" xml:space="preserve">
+        <value>Update Not Supported</value>
+    </data>
+    <data name="UnsupportedOSUpdateText" xml:space="preserve">
+        <value>Your operating system version is not supported for this update. Please update your OS or contact the developer.</value>
+    </data>
+    <data name="ActionFailedTitle" xml:space="preserve">
+        <value>Action not completed</value>
+    </data>
+    <data name="FileReadFailed" xml:space="preserve">
+        <value>Could not read file "{0}": {1}
+
+Nothing has been changed. Check that the file opens in Excel and is not password protected, or remove it from the list.</value>
+    </data>
+    <data name="ErrorNoShopName" xml:space="preserve">
+        <value>The shop of file "{0}" could not be determined for certain, so the file was not processed. Please check the file contents or create a template.</value>
+    </data>
+    <data name="SaveFailedText" xml:space="preserve">
+        <value>Could not save "{0}".
+
+{1}
+
+Close the file if it is open and press OK to retry, or Cancel to skip it.</value>
+    </data>
+    <data name="SaveSkipped" xml:space="preserve">
+        <value>File "{0}" was not saved: {1}</value>
+    </data>
+    <data name="InvalidShopName" xml:space="preserve">
+        <value>Invalid shop name</value>
+    </data>
+    <data name="InvalidShopNameText" xml:space="preserve">
+        <value>The name "{0}" cannot be used. It must not be empty and must not contain the characters \ / : * ? " &lt; &gt; | or be a reserved system name.</value>
+    </data>
+    <data name="InvalidPercent" xml:space="preserve">
+        <value>Invalid price increase</value>
+    </data>
+    <data name="InvalidPercentText" xml:space="preserve">
+        <value>"{0}" is not a valid price increase. Enter a non-negative number, for example 10 or 110.</value>
+    </data>
+    <data name="UpdateDownloadFailedTitle" xml:space="preserve">
+        <value>Update Failed</value>
+    </data>
+    <data name="UpdateDownloadFailedText" xml:space="preserve">
+        <value>Could not download or verify the update. Please try again later.</value>
+    </data>
+    <data name="UpdateNoWriteAccessTitle" xml:space="preserve">
+        <value>No Write Access</value>
+    </data>
+    <data name="UpdateNoWriteAccessText" xml:space="preserve">
+        <value>The program cannot update itself: there is no permission to write to its folder. Move the program to a folder you own (for example, in your user folder).</value>
+    </data>
+    <data name="UpdateFailedTitle" xml:space="preserve">
+        <value>Update Not Installed</value>
+    </data>
+    <data name="UpdateFailedText" xml:space="preserve">
+        <value>The update could not be installed, so the previous version was kept. Details are in update-error.old.log in the program folder.</value>
+    </data>
+    <data name="UpdateManualDownloadPrompt" xml:space="preserve">
+        <value>Open the download page to install the new version manually?</value>
+    </data>
+  <data name="TaskDependencyNotSelected" xml:space="preserve">
+    <value>Task “{0}” needs task “{1}”. Select it too, or clear “{0}”.</value>
+  </data>
+  <data name="PreviewFailed" xml:space="preserve">
+    <value>Could not prepare the preview, so nothing was saved: {0}</value>
+  </data>
+  <data name="LinksDatabaseFailed" xml:space="preserve">
+    <value>The product links database could not be read, so the run was stopped and nothing was saved.
+Check the database folder in Settings. If the file is damaged, rename Products.db and restart the program: a new empty database will be created.
+
+{0}</value>
+  </data>
+  <data name="DateFormatNotSet" xml:space="preserve">
+    <value>{0}: no date format is set in the template of shop {1}, so discount dates were not transferred.</value>
+  </data>
+  <data name="GuideNotOpened" xml:space="preserve">
+    <value>Could not open the guide:
+{0}</value>
+  </data>
+  <data name="NoFilesTitle" xml:space="preserve">
+    <value>No files selected</value>
+  </data>
+  <data name="NoTargetFiles" xml:space="preserve">
+    <value>Add at least one file to update.</value>
+  </data>
+  <data name="NoSourceFiles" xml:space="preserve">
+    <value>The selected tasks take data from source files. Add at least one source file.</value>
+  </data>
+  <data name="PriceListNeedsCheck" xml:space="preserve">
+    <value>The saved marks do not fit the price list ({0}): its rows have moved. Open “File details” and check the marks on the “Data” tab. Nothing has been changed.</value>
+  </data>
+  <data name="FileChangedTitle" xml:space="preserve">
+    <value>The file has changed</value>
+  </data>
+  <data name="FileChangedText" xml:space="preserve">
+    <value>The file “{0}” was changed by another program (for example, saved in Excel) after the run started.
+
+OK — save over it: those changes will be lost (the previous version stays next to it as .bak).
+Cancel — do not save this file.</value>
+  </data>
+  <data name="FileChangedReason" xml:space="preserve">
+    <value>it was changed by another program during the run</value>
+  </data>
+  <data name="BrokenTemplatesTitle" xml:space="preserve">
+    <value>Shop templates not loaded</value>
+  </data>
+  <data name="BrokenTemplatesText" xml:space="preserve">
+    <value>These template files are damaged and were skipped: {0}.
+
+They are in the folder {1}. Create the templates again or restore the files from a backup.</value>
+  </data>
+  <data name="DuplicateTemplatesText" xml:space="preserve">
+    <value>These template files were skipped because another file already holds the shop with the same name: {0}.
+
+They are in the folder {1}. Delete the extra copies or move them to another folder.</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>the file was not found. It may have been moved or deleted, or the drive is not connected.</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>The settings are in effect now but could not be written to disk: after a restart the previous ones will return. Check free disk space and access to the settings folder.</value>
+  </data>
+</root>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Excel Shop Synchronizer — user guide</title>
+    <link rel="stylesheet" href="Style.css" />
+</head>
+
+<body>
+<div class="root">
+    <h1 align="center">Excel Shop Synchronizer</h1>
+
+    <p class="lang-switch">
+        <b>English</b> · <a href="Guid.ru-RU.html">Русский</a> · <a href="Guid.uk-UA.html">Українська</a>
+    </p>
+
+    <p class="lead">
+        The program copies prices, availability, quantities and discounts from supplier price lists and other shops'
+        files into the Excel files of your shop or marketplace — matched by article number, no manual copying.
+    </p>
+
+    <div class="toc">
+        <b>Contents</b>
+        <ol>
+            <li><a href="#quick">Quick start</a></li>
+            <li><a href="#terms">Key terms</a></li>
+            <li><a href="#files">Step 1. Files</a></li>
+            <li><a href="#tasks">Step 2. What to do</a></li>
+            <li><a href="#run">Step 3. Running and preview</a></li>
+            <li><a href="#pricelist">How to format a price list</a></li>
+            <li><a href="#shops">Shop templates</a></li>
+            <li><a href="#links">Product links</a></li>
+            <li><a href="#settings">Settings</a></li>
+            <li><a href="#problems">Troubleshooting</a></li>
+            <li><a href="#contacts">Contacts</a></li>
+        </ol>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="quick">Quick start</h1>
+
+    <ol class="steps">
+        <li><b>Set up a shop template once</b> — tell the program which column of your file holds the article,
+            price, availability and so on: <span class="ui">Settings → Shop templates → Open</span>
+            (<a href="#shops">details</a>).</li>
+        <li><b>Close the files in Excel</b> and make backups.</li>
+        <li>In the <span class="ui">Files to update</span> card click <span class="ui">Add files</span>
+            and choose your shop's file(s).</li>
+        <li>In the <span class="ui">Data sources</span> card add a supplier price list or another shop's file.</li>
+        <li>Under <span class="ui">What to do</span> tick the tasks you need (for example <span class="ui">Copy prices</span>
+            and <span class="ui">Copy availability</span>).</li>
+        <li>Click <span class="ui">Execute</span>. Review the changes in the preview window and click
+            <span class="ui">Save</span> — or <span class="ui">Cancel</span> if something looks wrong.</li>
+    </ol>
+
+    <div class="Note Tip">
+        <p>The program remembers the selected tasks, the markup percent and the file list between launches.</p>
+    </div>
+
+    <div class="Note Danger">
+        <p><b>The main rule:</b> products are matched <b>by article, character for character</b>. Latin
+            <code>K</code> and Cyrillic <code>К</code>, an extra space or different letter case make different articles.
+            If one product has different articles in different files, link them in <a href="#links">Product links</a>.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="terms">Key terms</h1>
+
+    <ul>
+        <li><b>File to update</b> — your shop's file; the program <i>writes</i> new values into it.</li>
+        <li><b>Data source</b> — a file the values are <i>taken</i> from. The program never changes sources.
+            There are two kinds of sources:
+            <ul>
+                <li><b>price list</b> — a supplier file with standard headers (<a href="#pricelist">requirements</a>);</li>
+                <li><b>shop file</b> — another shop's export that has a shop template.</li>
+            </ul>
+        </li>
+        <li><b>Shop template</b> — a description of a particular shop's file: where the article, price and availability
+            are, how availability statuses are written, which date format is used. The program uses templates to
+            recognise which shop a file belongs to.</li>
+        <li><b>Product link</b> — a record saying "this article in the price list = that article in shop X".</li>
+    </ul>
+
+    <div class="Note">
+        <p><code>.xlsx</code> and <code>.xlsm</code> files are supported. Password-protected files and the old
+            <code>.xls</code> format are not. Formulas are not recalculated and macros are not run.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="files">Step 1. Files</h1>
+
+    <img class="shot" src="img/main.png" alt="Main window: file cards on the left, the task list on the right, the Execute button at the bottom">
+
+    <p>The left part of the main window has two cards:</p>
+    <table class="Ref">
+        <tr><th>Card</th><th>What to add</th></tr>
+        <tr>
+            <td><span class="ui">Files to update</span></td>
+            <td>Your shop's files. Each needs a <a href="#shops">shop template</a>, otherwise the program does not
+                know which columns to write to.</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Data sources</span></td>
+            <td>Supplier price lists and/or other shops' files.</td>
+        </tr>
+    </table>
+
+    <ul>
+        <li><span class="ui">Add files</span> — pick one or several files.</li>
+        <li><span class="ui">Edit file list</span> — open the list of selected files, tick the ones you don't need and
+            click <span class="ui">Remove</span>. The files on disk are not touched.</li>
+    </ul>
+
+    <div class="Note Warn">
+        <p><b>One article — one source.</b> If an article appears in several sources, the value is taken from the
+            one where it was found first. If you have several price lists with the same products, merge them into
+            one file beforehand. If the prices differ, the program asks which one to take. Values that were not used are listed on the "Skipped" tab of the preview. Sources with different products can be added in any number.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="tasks">Step 2. What to do</h1>
+
+    <p>Tick one or more tasks. The order of the ticks doesn't matter — tasks always run in the right sequence:
+        copying prices, stock and discounts first, then the markup, and finding missing products last.</p>
+
+    <table class="Ref">
+        <tr><th>Task</th><th>What it does</th><th>Data comes from</th></tr>
+        <tr><th colspan="3">PRICES</th></tr>
+        <tr>
+            <td><span class="ui">Copy prices</span></td>
+            <td>Writes the source price into the "Price" column of the file to update.</td>
+            <td>Price list or shop file</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Markup</span></td>
+            <td>Raises prices in the file to update by the given percent (<a href="#markup">how it is calculated</a>).</td>
+            <td>Prices of the file to update itself</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Round prices</span></td>
+            <td>Prices become whole numbers, no cents (standard rounding: 10.5 → 11).
+                Applies to copied prices and to the markup.</td>
+            <td>—</td>
+        </tr>
+        <tr><th colspan="3">STOCK</th></tr>
+        <tr>
+            <td><span class="ui">Copy availability</span></td>
+            <td>Copies the status — "In stock", "On order", "Out of stock", "Ready to ship" — and writes it the way your
+                shop expects (using the template's <a href="#shops">availability values</a>).</td>
+            <td>Price list or shop file</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Copy quantity</span></td>
+            <td>Copies the quantity in stock.</td>
+            <td>Price list or shop file</td>
+        </tr>
+        <tr><th colspan="3">DISCOUNTS</th></tr>
+        <tr>
+            <td><span class="ui">Copy discount</span></td>
+            <td>Copies the discount value as is.</td>
+            <td>Shop file only</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Copy discount dates</span></td>
+            <td>Copies the promotion start and end dates.</td>
+            <td>Shop file only</td>
+        </tr>
+        <tr><th colspan="3">CHECK</th></tr>
+        <tr>
+            <td><span class="ui">Find missing products</span></td>
+            <td>Finds articles that are not in the sources and highlights their cells in pink in the saved file.</td>
+            <td>Articles of all sources</td>
+        </tr>
+        <tr>
+            <td><span class="ui">Also mark them out of stock</span></td>
+            <td>A sub-option of the previous task (the arrow on its row). Products whose articles are not in any source get "Out of stock" and quantity <code>0</code>.
+                Only the columns present in the shop template are changed.</td>
+            <td>Articles of all sources</td>
+        </tr>
+    </table>
+
+    <h2 id="markup">Markup</h2>
+    <p>Type a number into the field next to the <span class="ui">Markup</span> task. Below 100 it is a markup
+        percent; 100 and above it is a percent of the current price:</p>
+    <table class="Ref">
+        <tr><th>You enter</th><th>Price 1000 becomes</th><th>Meaning</th></tr>
+        <tr><td><code>10</code></td><td>1100</td><td>+10%</td></tr>
+        <tr><td><code>110</code></td><td>1100</td><td>110% of the price (same thing)</td></tr>
+        <tr><td><code>50</code></td><td>1500</td><td>+50%</td></tr>
+        <tr><td><code>150</code></td><td>1500</td><td>150% of the price</td></tr>
+        <tr><td><code>0</code> or <code>100</code></td><td>1000</td><td>price unchanged</td></tr>
+        <tr><td><code>250</code></td><td>2500</td><td>above 200 — the program asks for confirmation</td></tr>
+    </table>
+    <p>The new price is written to the <b>"Old price"</b> column, and "Price" stays the same. If the shop template or the file
+        has no "Old price", "Price" itself is changed.</p>
+    <div class="Note">
+        <p>If both <span class="ui">Copy prices</span> and <span class="ui">Markup</span> are ticked, the markup is
+            applied to the copied prices. Negative numbers and text are rejected — the field turns red.</p>
+    </div>
+
+    <h2>Availability and "Also mark them out of stock"</h2>
+    <ul>
+        <li>In a price list the status must be written with one of the recognised values
+            (<a href="#availability-values">list</a>). Other values (for example <code>+</code> or <code>yes</code>)
+            are not transferred and are listed under <span class="ui">Skipped</span>.</li>
+        <li><span class="ui">Also mark them out of stock</span> needs at least one source — otherwise every product
+            would be "missing", so the program changes nothing and shows a warning. The same happens if no products
+            could be read from one of the sources.</li>
+        <li>If more than 30% of the file's products (and at least ten) would go out of stock, the program asks first:
+            often it means a price list was not added.</li>
+        <li>If the "Out of stock" value is empty in your shop template, only the quantity is set to zero and the
+            program shows a warning.</li>
+    </ul>
+
+    <h2>Discounts and discount dates</h2>
+    <ul>
+        <li>The discount is <b>copied as is</b>: the program does not convert it (for example, 110% is not turned into 10%).
+            “15”, “15%” and the Excel percent format are understood alike.</li>
+        <li>To copy dates, the shop templates must have the date columns and the <span class="ui">Date Format</span>
+            field filled in. Each date is copied only if its column exists in both shops.</li>
+        <li>If the end date in the source has already passed, the discount and its dates are not copied.
+            This is checked when the source shop template has the end-date column; if the date cannot be read, the discount
+            is copied and the row is listed under <span class="ui">Skipped</span>. A date stored as text also needs the
+            <span class="ui">Date Format</span>.</li>
+    </ul>
+
+    <h2>Find missing products</h2>
+    <ul>
+        <li>At least one source is required.</li>
+        <li>Missing articles and rows with an empty article are listed in the preview on the
+            <span class="ui">Skipped</span> tab (reasons "Not found in source files" and "Empty article") and in the report.</li>
+        <li>After saving, the cells of those articles are highlighted in pink in the file to update.</li>
+    </ul>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="run">Step 3. Running and preview</h1>
+
+    <ol class="steps">
+        <li>Click <span class="ui">Execute</span> in the bottom right corner. If no task is selected, the program will
+            remind you. While the markup percent is invalid, the button is disabled.</li>
+        <li>The bottom bar shows which task is running and how many rows are done. <span class="ui">Stop</span>
+            interrupts the run — the files are <b>not saved</b>.</li>
+        <li>The <span class="ui">Preview changes</span> window opens. No file is changed until you click
+            <span class="ui">Save</span>.
+            <ul>
+                <li><span class="ui">Changes</span> — every changed cell: file, sheet, row, article, "Old" → "New"
+                    and the change in %. The largest changes come first; changes of 50% or more are highlighted — check them.</li>
+                <li><span class="ui">Attention</span> — things that will be saved or were skipped but look odd: price 0, a discount
+                    over 100%, an old price below the new one, swapped discount dates, a similar article in the source or in the links database,
+                    formulas (until the saved file is opened and saved in Excel, they keep the old result). The tab is shown only when there are any.</li>
+                <li><span class="ui">Skipped</span> — rows that could not be processed, with a reason
+                    (not in sources, empty article, not a number, unknown availability, ended discount).</li>
+                <li><span class="ui">Errors</span> — problems with files and sheets.</li>
+                <li><span class="ui">Time</span> — how long each stage took: opening and reading the files and every task.</li>
+            </ul>
+            Search and filters above the table narrow it down by reason, file, column or change. They do not affect what is saved.
+        </li>
+        <li><span class="ui">Save</span> writes the files; <span class="ui">Cancel</span> discards all changes.</li>
+        <li>A <b>run report</b> (<code>.xlsx</code>) appears next to the saved file, with the same
+            "Changes", "Attention", "Skipped" and "Errors" sheets — handy to keep or send.</li>
+    </ol>
+
+    <img class="shot" src="img/preview.png" alt="Preview changes: article, column, old value, new value and the change in percent">
+
+    <h2 id="questions">Questions during a run</h2>
+    <p>When the program cannot decide by itself, it asks — before the preview, while no file has been changed yet:</p>
+    <table class="Ref">
+        <tr><th>Question</th><th>When it appears</th></tr>
+        <tr><td><span class="ui">Choose the shop</span></td>
+            <td>Several templates fit the file. If a source is not a shop's file, choose "price list, not a shop".</td></tr>
+        <tr><td><span class="ui">Price list columns</span></td>
+            <td>One of the sources is a price list without <a href="#marks">marks</a>. Check where articles and prices are taken from:
+                you can continue or edit the columns.</td></tr>
+        <tr><td><span class="ui">Different prices for one article</span></td>
+            <td>The article occurs several times in the sources with different prices. Choose the lowest, the highest or the first one found.</td></tr>
+        <tr><td><span class="ui">Many products are going out of stock</span></td>
+            <td>More than 30% of the file's products (and at least 10) were not found in the sources. This often means that
+                a wrong or incomplete price list is loaded.</td></tr>
+    </table>
+
+    <img class="shot" src="img/question.png" alt="The question about different prices for one article, with three answers">
+
+    <ul>
+        <li><span class="ui">Apply to this one</span> — the answer is for this product only; the program will ask about the next one.</li>
+        <li><span class="ui">Apply to all</span> — the same answer for all such questions until the end of this run.
+            Next time the program will ask again.</li>
+        <li><span class="ui">Cancel</span> stops <b>the whole run</b>; no file is saved.</li>
+    </ul>
+
+    <h2>Saved files</h2>
+
+    <div class="Note Warn">
+        <p>A file that is open in Excel cannot be saved — the program will ask you to close it and <b>retry</b>,
+            or to <b>skip</b> that file.</p>
+    </div>
+
+    <div class="Note">
+        <p>Whether to overwrite the original file or save to a new one is set in <a href="#settings">Settings</a>.
+            A new file is named <code>NameNew.xlsx</code> (then <code>NameNew (2).xlsx</code>, and so on).
+            A file in which nothing changed is not saved.
+            When overwriting, the previous version is kept next to it as <code>Name.xlsx.bak</code>.</p>
+    </div>
+
+    <h3 id="colors">What the cell colours mean</h3>
+    <table class="Ref">
+        <tr><th>Colour</th><th>Meaning</th></tr>
+        <tr><td style="background-color: #ffff00">Yellow</td><td>The cell was changed.</td></tr>
+        <tr><td style="background-color: #008000; color: #fff">Green</td>
+            <td>The cell was changed although it was already yellow: by a second task or by an earlier run on the same file.</td></tr>
+        <tr><td style="background-color: #ffc7ce">Pink</td>
+            <td>The article is not in the sources. Only with the <span class="ui">Find missing products</span> task.</td></tr>
+    </table>
+    <p>The program does not remove earlier fill. To see only the new changes, clear it in Excel before the run.</p>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="pricelist">How to format a price list</h1>
+
+    <div class="Note Tip">
+        <p>Rules for writing numbers and examples of what works and what doesn't are on a separate page,
+            <a href="PriceList.html"><b>How to fill in a price list</b></a>. You can send it to your supplier.</p>
+        <p><b>No headers, or the columns shift?</b> <a href="#marks">Mark the columns yourself</a>.</p>
+    </div>
+
+    <p>A price list needs no template: the program finds the header row by standard column names.
+        Letter case, extra spaces, a trailing colon and units ("Price, UAH") don't matter.</p>
+
+    <table class="Ref">
+        <tr><th>Value</th><th>Accepted headers</th></tr>
+        <tr><td>Article</td><td><code>Article</code>, <code>Артикул</code>, <code>Артикул товара</code>, <code>Артикул товару</code></td></tr>
+        <tr><td>Price</td><td><code>Price</code>, <code>Цена</code>, <code>Ціна</code></td></tr>
+        <tr><td>Availability</td><td><code>Availability</code>, <code>Наличие</code>, <code>Наявність</code></td></tr>
+        <tr><td>Quantity</td><td><code>Quantity</code>, <code>Количество</code>, <code>Кількість</code>, <code>Остаток</code>, <code>Залишок</code></td></tr>
+    </table>
+
+    <h3 id="availability-values">Availability values in a price list</h3>
+    <table class="Ref">
+        <tr><th>Status</th><th>What to write in the cell</th></tr>
+        <tr><td>In stock</td><td><code>InStock</code>, <code>В наличии</code>, <code>У наявності</code>, <code>В наявності</code></td></tr>
+        <tr><td>On order</td><td><code>OnOrder</code>, <code>Под заказ</code>, <code>Під замовлення</code></td></tr>
+        <tr><td>Out of stock</td><td><code>OutOfStock</code>, <code>Нет в наличии</code>, <code>Немає у наявності</code>, <code>Немає в наявності</code></td></tr>
+        <tr><td>Ready to ship</td><td><code>ReadyToGo</code>, <code>Готов к отправке</code>, <code>Готово к отправке</code>, <code>Готове до відправки</code>, <code>Готово до відправки</code></td></tr>
+    </table>
+
+    <h2 id="marks">Marks: when there are no headers or the columns shift</h2>
+    <p>You don't need to redo such a price list: click to show the program where the articles and prices are.</p>
+
+    <img class="shot" src="img/markup.png" alt="File details, the Data tab: article and price columns are marked in two blocks">
+
+    <ol class="steps">
+        <li>Add the price list to <span class="ui">Data sources</span>, open
+            <span class="ui">Edit file list</span> and click <span class="ui">Details</span> next to it.
+            Go to the <span class="ui">Data</span> tab.</li>
+        <li>Try <span class="ui">Find automatically</span>: the program looks for articles it knows from the files to update
+            and <a href="#links">product links</a>. Check the result and mark the missing prices.</li>
+        <li>Or mark it yourself: select <span class="ui">Article</span> and click the <b>first</b> article, then select
+            <span class="ui">Price</span> and click its price. Quantity and availability are marked the same way.
+            An article is marked from this row down, and its price — in all the rows of the article, whichever of them you click.</li>
+        <li>Where the columns change, click the article in its new place and its price: a new block starts from this row.
+            If only the price has moved, hold <span class="ui">Ctrl</span> and drag over it in those rows: the rest keep the old column.</li>
+        <li>Where the products end (contacts, delivery terms), hold <span class="ui">Alt</span>
+            and drag over the extra articles to the end of the sheet. The list shows only the ranges that are read.</li>
+        <li>Check the list — hover over <span class="ui">Ranges</span> to see it, click to keep it beside the table — and click <span class="ui">Save marks</span>.</li>
+    </ol>
+
+    <ul>
+        <li><b>Several products in a row.</b> Mark all the articles of the row one after another, then the prices in the same order.</li>
+        <li><b>Each article has its own price.</b> Click the article in the <span class="ui">Ranges</span> list, then its price: the column goes to that article, wherever it is. If it already belongs to another article, the program asks
+            whether to share it or swap the columns. A shared column has a link icon in the list. The columns of the selected article are outlined in the table.</li>
+        <li><b>Mixed up the columns.</b> Click ⇄ next to an article, then the range to swap with, in the list or in the table: they swap all their columns.
+            If price and quantity are mixed up, select <span class="ui">Price</span> and click the right column: quantity gets the former price column.</li>
+        <li><b>Only some of the rows.</b> <span class="ui">Ctrl</span> + click marks a single row, <span class="ui">Ctrl</span> + drag marks
+            a range of rows in one column; the rows below are read as before. For a long range, click its first row, then
+            <span class="ui">Shift</span> + click the last one. A range that reaches the last row applies to new rows in the next price list too.</li>
+        <li><b>Removing and returning.</b> <span class="ui">Alt</span> + click removes an article with its columns or a value in the whole range;
+            if the rows were shifted to another column, they return to the common one. <span class="ui">Alt</span> + drag does it only in these rows,
+            <span class="ui">Ctrl</span> + <span class="ui">Alt</span> + click — in one row. <span class="ui">Remove mark</span> works the same without <span class="ui">Alt</span>,
+            including with <span class="ui">Shift</span> and column headers.</li>
+        <li><b>Shifting.</b> A click on another column moves the whole price there. Articles in A12–A100, prices in B, but in C for rows 27–37:
+            click any price in B, then <span class="ui">Ctrl</span> + drag over C27–C37.</li>
+        <li><b>Several columns at once.</b> Click the first column, then <span class="ui">Shift</span> + click the last one: empty columns
+            and those already used for something else are skipped. Prices go to the articles in order.</li>
+        <li><b>The whole column</b> is marked by clicking its header, in all the blocks of the sheet.</li>
+        <li><b>Merged cells</b> work as one; you can click anywhere in them. If a merged article spans several rows,
+            the value of the first one is used.</li>
+        <li><b>Marked the wrong cell.</b> Choose the article in the list and click the right column. The cross next to an article or a block removes it. <span class="ui">Ctrl+Z</span> undoes the last mark.</li>
+        <li><b>Start over.</b> <span class="ui">Reset marks…</span> asks what to reset: only the current sheet or the whole file.</li>
+        <li><b>Rows above the first block</b> are not read. Other sheets of the file, if not marked, are read by their headers.</li>
+    </ul>
+
+    <div class="Note">
+        <p><b>The next price list</b> with the same structure is read using the saved marks. A block with a header above it
+            is found even if the rows have moved. A block without a header is expected on the same row: if the products have moved,
+            the run stops and asks you to correct the marks. If there are no headers at all, the marks only apply to a file
+            with the same name, ignoring digits: <code>Price 12.11</code> and <code>Price 13.11</code>.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="shops">Shop templates</h1>
+
+    <p>A template describes the file of a specific shop or marketplace. It is required for every
+        <b>file to update</b> and for every <b>source that is not a price list</b>.</p>
+    <p>Open it via <span class="ui">Settings → Shop templates → Open</span>.</p>
+
+    <img class="shot" src="img/shops.png" alt="Shop template: columns found, column mapping and availability values">
+
+    <h2>Creating a template</h2>
+    <ol class="steps">
+        <li>Click <span class="ui">New shop</span> and enter a name (spaces become <code>_</code>, letters become
+            upper case).</li>
+        <li>Click <span class="ui">Load headers from file…</span> and choose a typical file of this shop.
+            Its headers appear in the <span class="ui">Columns found</span> list.</li>
+        <li><b>Clean up the "Columns found" list</b>: keep only the columns present in <b>every</b> file of this shop.
+            Remove columns that depend on the product category (<code>Color</code>, <code>Size</code>,
+            <code>Material|45234</code>, etc.).</li>
+        <li>In <span class="ui">Columns in the shop file</span> specify which column holds each value:
+            Article, Price, Old price, Quantity, Availability, Discount, Discount start/end date.
+            Fill in only what the file has.</li>
+        <li>In <span class="ui">Availability values</span> enter how this shop writes the statuses:
+            <span class="ui">In stock</span>, <span class="ui">On order</span>, <span class="ui">Out of stock</span>,
+            <span class="ui">Ready to ship</span> (for example <code>+</code>, <code>-</code>, <code>&amp;</code>).</li>
+        <li>If you copy discount dates, fill in <span class="ui">Date Format</span> the way dates are written in the file
+            (for example <code>dd.MM.yyyy</code>). The <span class="ui">Build…</span> button works the format out from a
+            date pasted from the file, or lets you build it from parts.</li>
+        <li>Click <span class="ui">Save</span> — template changes take effect right away.</li>
+    </ol>
+
+    <p><span class="ui">Rename</span> and <span class="ui">Remove</span> are next to the name of the opened shop.</p>
+
+    <div class="Note Warn">
+        <p><b>How the program recognises a shop.</b> The file's headers are compared with the "Columns found" list of
+            each template. If exactly one template matches, the shop is recognised; if several match, the program asks
+            you to choose the shop at start. A few price-list headers such as <code>Article</code> or <code>Price</code> are not enough. That's why extra or "floating" columns in the list cause a file to be unrecognised or
+            recognised as another shop.
+            A file whose shop is unknown is not processed or saved.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="links">Product links</h1>
+
+    <p>Needed when the same product has different articles in the price list and in a shop.
+        Open them with the <span class="ui">Product links</span> button at the top of the main window.</p>
+
+    <ul>
+        <li><b>Master article</b> — the article from the price list (source).</li>
+        <li><b>Shop columns</b> — the article of the same product in that shop. The column name is the shop name.</li>
+        <li><span class="ui">Add new product</span> adds a link row; the search field helps to find one. Changes are
+            saved at once.</li>
+    </ul>
+
+    <div class="Note">
+        <p>A link is needed only where the articles <b>differ</b>. If the article in some shop matches the price list,
+            leave that shop's column empty.</p>
+    </div>
+
+    <p>The links database file can be moved: <span class="ui">Settings → Product links database</span>.</p>
+
+    <p>Links from previous versions are transferred automatically at the first start; a copy of the old database
+        (<code>Products.old-….db</code>) stays next to it. To add links from another old <code>Products.db</code>, click
+        <span class="ui">Import from old database</span>: links you already have are not changed.</p>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="settings">Settings</h1>
+
+    <table class="Ref">
+        <tr><th>Option</th><th>What it does</th></tr>
+        <tr><td><span class="ui">Interface language</span></td><td>English, Russian or Ukrainian.</td></tr>
+        <tr><td><span class="ui">Theme</span></td><td>System, light or dark.</td></tr>
+        <tr><td><span class="ui">Shop templates</span></td><td>Opens the <a href="#shops">template</a> editor.</td></tr>
+        <tr><td><span class="ui">Product links database</span></td><td>Where the <a href="#links">article links</a> file is stored.</td></tr>
+        <tr><td><span class="ui">Save changes to a new file</span></td><td>On — original files stay untouched and the result
+            is saved next to them as <code>NameNew.xlsx</code>. Off — files are overwritten.</td></tr>
+        <tr><td><span class="ui">Check for updates automatically</span></td><td>Look for a new version on start-up.
+            Manually — <span class="ui">Help → Check Updates</span>.</td></tr>
+    </table>
+    <p>Changes are applied with the <span class="ui">Apply</span> button.</p>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="problems">Troubleshooting</h1>
+
+    <table class="Ref">
+        <tr><th>Situation</th><th>What to check</th></tr>
+        <tr>
+            <td>The product is in both files, but "Skipped" says "Not found in source files"</td>
+            <td>The articles differ: spaces, Cyrillic vs Latin (<code>К</code>/<code>K</code>, <code>О</code>/<code>O</code>),
+                letter case. Fix the article or add a <a href="#links">link</a>.</td>
+        </tr>
+        <tr>
+            <td>Nothing was copied from the price list</td>
+            <td>Are the headers written exactly as in the <a href="#pricelist">table</a>? Are the values under their
+                headers? Are there two columns with the same meaning?</td>
+        </tr>
+        <tr>
+            <td>Availability from the price list is not copied</td>
+            <td>Cells must contain recognised values (<a href="#availability-values">list</a>), not <code>+</code>
+                or <code>yes</code>.</td>
+        </tr>
+        <tr>
+            <td>A shop file is not recognised, or recognised as another shop</td>
+            <td>Clean up the "Columns found" list in the template.</td>
+        </tr>
+        <tr>
+            <td>Discounts or dates are not copied</td>
+            <td>These values come only from shop files. The reason is on the <span class="ui">Errors</span> tab. The columns must be set in the templates of both shops; for dates,
+                <span class="ui">Date Format</span> too.</td>
+        </tr>
+        <tr>
+            <td>A file cannot be saved</td>
+            <td>Close it in Excel and choose "retry" in the dialog.</td>
+        </tr>
+        <tr>
+            <td>Prices changed unexpectedly much</td>
+            <td>Check the <a href="#markup">markup</a> percent and the rows highlighted in the preview (changes of 50%+).
+                When in doubt, click <span class="ui">Cancel</span>.</td>
+        </tr>
+    </table>
+
+    <div class="Note Tip">
+        <p>Always review the preview before saving and keep backups of your files.</p>
+    </div>
+
+    <div class="Split"></div>
+
+    <!-- ============================================================ -->
+    <h1 id="contacts">Contacts</h1>
+    <p>Questions and suggestions:</p>
+    <ul>
+        <li><a href="https://t.me/Freid4">Telegram</a></li>
+        <li><a href="mailto:f4labs.study@gmail.com">Email</a></li>
+    </ul>
+
+    <div class="Split"></div>
+
+    <h2>Disclaimer</h2>
+    <p class="MainInfo Warning">
+        The program is provided "as is", without warranty of any kind, and you use it entirely at your own risk.
+        It may make mistakes: check the results before publishing them and keep backups of your files.
+        To the maximum extent permitted by law, the author is not liable for any damage related to the program, including
+        wrong prices, discounts and stock, cancelled orders, marketplace fines and blocks, third-party claims, lost profit
+        and lost data, and does not accept claims for compensation. The author is not obliged to provide support, fixes or
+        updates. The program is independent and is not affiliated with Microsoft or any marketplace.
+        It is distributed under GPL-3.0; if this text differs from the license, the license prevails.
+    </p>
+</div>
+</body>
+</html>

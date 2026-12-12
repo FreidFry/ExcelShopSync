@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Відомості про файл</value>
+  </data>
+  <data name="Shop" xml:space="preserve">
+    <value>Магазин: {0}</value>
+  </data>
+  <data name="ShopUnknown" xml:space="preserve">
+    <value>Магазин не визначено</value>
+  </data>
+  <data name="OpenTemplate" xml:space="preserve">
+    <value>Шаблон магазину…</value>
+  </data>
+  <data name="CreateTemplate" xml:space="preserve">
+    <value>Створити шаблон…</value>
+  </data>
+  <data name="Sheets" xml:space="preserve">
+    <value>Аркуші</value>
+  </data>
+  <data name="SheetSummary" xml:space="preserve">
+    <value>Рядків: {0} · колонок: {1}</value>
+  </data>
+  <data name="SheetEmpty" xml:space="preserve">
+    <value>Порожній аркуш</value>
+  </data>
+  <data name="TabColumns" xml:space="preserve">
+    <value>Колонки</value>
+  </data>
+  <data name="TabData" xml:space="preserve">
+    <value>Дані</value>
+  </data>
+  <data name="ColValue" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="ColColumn" xml:space="preserve">
+    <value>Колонка у файлі</value>
+  </data>
+  <data name="ColSample" xml:space="preserve">
+    <value>Приклад</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>не знайдена</value>
+  </data>
+  <data name="ColumnsAuto" xml:space="preserve">
+    <value>Колонки знайдено автоматично за заголовками. Якщо щось визначено неправильно, позначте потрібні клітинки на вкладці «Дані».</value>
+  </data>
+  <data name="ColumnsMarked" xml:space="preserve">
+    <value>Аркуш читається за розміткою на вкладці «Дані», а не за колонками нижче.</value>
+  </data>
+  <data name="NoArticle" xml:space="preserve">
+    <value>Колонку артикула не знайдено — програма не зможе використати цей аркуш. Перевірте шаблон магазину, а для прайс-листа позначте комірки на вкладці «Дані».</value>
+  </data>
+  <data name="OtherColumns" xml:space="preserve">
+    <value>Інші колонки</value>
+  </data>
+  <data name="OtherColumnsHint" xml:space="preserve">
+    <value>Програма їх не читає і не змінює.</value>
+  </data>
+  <data name="DataHint" xml:space="preserve">
+    <value>Перші {0} рядків аркуша</value>
+  </data>
+  <data name="DataCut" xml:space="preserve">
+    <value>Показано й доступно для розмітки лише перші {0} рядків аркуша. Рядки нижче читаються за колонками останнього діапазону: перевірте, що порядок колонок там такий самий.</value>
+  </data>
+  <data name="OpenFailedTitle" xml:space="preserve">
+    <value>Не вдалося відкрити файл</value>
+  </data>
+  <data name="OpenFailedText" xml:space="preserve">
+    <value>«{0}» не відкрився: {1}</value>
+  </data>
+  <data name="ShopAmbiguous" xml:space="preserve">
+    <value>Підходять кілька: {0} — вибір під час запуску</value>
+  </data>
+  <data name="MarkErase" xml:space="preserve">
+    <value>Прибрати позначку</value>
+  </data>
+  <data name="MarkHelp" xml:space="preserve">
+    <value>Оберіть, що позначити, і клацайте комірки в таблиці.</value>
+  </data>
+  <data name="MarkHelpClickKey" xml:space="preserve">
+    <value>Клацання</value>
+  </data>
+  <data name="MarkHelpClick" xml:space="preserve">
+    <value>Артикул — з цього рядка вниз. Ціна, кількість, наявність — у всіх рядках артикула.</value>
+  </data>
+  <data name="MarkHelpCtrlKey" xml:space="preserve">
+    <value>Ctrl + клацання або протягування</value>
+  </data>
+  <data name="MarkHelpCtrl" xml:space="preserve">
+    <value>Лише ці рядки.</value>
+  </data>
+  <data name="MarkHelpShiftKey" xml:space="preserve">
+    <value>Shift + клацання</value>
+  </data>
+  <data name="MarkHelpShift" xml:space="preserve">
+    <value>Усе від попередньої позначки до цієї комірки: рядки або колонки.</value>
+  </data>
+  <data name="MarkHelpHeaderKey" xml:space="preserve">
+    <value>Клацання по заголовку</value>
+  </data>
+  <data name="MarkHelpHeader" xml:space="preserve">
+    <value>Уся колонка.</value>
+  </data>
+  <data name="MarkHelpAltKey" xml:space="preserve">
+    <value>Alt + клацання або протягування</value>
+  </data>
+  <data name="MarkHelpAlt" xml:space="preserve">
+    <value>Прибрати позначку; зсунуті рядки повернуться до спільної колонки.</value>
+  </data>
+  <data name="MarkHelpUndoKey" xml:space="preserve">
+    <value>Ctrl + Z</value>
+  </data>
+  <data name="MarkHelpUndo" xml:space="preserve">
+    <value>Скасувати.</value>
+  </data>
+  <data name="MarkRanges" xml:space="preserve">
+    <value>Діапазони</value>
+  </data>
+  <data name="MarkRangesPin" xml:space="preserve">
+    <value>Натисніть кнопку, щоб закріпити панель</value>
+  </data>
+  <data name="MarkRangesEmpty" xml:space="preserve">
+    <value>На цьому аркуші поки нічого не позначено.</value>
+  </data>
+  <data name="MarkNeedsCheck" xml:space="preserve">
+    <value>Рядки в цьому прайс-листі зсунулися: перевірте розмітку та збережіть її. До цього файл не обробляється.</value>
+  </data>
+  <data name="MarkNoArticle" xml:space="preserve">
+    <value>Спочатку позначте артикул: тут немає товару, до якого віднести колонку.</value>
+  </data>
+  <data name="MarkFound" xml:space="preserve">
+    <value>Перевірте знайдене та позначте ціни, яких бракує.</value>
+  </data>
+  <data name="MarkNotFound" xml:space="preserve">
+    <value>Нічого не знайдено. Додайте та застосуйте файли для оновлення — артикули шукаються за ними — або позначте комірки самі.</value>
+  </data>
+  <data name="MarkSaved" xml:space="preserve">
+    <value>Збережено. Прайс-листи з такою самою будовою читатимуться так само.</value>
+  </data>
+  <data name="MarkSuggest" xml:space="preserve">
+    <value>Знайти автоматично</value>
+  </data>
+  <data name="MarkSuggestHint" xml:space="preserve">
+    <value>Шукає артикули, відомі з файлів для оновлення та бази зв’язків</value>
+  </data>
+  <data name="MarkClear" xml:space="preserve">
+    <value>Скинути розмітку…</value>
+  </data>
+  <data name="MarkClearQuestion" xml:space="preserve">
+    <value>Розмічено аркуші: {0}. Що скинути? Аркуш без розмітки читається за заголовками. Повернути розмітку можна через Ctrl+Z.</value>
+  </data>
+  <data name="MarkSave" xml:space="preserve">
+    <value>Зберегти розмітку</value>
+  </data>
+  <data name="MarkUnsavedTitle" xml:space="preserve">
+    <value>Розмітка прайс-листа</value>
+  </data>
+  <data name="MarkUnsaved" xml:space="preserve">
+    <value>Розмітку змінено. Зберегти її?</value>
+  </data>
+  <data name="MarkUnfinished" xml:space="preserve">
+    <value>Розмітку не збережено: не в усіх артикулів указано ціну, кількість або наявність. Закрити вікно без збереження?</value>
+  </data>
+  <data name="MarkRemoveBlock" xml:space="preserve">
+    <value>Прибрати блок</value>
+  </data>
+  <data name="MarkRow" xml:space="preserve">
+    <value>Рядок {0}</value>
+  </data>
+  <data name="MarkExtra" xml:space="preserve">
+    <value>Артикулів менше, ніж колонок. Не позначено: {0}.</value>
+  </data>
+  <data name="MarkUndone" xml:space="preserve">
+    <value>Скасовано. Аркуші: {0}.</value>
+  </data>
+  <data name="MarkRows" xml:space="preserve">
+    <value>Рядки {0}–{1}</value>
+  </data>
+  <data name="MarkRowsToEnd" xml:space="preserve">
+    <value>З рядка {0}</value>
+  </data>
+  <data name="MarkNothing" xml:space="preserve">
+    <value>Тут нічого не позначено.</value>
+  </data>
+  <data name="MarkNoValue" xml:space="preserve">
+    <value>позначте ціну, кількість або наявність</value>
+  </data>
+  <data name="MarkSelected" xml:space="preserve">
+    <value>Наступна ціна, кількість або наявність, які ви позначите, — для артикула {0}.</value>
+  </data>
+  <data name="MarkSelectPair" xml:space="preserve">
+    <value>Вибрати цей артикул: наступна позначена колонка буде його</value>
+  </data>
+  <data name="MarkSwapPair" xml:space="preserve">
+    <value>Помінятися колонками: натисніть, потім клацніть потрібний діапазон</value>
+  </data>
+  <data name="MarkSwapHint" xml:space="preserve">
+    <value>Клацніть діапазон, з яким поміняти колонки артикула {0}, — у списку або в таблиці. Esc — скасувати.</value>
+  </data>
+  <data name="MarkSwapFailed" xml:space="preserve">
+    <value>Поміняти не вдасться: у цих рядках такі колонки вже зайняті іншим.</value>
+  </data>
+  <data name="MarkShareQuestion" xml:space="preserve">
+    <value>«{0} {1}» уже в артикула {2}. Використати й для артикула {3}?</value>
+  </data>
+  <data name="MarkShare" xml:space="preserve">
+    <value>Зробити спільною</value>
+  </data>
+  <data name="MarkShareAll" xml:space="preserve">
+    <value>Спільна для всіх артикулів рядка</value>
+  </data>
+  <data name="MarkExchange" xml:space="preserve">
+    <value>Поміняти місцями</value>
+  </data>
+  <data name="MarkShareCancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="MarkSharedNow" xml:space="preserve">
+    <value>«{0} {1}» тепер спільна для артикулів {2}.</value>
+  </data>
+  <data name="MarkSharedBy" xml:space="preserve">
+    <value>Спільна для артикулів {0}</value>
+  </data>
+  <data name="MarkClearTitle" xml:space="preserve">
+    <value>Скидання розмітки</value>
+  </data>
+  <data name="MarkClearSheet" xml:space="preserve">
+    <value>Лише поточний аркуш «{0}»</value>
+  </data>
+  <data name="MarkClearFile" xml:space="preserve">
+    <value>Увесь файл «{0}»</value>
+  </data>
+  <data name="MarkSheetCleared" xml:space="preserve">
+    <value>Розмітку аркуша «{0}» скинуто.</value>
+  </data>
+  <data name="MarkFileCleared" xml:space="preserve">
+    <value>Розмітку всього файлу скинуто.</value>
+  </data>
+  <data name="MarkRemovePair" xml:space="preserve">
+    <value>Прибрати цей артикул</value>
+  </data>
+  <data name="MarkNothingToSave" xml:space="preserve">
+    <value>Зберігати поки нічого: позначте артикулам ціну, кількість або наявність. Аркуші: {0}.</value>
+  </data>
+  <data name="MarkSavePartly" xml:space="preserve">
+    <value>Не в усіх артикулів указано ціну, кількість або наявність. Аркуші: {0}.
+
+Зберегти без них? Ці артикули не читатимуться.</value>
+  </data>
+</root>
