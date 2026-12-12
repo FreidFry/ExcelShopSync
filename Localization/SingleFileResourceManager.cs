@@ -5,8 +5,7 @@ using System.Resources;
 namespace Localization;
 
 /// <summary>
-/// ResourceManager, который ищет ресурсы культуры прямо в той же сборке и без учёта регистра имени:
-/// в Localization файлы названы <c>*.ru-ru.resx</c>, а культура — <c>ru-RU</c>.
+/// ResourceManager, который ищет ресурсы культуры прямо в той же сборке и без учёта регистра имени.
 /// </summary>
 public class SingleFileResourceManager(string baseName, Assembly assembly)
     : ResourceManager(baseName, assembly)
