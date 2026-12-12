@@ -65,7 +65,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="AppIco.ico" />
+    <AvaloniaResource Include="AppIco.ico" />
   </ItemGroup>
 
   <ItemGroup>

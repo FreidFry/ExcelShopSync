@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Platform;
 using Core.Enums;
 using Core.Interfaces.Common;
 using MsBox.Avalonia.Base;
@@ -39,6 +41,10 @@ namespace Ui.Services
                 InputParams = withInput ? new InputParams() : null,
                 ContentMessage = message,
                 Icon = MapIcon(icon),
+                // Иначе место выбирает система: у края экрана, иногда и на другом мониторе.
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                // Общий стиль окон на MsBox не действует: иконку он задаёт сам, пустую.
+                WindowIcon = new WindowIcon(AssetLoader.Open(new Uri("avares://ExcelShopSyncronizer/AppIco.ico"))),
             };
             return MsBox.Avalonia.MessageBoxManager.GetMessageBoxCustom(customParams);
         }
