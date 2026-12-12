@@ -4,10 +4,7 @@ obj/
 .vscode/
 *.suo
 *.user
-/ExcelShSy.LocalDataBaseModule/ExcelShSy.LocalDataBaseModule.csproj
-/ShopsJsons
 .idea
-/ExcelShSy.Setup/Properties/launchSettings.json
 
 # Logs (app writes them to the user profile now)
 Logs/

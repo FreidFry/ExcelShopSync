@@ -17,9 +17,6 @@
     <data name="CloseWarning" xml:space="preserve">
         <value>Будь ласка, закрийте вікно!</value>
     </data>
-    <data name="CloseWarningText" xml:space="preserve">
-        <value>Будь ласка, закрийте {0}!</value>
-    </data>
     <data name="ShopNotFound" xml:space="preserve">
         <value>Магазин {0} не найден. Хочете додати його?</value>
     </data>
@@ -60,9 +57,6 @@
         <value>Не вдалося прочитати файл «{0}»: {1}
 
 Нічого не змінено. Перевірте, що файл відкривається в Excel і не захищений паролем, або приберіть його зі списку.</value>
-    </data>
-    <data name="ErrorNoSheets" xml:space="preserve">
-        <value>У файлі "{0}" відсутні листи.</value>
     </data>
     <data name="ErrorNoShopName" xml:space="preserve">
         <value>Не вдалося точно визначити магазин файлу "{0}", тому файл не оброблено. Будь ласка, перевірте вміст файлу або створіть шаблон.</value>

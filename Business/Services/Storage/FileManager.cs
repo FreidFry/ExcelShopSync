@@ -22,9 +22,6 @@ namespace Business.Services.Storage
 
         public List<string> SourcePaths { get; set; } = [];
 
-        public IExcelFile GetFileDetails(string path) =>
-            fileProvider.FetchExcelFile([path])[0];
-
         public void InitializeTargetFiles()
         {
             var files = fileProvider.FetchExcelFile(TargetPaths);
@@ -79,24 +76,6 @@ namespace Business.Services.Storage
                 return;
             }
             TargetPaths.AddRange(paths.Distinct().Except(TargetPaths));
-        }
-
-        public void RemoveSourcePath(string path)
-        {
-            if (SourcePaths.Contains(path))
-            {
-                logger.LogInfo($"Remove source files path: {Path.GetFileNameWithoutExtension(path)}");
-                SourcePaths.Remove(path);
-            }
-        }
-
-        public void RemoveTargetPath(string path)
-        {
-            if (TargetPaths.Contains(path))
-            {
-                logger.LogInfo($"Remove target files path: {Path.GetFileNameWithoutExtension(path)}");
-                TargetPaths.Remove(path);
-            }
         }
     }
 }

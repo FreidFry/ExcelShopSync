@@ -19,10 +19,6 @@ namespace Business.Services.Storage
             Source.AddRange(files);
         }
 
-        public void ClearTargetFiles() => Target.Clear();
-
-        public void ClearSourceFiles() => Source.Clear();
-
         public void ClearAllFiles()
         {
             // Открытая книга целиком лежит в памяти.

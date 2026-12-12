@@ -28,7 +28,6 @@
     <StreamGeometry x:Key="IconChevronDown">M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z</StreamGeometry>
   </Styles.Resources>
 
-  <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Styles/Gaps.axaml" />
   <StyleInclude Source="avares://ExcelShopSyncronizer/Resources/Themes/Styles/TaskRowStyles.axaml" />
 
   <!-- ===== Основа ===== -->
@@ -61,10 +60,6 @@
     <Setter Property="Width" Value="14" />
     <Setter Property="Height" Value="14" />
   </Style>
-  <Style Selector="PathIcon.large">
-    <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
-  </Style>
 
   <!-- ===== Шапка окна ===== -->
 
@@ -95,16 +90,6 @@
   <Style Selector="TextBlock.appSubtitle">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-  </Style>
-
-  <!-- Старое меню — оставлено для совместимости других окон. -->
-  <Style Selector="Menu.appMenu">
-    <Setter Property="Background" Value="{DynamicResource MenuBackground}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource MenuBorder}" />
-    <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Height" Value="36" />
-    <Setter Property="Padding" Value="12,0" />
   </Style>
 
   <!-- ===== Типографика ===== -->
@@ -152,11 +137,6 @@
     <Setter Property="Margin" Value="0,0,0,6" />
   </Style>
 
-  <Style Selector="TextBlock.inputLabel">
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Margin" Value="0,0,10,0" />
-  </Style>
-
   <!-- Номер шага: «1», «2» — подсказывает порядок действий. -->
   <Style Selector="Border.stepBadge">
     <Setter Property="Width" Value="22" />
@@ -178,10 +158,6 @@
     <Setter Property="Margin" Value="20" />
   </Style>
 
-  <Style Selector=":is(Control).footerPanel">
-    <Setter Property="Margin" Value="20,0,20,20" />
-  </Style>
-
   <Style Selector="Border.footerBar">
     <Setter Property="Background" Value="{DynamicResource HeaderBackground}" />
     <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
@@ -196,10 +172,6 @@
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="Padding" Value="16" />
     <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
-  </Style>
-
-  <Style Selector=":is(Border).verticalPadding">
-    <Setter Property="Padding" Value="16" />
   </Style>
 
   <Style Selector="Border.divider">
@@ -296,20 +268,6 @@
     </Style>
   </Style>
 
-  <!-- Текстовая кнопка-ссылка в цвет акцента. -->
-  <Style Selector="Button.link">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="8,6" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
-
-    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
-      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
-    </Style>
-  </Style>
-
   <!-- Главное действие окна. Одна такая кнопка на окно. -->
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource AccentColor}" />
@@ -338,11 +296,6 @@
       <Setter Property="Background" Value="{DynamicResource AccentColor}" />
       <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
     </Style>
-  </Style>
-
-  <Style Selector=":is(Button).acentButton">
-    <Setter Property="Background" Value="{DynamicResource AccentColor}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentForeground}" />
   </Style>
 
   <!-- Маленькая круглая кнопка «i» со справкой. -->

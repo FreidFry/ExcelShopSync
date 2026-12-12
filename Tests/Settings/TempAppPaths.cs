@@ -14,7 +14,6 @@ namespace Tests.Settings
             Directory.CreateDirectory(AppStorageRootPath);
         }
 
-        public string UserDataDirectoryPath => Path.Combine(AppStorageRootPath, "UserData");
         public string AppStorageRootPath { get; }
         public string SettingsFilePath => Path.Combine(AppStorageRootPath, "settings.json");
         public string ShopDirectoryPath => Path.Combine(AppStorageRootPath, "Shops");

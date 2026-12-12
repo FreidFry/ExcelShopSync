@@ -18,8 +18,6 @@ namespace Business.Extensions
         internal static ExcelPackage AsPackage(this IExcelFile file) =>
             ((IExcelFile<ExcelPackage, ExcelWorksheet>)file).ExcelPackage;
 
-        internal static IExcelSheet AsBaseWorkSheet(this IExcelSheet<ExcelWorksheet> sheet) => sheet;
-
         internal static List<IExcelSheet> AsBaseWorksheet(this ICollection<IExcelSheet<ExcelWorksheet>> sheets) => [.. sheets.Cast<IExcelSheet>()];
     }
 }

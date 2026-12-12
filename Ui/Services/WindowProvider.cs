@@ -25,16 +25,5 @@ namespace Ui.Services
         {
             return _windows.FirstOrDefault(w => w.IsActive) ?? _windows.LastOrDefault(w => w.IsVisible);
         }
-
-        public Window? GetWindowByViewModel(object viewModel)
-        {
-            return _windows.FirstOrDefault(w => w.DataContext == viewModel);
-        }
-
-        public Window? GetWindowByType<T>()
-            where T : Window
-        {
-            return _windows.FirstOrDefault(w => w is T);
-        }
     }
 }

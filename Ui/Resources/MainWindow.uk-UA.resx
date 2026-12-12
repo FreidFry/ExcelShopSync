@@ -129,9 +129,6 @@
   <data name="GetTargetFile" xml:space="preserve">
     <value>Додати файл для змін</value>
   </data>
-  <data name="SaveButton" xml:space="preserve">
-    <value>Зберегти</value>
-  </data>
   <data name="DiscountDate" xml:space="preserve">
     <value>Перенести дати знижки</value>
   </data>
@@ -159,9 +156,6 @@
   <data name="Setting" xml:space="preserve">
     <value>Налаштування</value>
   </data>
-  <data name="LastFile" xml:space="preserve">
-    <value>Останній файл</value>
-  </data>
   <data name="FindMissing" xml:space="preserve">
     <value>Знайти відсутні товари</value>
   </data>
@@ -173,9 +167,6 @@
   </data>
   <data name="AboutApp" xml:space="preserve">
     <value>Відомості про програму</value>
-  </data>
-  <data name="About" xml:space="preserve">
-    <value>Більше</value>
   </data>
   <data name="Guid" xml:space="preserve">
     <value>Інструкція</value>

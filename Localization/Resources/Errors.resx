@@ -27,9 +27,6 @@
     <data name="CloseWarning" xml:space="preserve">
         <value>Please close window!</value>
     </data>
-    <data name="CloseWarningText" xml:space="preserve">
-        <value>Please close {0}!</value>
-    </data>
     <data name="NoShopFile" xml:space="preserve">
         <value>File store not found</value>
     </data>
@@ -67,9 +64,6 @@
         <value>Could not read file "{0}": {1}
 
 Nothing has been changed. Check that the file opens in Excel and is not password protected, or remove it from the list.</value>
-    </data>
-    <data name="ErrorNoSheets" xml:space="preserve">
-        <value>No sheets found in file "{0}".</value>
     </data>
     <data name="ErrorNoShopName" xml:space="preserve">
         <value>The shop of file "{0}" could not be determined for certain, so the file was not processed. Please check the file contents or create a template.</value>
