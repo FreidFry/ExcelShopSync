@@ -38,14 +38,18 @@ namespace Business.Services.Storage
             foreach (var file in files)
             {
                 RunContext.ThrowIfCancellationRequested();
-                priceLists.Apply(file);
+                using (logger.MeasureTime($"Find price list marks for \"{file.FileName}\""))
+                    priceLists.Apply(file);
             }
         }
 
         public void OpenFiles()
         {
-            InitializeTargetFiles();
-            InitializeSourceFiles();
+            using (logger.MeasureTime("Open all files"))
+            {
+                InitializeTargetFiles();
+                InitializeSourceFiles();
+            }
         }
 
         public void ClearAfterComplete()

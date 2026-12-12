@@ -1756,6 +1756,143 @@ namespace Tests.EndToEnd
             Assert.False(File.Exists(SavedPath));
         }
 
+        // По журналу видно, что сколько заняло: открытие, чтение, каждая задача и сохранение.
+        [Fact]
+        public async Task Run_LogsTimeOfEveryStage()
+        {
+            var logger = new RecordingLogger();
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(
+                preview,
+                register: services => services.AddSingleton<ILogger>(logger)
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices);
+
+            var times = logger.Messages.Where(m => m.StartsWith("TIME ")).ToList();
+            foreach (
+                var stage in (string[])
+                    [
+                        "Open \"shop.xlsx\"", "Open \"price.xlsx\"", "Detect shop", "Read products from \"price.xlsx\"",
+                        "Process \"shop.xlsx\"", "SyncPrice", "product search", "Preview", "Save \"shop.xlsx\"", "Write reports",
+                    ]
+            )
+                Assert.Contains(times, t => t.Contains(stage));
+
+            // То же показывает предпросмотр: оба файла открыты, прочитан только источник.
+            var report = preview.Seen!;
+            Assert.Equal(2, report.Times.Count(t => t.Name.Contains("price.xlsx") && t.Time > TimeSpan.Zero));
+            Assert.Single(report.Times, t => t.Name.Contains("shop.xlsx") && t.Time > TimeSpan.Zero);
+            Assert.True(report.WorkTime > TimeSpan.Zero);
+        }
+
+        // Дата лежит в ячейке номером дня (46086): пользователь видит дату, в файл пишется формат магазина.
+        [Fact]
+        public async Task SyncDiscountDate_DateStoredAsNumber_IsShownAsDate()
+        {
+            var preview = new FakePreview(confirm: true);
+            var (old, source) = (new DateTime(2026, 3, 5).ToOADate(), new DateTime(2026, 3, 10).ToOADate());
+            Assert.Equal((46086d, 46091d), (old, source));
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m, old, null]],
+                [["A1", 100m, null, 1m, source, null]],
+                "yyyy-MM-dd"
+            );
+
+            await RunAsync(provider, OperationIds.SyncDiscountDate);
+
+            var change = Assert.Single(preview.Seen!.Changes);
+            Assert.Equal(("05.03.2026", "2026-03-10"), (change.OldValue, change.NewValue));
+            Assert.Equal("2026-03-10", ReadText(SavedPath, 5)["A1"]);
+        }
+
+        // Раньше в ячейку с типом «Дата» попадал текст, и Excel переставал сортировать её как дату.
+        [Theory]
+        [InlineData("mm-dd-yy", 46086d, true)] // так Excel хранит обычный «Краткий формат даты»
+        [InlineData("[$-419]d mmmm yyyy\" г.\"", 46086d, true)]
+        [InlineData("dd.mm.yyyy", null, true)]
+        [InlineData("dd.mm.yyyy", "05.03.2026", false)]
+        [InlineData("[Red]0.00", 46086d, false)]
+        public async Task SyncDiscountDate_DateCell_StaysDate(string cellFormat, object? old, bool isDate)
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m, old, null]],
+                [["A1", 100m, null, 1m, new DateTime(2026, 3, 10), null]]
+            );
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                package.Workbook.Worksheets.First().Cells["E2"].Style.Numberformat.Format = cellFormat;
+                package.Save();
+            }
+
+            await RunAsync(provider, OperationIds.SyncDiscountDate);
+
+            var change = Assert.Single(preview.Seen!.Changes);
+            Assert.Equal((old == null ? null : "05.03.2026", "10.03.2026"), (change.OldValue, change.NewValue));
+            using var saved = new ExcelPackage(new FileInfo(SavedPath));
+            var cell = saved.Workbook.Worksheets.First().Cells["E2"];
+            Assert.Equal(cellFormat, cell.Style.Numberformat.Format);
+            if (isDate)
+                Assert.Equal(new DateTime(2026, 3, 10), cell.GetValue<DateTime>());
+            Assert.Equal(!isDate, cell.Value is string);
+        }
+
+        // В предпросмотре сравнивались только дни: файл, где поменялось одно время, не сохранялся.
+        [Fact]
+        public async Task SyncDiscountDate_OnlyTimeDiffers_IsSaved()
+        {
+            var preview = new FakePreview(confirm: true);
+            var day = new DateTime(2026, 3, 10);
+            var provider = BuildWithDiscounts(
+                preview,
+                [["A1", 100m, null, 1m, day.AddHours(10), null]],
+                [["A1", 100m, null, 1m, day.AddHours(18), null]],
+                "yyyy-MM-dd HH:mm"
+            );
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                package.Workbook.Worksheets.First().Cells["E2"].Style.Numberformat.Format = "dd.mm.yyyy hh:mm";
+                package.Save();
+            }
+
+            await RunAsync(provider, OperationIds.SyncDiscountDate);
+
+            Assert.Equal("10.03.2026 18:00:00", Assert.Single(preview.Seen!.Changes).NewValue);
+            Assert.True(File.Exists(SavedPath));
+        }
+
+        // Настоящий прайс: выше — таблица с незнакомой колонкой «Артикули», справа — таблица со своим «Наявність».
+        // Цена бралась из первой, наличие — из второй, а товар рядом с её заголовком терялся.
+        [Fact]
+        public async Task PriceList_NeighbourTables_DoNotGiveTheirColumns()
+        {
+            File.Delete(_sourcePath);
+            WriteWorkbook(
+                _sourcePath,
+                ["Артикули", null!, null!, "Ціна"],
+                [
+                    ["X1", null, null, 999m],
+                    ["Артикул", "РРЦ", "Наличие"],
+                    ["A1", 5m, "Нет в наличии", 777m],
+                    ["A2", 5m, "Нет в наличии", "Наявність"],
+                    ["A3", 5m, "Нет в наличии", "В наличии"],
+                ]
+            );
+            var preview = new FakePreview(confirm: true);
+            var provider = BuildWithStock(preview, outOfStock: "Немає");
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.SyncAvailability);
+
+            Assert.DoesNotContain(preview.Seen!.Changes, c => c.Column == ConstColumn.Price);
+            var availability = ReadText(SavedPath, 4);
+            Assert.Equal(("Немає", "Немає", "Немає"), (availability["A1"], availability["A2"], availability["A3"]));
+        }
+
         [Fact]
         public async Task OddValues_AreWarnedAbout()
         {

@@ -13,7 +13,7 @@ namespace Business.Pipeline
     /// и <see cref="ISyncOperation.AfterPass"/>: они идут в фоновом потоке, и он просто ждёт ответа. В
     /// <see cref="ISyncOperation.BeforeSave"/> нельзя — это UI-поток, окно в нём не открылось бы.
     /// </remarks>
-    public class RunQuestions(IQuestionDialog dialog, ILogger logger)
+    public class RunQuestions(IQuestionDialog dialog, ILogger logger, RunTimings timings)
     {
         private readonly Dictionary<string, object> _forAll = [];
 
@@ -50,7 +50,12 @@ namespace Business.Pipeline
 
         private (int Option, bool ForAll) Show(string title, string text, IReadOnlyList<string> options, bool canApplyToAll)
         {
-            if (dialog.AskAsync(title, text, options, canApplyToAll).GetAwaiter().GetResult() is { } answer)
+            // Время ответа — не время задачи.
+            var reply = timings.Measure(
+                RunTimings.Waiting,
+                () => dialog.AskAsync(title, text, options, canApplyToAll).GetAwaiter().GetResult()
+            );
+            if (reply is { } answer)
                 return answer;
             logger.LogInfo($"Question \"{title}\": cancelled");
             throw new RunCancelledException();

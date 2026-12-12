@@ -101,15 +101,20 @@ namespace Business.Extensions
         }
 
         /// <summary>
-        /// Пишет дату в формате магазина, если в ячейке не та же дата: настоящая дата Excel с тем же значением
-        /// остаётся датой, а не превращается в текст.
+        /// Пишет дату, если в ячейке не та же: в ячейку с форматом даты — настоящую дату Excel (вид задаёт сама ячейка),
+        /// в остальные — текст в формате магазина.
         /// </summary>
         public static void WriteDate(this IExcelSheet sheet, int row, int column, DateTime date, string format)
         {
             // Не в культуре программы: у неё свои разделители, и «dd/MM/yyyy» превращалось в «05.03.2026».
             var text = date.ToString(format, CultureInfo.InvariantCulture);
-            var current = sheet.GetWorksheet().GetDate(row, column, format);
-            if (current?.ToString(format, CultureInfo.InvariantCulture) != text)
+            var worksheet = sheet.GetWorksheet();
+            var current = worksheet.GetDate(row, column, format);
+            if (current?.ToString(format, CultureInfo.InvariantCulture) == text)
+                return;
+            if (worksheet.IsDate(row, column))
+                worksheet.SetMergedValue(row, column, date);
+            else
                 sheet.WriteCell(row, column, text);
         }
 

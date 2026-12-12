@@ -10,26 +10,37 @@ namespace Business.Factories
     public class ExcelFileFactory(
         IExcelPageFactory<ExcelWorksheet> excelPageFactory,
         IShopStorage shopStorage,
-        ILanguageIdentifier languageIdentifier
+        ILanguageIdentifier languageIdentifier,
+        ILogger logger
     ) : IExcelFileFactory
     {
         public IExcelFile Create(string path)
         {
-            var file = new ExcelFile(path);
+            var name = LoggerTimingExtensions.DescribeFile(path);
+            ExcelFile? file = null;
+            var time = TimeSpan.Zero;
 
             try
             {
-                file.SheetList = BuildPageList(file.ExcelPackage);
+                // Листы EPPlus разбирает не при открытии книги, а при первом обращении к ним.
+                using (logger.MeasureTime($"Open {name}", t => time += t))
+                {
+                    file = new ExcelFile(path);
+                    file.SheetList = BuildPageList(file.ExcelPackage);
+                }
 
-                DetectShop(file);
+                using (logger.MeasureTime($"Detect shop and language of {name}", t => time += t))
+                {
+                    DetectShop(file);
+                    file.Language = languageIdentifier.DetectLanguage(file.SheetList.AsBaseWorksheet());
+                }
 
-                file.Language = languageIdentifier.DetectLanguage(file.SheetList.AsBaseWorksheet());
-
+                file.OpenTime = time;
                 return file;
             }
             catch
             {
-                file.Dispose();
+                file?.Dispose();
                 throw;
             }
         }

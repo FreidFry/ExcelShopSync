@@ -52,20 +52,5 @@ namespace Tests.Factories
             _provider.Dispose();
             _paths.Dispose();
         }
-
-        private sealed class RecordingLogger : ILogger
-        {
-            public List<string> Messages { get; } = [];
-
-            public void Log(string message, string? pref = null) => Messages.Add(message);
-
-            public void LogError(string message, string member = "", string file = "") =>
-                Messages.Add("ERROR: " + message);
-
-            public void LogInfo(string message) => Messages.Add(message);
-
-            public void LogWarning(string message, string member = "", string file = "") =>
-                Messages.Add("WARNING: " + message);
-        }
     }
 }

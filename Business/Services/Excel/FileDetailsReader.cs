@@ -165,23 +165,16 @@ namespace Business.Services.Excel
             return columns;
         }
 
-        /// <summary>Шапки прайс-листа: строки заголовков, между которыми нет товаров, — одна шапка.</summary>
+        /// <summary>Шапки прайс-листа: строки заголовков, между которыми нет данных, — одна шапка.</summary>
         private static List<(List<int> Rows, IReadOnlyList<ColumnPair> Pairs)> FindHeaderBlocks(ExcelWorksheet worksheet)
         {
             List<(List<int> Rows, IReadOnlyList<ColumnPair> Pairs)> blocks = [];
-            var hasProducts = true;
-            foreach (var row in FetchProductPriceList.ReadRows(worksheet))
+            foreach (var row in FetchProductPriceList.ReadRows(worksheet).Where(r => r.IsHeader))
             {
-                if (!row.IsHeader)
-                {
-                    hasProducts |= row.Products.Count > 0;
-                    continue;
-                }
-                if (hasProducts)
+                if (row.StartsBlock)
                     blocks.Add(([], []));
                 blocks[^1].Rows.Add(row.Row);
                 blocks[^1] = (blocks[^1].Rows, row.Pairs);
-                hasProducts = false;
             }
             // Без артикула колонки ничего не значат.
             blocks.RemoveAll(b => b.Pairs.Count == 0);

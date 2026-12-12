@@ -1,3 +1,4 @@
+using System.Globalization;
 using Business.Extensions;
 using Business.Pipeline;
 using Core.Consts;
@@ -55,7 +56,12 @@ namespace Business.Services.Reports
             // Настоящую дату EPPlus может отдать номером дня — пользователю он ничего не скажет.
             var date =
                 name is ConstColumn.DiscountFrom or ConstColumn.DiscountTo ? worksheet.GetDate(row, column, null) : null;
-            return new CellValue(date?.ToString("dd.MM.yyyy") ?? worksheet.GetString(row, column), number);
+            // Без времени замена 10:00 на 18:00 того же дня не считалась бы изменением, и файл не сохранился бы.
+            var dateFormat = date?.TimeOfDay == TimeSpan.Zero ? "dd.MM.yyyy" : "dd.MM.yyyy HH:mm:ss";
+            return new CellValue(
+                date?.ToString(dateFormat, CultureInfo.InvariantCulture) ?? worksheet.GetString(row, column),
+                number
+            );
         }
     }
 }

@@ -62,6 +62,7 @@ namespace Business.Extensions
 
             services.AddScoped<ITaskPipeline, TaskPipeline>();
             services.AddScoped<RunQuestions>();
+            services.AddScoped<RunTimings>();
             // Сохранение — не задача: фабрика всегда выполняет его последним.
             services.AddScoped<SavePackages>();
         }

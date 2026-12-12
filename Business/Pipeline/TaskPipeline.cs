@@ -25,6 +25,7 @@ namespace Business.Pipeline
         IDatabaseSearcher databaseSearcher,
         IShopStorage shopStorage,
         RunReportBuilder reportBuilder,
+        RunTimings timings,
         ILocalizationService localizationService,
         ILogger logger
     ) : ITaskPipeline
@@ -39,10 +40,55 @@ namespace Business.Pipeline
             Operations = [.. operations.Select(o => services.GetRequiredKeyedService<ISyncOperation>(o.Id))];
             logger.LogInfo("Executes: " + string.Join(", ", Operations.Select(Name)));
 
-            productManager.FetchAllProducts(operations.SelectMany(o => o.SourceColumns).ToHashSet());
+            using (logger.MeasureTime("Read products from all sources"))
+                productManager.FetchAllProducts(operations.SelectMany(o => o.SourceColumns).ToHashSet());
         }
 
         public RunReport Process(HashSet<string> errors, Action<RunProgress> onProgress)
+        {
+            try
+            {
+                RunReport report;
+                using (logger.MeasureTime("Process all files"))
+                    report = ProcessFiles(errors, onProgress);
+                report.Times.AddRange(GetTimes());
+                return report;
+            }
+            finally
+            {
+                // И после остановки: останавливают как раз то, что идёт слишком долго.
+                foreach (var (stage, time) in timings.Stages.OrderByDescending(s => s.Value))
+                    logger.LogTime($"  of which {stage}", time);
+            }
+        }
+
+        private IEnumerable<StageTime> GetTimes()
+        {
+            string L(string key) => localizationService.GetString("RunReport", key);
+
+            foreach (var file in fileStorage.Target.Concat(fileStorage.Source))
+                yield return new StageTime(string.Format(L("TimeOpen"), file.FileName), file.OpenTime);
+            foreach (var file in fileStorage.Source)
+                yield return new StageTime(string.Format(L("TimeRead"), file.FileName), file.ReadTime);
+
+            foreach (var (info, operation) in _infos.Zip(Operations))
+                if (timings.Stages.TryGetValue(Name(operation), out var time))
+                    yield return new StageTime(string.Format(L("TimeTask"), localizationService.GetTitle(info)), time);
+
+            foreach (
+                var (stage, key) in new[]
+                {
+                    (RunTimings.ProductSearch, "TimeSearch"),
+                    (RunTimings.Rows, "TimeRows"),
+                    (RunTimings.Report, "TimeReport"),
+                    (RunTimings.Waiting, "TimeWaiting"),
+                }
+            )
+                if (timings.Stages.TryGetValue(stage, out var time))
+                    yield return new StageTime(L(key), time, stage == RunTimings.Waiting);
+        }
+
+        private RunReport ProcessFiles(HashSet<string> errors, Action<RunProgress> onProgress)
         {
             // Наценка берёт цены из самого файла: ни источники, ни связи ей не нужны.
             if (_infos.Any(o => o.NeedsSource))
@@ -56,13 +102,14 @@ namespace Business.Pipeline
             {
                 var file = files[i];
                 onProgress(new RunProgress(RunStage.Processing, file.FileName, i + 1, files.Count));
-                foreach (var page in file.SheetList)
-                    ProcessSheet(file, page, active);
+                using (logger.MeasureTime($"Process \"{file.FileName}\""))
+                    foreach (var page in file.SheetList)
+                        timings.Measure(RunTimings.Rows, () => ProcessSheet(file, page, active));
             }
 
             // Без Try: задача, которая не смогла проверить итог, не должна пропустить его к сохранению.
             foreach (var operation in active)
-                operation.AfterPass();
+                timings.Measure(Name(operation), operation.AfterPass);
 
             // Порядок ошибок — по задачам, а не по файлам.
             foreach (var operation in Operations)
@@ -94,12 +141,12 @@ namespace Business.Pipeline
             RunContext.ThrowIfCancellationRequested();
             logger.LogInfo($"Start {Name(operation)}");
             var started = false;
-            return Try(operation, Name(operation), () => started = operation.Start()) && started;
+            return Try(operation, Name(operation), () => started = timings.Measure(Name(operation), operation.Start)) && started;
         }
 
         private void ProcessSheet(IExcelFile file, IExcelSheet page, List<ISyncOperation> operations)
         {
-            var sheet = new SheetContext(file, page, productStorage, databaseSearcher, shopStorage);
+            var sheet = new SheetContext(file, page, productStorage, databaseSearcher, shopStorage, timings);
             if (!sheet.HasData)
                 return;
 
@@ -109,7 +156,7 @@ namespace Business.Pipeline
                 foreach (var operation in operations)
                 {
                     Action<RowContext>? handle = null;
-                    if (Try(operation, file.FileName, () => handle = operation.OpenSheet(sheet)) && handle != null)
+                    if (Try(operation, file.FileName, () => handle = timings.Measure(Name(operation), () => operation.OpenSheet(sheet))) && handle != null)
                         handlers.Add((operation, handle));
                 }
 
@@ -120,7 +167,7 @@ namespace Business.Pipeline
                 for (var i = 0; i < handlers.Count; i++)
                 {
                     var (operation, handle) = handlers[i];
-                    if (Try(operation, file.FileName, () => HandleRows(handle, rows)))
+                    if (Try(operation, file.FileName, () => timings.Measure(Name(operation), () => HandleRows(handle, rows))))
                         continue;
                     // Ошибка на строке снимает с листа только эту задачу.
                     handlers.RemoveAt(i--);
@@ -149,7 +196,7 @@ namespace Business.Pipeline
         {
             try
             {
-                action();
+                timings.Measure(RunTimings.Report, action);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

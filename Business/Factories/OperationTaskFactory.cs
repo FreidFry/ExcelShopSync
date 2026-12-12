@@ -37,20 +37,14 @@ namespace Business.Factories
                 throw new AppException(
                     string.Format(
                         localizationService.GetErrorString("TaskDependencyNotSelected"),
-                        Title(operation),
-                        Title(dependency)
+                        localizationService.GetTitle(operation),
+                        localizationService.GetTitle(dependency)
                     )
                 );
 
             using var scope = scopeFactory.CreateScope();
             await RunAsync(operations, scope.ServiceProvider, progress, cancellationToken);
         }
-
-        // Ключ строки — «Файл.Ключ».
-        private string Title(OperationInfo operation) =>
-            operation.TitleKey.Split('.', 2) is [var file, var key]
-                ? localizationService.GetString(file, key)
-                : operation.Id;
 
         /// <summary>
         /// Убирает из запуска файлы, магазин которых не узнан: без шаблона неизвестно, какие колонки
@@ -132,7 +126,7 @@ namespace Business.Factories
                 return;
             }
 
-            if (preview != null && !await preview.ConfirmSaveAsync(report))
+            if (preview != null && !await ConfirmAsync(preview, report))
             {
                 logger.LogInfo("Save cancelled by user after preview.");
                 await ShowSaveCancelledAsync();
@@ -140,15 +134,17 @@ namespace Business.Factories
             }
 
             var saveTask = services.GetRequiredService<SavePackages>();
-            saveTask.ChangedFiles = report
-                .Changes.Select(c => c.FilePath)
-                .Concat(pipeline.Operations.SelectMany(o => o.BeforeSave(report)))
-                .ToHashSet();
+            using (logger.MeasureTime("Final edits before saving"))
+                saveTask.ChangedFiles = report
+                    .Changes.Select(c => c.FilePath)
+                    .Concat(pipeline.Operations.SelectMany(o => o.BeforeSave(report)))
+                    .ToHashSet();
             Report(new RunProgress(RunStage.Saving));
             await SaveAsync(saveTask, errors);
 
             var reportPaths = WriteReports(report, saveTask, services, errors);
-            var details = UnchangedText(saveTask.Unchanged) + ReportsText(reportPaths);
+            var details =
+                UnchangedText(saveTask.Unchanged) + ReportsText(reportPaths) + TimeText(report.WorkTime, saveTask.SaveTime);
 
             if (errors.Count == 0)
             {
@@ -169,6 +165,12 @@ namespace Business.Factories
                     $"{msg}\n" + string.Join("\n", errors) + details
                 );
             }
+        }
+
+        private async Task<bool> ConfirmAsync(IRunPreviewService preview, RunReport report)
+        {
+            using (logger.MeasureTime("Preview (waiting for the user)"))
+                return await preview.ConfirmSaveAsync(report);
         }
 
         private const string ReportResource = "RunReport";
@@ -226,7 +228,8 @@ namespace Business.Factories
                 var paths = new Dictionary<IExcelFile, string>(save.SavedPaths);
                 foreach (var file in save.Unchanged)
                     paths[file] = file.FileLocation;
-                return writer.Write(report, paths);
+                using (logger.MeasureTime("Write reports"))
+                    return writer.Write(report, paths);
             }
             catch (Exception ex)
             {
@@ -237,6 +240,14 @@ namespace Business.Factories
                 return [];
             }
         }
+
+        private string TimeText(TimeSpan work, TimeSpan save) =>
+            "\n\n"
+            + string.Format(
+                localizationService.GetString(ReportResource, "TimeFinal"),
+                localizationService.GetDuration(work + save),
+                localizationService.GetDuration(save)
+            );
 
         private string ReportsText(List<string> paths) =>
             paths.Count == 0

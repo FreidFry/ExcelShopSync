@@ -30,6 +30,12 @@ namespace Core.Interfaces.Excel
         /// <summary>Файл на диске изменился после открытия: сохранение поверх потеряло бы чужие правки.</summary>
         bool HasChangedOnDisk { get; }
 
+        /// <summary>Сколько открывалась книга, вместе с определением магазина.</summary>
+        TimeSpan OpenTime { get; set; }
+
+        /// <summary>Сколько читались товары из источника.</summary>
+        TimeSpan ReadTime { get; set; }
+
         IEnumerable<IExcelSheet> SheetList { get; }
     }
 }
