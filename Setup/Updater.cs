@@ -42,6 +42,16 @@ namespace Setup
 
             try
             {
+                InstalledAppEntry.UpdateVersion(finalDir, executable);
+            }
+            catch (Exception ex)
+            {
+                // Отдельный файл: сама программа обновилась, устарела только надпись в списке приложений.
+                WriteError(finalDir, "update-registry-error.log", "Updating the installed apps entry failed", ex);
+            }
+
+            try
+            {
                 Process.Start(new ProcessStartInfo { FileName = executable, UseShellExecute = true });
             }
             catch (Exception ex)

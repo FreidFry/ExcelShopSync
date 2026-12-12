@@ -24,7 +24,11 @@ Files are processed on your computer and are not sent anywhere. The program goes
 
 ## Installation
 
-1. Download the archive from the [latest release](https://github.com/FreidFry/ExcelShopSync/releases/latest): `ExShSy-…-win-x64.zip` for Windows or `ExShSy-…-linux-x64.tar.gz` for Linux.
+**Windows:** download `ExShSy-…-win-x64-setup.exe` from the [latest release](https://github.com/FreidFry/ExcelShopSync/releases/latest) and run it. Administrator rights are not needed. The installer is not signed, so Windows may warn about an unknown publisher: click **More info → Run anyway**. Uninstalling the program keeps your templates, settings and product links.
+
+**Without installing, or on Linux:**
+
+1. Download the archive from the same release: `ExShSy-…-win-x64.zip` for Windows or `ExShSy-…-linux-x64.tar.gz` for Linux.
 2. Unpack it into a separate folder.
 3. Run `ExcelShopSyncronizer.exe` (`ExcelShopSyncronizer` on Linux).
 

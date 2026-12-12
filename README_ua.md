@@ -24,7 +24,11 @@
 
 ## Встановлення
 
-1. Завантажте архів з [останнього релізу](https://github.com/FreidFry/ExcelShopSync/releases/latest): `ExShSy-…-win-x64.zip` для Windows або `ExShSy-…-linux-x64.tar.gz` для Linux.
+**Windows:** завантажте `ExShSy-…-win-x64-setup.exe` з [останнього релізу](https://github.com/FreidFry/ExcelShopSync/releases/latest) і запустіть. Права адміністратора не потрібні. Інсталятор не підписаний, тому Windows може попередити про невідомого видавця: натисніть **Докладніше → Усе одно запустити**. Під час видалення програми шаблони, налаштування та зв'язки товарів зберігаються.
+
+**Без встановлення або в Linux:**
+
+1. Завантажте архів з того самого релізу: `ExShSy-…-win-x64.zip` для Windows або `ExShSy-…-linux-x64.tar.gz` для Linux.
 2. Розпакуйте його в окрему папку.
 3. Запустіть `ExcelShopSyncronizer.exe` (у Linux — `ExcelShopSyncronizer`).
 

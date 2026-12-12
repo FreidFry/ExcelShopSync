@@ -17,9 +17,12 @@ dotnet run --project Ui/Ui.csproj
 
 - Тесты: xunit v3 (`Tests` — `OutputType=Exe`, так нужно для v3). CI (`.github/workflows/Build.yml`) на каждый PR и
   push в `main` гоняет тесты на ubuntu и windows и проверяет publish win-x64/linux-x64; релиз — только по тегу `v*.*.*`,
-  и тег должен совпадать с `Version`. Ручной запуск собирает архивы без релиза.
+  и тег должен совпадать с `Version`. Ручной запуск собирает архивы и установщик без релиза.
 - Обновление: CI подписывает `SHA256SUMS.txt` ключом ECDSA P-256 из секрета `UPDATE_SIGNING_KEY` (`SHA256SUMS.txt.sig`);
   приложение проверяет подпись открытым ключом `Ui/Assets/update-signing.pub.pem` (`UpdateVerifier`) и без неё не обновляется.
+- Установщик Windows — `Setup/installer.iss` (Inno Setup), собирается в CI из того же архива. Только первая установка, обновляет
+  по-прежнему `Updater`. `AppId` менять нельзя; он же — в `InstalledAppEntry` (версия в списке приложений Windows).
+  Список файлов для обновления и удаления — общий `.update-manifest`.
 - Версия задаётся в одном месте — `Directory.Build.props` (`Version`/`AssemblyVersion`/`FileVersion`), CI берёт её оттуда.
 - `LICENSE` и `THIRD-PARTY-NOTICES.txt` попадают в архив релиза рядом с exe. Добавили или убрали пакет — обновить список в
   `THIRD-PARTY-NOTICES.txt`; лицензия пакета должна быть совместима с GPL-3.0 (MediatR 13+ и EPPlus 5+ — нет).
