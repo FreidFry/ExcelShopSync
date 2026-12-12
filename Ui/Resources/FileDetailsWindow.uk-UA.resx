@@ -72,6 +72,9 @@
   <data name="DataHint" xml:space="preserve">
     <value>Перші {0} рядків аркуша</value>
   </data>
+  <data name="DataCut" xml:space="preserve">
+    <value>Показано й доступно для розмітки лише перші {0} рядків аркуша. Рядки нижче читаються за колонками останнього діапазону: перевірте, що порядок колонок там такий самий.</value>
+  </data>
   <data name="OpenFailedTitle" xml:space="preserve">
     <value>Не вдалося відкрити файл</value>
   </data>

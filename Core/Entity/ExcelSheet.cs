@@ -7,6 +7,6 @@ namespace Core.Entity
         public string SheetName { get; set; } = string.Empty;
         public Dictionary<string, int>? UnmappedHeaders { get; set; }
         public Dictionary<string, int>? MappedHeaders { get; set; }
-        public Dictionary<int, decimal> ExactPrices { get; } = [];
+        public Dictionary<(int Row, int Column), WrittenPrice> WrittenPrices { get; } = [];
     }
 }

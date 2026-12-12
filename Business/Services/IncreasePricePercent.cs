@@ -3,7 +3,6 @@ using Business.Pipeline;
 using Core.Consts;
 using Core.Operations;
 using Core.Properties;
-using static Business.Extensions.ExcelRangeExtensions;
 
 namespace Business.Services
 {
@@ -21,7 +20,6 @@ namespace Business.Services
                 NeedsSource = false,
                 Columns = [ConstColumn.Price],
                 GroupKey = "MainWindow.GroupPrices",
-                Options = [SyncPrice.Round],
             };
 
         public List<string> Errors { get; } = [];
@@ -43,19 +41,8 @@ namespace Business.Services
                 if (worksheet.IsHiddenByMerge(row.Number, writeColumn))
                     return;
 
-                // Округляется только результат: округлённая заранее цена дала бы лишнюю единицу.
-                decimal? price = page.ExactPrices.TryGetValue(row.Number, out var exact)
-                    ? exact
-                    : worksheet.GetNumber(row.Number, priceColumn);
-                if (price is null or < 0)
-                    return;
-
-                var priceValue = RoundDecimal(
-                    price.Value * options.PriceIncreaseMultiplier,
-                    options.IsSelected(OperationIds.RoundPrices) ? 0 : 2
-                );
-
-                page.WriteCell(row.Number, writeColumn, priceValue);
+                if (page.GetExactPrice(row.Number, priceColumn) is { } price and >= 0)
+                    page.WritePrice(row.Number, writeColumn, price * options.PriceIncreaseMultiplier);
             };
         }
     }

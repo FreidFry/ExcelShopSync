@@ -12,7 +12,8 @@ namespace Ui.ModelView.View
         IReadOnlyList<string> Others,
         IReadOnlyList<PreviewColumn> Columns,
         IReadOnlyList<GridRow> Rows,
-        IReadOnlyDictionary<Cell, (Cell First, Cell Last)> Merges
+        IReadOnlyDictionary<Cell, (Cell First, Cell Last)> Merges,
+        bool IsCut
     )
     {
         public bool HasOthers => Others.Count > 0;

@@ -71,8 +71,7 @@ namespace Tests.Settings
             var (second, options, secondFiles) = Create();
             second.RestoreSession();
 
-            Assert.Equal([OperationIds.SyncPrices], second.Tasks.Selected);
-            Assert.True(second.Tasks.Find(OperationIds.RoundPrices)!.IsChecked);
+            Assert.Equal([OperationIds.SyncPrices, OperationIds.RoundPrices], second.Tasks.Selected);
             Assert.True(options.IsSelected(OperationIds.SyncPrices));
             Assert.True(options.IsSelected(OperationIds.RoundPrices));
             Assert.Equal("15", Percent(second));

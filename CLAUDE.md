@@ -50,16 +50,18 @@ dotnet run --project Ui/Ui.csproj
 - **Настройки**: `ConfigManager` — единственный владелец `IAppSettings` (`settings.json`). Пути — `AppPathsProvider`:
   данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`), `UserData/` рядом с exe.
   Состояние сессии (выбранные задачи, наценка, файлы) — `SessionStateStore`.
-- **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `FindMissingProducts`, `ZeroMissingStock`):
+- **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `RoundPrices`, `FindMissingProducts`, `ZeroMissingStock`):
   реализуют `ISyncOperation`, описание `OperationInfo` — в статическом свойстве `Info` класса, регистрация — в
   `AddOperations` (`DependencyCollentions`). По файлам сами не ходят: `OpenSheet` готовит обработчик строки, строки подаёт пайплайн.
   Порядок выполнения считает `OperationGraph` по зависимостям из `Info`: `DependsOn` (обязательная), `RunAfter`/`RunBefore`
   (если такая операция есть), где их нет — порядок регистрации. Граф строится один раз по всем операциям (`OperationCatalog`),
   выбранные берутся из него. Порядок строк в `AddOperations` — порядок в окне; если операции важно место, объявлять зависимость, а не полагаться на него. `SavePackages` — не задача: всегда последний и выполняется отдельно.
+  `SkipWhen` — операция пропускается, если запускается любая из перечисленных (она делает ту же работу); считает это
+  `OperationGraph.RemoveSkipped`, порядок от `SkipWhen` не зависит.
   Имена операций (`OperationIds`) менять нельзя: под ними выбор хранится в `session.json`.
 - **Список задач** (`Ui/ModelView/Models/Tasks`): `TaskList` строит строки окна по `OperationCatalog` и передаёт выбор
   в `ProductProcessingOptions` (`IsSelected`/`SetSelected`). Подпункты: параметр-флажок — `OperationInfo.Options`,
-  операция-подпункт — `ParentId`, сложная настройка (процент наценки) — `ITaskEditor` + DataTemplate в `MainWindow`.
+  операция-подпункт — `ParentIds` (несколько задач — один общий флажок, как у округления), сложная настройка (процент наценки) — `ITaskEditor` + DataTemplate в `MainWindow`.
 - **Запуск** (`Business/Factories/OperationTaskFactory.cs`): новый DI-scope на каждый запуск →
   `ITaskPipeline.Prepare` (товары из источников) → `ITaskPipeline.Process` (один проход, в конце —
   `ISyncOperation.AfterPass`) → предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) →
@@ -99,7 +101,7 @@ dotnet run --project Ui/Ui.csproj
 - **Предупреждения** (`RunReport.Warnings`, вкладка «Внимание»): странности, которые не мешают сохранению; тот же `SkippedRow` и `SkipReason`.
   Новую причину добавлять и в `RunPreviewWindow`, и в `RunReportWriter`.
 - **Файлы данных пользователя** писать через `SafeFile.WriteAllText`, нечитаемые откладывать `SafeFile.SetAside`.
-- **Запись в ячейки** — только `page.WriteCell`, скидки — `page.WriteDiscount`, даты — `page.WriteDate`, статусы — `page.WriteStatus` (`IExcelSheet`): красит изменённое и не пишет в скрытые объединением ячейки.
+- **Запись в ячейки** — только `page.WriteCell`, цены — `page.WritePrice` (помнит точную цену: её берут наценка и округление), скидки — `page.WriteDiscount`, даты — `page.WriteDate`, статусы — `page.WriteStatus` (`IExcelSheet`): красит изменённое и не пишет в скрытые объединением ячейки.
 - Наценка: `ProductProcessingOptions.TryGetPriceMultiplier` (<100 — процент наценки, ≥100 — процент от цены;
   >200 требует подтверждения).
 
@@ -108,7 +110,7 @@ dotnet run --project Ui/Ui.csproj
 1. Класс в `Business/Services`, реализующий `ISyncOperation`: обязательны `Errors` и `OpenSheet`. Описание —
    `public static OperationInfo Info`: `SourceColumns` — что читать из источников, `Columns` — без каких колонок файла
    сообщить об ошибке, `NeedsSource = false` — источники не нужны, `RunAfter`/`RunBefore`/`DependsOn` — место среди
-   других операций (по `Id`; встроенные о новой не знают).
+   других операций (по `Id`; встроенные о новой не знают), `SkipWhen` — вместе с какими не нужна.
 2. `services.AddOperation<Xxx>(Xxx.Info)` в `AddOperations` или в регистрации своего модуля — строка в окне
    появится сама. Пайплайн, фабрику запуска и отчёт править не нужно.
 3. Строки локализации в 3 языках (ключи — в `OperationInfo`).

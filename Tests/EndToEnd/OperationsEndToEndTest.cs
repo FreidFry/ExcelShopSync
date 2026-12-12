@@ -183,6 +183,25 @@ namespace Tests.EndToEnd
             Assert.False(File.Exists(SavedPath));
         }
 
+        // Вместо пропавшего файла EPPlus создаёт пустую книгу, и раньше запуск шёл дальше без его товаров.
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task MissingFile_StopsRunAndNamesFile(bool isTarget)
+        {
+            var path = isTarget ? _targetPath : _sourcePath;
+            File.Delete(path);
+            var provider = Build();
+            AddPaths(provider);
+
+            var error = await Assert.ThrowsAsync<AppException>(() => RunAsync(provider, OperationIds.SyncPrices));
+
+            Assert.Contains(Path.GetFileName(path), error.Message);
+            Assert.IsType<FileNotFoundException>(error.InnerException);
+            Assert.False(File.Exists(path));
+            Assert.False(File.Exists(SavedPath));
+        }
+
         [Fact]
         public async Task IncreasePrices_WritesMarkedUpPriceToOldPriceColumn()
         {
@@ -1351,9 +1370,8 @@ namespace Tests.EndToEnd
             AddPaths(provider, withSource: false);
             var options = provider.GetRequiredService<ProductProcessingOptions>();
             options.PriceIncreaseMultiplier = 1.5m;
-            options.SetSelected(OperationIds.RoundPrices, true);
 
-            await RunAsync(provider, OperationIds.IncreasePrices);
+            await RunAsync(provider, OperationIds.IncreasePrices, OperationIds.RoundPrices);
 
             Assert.Equal(22m, ReadColumn(SavedPath, 3)["A1"]);
         }
@@ -1368,11 +1386,88 @@ namespace Tests.EndToEnd
             AddPaths(provider);
             var options = provider.GetRequiredService<ProductProcessingOptions>();
             options.PriceIncreaseMultiplier = 1.5m;
-            options.SetSelected(OperationIds.RoundPrices, true);
 
-            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.IncreasePrices);
+            await RunAsync(provider, OperationIds.RoundPrices, OperationIds.SyncPrices, OperationIds.IncreasePrices);
 
             Assert.Equal((15m, 22m), (ReadColumn(SavedPath, 2)["A1"], ReadColumn(SavedPath, 3)["A1"]));
+        }
+
+        // 10,5 × 1,5 = 15,75 → 16 у обеих строк: цена у них общая. От округлённой 11 вторая получила бы 17.
+        [Fact]
+        public async Task MergedPrice_SyncThenIncrease_RoundsOnlyResult()
+        {
+            MergePrices();
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", 10.5m], ["A2", 10.5m]]);
+            var provider = Build();
+            AddPaths(provider);
+            provider.GetRequiredService<ProductProcessingOptions>().PriceIncreaseMultiplier = 1.5m;
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.IncreasePrices, OperationIds.RoundPrices);
+
+            Assert.Equal(11m, ReadColumn(SavedPath, 2)["A1"]);
+            var oldPrices = ReadColumn(SavedPath, 3);
+            Assert.Equal((16m, 16m), (oldPrices["A1"], oldPrices["A2"]));
+        }
+
+        // Промежуточную цену с копейками пользователь видеть не должен: ячейка меняется один раз или совсем не меняется.
+        [Theory]
+        [InlineData(110.4, 110, "FFFFFF00", false)]
+        [InlineData(100.4, 100, "", false)]
+        [InlineData(110.4, 110, "FFFFFF00", true)]
+        [InlineData(100.4, 100, "FFFFFF00", true)] // Формула заменена числом — это тоже изменение.
+        public async Task RoundPrices_CellLooksChangedOnce(double source, double expected, string color, bool isFormula)
+        {
+            using (var package = new ExcelPackage(new FileInfo(_targetPath)))
+            {
+                if (isFormula)
+                    package.Workbook.Worksheets.First().Cells["B2"].Formula = "50*2";
+                package.Workbook.Calculate();
+                package.Save();
+            }
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", (decimal)source], ["A2", 180m]]);
+            var provider = Build();
+            AddPaths(provider);
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.RoundPrices);
+
+            using var saved = new ExcelPackage(new FileInfo(SavedPath));
+            var cell = saved.Workbook.Worksheets.First().Cells["B2"];
+            Assert.Equal((expected, color), (Convert.ToDouble(cell.Value), cell.Style.Fill.BackgroundColor.Rgb ?? ""));
+        }
+
+        // Наценка пишет только в «Старую цену»: «Цену», которую никто не менял, округлять нельзя.
+        [Fact]
+        public async Task RoundPrices_KeepsPricesOtherTasksDidNotWrite()
+        {
+            File.Delete(_targetPath);
+            WriteWorkbook(_targetPath, [HeaderArticle, HeaderPrice, HeaderOldPrice], [["A1", 14.5m, null]]);
+            var provider = Build();
+            AddPaths(provider, withSource: false);
+            provider.GetRequiredService<ProductProcessingOptions>().PriceIncreaseMultiplier = 1.5m;
+
+            await RunAsync(provider, OperationIds.IncreasePrices, OperationIds.RoundPrices);
+
+            Assert.Equal((14.5m, 22m), (ReadColumn(SavedPath, 2)["A1"], ReadColumn(SavedPath, 3)["A1"]));
+        }
+
+        [Fact]
+        public async Task SkippedOperation_DoesNotRun()
+        {
+            var provider = Build(
+                register: services =>
+                    services.AddOperation<FailingOperation>(
+                        new(FailingOperation.Id, "MainWindow.FindMissing") { SkipWhen = [OperationIds.SyncPrices] }
+                    )
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, FailingOperation.Id, OperationIds.SyncPrices);
+
+            // FailingOperation записала бы сюда 1.
+            Assert.Null(ReadColumn(SavedPath, 3)["A1"]);
+            Assert.Equal(110m, ReadColumn(SavedPath, 2)["A1"]);
         }
 
         // Формулы программа не пересчитывает: до пересохранения в Excel в них прежний результат.

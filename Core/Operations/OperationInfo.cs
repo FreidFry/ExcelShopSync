@@ -19,15 +19,22 @@ namespace Core.Operations
         /// <summary>Операции, до которых выполняется эта. Тех, которых нет, порядок не касается.</summary>
         public IReadOnlyList<string> RunBefore { get; init; } = [];
 
+        /// <summary>
+        /// Операции, которые делают работу этой: если хоть одна из них запускается, эта пропускается.
+        /// Порядок не задаёт; те, которых нет, не учитываются.
+        /// </summary>
+        public IReadOnlyList<string> SkipWhen { get; init; } = [];
+
         public string? DescriptionKey { get; init; }
 
         /// <summary>Заголовок группы в списке задач. У подпункта не нужен.</summary>
         public string? GroupKey { get; init; }
 
         /// <summary>
-        /// Основная задача, если операция — её подпункт: выполняется, только пока основная включена.
+        /// Основные задачи, если операция — их подпункт: выполняется, только пока включена хотя бы одна из них.
+        /// У нескольких основных задач это один общий флажок.
         /// </summary>
-        public string? ParentId { get; init; }
+        public IReadOnlyList<string> ParentIds { get; init; } = [];
 
         /// <summary>Название в роли подпункта, если оно отличается от обычного.</summary>
         public string? SubTitleKey { get; init; }

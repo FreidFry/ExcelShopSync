@@ -153,6 +153,53 @@ namespace Tests.Ui
             Assert.Contains("BAD.json", Assert.Single(_dialogs.Messages));
         }
 
+        private async Task<ShopStorage> RestartAsync()
+        {
+            var storage = new ShopStorage(new LocalizationService(), _dialogs, _paths, new ShopProvider());
+            await new ShopStorageHostedService(
+                new LocalizationService(), _dialogs, _paths, new ShopProvider(), storage, new NullLogger()
+            ).StartAsync(CancellationToken.None);
+            return storage;
+        }
+
+        private string ShopPath(string fileName) => Path.Combine(_paths.ShopDirectoryPath, fileName);
+
+        // Копия стоит по алфавиту раньше самого шаблона: раньше загружалась она, и правки пропадали после перезапуска.
+        [Theory]
+        [InlineData("PROM - Copy.json")]
+        [InlineData("PROM — копия.json")]
+        public async Task CopyOfTemplate_DoesNotReplaceItAndIsReported(string copy)
+        {
+            _storage.SaveShopTemplate(Template("PROM"));
+            File.Copy(ShopPath("PROM.json"), ShopPath(copy));
+            var changed = Template("PROM");
+            changed.Price = "Новая цена";
+            _storage.SaveShopTemplate(changed);
+
+            var storage = await RestartAsync();
+
+            Assert.Equal("Новая цена", storage.GetShopMapping("PROM")!.Price);
+            Assert.Equal(["PROM"], storage.GetShopNames());
+            Assert.Contains(copy, Assert.Single(_dialogs.Messages));
+            Assert.True(File.Exists(ShopPath(copy)));
+        }
+
+        // Имя магазина — MY_SHOP, и удаление искало MY_SHOP.json: магазин возвращался при следующем запуске.
+        [Fact]
+        public async Task TemplateWithOtherFileName_IsRenamedAndCanBeDeleted()
+        {
+            _storage.SaveShopTemplate(Template("MY_SHOP"));
+            File.Move(ShopPath("MY_SHOP.json"), ShopPath("My Shop.json"));
+
+            var storage = await RestartAsync();
+
+            Assert.Equal(["MY_SHOP.json"], Directory.GetFiles(_paths.ShopDirectoryPath).Select(Path.GetFileName));
+            Assert.Empty(_dialogs.Messages);
+
+            storage.RemoveShop("MY_SHOP");
+            Assert.Empty((await RestartAsync()).GetShopNames());
+        }
+
         [Fact]
         public void SameWordForTwoStatuses_IsMarked()
         {

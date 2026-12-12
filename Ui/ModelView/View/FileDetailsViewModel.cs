@@ -80,6 +80,10 @@ namespace Ui.ModelView.View
         public string TemplateText => L(HasShop ? "OpenTemplate" : "CreateTemplate");
         public string DataHint => string.Format(L("DataHint"), FileDetailsReader.PreviewRows);
 
+        /// <summary>Лист показан не до конца, а разметка действует и ниже. <c>null</c> — показан весь.</summary>
+        public string? DataCutHint =>
+            SelectedSheet is { IsCut: true } ? string.Format(L("DataCut"), FileDetailsReader.PreviewRows) : null;
+
         [Reactive]
         public partial IReadOnlyList<SheetView> Sheets { get; private set; } = [];
 
@@ -93,6 +97,7 @@ namespace Ui.ModelView.View
                 // Сначала разметка: окно по смене листа сразу рисует его ячейки.
                 Markup.SelectSheet(value?.Name);
                 this.RaiseAndSetIfChanged(ref _selectedSheet, value);
+                this.RaisePropertyChanged(nameof(DataCutHint));
                 RaiseColumnsChanged();
             }
         }
@@ -164,7 +169,8 @@ namespace Ui.ModelView.View
                         )),
                 ],
                 [.. sheet.Cells.Select((cells, i) => new GridRow(i + 1, cells))],
-                sheet.Merges
+                sheet.Merges,
+                sheet.IsCut
             );
         }
 

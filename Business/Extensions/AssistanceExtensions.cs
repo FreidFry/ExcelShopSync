@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Core.Consts;
+using Core.Entity;
 using Core.Exceptions;
 using Core.Interfaces.Excel;
 using OfficeOpenXml;
@@ -77,6 +78,52 @@ namespace Business.Extensions
             var worksheet = sheet.GetWorksheet();
             if (worksheet.GetDecimal(row, column) != value)
                 worksheet.SetMergedValue(row, column, value);
+        }
+
+        /// <summary>Пишет цену с двумя знаками и запоминает точную: её берут наценка и округление.</summary>
+        public static void WritePrice(this IExcelSheet sheet, int row, int column, decimal price)
+        {
+            var worksheet = sheet.GetWorksheet();
+            if (worksheet.IsHiddenByMerge(row, column))
+                return;
+            var cell = worksheet.Cells[row, column];
+            sheet.WrittenPrices[(row, column)] = new WrittenPrice(
+                price,
+                cell.Value,
+                cell.StyleID,
+                !string.IsNullOrEmpty(cell.Formula)
+            );
+            sheet.WriteCell(row, column, ExcelRangeExtensions.RoundDecimal(price, 2));
+        }
+
+        /// <summary>Цена строки: записанная в этом запуске — точная, остальные — как в ячейке.</summary>
+        internal static decimal? GetExactPrice(this IExcelSheet sheet, int row, int column)
+        {
+            var worksheet = sheet.GetWorksheet();
+            var first = worksheet.GetValueCell(row, column).Start;
+            return sheet.WrittenPrices.TryGetValue((first.Row, first.Column), out var written)
+                ? written.Exact
+                : worksheet.GetNumber(row, column);
+        }
+
+        /// <summary>Округляет до целых цену, записанную в этом запуске; остальные ячейки не меняет.</summary>
+        internal static void RoundPrice(this IExcelSheet sheet, int row, int column)
+        {
+            if (!sheet.WrittenPrices.TryGetValue((row, column), out var written))
+                return;
+            var worksheet = sheet.GetWorksheet();
+            var rounded = ExcelRangeExtensions.RoundDecimal(written.Exact, 0);
+            if (worksheet.GetDecimal(row, column) == rounded)
+                return;
+
+            // Как будто цены с копейками не было: иначе ячейка стала бы зелёной, словно её меняли две задачи,
+            // или осталась закрашенной, хотя после округления цена прежняя.
+            var cell = worksheet.Cells[row, column];
+            cell.StyleID = written.PreviousStyle;
+            // Формулу запись цены уже стёрла, и её прежний результат выглядел бы нетронутым.
+            if (!written.HadFormula)
+                cell.Value = written.PreviousValue;
+            sheet.WriteCell(row, column, rounded);
         }
 
         /// <summary>Пишет статус наличия; число в ячейке (1/0) остаётся числом, а не текстом.</summary>

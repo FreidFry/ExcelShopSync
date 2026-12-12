@@ -211,6 +211,24 @@ namespace Tests.Ui
             Assert.Equal(["Цвет"], sheet.Others);
         }
 
+        // Разметка действует и ниже показанных строк, поэтому об обрезанном листе нужно сказать.
+        [Theory]
+        [InlineData(20000, false)]
+        [InlineData(20001, true)]
+        public void LongSheet_IsReportedAsCut(int lastRow, bool isCut)
+        {
+            var details = Read(s =>
+            {
+                Write(s, ["Артикул", "Цена"], ["A1", 5]);
+                s.Cells[lastRow, 1].Value = "A2";
+                // Пустое оформление ниже данных — не строки листа.
+                s.Cells[lastRow + 100, 1].Style.Font.Bold = true;
+            });
+
+            Assert.Equal(isCut, ViewModel(details).DataCutHint != null);
+            Assert.Equal(isCut ? 2 : 20000, details.Sheets[0].Cells.Count);
+        }
+
         // Лист магазина без колонки артикула запуск пропускает: заголовок прайс-листа его не заменяет.
         [Fact]
         public void ShopSheetWithoutArticle_IsNotShownAsPriceList()

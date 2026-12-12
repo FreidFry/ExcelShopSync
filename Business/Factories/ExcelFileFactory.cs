@@ -11,11 +11,16 @@ namespace Business.Factories
         IExcelPageFactory<ExcelWorksheet> excelPageFactory,
         IShopStorage shopStorage,
         ILanguageIdentifier languageIdentifier,
+        ILocalizationService localizationService,
         ILogger logger
     ) : IExcelFileFactory
     {
         public IExcelFile Create(string path)
         {
+            // Вместо отсутствующего файла EPPlus молча создаёт пустую книгу, и пропажа выглядела бы как файл без товаров.
+            if (!File.Exists(path))
+                throw new FileNotFoundException(localizationService.GetErrorString("FileNotFound"), path);
+
             var name = LoggerTimingExtensions.DescribeFile(path);
             ExcelFile? file = null;
             var time = TimeSpan.Zero;

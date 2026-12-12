@@ -26,6 +26,8 @@ namespace Business.Services.Storage
             var shopJsons = Directory.GetFiles(appPathsProvider.ShopDirectoryPath, "*.json").ToList();
 
             List<string> unreadable = [];
+            List<string> duplicates = [];
+            List<(string Path, ShopTemplate Shop)> loaded = [];
             foreach (var shopJson in shopJsons)
             {
                 var shop = TryLoad(shopJson);
@@ -37,21 +39,33 @@ namespace Business.Services.Storage
                 // Имя из JSON используется как путь к файлу; недопустимое заменяем именем файла.
                 if (!ShopNameValidator.IsValid(shop.Name))
                     shop.Name = Path.GetFileNameWithoutExtension(shopJson);
+                loaded.Add((shopJson, shop));
+            }
+
+            // Сохранение и удаление работают только с «<имя>.json», поэтому такой файл главнее копии с другим именем:
+            // иначе после перезапуска вернулась бы копия, а правки пропали.
+            foreach (var (path, shop) in loaded.OrderByDescending(x => IsOwnFile(x.Path, x.Shop)))
+            {
                 if (shopStorage.GetShopNames().Contains(shop.Name))
+                {
+                    logger.LogWarning($"Shop template {Path.GetFileName(path)} skipped: shop {shop.Name} is already loaded.");
+                    duplicates.Add(Path.GetFileName(path));
                     continue;
+                }
+                if (!IsOwnFile(path, shop))
+                    MoveToOwnFile(path, shop);
                 result.Add(shop);
                 shopStorage.AddShop(shop);
             }
 
             // Без сообщения пользователь увидел бы только, что магазин пропал из списка.
-            if (unreadable.Count > 0)
+            if (unreadable.Count + duplicates.Count > 0)
             {
                 _ = dialogService.ShowDefaultDialogAsync(
                     localizationService.GetErrorString("BrokenTemplatesTitle"),
-                    string.Format(
-                        localizationService.GetErrorString("BrokenTemplatesText"),
-                        string.Join(", ", unreadable),
-                        appPathsProvider.ShopDirectoryPath
+                    string.Join(
+                        "\n\n",
+                        new[] { Describe("BrokenTemplatesText", unreadable), Describe("DuplicateTemplatesText", duplicates) }.OfType<string>()
                     ),
                     MyIcon.Warning
                 );
@@ -64,6 +78,37 @@ namespace Business.Services.Storage
             }
 
             return Task.CompletedTask;
+        }
+
+        private string? Describe(string key, List<string> files) =>
+            files.Count == 0
+                ? null
+                : string.Format(
+                    localizationService.GetErrorString(key),
+                    string.Join(", ", files),
+                    appPathsProvider.ShopDirectoryPath
+                );
+
+        private static bool IsOwnFile(string path, ShopTemplate shop) =>
+            string.Equals(
+                Path.GetFileNameWithoutExtension(path),
+                shop.Name,
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal
+            );
+
+        /// <summary>«My Shop.json» хранит магазин MY_SHOP: под прежним именем файл не удалить и не переименовать из программы.</summary>
+        private void MoveToOwnFile(string path, ShopTemplate shop)
+        {
+            try
+            {
+                File.Move(path, Path.Combine(appPathsProvider.ShopDirectoryPath, $"{shop.Name}.json"));
+                logger.LogInfo($"Shop template {Path.GetFileName(path)} renamed to {shop.Name}.json.");
+            }
+            catch (Exception ex)
+            {
+                // Магазином можно пользоваться и так: первое сохранение создаст правильный файл.
+                logger.LogWarning($"Cannot rename shop template {Path.GetFileName(path)}: {ex.Message}");
+            }
         }
 
         private ShopTemplate? TryLoad(string path)

@@ -32,8 +32,9 @@ namespace Business.Factories
             CancellationToken cancellationToken
         )
         {
-            var operations = catalog.InRunOrder(tasks);
-            if (catalog.FindUnselectedDependency(operations) is var (operation, dependency))
+            var selected = catalog.InRunOrder(tasks);
+            // До пропуска: работу пропущенной зависимости делает та операция, из-за которой её пропустили.
+            if (catalog.FindUnselectedDependency(selected) is var (operation, dependency))
                 throw new AppException(
                     string.Format(
                         localizationService.GetErrorString("TaskDependencyNotSelected"),
@@ -41,6 +42,10 @@ namespace Business.Factories
                         localizationService.GetTitle(dependency)
                     )
                 );
+
+            var operations = OperationGraph.RemoveSkipped(selected);
+            if (operations.Count < selected.Count)
+                logger.LogInfo("Skipped, done by other tasks: " + string.Join(", ", selected.Except(operations).Select(o => o.Id)));
 
             using var scope = scopeFactory.CreateScope();
             await RunAsync(operations, scope.ServiceProvider, progress, cancellationToken);

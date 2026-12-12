@@ -36,7 +36,7 @@ namespace Business.Services
                 RunAfter = [OperationIds.SyncAvailability, OperationIds.SyncQuantities],
                 DescriptionKey = "MainWindow.ZeroMissingStockHint",
                 Columns = [ConstColumn.Availability, ConstColumn.Quantity],
-                ParentId = OperationIds.FindMissingProducts,
+                ParentIds = [OperationIds.FindMissingProducts],
                 SubTitleKey = "MainWindow.ZeroMissingStockOption",
                 SummaryKey = "MainWindow.SummaryOutOfStock",
             };
