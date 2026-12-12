@@ -14,7 +14,8 @@ namespace Business.Pipeline
         IExcelSheet page,
         IProductStorage productStorage,
         IDatabaseSearcher databaseSearcher,
-        IShopStorage shopStorage
+        IShopStorage shopStorage,
+        RunTimings timings
     )
     {
         // Хранилище отдаёт копию шаблона на каждый запрос.
@@ -46,7 +47,8 @@ namespace Business.Pipeline
         public IEnumerable<string> GetLinkedArticles() => databaseSearcher.GetLinkedArticles(ShopName);
 
         /// <summary>Товар из источников по артикулу этого магазина.</summary>
-        public Product? FindProduct(string article) => productStorage.FindProduct(GetMasterArticle(article));
+        public Product? FindProduct(string article) =>
+            timings.Measure(RunTimings.ProductSearch, () => productStorage.FindProduct(GetMasterArticle(article)));
 
         /// <summary>
         /// Строки листа по порядку. Обычно в группе одна строка. Строки, у которых есть общая объединённая ячейка,

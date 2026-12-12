@@ -188,17 +188,11 @@ namespace Business.Services.Reports
                 string.Format(
                     localization.GetString("RunReport", headers.Count == 0 ? "TaskNoColumnInTemplate" : "TaskNoColumnInFile"),
                     file.FileName,
-                    TaskTitle(operation),
+                    localization.GetTitle(operation),
                     file.ShopName,
                     string.Join(", ", headers.Count == 0 ? missing.Select(localization.GetColumnName) : headers)
                 )
             );
-        }
-
-        private string TaskTitle(OperationInfo operation)
-        {
-            var key = operation.TitleKey.Split('.', 2);
-            return localization.GetString(key[0], key[1]);
         }
 
         // Если источник не прочитан вовсе, об этом уже сказано.

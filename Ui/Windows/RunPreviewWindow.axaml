@@ -301,6 +301,33 @@
         </DockPanel>
         </Border>
       </TabItem>
+
+      <TabItem Header="{Binding TimeHeader}">
+        <Border Classes="card" Padding="20,12" Margin="0,8,0,0">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Times}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="w:TimeRow">
+                    <StackPanel>
+                      <Grid Classes="tableRow" ColumnDefinitions="*,Auto">
+                        <TextBlock Classes.muted="{Binding IsWaiting}" Text="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Classes.muted="{Binding IsWaiting}" Text="{Binding Time}" />
+                      </Grid>
+                      <Border Classes="divider" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid Classes="tableRow" ColumnDefinitions="*,Auto">
+                <TextBlock FontWeight="SemiBold" Text="{local:Loc RunReport.TimeTotal}" />
+                <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="{Binding TotalTime}" />
+              </Grid>
+              <TextBlock Classes="hint" Margin="8,10,8,0" TextWrapping="Wrap" Text="{local:Loc RunReport.TimeHint}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </TabItem>
     </TabControl>
   </DockPanel>
 </Window>

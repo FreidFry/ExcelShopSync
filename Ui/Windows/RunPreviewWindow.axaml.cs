@@ -109,6 +109,11 @@ namespace Ui.Windows
             SkippedHeader = $"{L("TabSkipped")} ({report.Skipped.Count})";
             ErrorsHeader = $"{L("TabErrors")} ({report.Errors.Count})";
 
+            var total = localization.GetDuration(report.WorkTime);
+            TimeHeader = $"{L("TabTime")} ({total})";
+            TotalTime = total;
+            Times = [.. report.Times.Select(t => new TimeRow(t.Name, localization.GetDuration(t.Time), t.IsWaiting))];
+
             DataContext = this;
         }
 
@@ -121,6 +126,10 @@ namespace Ui.Windows
         public string ChangesHeader { get; } = string.Empty;
         public string SkippedHeader { get; } = string.Empty;
         public string ErrorsHeader { get; } = string.Empty;
+
+        public string TimeHeader { get; } = string.Empty;
+        public string TotalTime { get; } = string.Empty;
+        public IReadOnlyList<TimeRow> Times { get; } = [];
 
         /// <summary><c>true</c>, если нажата «Сохранить».</summary>
         public bool Confirmed { get; private set; }

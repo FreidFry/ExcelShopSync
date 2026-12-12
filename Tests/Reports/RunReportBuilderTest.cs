@@ -46,7 +46,7 @@ namespace Tests.Reports
         private RunReportBuilder Builder() => new(_files, _products, null!, new LocalizationService());
 
         private SheetContext Sheet() =>
-            new(_target, _target.SheetList[0], _products, new IdentitySearcher(), null!);
+            new(_target, _target.SheetList[0], _products, new IdentitySearcher(), null!, new RunTimings());
 
         /// <summary>Отчёт о запуске, в котором единственная задача делает <paramref name="change"/>.</summary>
         private RunReport Run(Action? change = null, bool needsSource = false, params string[] errors)

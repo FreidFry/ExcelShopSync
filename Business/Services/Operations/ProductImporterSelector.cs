@@ -18,7 +18,8 @@ namespace Business.Services.Operations
         IFetchMarketProduct fromSources,
         IProductStorage productStorage,
         IDatabaseSearcher databaseSearcher,
-        ILocalizationService localizationService
+        ILocalizationService localizationService,
+        ILogger logger
     ) : IGetProductManager
     {
         public void FetchAllProducts(IReadOnlySet<string> columns)
@@ -39,6 +40,7 @@ namespace Business.Services.Operations
 
                 try
                 {
+                    using var time = logger.MeasureTime($"Read products from \"{file.FileName}\"", t => file.ReadTime = t);
                     if (file.ShopName == string.Empty)
                         fromPrice.FetchAllProducts(file, columns);
                     else

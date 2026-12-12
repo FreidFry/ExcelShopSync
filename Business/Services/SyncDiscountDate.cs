@@ -7,8 +7,8 @@ using Core.Operations;
 namespace Business.Services
 {
     /// <summary>
-    /// Перенос дат начала и конца скидки. Даты пишутся строкой в формате шаблона целевого магазина
-    /// (<c>ShopTemplate.DataFormat</c>).
+    /// Перенос дат начала и конца скидки. Даты пишутся в формате шаблона целевого магазина
+    /// (<c>ShopTemplate.DataFormat</c>), а в ячейки с форматом даты — датой Excel.
     /// </summary>
     public class SyncDiscountDate(ILocalizationService localizationService) : ISyncOperation
     {

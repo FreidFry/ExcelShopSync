@@ -304,4 +304,43 @@
   <data name="RepeatedPriceFirst" xml:space="preserve">
     <value>Первую найденную: {0} — {1}, лист «{2}», строка {3}</value>
   </data>
+  <data name="TabTime" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="TimeOpen" xml:space="preserve">
+    <value>Открытие «{0}»</value>
+  </data>
+  <data name="TimeRead" xml:space="preserve">
+    <value>Чтение товаров из «{0}»</value>
+  </data>
+  <data name="TimeTask" xml:space="preserve">
+    <value>Задача «{0}»</value>
+  </data>
+  <data name="TimeSearch" xml:space="preserve">
+    <value>Поиск товаров по артикулам</value>
+  </data>
+  <data name="TimeRows" xml:space="preserve">
+    <value>Чтение строк</value>
+  </data>
+  <data name="TimeReport" xml:space="preserve">
+    <value>Сбор изменений</value>
+  </data>
+  <data name="TimeWaiting" xml:space="preserve">
+    <value>Ожидание ваших ответов (не входит в итог)</value>
+  </data>
+  <data name="TimeTotal" xml:space="preserve">
+    <value>Итого</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0} с</value>
+  </data>
+  <data name="TimeTiny" xml:space="preserve">
+    <value>меньше 0,01 с</value>
+  </data>
+  <data name="TimeHint" xml:space="preserve">
+    <value>Время сохранения будет в итоговом сообщении, когда файлы запишутся. Все этапы есть и в журнале.</value>
+  </data>
+  <data name="TimeFinal" xml:space="preserve">
+    <value>Время работы: {0}, из них сохранение: {1}.</value>
+  </data>
 </root>

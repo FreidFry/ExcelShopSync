@@ -157,6 +157,23 @@ namespace Business.Extensions
             worksheet.GetValueCell(row, needColumn).Style.Numberformat.Format is { } format
             && FormatLiteral().Replace(format, string.Empty).Contains('%');
 
+        // Цвет и язык в формате: в «[Red]» и «[$USD]» тоже есть «d».
+        [GeneratedRegex(@"\[[^\]]*\]")]
+        private static partial Regex FormatSection();
+
+        /// <summary>
+        /// Ячейка с форматом даты: в ней настоящая дата Excel или пусто. Дата, записанная в такую ячейку текстом, — не
+        /// в счёт: магазин хранит даты строками.
+        /// </summary>
+        internal static bool IsDate(this ExcelWorksheet worksheet, int row, int needColumn)
+        {
+            var cell = worksheet.GetValueCell(row, needColumn);
+            return cell.Value is DateTime
+                || cell.Value is null or double
+                    && cell.Style.Numberformat.Format is { } format
+                    && FormatSection().Replace(FormatLiteral().Replace(format, string.Empty), string.Empty).IndexOfAny(['d', 'D', 'y', 'Y']) >= 0;
+        }
+
         public static decimal? GetQuantity(this ExcelWorksheet worksheet, int row, int needColumn) =>
             worksheet.GetDecimal(row, needColumn);
 

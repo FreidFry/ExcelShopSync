@@ -36,36 +36,66 @@ namespace Business.Services.Operations
         {
             List<HeaderCell> headers = [];
             List<ColumnPair> pairs = [];
-            var hasProducts = false;
+            // Под шапкой уже были данные: следующая строка заголовков начинает новый блок.
+            var hasData = true;
 
             // Первая строка тоже читается: в прайс-листах заголовки бывают в любой строке
             // и повторяются перед блоками, поэтому номера колонок обновляются на ходу.
             foreach (var row in worksheet.GetFullRowRange())
             {
                 var found = ColumnMappingPriceList.FindHeaders(worksheet.GetRowTexts(row));
-                if (found.Count > 0)
+                var hasArticle = found.Exists(h => h.Name == ConstColumn.Article);
+                if (found.Count > 0 && (hasArticle || !pairs.Exists(p => IsProduct(worksheet, row, p))))
                 {
                     // Новый блок: без сброса колонка, которой в нём нет, читалась бы на прежнем месте,
                     // и ценой становилось чужое число. Шапка из нескольких строк — один блок: товаров между ними нет.
-                    if (hasProducts && found.Any(h => h.Name == ConstColumn.Article))
+                    if (hasData && hasArticle)
                         headers.Clear();
                     // У колонки один смысл. Колонку артикула отдельная надпись под ней («Наличие») не отменяет:
                     // иначе товары ниже молча не прочитались бы.
-                    if (!found.Exists(h => h.Name == ConstColumn.Article))
+                    if (!hasArticle)
                         found.RemoveAll(h => headers.Exists(old => old.Name == ConstColumn.Article && old.Column == h.Column));
                     headers.RemoveAll(old => found.Exists(h => h.Name == old.Name || h.Column == old.Column));
                     headers.AddRange(found);
                     pairs = ColumnMappingPriceList.BuildPairs(headers);
-                    hasProducts = false;
-                    yield return new PriceListRow(row, true, pairs, []);
+                    yield return new PriceListRow(row, true, hasData, pairs, []);
+                    hasData = false;
                     continue;
                 }
 
+                // Таблица без узнанного артикула: её «Цена» не должна достаться артикулам другой таблицы ниже.
+                if (pairs.Count == 0 && headers.Exists(h => HasValue(worksheet, row, h)))
+                {
+                    headers.Clear();
+                    hasData = true;
+                }
+
                 var products = FindProducts(worksheet, row, pairs);
-                hasProducts |= products.Count > 0;
-                yield return new PriceListRow(row, false, pairs, products);
+                hasData |= products.Count > 0;
+                yield return new PriceListRow(row, false, false, pairs, products);
             }
         }
+
+        /// <summary>
+        /// В строке товар: есть и артикул, и его цена, количество или наличие. Заголовок в такой строке — от таблицы,
+        /// стоящей рядом. Одного артикула мало: на его месте бывает название раздела.
+        /// </summary>
+        private static bool IsProduct(ExcelWorksheet worksheet, int row, ColumnPair pair) =>
+            FindProducts(worksheet, row, [pair]).Count > 0
+            && new[] { pair.Price, pair.Quantity, pair.Availability }.Any(c =>
+                c is { } column
+                // Название раздела, объединённое на всю ширину, — не значение.
+                && worksheet.GetValueCell(row, column).Start.Column == column
+                && worksheet.GetString(row, column) is { } text
+                && !string.IsNullOrWhiteSpace(text)
+                && !ColumnMappingPriceList.IsStandard(text)
+            );
+
+        // Под ценой и количеством ждём число: подпись «грн» под заголовком — ещё шапка.
+        private static bool HasValue(ExcelWorksheet worksheet, int row, HeaderCell header) =>
+            header.Name == ConstColumn.Availability
+                ? AvailabilityMappingPriceList.Identify(worksheet.GetString(row, header.Column)) is { Length: > 0 }
+                : worksheet.GetNumber(row, header.Column) != null;
 
         private static List<(string Article, ColumnPair Columns)> FindProducts(
             ExcelWorksheet worksheet,

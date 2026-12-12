@@ -13,6 +13,8 @@ namespace Core.Entity
         public IReadOnlyList<string> ShopCandidates { get; set; } = [];
         public string? Language { get; set; }
         public PriceListMatch? PriceList { get; set; }
+        public TimeSpan OpenTime { get; set; }
+        public TimeSpan ReadTime { get; set; }
 
         public bool HasChangedOnDisk => File.Exists(FileLocation) && File.GetLastWriteTimeUtc(FileLocation) != _openedVersion;
 

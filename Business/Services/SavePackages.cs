@@ -26,6 +26,9 @@ namespace Business.Services
         /// <summary>Файлы, которые не сохранялись, потому что в них ничего не изменилось.</summary>
         public List<IExcelFile> Unchanged { get; } = [];
 
+        /// <summary>Сколько заняла сама запись файлов, без диалогов.</summary>
+        public TimeSpan SaveTime { get; private set; }
+
         private readonly string _errorTitle= localizationService.GetErrorString("CloseWarning");
         private readonly string _errorMsg = localizationService.GetErrorString("SaveFailedText");
         private readonly string _skippedMsg = localizationService.GetErrorString("SaveSkipped");
@@ -115,7 +118,8 @@ namespace Business.Services
 
                     try
                     {
-                        SavedPaths[file] = action(file);
+                        using (logger.MeasureTime($"Save \"{file.FileName}\"", t => SaveTime += t))
+                            SavedPaths[file] = action(file);
                         break;
                     }
                     catch (Exception ex)

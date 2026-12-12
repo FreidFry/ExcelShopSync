@@ -304,4 +304,43 @@ Which one to use?</value>
   <data name="RepeatedPriceFirst" xml:space="preserve">
     <value>First found: {0} — {1}, sheet "{2}", row {3}</value>
   </data>
+  <data name="TabTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="TimeOpen" xml:space="preserve">
+    <value>Open “{0}”</value>
+  </data>
+  <data name="TimeRead" xml:space="preserve">
+    <value>Read products from “{0}”</value>
+  </data>
+  <data name="TimeTask" xml:space="preserve">
+    <value>Task “{0}”</value>
+  </data>
+  <data name="TimeSearch" xml:space="preserve">
+    <value>Find products by article</value>
+  </data>
+  <data name="TimeRows" xml:space="preserve">
+    <value>Read rows</value>
+  </data>
+  <data name="TimeReport" xml:space="preserve">
+    <value>Collect changes</value>
+  </data>
+  <data name="TimeWaiting" xml:space="preserve">
+    <value>Waiting for your answers (not in the total)</value>
+  </data>
+  <data name="TimeTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="TimeTiny" xml:space="preserve">
+    <value>less than 0.01 s</value>
+  </data>
+  <data name="TimeHint" xml:space="preserve">
+    <value>Saving time is shown in the final message after the files are saved. All stages are also written to the log.</value>
+  </data>
+  <data name="TimeFinal" xml:space="preserve">
+    <value>Run time: {0}, including saving: {1}.</value>
+  </data>
 </root>
