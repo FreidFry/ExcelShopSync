@@ -4,11 +4,15 @@ namespace Business.Extensions
 {
     public static class OperationWrapper
     {
-        public static void Try(Action action, List<string> errors, string context = "")
+        /// <param name="context">Где случилась ошибка: имя файла или задачи.</param>
+        /// <param name="operation">Имя задачи.</param>
+        /// <returns><c>false</c> — была ошибка, она добавлена в <paramref name="errors"/>.</returns>
+        public static bool Try(Action action, List<string> errors, string context, string operation)
         {
             try
             {
                 action();
+                return true;
             }
             catch (OperationCanceledException)
             {
@@ -17,15 +21,13 @@ namespace Business.Extensions
             }
             catch (ShopDataException ex)
             {
-                var declaringType = action
-                    .Method.DeclaringType?.FullName?.Split("+")[0]
-                    .Split(".")
-                    .Last();
-                errors.Add($"[{context}] {ex.Message} method: \"{declaringType}\"");
+                errors.Add($"[{context}] {ex.Message} method: \"{operation}\"");
+                return false;
             }
             catch (Exception ex)
             {
                 errors.Add($"[{context}] {ex.Message}");
+                return false;
             }
         }
     }

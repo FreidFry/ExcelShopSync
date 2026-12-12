@@ -117,7 +117,7 @@
   <data name="ProgressPreparing" xml:space="preserve">
     <value>Підготовка…</value>
   </data>
-  <data name="ProgressTask" xml:space="preserve">
+  <data name="ProgressFile" xml:space="preserve">
     <value>{0} ({1} з {2})</value>
   </data>
   <data name="ProgressRows" xml:space="preserve">
@@ -173,9 +173,6 @@
   </data>
   <data name="ReasonBadSourceNumber" xml:space="preserve">
     <value>Значення джерела не перенесено: не число, від’ємне або неоднозначне</value>
-  </data>
-  <data name="ReasonMergedCell" xml:space="preserve">
-    <value>Об’єднана комірка: значення не записано</value>
   </data>
   <data name="ReasonBadSourceDate" xml:space="preserve">
     <value>Дату в джерелі не розпізнано</value>

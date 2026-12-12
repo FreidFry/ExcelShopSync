@@ -69,14 +69,14 @@ namespace Business.Extensions
         {
             var worksheet = sheet.GetWorksheet();
             if (worksheet.GetString(row, column) != value)
-                sheet.SetValue(worksheet, row, column, value);
+                worksheet.SetMergedValue(row, column, value);
         }
 
         public static void WriteCell(this IExcelSheet sheet, int row, int column, decimal value)
         {
             var worksheet = sheet.GetWorksheet();
             if (worksheet.GetDecimal(row, column) != value)
-                sheet.SetValue(worksheet, row, column, value);
+                worksheet.SetMergedValue(row, column, value);
         }
 
         /// <summary>Пишет статус наличия; число в ячейке (1/0) остаётся числом, а не текстом.</summary>
@@ -95,9 +95,9 @@ namespace Business.Extensions
                     out var number
                 )
             )
-                sheet.SetValue(worksheet, row, column, number);
+                worksheet.SetMergedValue(row, column, number);
             else
-                sheet.SetValue(worksheet, row, column, value);
+                worksheet.SetMergedValue(row, column, value);
         }
 
         /// <summary>
@@ -120,9 +120,9 @@ namespace Business.Extensions
             if (worksheet.GetDiscountNumber(row, column) == value)
                 return;
             if (worksheet.Cells[row, column].Value is string text && text.TrimEnd().EndsWith('%'))
-                sheet.SetValue(worksheet, row, column, value.ToString(CultureInfo.InvariantCulture) + "%");
+                worksheet.SetMergedValue(row, column, value.ToString(CultureInfo.InvariantCulture) + "%");
             else
-                sheet.SetValue(worksheet, row, column, worksheet.IsPercent(row, column) ? value / 100 : value);
+                worksheet.SetMergedValue(row, column, worksheet.IsPercent(row, column) ? value / 100 : value);
         }
 
         /// <summary>Ячейка внутри объединения, но не левая верхняя: записанное в неё Excel не показывает.</summary>
@@ -135,19 +135,16 @@ namespace Business.Extensions
             return start.Row != row || start.Column != column;
         }
 
-        private static void SetValue(
-            this IExcelSheet sheet,
-            ExcelWorksheet worksheet,
+        private static void SetMergedValue(
+            this ExcelWorksheet worksheet,
             int row,
             int column,
             object value
         )
         {
+            // Значение объединения задаёт его первая ячейка, остальные всегда пустые.
             if (worksheet.IsHiddenByMerge(row, column))
-            {
-                sheet.BlockedCells.Add(new (row, column));
                 return;
-            }
             worksheet.Cells[row, column].Value = value;
             worksheet.ChangeCellColor(row, column);
         }

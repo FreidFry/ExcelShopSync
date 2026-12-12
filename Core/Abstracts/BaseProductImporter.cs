@@ -19,8 +19,14 @@ namespace Core.Abstracts
 
         protected IExcelFile? SourceFile { get; private set; }
 
-        public void FetchAllProducts(IExcelFile file)
+        private IReadOnlySet<string> _columns = new HashSet<string>();
+
+        /// <summary>Нужна ли колонка выбранным задачам: значения остальных не читаются.</summary>
+        protected bool Reads(string column) => _columns.Contains(column);
+
+        public void FetchAllProducts(IExcelFile file, IReadOnlySet<string> columns)
         {
+            _columns = columns;
             SourceFile = file;
             ShopName = file.ShopName;
             if (!string.IsNullOrWhiteSpace(ShopName))

@@ -1,3 +1,5 @@
+using Business.Extensions;
+using Business.Pipeline;
 using Business.Services.PriceLists;
 using Core.Consts;
 using Core.Entity;
@@ -66,7 +68,8 @@ namespace Tests.EndToEnd
         private ServiceProvider Build(
             IRunPreviewService? preview = null,
             Action<ShopTemplate>? configure = null,
-            IDialogService? dialogs = null
+            IDialogService? dialogs = null,
+            Action<IServiceCollection>? register = null
         )
         {
             var services = new ServiceCollection();
@@ -77,6 +80,7 @@ namespace Tests.EndToEnd
                 services.AddSingleton(preview);
             if (dialogs != null)
                 services.AddSingleton(dialogs);
+            register?.Invoke(services);
             _provider = services.BuildServiceProvider();
             _provider.GetRequiredService<IDataBaseInitializer>().InitializeDatabase();
 
@@ -108,7 +112,7 @@ namespace Tests.EndToEnd
                 options.SetSelected(task, true);
 
             var files = provider.GetRequiredService<IFileManager>();
-            files.InitializeAllFiles();
+            files.OpenFiles();
             try
             {
                 await provider
@@ -248,7 +252,7 @@ namespace Tests.EndToEnd
         }
 
         [Fact]
-        public async Task Progress_ReportsStagesTaskAndRows()
+        public async Task Progress_ReportsStagesFileAndRows()
         {
             var provider = Build();
             AddPaths(provider);
@@ -257,9 +261,9 @@ namespace Tests.EndToEnd
             await RunAsync(provider, progress, CancellationToken.None, OperationIds.SyncPrices);
 
             var stages = progress.Items.Select(p => p.Stage).Distinct().ToList();
-            Assert.Equal([RunStage.Preparing, RunStage.Task, RunStage.Report, RunStage.Saving], stages);
-            var task = progress.Items.Where(p => p.Stage == RunStage.Task).ToList();
-            Assert.All(task, p => Assert.Equal(OperationIds.SyncPrices, p.TaskName));
+            Assert.Equal([RunStage.Preparing, RunStage.Processing, RunStage.Report, RunStage.Saving], stages);
+            var task = progress.Items.Where(p => p.Stage == RunStage.Processing).ToList();
+            Assert.All(task, p => Assert.Equal(("shop.xlsx", 1, 1), (p.FileName, p.FileIndex, p.FileCount)));
             Assert.Contains(task, p => p.RowCount == 3 && p.Row == 3);
         }
 
@@ -272,7 +276,7 @@ namespace Tests.EndToEnd
             // Останавливаем, как только началась задача: следующая строка прервёт её.
             var progress = new RecordingProgress(p =>
             {
-                if (p.Stage == RunStage.Task)
+                if (p.Stage == RunStage.Processing)
                     cancellation.Cancel();
             });
 
@@ -469,9 +473,6 @@ namespace Tests.EndToEnd
 
             provider.GetRequiredService<Core.Interfaces.Excel.IExcelFileFactory>().AssignShop(target, chosen);
             Assert.Empty(target.ShopCandidates);
-            // Из источника читаются только поля выбранных задач.
-            provider.GetRequiredService<ProductProcessingOptions>().SetSelected(OperationIds.SyncPrices, true);
-            files.LoadProducts();
             await provider.GetRequiredService<IOperationTaskFactory>().ExecuteOperations([OperationIds.SyncPrices]);
             files.ClearAfterComplete();
 
@@ -673,7 +674,7 @@ namespace Tests.EndToEnd
             var provider = Build(preview);
             AddPaths(provider);
             var files = provider.GetRequiredService<IFileManager>();
-            files.InitializeAllFiles();
+            files.OpenFiles();
             var target = Assert.Single(provider.GetRequiredService<IFileStorage>().Target);
             target.SheetList.First().MappedHeaders![ConstColumn.Discount] = 99999; // такой колонки в Excel нет
 
@@ -732,9 +733,9 @@ namespace Tests.EndToEnd
             package.Save();
         }
 
-        // Раньше значение второй строки записывалось в скрытую ячейку, и его никто не видел.
+        // Значение объединения задаёт первая строка, остальные — не ошибка, даже если в источнике у них другая цена.
         [Fact]
-        public async Task MergedPrice_SecondRowIsListedAsSkipped()
+        public async Task MergedPrice_FirstRowIsUsed_OthersAreNotReported()
         {
             MergePrices();
             var preview = new FakePreview(confirm: true);
@@ -746,9 +747,7 @@ namespace Tests.EndToEnd
             var prices = ReadColumn(SavedPath, 2);
             Assert.Equal(110m, prices["A1"]);
             Assert.NotEqual(180m, prices["A2"]);
-            var skipped = Assert.Single(preview.Seen!.Skipped, s => s.Reason == SkipReason.MergedCell);
-            Assert.Equal("A2", skipped.Article);
-            Assert.Equal(3, skipped.Row);
+            Assert.DoesNotContain(preview.Seen!.Skipped, s => s.Article == "A2");
         }
 
         [Fact]
@@ -762,6 +761,61 @@ namespace Tests.EndToEnd
             await RunAsync(provider, OperationIds.IncreasePrices);
 
             Assert.Equal(150m, ReadColumn(SavedPath, 2)["A1"]);
+        }
+
+        // Наценка первой строки не должна случиться раньше переноса цены второй: иначе одинаковые цены
+        // объединённых строк выглядели бы разными и вторая попала бы в отчёт.
+        [Fact]
+        public async Task MergedPrice_SyncAndMarkup_SamePriceIsNotSkipped()
+        {
+            MergePrices();
+            File.Delete(_sourcePath);
+            WriteWorkbook(_sourcePath, ["Артикул", "Цена"], [["A1", 110m], ["A2", 110m]]);
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(preview, shop => shop.OldPrice = null);
+            AddPaths(provider);
+            provider.GetRequiredService<ProductProcessingOptions>().PriceIncreaseMultiplier = 1.5m;
+
+            await RunAsync(provider, OperationIds.SyncPrices, OperationIds.IncreasePrices);
+
+            Assert.Equal(165m, ReadColumn(SavedPath, 2)["A1"]);
+            Assert.DoesNotContain(preview.Seen!.Skipped, s => s.Article == "A2");
+        }
+
+        // Ради этого всё и сделано: новая операция работает на общем проходе без правок в других местах.
+        [Fact]
+        public async Task CustomOperation_WorksWithinPass_AndItsFailureDoesNotStopOthers()
+        {
+            var preview = new FakePreview(confirm: true);
+            var provider = Build(
+                preview,
+                register: services =>
+                    services.AddOperation<FailingOperation>(new(FailingOperation.Id, RunPhase.Transfer, "MainWindow.FindMissing"))
+            );
+            AddPaths(provider);
+
+            await RunAsync(provider, FailingOperation.Id, OperationIds.SyncPrices);
+
+            Assert.Equal(1m, ReadColumn(SavedPath, 3)["A1"]);
+            Assert.Null(ReadColumn(SavedPath, 3)["A2"]);
+            Assert.Equal(180m, ReadColumn(SavedPath, 2)["A2"]);
+            Assert.Equal("[shop.xlsx] boom", Assert.Single(preview.Seen!.Errors));
+        }
+
+        /// <summary>Пишет 1 в «старую цену» первой строки, на второй падает.</summary>
+        private sealed class FailingOperation : ISyncOperation
+        {
+            public const string Id = "Failing";
+
+            public List<string> Errors { get; } = [];
+
+            public Action<RowContext>? OpenSheet(SheetContext sheet) =>
+                row =>
+                {
+                    if (row.Number > 2)
+                        throw new InvalidOperationException("boom");
+                    sheet.Page.WriteCell(row.Number, sheet.Column(ConstColumn.PriceOld), 1m);
+                };
         }
 
         // Листы без товаров (инструкция, справочник) не мешают узнать магазин.
@@ -1420,7 +1474,6 @@ namespace Tests.EndToEnd
 
             Assert.Equal(5m, ReadColumn(SavedPath, 5)["A1"]);
             Assert.Equal(0m, ReadColumn(SavedPath, 5)["A3"]);
-            Assert.Single(preview.Seen!.Skipped, s => s is { Reason: SkipReason.MergedCell, Article: "A1" });
         }
 
         private const string HeaderDiscount = "Знижка";

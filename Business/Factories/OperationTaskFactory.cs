@@ -1,11 +1,10 @@
 using Business.Extensions;
+using Business.Pipeline;
 using Business.Services;
 using Business.Services.Reports;
 using Core.Enums;
-using Core.Exceptions;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
-using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Operations;
@@ -65,41 +64,8 @@ namespace Business.Factories
         )
         {
             HashSet<string> errors = [];
-            List<IExecuteOperation> tasksToRun =
-            [
-                .. operations.Select(o => services.GetRequiredKeyedService<IExecuteOperation>(o.Id)),
-            ];
-
-            logger.LogInfo(
-                "Executes: " + string.Join(", ", tasksToRun.Select(t => t.GetType().Name))
-            );
-
-            if (!SkipUnknownShops(services, errors))
-            {
-                await dialogService.ShowDefaultDialogAsync(
-                    localizationService.GetMessageString("FinishWithProblems"),
-                    string.Join("\n", errors)
-                );
-                return;
-            }
-
-            // Наценка берёт цены из самого файла: ни источники, ни связи ей не нужны.
-            var usesSources = tasksToRun.Any(t => t is not IncreasePricePercent);
-            if (usesSources)
-            {
-                await Task.Run(() =>
-                    services.GetRequiredService<IDatabaseSearcher>().EnsureAvailable(localizationService)
-                );
-                // Обычно это значит, что в источнике не узнаны заголовки. «Снять с наличия» скажет об этом сама.
-                var emptySources = tasksToRun.Any(t => t is ZeroMissingStock)
-                    ? []
-                    : services.GetRequiredService<IProductStorage>().EmptySources;
-                foreach (var file in emptySources)
-                    errors.Add(string.Format(localizationService.GetString(ReportResource, "EmptySource"), file));
-            }
-
-            // Отчёт и предпросмотр необязательны: без регистрации в DI запуск идёт как раньше.
-            var reportBuilder = services.GetService<RunReportBuilder>();
+            var pipeline = services.GetRequiredService<ITaskPipeline>();
+            // Предпросмотр необязателен: без регистрации в DI файлы сохраняются сразу.
             var preview = services.GetService<IRunPreviewService>();
 
             // Тяжёлая часть идёт вне UI-потока, чтобы окно не зависало и кнопка
@@ -111,7 +77,7 @@ namespace Business.Factories
                 progress?.Report(value);
             }
 
-            RunReport? report;
+            RunReport report;
             try
             {
                 using var context = RunContext.Begin(
@@ -120,34 +86,18 @@ namespace Business.Factories
                 );
 
                 Report(new RunProgress(RunStage.Preparing));
-                var snapshot = await Task.Run(() => Prepare(() => reportBuilder?.Capture(), "Snapshot"));
+                await Task.Run(() => pipeline.Prepare(operations));
 
-                for (var i = 0; i < tasksToRun.Count; i++)
+                if (!SkipUnknownShops(services, errors))
                 {
-                    var task = tasksToRun[i];
-                    Report(new RunProgress(RunStage.Task, operations[i].Id, i + 1, tasksToRun.Count));
-                    await Task.Run(() => RunTaskAsync(task, errors, cancellationToken));
+                    await dialogService.ShowDefaultDialogAsync(
+                        localizationService.GetMessageString("FinishWithProblems"),
+                        string.Join("\n", errors)
+                    );
+                    return;
                 }
 
-                Report(new RunProgress(RunStage.Report));
-                report =
-                    snapshot == null || reportBuilder == null
-                        ? null
-                        : await Task.Run(() =>
-                            Prepare(
-                                () =>
-                                    reportBuilder.Build(
-                                        snapshot,
-                                        checkSource: usesSources,
-                                        errors,
-                                        operations
-                                    ),
-                                "Build report"
-                            )
-                        );
-                // Отчёт добавляет свои ошибки (нет колонки, нет значений): без них итог был бы «без ошибок».
-                if (report != null)
-                    errors.UnionWith(report.Errors);
+                report = await Task.Run(() => pipeline.Process(errors, Report));
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -161,8 +111,8 @@ namespace Business.Factories
             }
 
             if (
-                !await ConfirmMassRemovalAsync(tasksToRun)
-                || report != null && preview != null && !await preview.ConfirmSaveAsync(report)
+                !await ConfirmQuestionsAsync(pipeline.Operations)
+                || preview != null && !await preview.ConfirmSaveAsync(report)
             )
             {
                 logger.LogInfo("Save cancelled by user after preview.");
@@ -173,25 +123,13 @@ namespace Business.Factories
                 return;
             }
 
-            // «Найти отсутствующие»: подсвечиваем такие артикулы прямо в файле перед сохранением.
-            var highlights = tasksToRun.Any(t => t is FindMissingProducts);
-            if (report != null && highlights)
-            {
-                var fileStorage = services.GetService<Core.Interfaces.Storage.IFileStorage>();
-                if (fileStorage != null)
-                    logger.LogInfo($"Highlighted missing: {MissingHighlighter.Apply(report, fileStorage.Target)}");
-            }
-
             var saveTask = services.GetRequiredService<SavePackages>();
-            if (report != null)
-                saveTask.ChangedFiles = report
-                    .Changes.Select(c => c.FilePath)
-                    .Concat(
-                        report.Skipped.Where(s => highlights && s.Reason == SkipReason.NotFoundInSource).Select(s => s.FilePath)
-                    )
-                    .ToHashSet();
+            saveTask.ChangedFiles = report
+                .Changes.Select(c => c.FilePath)
+                .Concat(pipeline.Operations.SelectMany(o => o.BeforeSave(report)))
+                .ToHashSet();
             Report(new RunProgress(RunStage.Saving));
-            await RunTaskAsync(saveTask, errors, CancellationToken.None);
+            await SaveAsync(saveTask, errors);
 
             var reportPaths = WriteReports(report, saveTask, services, errors);
             var details = UnchangedText(saveTask.Unchanged) + ReportsText(reportPaths);
@@ -219,21 +157,16 @@ namespace Business.Factories
 
         private const string ReportResource = "RunReport";
 
-        /// <returns><c>false</c> — пользователь увидел, что с продажи снимается слишком много, и отказался.</returns>
-        private async Task<bool> ConfirmMassRemovalAsync(IEnumerable<IExecuteOperation> tasks)
+        /// <returns><c>false</c> — пользователь отказался на вопросе одной из задач.</returns>
+        private async Task<bool> ConfirmQuestionsAsync(IEnumerable<ISyncOperation> operations)
         {
-            var line = localizationService.GetString(ReportResource, "MassRemovalFile");
-            var files = tasks
-                .OfType<ZeroMissingStock>()
-                .SelectMany(t => t.MassRemovals)
-                .Select(r => string.Format(line, r.FileName, r.Removed, r.Total))
-                .ToList();
-            return files.Count == 0
-                || await dialogService.QuestionDialogAsync(
-                    localizationService.GetString(ReportResource, "MassRemovalTitle"),
-                    string.Format(localizationService.GetString(ReportResource, "MassRemovalText"), string.Join("\n", files)),
-                    MyIcon.Warning
-                );
+            foreach (var operation in operations)
+                if (
+                    operation.GetQuestion() is { } question
+                    && !await dialogService.QuestionDialogAsync(question.Title, question.Text, MyIcon.Warning)
+                )
+                    return false;
+            return true;
         }
 
         private string UnchangedText(List<IExcelFile> files) =>
@@ -245,47 +178,32 @@ namespace Business.Factories
                         string.Join(", ", files.Select(f => f.FileName))
                     );
 
-        private async Task RunTaskAsync(
-            IExecuteOperation task,
-            HashSet<string> errors,
-            CancellationToken cancellationToken
-        )
+        private async Task SaveAsync(SavePackages save, HashSet<string> errors)
         {
-            var taskName = task.GetType().Name;
-            logger.LogInfo($"Start {taskName}");
-
-            task.Errors.Clear();
+            const string name = nameof(SavePackages);
+            logger.LogInfo($"Start {name}");
             try
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                await task.Execute();
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                logger.LogInfo($"{taskName} stopped");
-                throw;
+                await save.Execute();
             }
             catch (Exception ex)
             {
-                logger.LogError($"{taskName} failed: {ex}");
-                task.Errors.Add($"[{taskName}] {ex.Message}");
+                logger.LogError($"{name} failed: {ex}");
+                save.Errors.Add($"[{name}] {ex.Message}");
             }
-
-            foreach (var error in task.Errors)
-                errors.Add(error);
-
-            logger.LogInfo($"Finish {taskName}");
+            errors.UnionWith(save.Errors);
+            logger.LogInfo($"Finish {name}");
         }
 
         private List<string> WriteReports(
-            RunReport? report,
+            RunReport report,
             SavePackages save,
             IServiceProvider services,
             HashSet<string> errors
         )
         {
             var writer = services.GetService<RunReportWriter>();
-            if (report == null || writer == null)
+            if (writer == null)
                 return [];
 
             foreach (var error in save.Errors)
@@ -314,28 +232,5 @@ namespace Business.Factories
             paths.Count == 0
                 ? string.Empty
                 : "\n\n" + localizationService.GetString(ReportResource, "ReportSaved") + "\n" + string.Join("\n", paths);
-
-        // Без снимка или отчёта пользователь не увидел бы, что изменится, поэтому запуск прерывается:
-        // сохранять вслепую нельзя.
-        private T Prepare<T>(Func<T> action, string what)
-        {
-            try
-            {
-                return action();
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                logger.LogError($"{what} failed: {ex}");
-                throw new AppException(
-                    string.Format(localizationService.GetErrorString("PreviewFailed"), ex.Message),
-                    ex
-                );
-            }
-        }
-
     }
 }

@@ -117,7 +117,7 @@
   <data name="ProgressPreparing" xml:space="preserve">
     <value>Подготовка…</value>
   </data>
-  <data name="ProgressTask" xml:space="preserve">
+  <data name="ProgressFile" xml:space="preserve">
     <value>{0} ({1} из {2})</value>
   </data>
   <data name="ProgressRows" xml:space="preserve">
@@ -173,9 +173,6 @@
   </data>
   <data name="ReasonBadSourceNumber" xml:space="preserve">
     <value>Значение источника не перенесено: не число, отрицательное или неоднозначное</value>
-  </data>
-  <data name="ReasonMergedCell" xml:space="preserve">
-    <value>Объединённая ячейка: значение не записано</value>
   </data>
   <data name="ReasonBadSourceDate" xml:space="preserve">
     <value>Дата в источнике не распознана</value>

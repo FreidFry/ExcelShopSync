@@ -21,7 +21,7 @@ namespace Business.Services.Operations
         ILocalizationService localizationService
     ) : IGetProductManager
     {
-        public void FetchAllProducts()
+        public void FetchAllProducts(IReadOnlySet<string> columns)
         {
             if (fileStorage.Source.Count > 0)
                 databaseSearcher.EnsureAvailable(localizationService);
@@ -40,9 +40,9 @@ namespace Business.Services.Operations
                 try
                 {
                     if (file.ShopName == string.Empty)
-                        fromPrice.FetchAllProducts(file);
+                        fromPrice.FetchAllProducts(file, columns);
                     else
-                        fromSources.FetchAllProducts(file);
+                        fromSources.FetchAllProducts(file, columns);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

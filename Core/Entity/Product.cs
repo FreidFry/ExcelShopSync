@@ -1,4 +1,6 @@
-﻿namespace Core.Entity
+﻿using Core.Consts;
+
+namespace Core.Entity
 {
     /// <summary>
     /// Товар из источника (прайс-лист или файл другого магазина). Пустое (<c>null</c>) поле
@@ -13,5 +15,18 @@
         public decimal? Discount { get; set; }
         public DateTime? DiscountFrom { get; set; }
         public DateTime? DiscountTo { get; set; }
+
+        /// <param name="column">Логическая колонка (<see cref="ConstColumn"/>).</param>
+        public bool HasValue(string column) =>
+            column switch
+            {
+                ConstColumn.Price => Price != null,
+                ConstColumn.Quantity => Quantity != null,
+                ConstColumn.Availability => Availability != null,
+                ConstColumn.Discount => Discount != null,
+                ConstColumn.DiscountFrom => DiscountFrom != null,
+                ConstColumn.DiscountTo => DiscountTo != null,
+                _ => false,
+            };
     }
 }

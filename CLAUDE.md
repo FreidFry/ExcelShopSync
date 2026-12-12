@@ -50,25 +50,30 @@ dotnet run --project Ui/Ui.csproj
 - **Настройки**: `ConfigManager` — единственный владелец `IAppSettings` (`settings.json`). Пути — `AppPathsProvider`:
   данные пользователя в `%USERPROFILE%/F4Labs/ExcelShopSyncronizer/` (`Shops/`, `settings.json`), `UserData/` рядом с exe.
   Состояние сессии (выбранные задачи, наценка, файлы) — `SessionStateStore`.
-- **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `FindMissingProducts`, `SavePackages`):
-  реализуют `IExecuteOperation` и регистрируются вместе с описанием `OperationInfo` (`AddOperations` в
-  `DependencyCollentions`). Порядок выполнения — по `RunPhase`, не по порядку галочек (наценка идёт после переноса цен);
+- **Операции** (`Business/Services/Sync*.cs`, `IncreasePricePercent`, `FindMissingProducts`, `ZeroMissingStock`):
+  реализуют `ISyncOperation` и регистрируются вместе с описанием `OperationInfo` (`AddOperations` в
+  `DependencyCollentions`). По файлам сами не ходят: `OpenSheet` готовит обработчик строки, строки подаёт пайплайн.
+  Порядок выполнения — по `RunPhase`, не по порядку галочек (наценка идёт после переноса цен);
   порядок в окне — порядок регистрации. `SavePackages` — не задача: всегда последний и выполняется отдельно.
   Имена операций (`OperationIds`) менять нельзя: под ними выбор хранится в `session.json`.
 - **Список задач** (`Ui/ModelView/Models/Tasks`): `TaskList` строит строки окна по `OperationCatalog` и передаёт выбор
   в `ProductProcessingOptions` (`IsSelected`/`SetSelected`). Подпункты: параметр-флажок — `OperationInfo.Options`,
   операция-подпункт — `ParentId`, сложная настройка (процент наценки) — `ITaskEditor` + DataTemplate в `MainWindow`.
 - **Запуск** (`Business/Factories/OperationTaskFactory.cs`): новый DI-scope на каждый запуск →
-  снимок книг (`RunReportBuilder.Capture`) → операции в `Task.Run` → построение `RunReport` →
-  предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) → подсветка отсутствующих
-  (`MissingHighlighter`) → сохранение (в UI-потоке, т.к. там диалоги) → запись отчёта `.xlsx` рядом с файлом.
-- **Отмена/прогресс**: `RunContext` (AsyncLocal). Все операции перебирают строки через
-  `ExcelPageExtensions.GetFullRowRange*` — там же проверка отмены и отчёт о строках. Новые операции должны
-  перебирать строки так же, иначе кнопка «Остановить» и прогресс не работают.
-- **Ошибки в операциях**: обработку листа оборачивать в `OperationWrapper.Try(..., Errors, file.FileName)`;
-  ошибки — локализованные строки в `Errors` (не исключения наружу). `OperationCanceledException` всегда пробрасывать.
-- **Поиск товара**: артикул из целевого файла → `IDatabaseSearcher.SearchProduct(shopName, article)` (учёт связей из БД)
-  → `IProductStorage.FindProduct`. Совпадение артикулов строгое (кириллица/латиница различаются).
+  `ITaskPipeline.Prepare` (товары из источников) → `ITaskPipeline.Process` (один проход) → вопросы задач
+  (`ISyncOperation.GetQuestion`) → предпросмотр (`IRunPreviewService`, пользователь может отменить сохранение) →
+  `ISyncOperation.BeforeSave` (подсветка отсутствующих) → сохранение (в UI-потоке, т.к. там диалоги) → запись отчёта
+  `.xlsx` рядом с файлом.
+- **Пайплайн** (`Business/Pipeline`): на каждой строке — значения «до» → все задачи → отчёт (`RunReportBuilder`); о конкретных
+  задачах ни он, ни фабрика не знают. Строки, связанные вертикальным объединением, идут одной группой
+  (`SheetContext.GetRowGroups`): задача проходит всю группу, потом следующая задача. Иначе наценка первой строки изменила бы
+  общую цену раньше, чем перенос дойдёт до второй.
+- **Отмена/прогресс**: `RunContext` (AsyncLocal). Строки перебирают через `ExcelPageExtensions.GetFullRowRange*` —
+  там же проверка отмены и отчёт о строках. Операциям об этом думать не нужно, это делает пайплайн.
+- **Ошибки в операциях**: локализованные строки в `Errors`. Исключение задачи ловит пайплайн: она снимается с листа,
+  остальные продолжают. `OperationCanceledException` всегда пробрасывать.
+- **Поиск товара**: `RowContext.Product` — один раз на строку для всех задач: артикул из целевого файла →
+  `IDatabaseSearcher.SearchProduct(shopName, article)` (учёт связей из БД) → `IProductStorage.FindProduct`. Совпадение артикулов строгое (кириллица/латиница различаются).
 - **База связей** (`Products.db`): таблицы `Products`, `Shops`, `ShopArticles`. Контекст — новый на каждое действие
   (`LinksDatabase.CreateContext`), делить его между потоками нельзя. Запросы — только через EF (LINQ), без SQL в коде.
   Сущности (`LinkedProduct`, `LinkedShop`, `ShopArticle`) — в `Core/Entity`, без атрибутов EF; ключи и индексы — в
@@ -92,10 +97,13 @@ dotnet run --project Ui/Ui.csproj
 
 ## Добавление новой операции
 
-1. Класс в `Business/Services`, реализующий `IExecuteOperation`.
-2. `services.AddOperation<Xxx>(new OperationInfo(...))` в `AddOperations` — строка в окне появится сама.
+1. Класс в `Business/Services`, реализующий `ISyncOperation`: обязательны `Errors` и `OpenSheet`.
+2. `services.AddOperation<Xxx>(new OperationInfo(...))` в `AddOperations` — строка в окне появится сама. Там же:
+   `SourceColumns` — что читать из источников, `Columns` — без каких колонок файла сообщить об ошибке,
+   `NeedsSource = false` — источники не нужны. Пайплайн, фабрику запуска и отчёт править не нужно.
 3. Строки локализации в 3 языках (ключи — в `OperationInfo`).
-4. Если операции нужны данные из источников — чтение поля в `MarketProductImporter`/`FetchProductPriceList`.
+4. Только если нужно поле, которого ещё нет в `Product`, — его чтение в `MarketProductImporter`/`FetchProductPriceList`
+   и строка в `Product.HasValue`.
 5. Тест (см. `Tests/Factories/ProcessingOrderTest.cs`, `Tests/EndToEnd/OperationsEndToEndTest.cs`).
 
 ## Соглашения

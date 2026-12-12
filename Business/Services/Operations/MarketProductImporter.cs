@@ -9,8 +9,6 @@ using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
-using Core.Operations;
-using Core.Properties;
 using Core.Reports;
 using OfficeOpenXml;
 
@@ -24,8 +22,7 @@ namespace Business.Services.Operations
         IProductStorage productStorage,
         ILogger logger,
         IShopStorage unknown,
-        IDatabaseSearcher databaseSearcher,
-        ProductProcessingOptions options
+        IDatabaseSearcher databaseSearcher
     ) : BaseProductImporter(unknown, logger), IFetchMarketProduct
     {
         protected override void ProcessPage(IExcelSheet page)
@@ -98,7 +95,7 @@ namespace Business.Services.Operations
         {
             var product = new Product { Article = article };
 
-            if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
+            if (Reads(ConstColumn.Price) && priceCol > 0)
             {
                 var val = ReadNumber(
                     ws.GetPrice(row, priceCol),
@@ -112,7 +109,7 @@ namespace Business.Services.Operations
                     product.Price = val.Value;
             }
 
-            if (options.IsSelected(OperationIds.SyncQuantities) && qtyCol > 0)
+            if (Reads(ConstColumn.Quantity) && qtyCol > 0)
             {
                 var val = ReadNumber(
                     ws.GetQuantity(row, qtyCol),
@@ -126,7 +123,7 @@ namespace Business.Services.Operations
                     product.Quantity = val;
             }
 
-            if (options.IsSelected(OperationIds.SyncAvailability) && availCol > 0)
+            if (Reads(ConstColumn.Availability) && availCol > 0)
             {
                 var val = ws.GetString(row, availCol);
                 if (!string.IsNullOrWhiteSpace(val))
@@ -165,8 +162,8 @@ namespace Business.Services.Operations
 
         private void ReadDiscount(Product product, ExcelWorksheet ws, int row, int discount, int discountFrom, int discountTo)
         {
-            var syncDiscounts = options.IsSelected(OperationIds.SyncDiscounts) && discount > 0;
-            var syncDates = options.IsSelected(OperationIds.SyncDiscountDate);
+            var syncDiscounts = Reads(ConstColumn.Discount) && discount > 0;
+            var syncDates = Reads(ConstColumn.DiscountFrom) || Reads(ConstColumn.DiscountTo);
             if (!syncDiscounts && !syncDates)
                 return;
 

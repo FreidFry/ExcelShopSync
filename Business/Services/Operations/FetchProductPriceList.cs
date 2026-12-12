@@ -8,8 +8,6 @@ using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
-using Core.Operations;
-using Core.Properties;
 using Core.Reports;
 using OfficeOpenXml;
 
@@ -23,8 +21,7 @@ namespace Business.Services.Operations
     public class FetchProductPriceList(
         IProductStorage productStorage,
         IShopStorage shopStorage,
-        ILogger logger,
-        ProductProcessingOptions options
+        ILogger logger
     ) : BaseProductImporter(shopStorage, logger), IFetchPriceListProduct
     {
         /// <summary>Узнаются ли по заголовкам артикул и хотя бы одно значение: иначе из файла ничего не прочитать.</summary>
@@ -118,7 +115,7 @@ namespace Business.Services.Operations
         {
             var product = new Product { Article = article };
             var (priceCol, qtyCol, availCol) = (pair.Price ?? 0, pair.Quantity ?? 0, pair.Availability ?? 0);
-            if (options.IsSelected(OperationIds.SyncPrices) && priceCol > 0)
+            if (Reads(ConstColumn.Price) && priceCol > 0)
             {
                 var val = ReadNumber(
                     ws.GetPrice(row, priceCol),
@@ -132,7 +129,7 @@ namespace Business.Services.Operations
                     product.Price = val.Value;
             }
 
-            if (options.IsSelected(OperationIds.SyncQuantities) && qtyCol > 0)
+            if (Reads(ConstColumn.Quantity) && qtyCol > 0)
             {
                 var val = ReadNumber(
                     ws.GetQuantity(row, qtyCol),
@@ -146,7 +143,7 @@ namespace Business.Services.Operations
                     product.Quantity = val.Value;
             }
 
-            if (options.IsSelected(OperationIds.SyncAvailability) && availCol > 0)
+            if (Reads(ConstColumn.Availability) && availCol > 0)
             {
                 var unidentified = ws.GetString(row, availCol);
                 var val = AvailabilityMappingPriceList.Identify(unidentified);

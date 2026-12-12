@@ -13,7 +13,7 @@ namespace Tests.Commands
 
         private MainViewModel CreateMain()
         {
-            var files = new FileManager(null!, null!, null!, null!, null!, null!);
+            var files = new FileManager(null!, null!, null!, null!, null!);
             var store = new SessionStateStore(_paths, new NullLogger());
             return TestTasks.CreateMain(store, files);
         }

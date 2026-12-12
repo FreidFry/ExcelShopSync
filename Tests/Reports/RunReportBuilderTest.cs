@@ -1,10 +1,11 @@
 using Business.Extensions;
+using Business.Pipeline;
 using Business.Services.Reports;
 using Business.Services.Storage;
 using Core.Entity;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
-using Core.Properties;
+using Core.Operations;
 using Core.Reports;
 using Localization;
 using OfficeOpenXml;
@@ -42,7 +43,26 @@ namespace Tests.Reports
             _files.AddTarget([_target]);
         }
 
-        private RunReportBuilder Builder() => new(_files, _products, new IdentitySearcher(), null!, new ProductProcessingOptions(), new LocalizationService());
+        private RunReportBuilder Builder() => new(_files, _products, null!, new LocalizationService());
+
+        private SheetContext Sheet() =>
+            new(_target, _target.SheetList[0], _products, new IdentitySearcher(), null!);
+
+        /// <summary>Отчёт о запуске, в котором единственная задача делает <paramref name="change"/>.</summary>
+        private RunReport Run(Action? change = null, bool needsSource = false, params string[] errors)
+        {
+            var builder = Builder();
+            var sheet = Sheet();
+            var rows = sheet.GetRowGroups().SelectMany(g => g).ToList();
+
+            builder.Begin([new OperationInfo("Test", RunPhase.Transfer, "F.Test") { NeedsSource = needsSource }]);
+            builder.OpenSheet(sheet);
+            builder.BeforeRows(rows);
+            change?.Invoke();
+            builder.AfterRows(rows);
+            builder.CloseSheet();
+            return builder.Build(errors);
+        }
 
         [Fact]
         public void SheetList_ThroughInterface_ReturnsTypedSheets()
@@ -59,13 +79,12 @@ namespace Tests.Reports
             _sheet.Cells[4, 1].Value = "A3";
             _sheet.Cells[5, 1].Value = "A4";
             _sheet.Cells[4, 2, 5, 2].Merge = true;
-            var builder = Builder();
-            var before = builder.Capture();
-
-            _sheet.Cells[2, 2].Value = null;
-            _sheet.Cells[3, 2].Value = 5m;
-            _sheet.Cells[4, 2].Value = 7m;
-            var report = builder.Build(before, checkSource: false, []);
+            var report = Run(() =>
+            {
+                _sheet.Cells[2, 2].Value = null;
+                _sheet.Cells[3, 2].Value = 5m;
+                _sheet.Cells[4, 2].Value = 7m;
+            });
 
             Assert.Equal(
                 [(2, "100", null), (3, null, "5"), (4, null, "7"), (5, null, "7")],
@@ -75,26 +94,46 @@ namespace Tests.Reports
 
         // Столбец, оформленный до конца листа, занимал в снимке сотни мегабайт.
         [Fact]
-        public void Capture_StyledEmptyRows_TakeNoMemory()
+        public void Pass_StyledEmptyRows_TakeNoMemory()
         {
             _sheet.Cells[1048576, 1].Style.Font.Bold = true;
             var builder = Builder();
+            var sheet = Sheet();
             var memory = GC.GetTotalMemory(forceFullCollection: true);
 
-            var before = builder.Capture();
+            builder.Begin([]);
+            builder.OpenSheet(sheet);
+            foreach (var rows in sheet.GetRowGroups())
+            {
+                builder.BeforeRows(rows);
+                builder.AfterRows(rows);
+            }
 
             Assert.InRange(GC.GetTotalMemory(forceFullCollection: true) - memory, long.MinValue, 20_000_000);
-            GC.KeepAlive(before);
+            GC.KeepAlive(builder);
+        }
+
+        // Общая ячейка связывает строки: задачи должны обработать их вместе. Лист без объединений идёт построчно.
+        [Fact]
+        public void RowGroups_JoinRowsWithCommonCell()
+        {
+            foreach (var row in Enumerable.Range(4, 5))
+                _sheet.Cells[row, 1].Value = $"A{row}";
+            _sheet.Cells[1, 4, 2, 4].Merge = true; // начинается в шапке
+            _sheet.Cells[4, 2, 5, 2].Merge = true;
+            _sheet.Cells[5, 3, 6, 3].Merge = true;
+            _sheet.Cells[7, 1, 7, 3].Merge = true; // в одной строке
+
+            Assert.Equal(
+                ["2", "3", "4,5,6", "7", "8"],
+                Sheet().GetRowGroups().Select(g => string.Join(",", g.Select(r => r.Number)))
+            );
         }
 
         [Fact]
         public void Build_ChangedCell_ReportsOldNewAndPercent()
         {
-            var builder = Builder();
-            var before = builder.Capture();
-
-            _sheet.Cells[2, 2].Value = 150m;
-            var report = builder.Build(before, checkSource: false, []);
+            var report = Run(() => _sheet.Cells[2, 2].Value = 150m);
 
             var change = Assert.Single(report.Changes);
             Assert.Equal("A1", change.Article);
@@ -108,8 +147,7 @@ namespace Tests.Reports
         [Fact]
         public void Build_NothingChanged_NoChanges()
         {
-            var builder = Builder();
-            var report = builder.Build(builder.Capture(), checkSource: false, ["err"]);
+            var report = Run(errors: "err");
 
             Assert.Empty(report.Changes);
             Assert.Equal(["err"], report.Errors);
@@ -119,9 +157,8 @@ namespace Tests.Reports
         public void Build_TextInPriceColumn_ReportedAsNotANumber()
         {
             _sheet.Cells[3, 2].Value = "по запросу";
-            var builder = Builder();
 
-            var report = builder.Build(builder.Capture(), checkSource: false, []);
+            var report = Run();
 
             var skipped = Assert.Single(report.Skipped);
             Assert.Equal(SkipReason.NotANumber, skipped.Reason);
@@ -134,9 +171,8 @@ namespace Tests.Reports
         {
             _files.AddSource([new Core.Entity.ExcelFile("source.xlsx")]);
             _products.AddProduct(new Product { Article = "A1", Price = 1 });
-            var builder = Builder();
 
-            var report = builder.Build(builder.Capture(), checkSource: true, []);
+            var report = Run(needsSource: true);
 
             var skipped = Assert.Single(report.Skipped);
             Assert.Equal(SkipReason.NotFoundInSource, skipped.Reason);
@@ -150,9 +186,8 @@ namespace Tests.Reports
             _files.AddSource([new Core.Entity.ExcelFile("source.xlsx")]);
             _products.AddProduct(new Product { Article = "A1" });
             _products.AddProduct(new Product { Article = "A2" });
-            var builder = Builder();
 
-            var report = builder.Build(builder.Capture(), checkSource: true, []);
+            var report = Run(needsSource: true);
 
             var skipped = Assert.Single(report.Skipped);
             Assert.Equal(SkipReason.EmptyArticle, skipped.Reason);
@@ -162,8 +197,7 @@ namespace Tests.Reports
         [Fact]
         public void Build_CheckSourceWithoutSourceFiles_SkipsMissingCheck()
         {
-            var builder = Builder();
-            var report = builder.Build(builder.Capture(), checkSource: true, []);
+            var report = Run(needsSource: true);
             Assert.Empty(report.Skipped);
         }
 
@@ -189,11 +223,7 @@ namespace Tests.Reports
         public void Build_TextPrice_PercentFollowsTransferRules(string oldPrice, int? percent)
         {
             _sheet.Cells[2, 2].Value = oldPrice;
-            var builder = Builder();
-            var before = builder.Capture();
-
-            _sheet.Cells[2, 2].Value = 1500m;
-            var report = builder.Build(before, checkSource: false, []);
+            var report = Run(() => _sheet.Cells[2, 2].Value = 1500m);
 
             Assert.Equal(percent, Assert.Single(report.Changes).PercentChange);
         }

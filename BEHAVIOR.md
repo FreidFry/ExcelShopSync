@@ -27,14 +27,12 @@
 | Шаг | Что делает программа | Можно остановить? |
 |---|---|---|
 | 1. Загрузка | Открывает все файлы, определяет магазины, читает товары из источников | Да |
-| 2. Перенос | Цены, наличие, количество, скидки, даты скидок | Да |
-| 3. Поправки | Наценка; снятие с наличия отсутствующих | Да |
-| 4. Проверка | Поиск отсутствующих | Да |
-| 5. Предпросмотр | Показывает изменения, пропущенные строки и ошибки. Открывается всегда, даже если изменений нет | Да: «Отмена» или крестик |
-| 6. Сохранение | Записывает файлы и отчёт | Нет |
+| 2. Обработка | За один проход по файлам выполняет все выбранные задачи: перенос (цены, наличие, количество, скидки, даты скидок), затем поправки (наценка; снятие с наличия), затем поиск отсутствующих | Да |
+| 3. Предпросмотр | Показывает изменения, пропущенные строки и ошибки. Открывается всегда, даже если изменений нет | Да: «Отмена» или крестик |
+| 4. Сохранение | Записывает файлы и отчёт | Нет |
 
 Порядок галочек ни на что не влияет: наценка всегда идёт после переноса цен.
-Остановка на шагах 1–5 отбрасывает все изменения.
+Остановка на шагах 1–3 отбрасывает все изменения.
 
 ## 1.3. Какие файлы подходят
 
@@ -192,8 +190,9 @@
 
 ### Объединённые ячейки
 
-Excel хранит значение объединения только в левой верхней ячейке, поэтому записывается значение её строки. Если для других строк
-объединения нужно другое значение, оно не записывается, а строка попадает в «Пропущено». Наценка применяется к объединению один раз.
+Excel хранит значение объединения только в левой верхней ячейке, поэтому и читается, и записывается только она:
+значение объединения задаёт его первая строка. Остальные строки — не ошибка, в «Пропущено» они не попадают, даже если в источнике
+у них другое значение. Наценка применяется к объединению один раз.
 «Снять с наличия» не трогает ячейку, объединённую со строкой товара, который в источнике есть.
 
 ## 1.6. Что вы увидите после запуска
@@ -304,19 +303,19 @@ Excel хранит значение объединения только в ле�
 | I6 | Прайс-лист не принимается за магазин | `ExcelPageExtensions.IsConvincing` | `PriceList_IsNotMistakenForShop` |
 | I7 | Колонки — только из шаблона своего магазина | `ExcelPageFactory.MapHeaders` | `Columns_AreTakenFromTemplateOfFilesOwnShop` |
 | I8 | Нет значения (`null`) → ячейка не меняется; нечисловой текст — это `null`, а не 0 | `ExcelRangeExtensions`, все `Sync*` | `GetDecimalWithString_Text_ReturnsNullInsteadOfZero`, `SyncQuantity_TextInSource_LeavesQuantityUnchanged` |
-| I9 | Порядок — по `RunPhase`: Transfer → Adjust → Check; внутри фазы — порядок регистрации | `OperationCatalog.InRunOrder` | `InRunOrder_UsesPhase_RemovesDuplicatesAndUnknown`, `SyncThenIncrease_MarkupIsAppliedToSyncedPrice` |
+| I9 | Порядок — по `RunPhase`: Transfer → Adjust → Check; внутри фазы — порядок регистрации. Строки с общей объединённой ячейкой проходят этот порядок вместе | `OperationCatalog.InRunOrder`, `SheetContext.GetRowGroups` | `InRunOrder_UsesPhase_RemovesDuplicatesAndUnknown`, `SyncThenIncrease_MarkupIsAppliedToSyncedPrice`, `MergedPrice_SyncAndMarkup_SamePriceIsNotSkipped`, `RowGroups_JoinRowsWithCommonCell` |
 | I10 | Наценка пишется в `PriceOld`, если колонка есть, иначе в `Price` | `IncreasePricePercent` | `IncreasePrices_WritesMarkedUpPriceToOldPriceColumn` |
-| I11 | Обнуление невозможно без источников или при `EmptySources` | `ZeroMissingStock.Execute` | `ZeroMissingStock_WithoutSource_…`, `ZeroMissingStock_UnreadableSource_…` |
+| I11 | Обнуление невозможно без источников или при `EmptySources` | `ZeroMissingStock.Start` | `ZeroMissingStock_WithoutSource_…`, `ZeroMissingStock_UnreadableSource_…` |
 | I12 | Незаданный статус наличия не стирает ячейку; ошибка — один раз | `SyncAvailability` | `SyncAvailability_StatusNotInTemplate_KeepsCellAndReportsOnce` |
 | I13 | Подпункт выполняется, только пока отмечен родитель | `TaskList.Effective` | `SubTask_RunsOnlyWhileParentTaskIsChecked` |
 | I14 | Новый файл и отчёт не перезаписывают существующие | `SavePackages.GetNewPath`, `RunReportWriter.GetReportPath` | `GetReportPath_ExistingFile_DoesNotOverwrite`, `NewFile_DoesNotOverwriteExistingOne` |
 | I15 | При повторе артикула выигрывает первый источник, значения не объединяются | `ProductStorage.AddProduct`, `BaseProductImporter.CompareDuplicate` | `RepeatedArticle_FirstValueIsUsedAndOthersAreListed` |
 | I16 | Есть связь → ищется только основной артикул; нет → артикул как есть | `DatabaseSearcher` | `SearchProduct_UnknownArticle_ReturnsInput` (только вторая половина) |
-| I17 | Читаются только поля выбранных операций | `FetchProductPriceList`, `MarketProductImporter` | `OnlyFieldsOfSelectedOperations_AreRead` |
+| I17 | Читаются только поля выбранных операций | `OperationInfo.SourceColumns`, `BaseProductImporter.Reads` | `OnlyFieldsOfSelectedOperations_AreRead` |
 | I18 | Обновление без верной подписи не ставится, при сбое — откат | `UpdateVerifier`, `UpdateInstaller` | `VerifySignature_*`, `Install_Failure_RollsBackToPreviousVersion` |
 | I19 | Нечитаемый файл прерывает запуск с понятным сообщением (`AppException`), а не пропускается молча | `FileProvider`, `ProductImporterSelector`, `App.HandleCommandError` | `UnreadableFile_StopsRunAndNamesFile` (без окна сообщения) |
 | I20 | Нераспознанный статус, число или неоднозначная запись из источника не переносится и видна в «Пропущено» | `FetchProductPriceList`, `MarketProductImporter`, `ExcelRangeExtensions.GetNumber` | `SyncAvailability_UnknownStatus_…`, `SyncQuantity_Negative_…`, `SyncPrices_AmbiguousText_…` |
-| I21 | В скрытую объединением ячейку не пишем, строка видна в «Пропущено» | `AssistanceExtensions.WriteCell`, `IExcelSheet.BlockedCells` | `MergedPrice_*` |
+| I21 | Значение объединения задаёт первая ячейка: в скрытые не пишем и о них не сообщаем | `AssistanceExtensions.WriteCell` | `MergedPrice_*` |
 | I22 | Перезапись идёт через временный файл и оставляет `.bak` | `SavePackages.Overwrite` | `Overwrite_KeepsPreviousVersionAsBackup` |
 | I23 | Недоступная база связей прерывает запуск до изменений | `DatabaseSearcherExtensions.EnsureAvailable` | `BrokenLinksDatabase_StopsRun` |
 | I24 | Обнуление не затрагивает ячейку, общую с найденным товаром | `ZeroMissingStock.IsSharedWithFound` | `ZeroMissingStock_CellSharedWithFoundArticle_IsKept` |
@@ -328,7 +327,7 @@ Excel хранит значение объединения только в ле�
 | I30 | Законченная скидка не переносится | `MarketProductImporter.ReadDiscount` | `SyncDiscount_Ended_IsNotTransferred` |
 | I31 | Доля в процентном формате и «15%» — это 15 | `ExcelRangeExtensions.GetDiscountNumber`, `AssistanceExtensions.WriteDiscount` | `SyncDiscount_PercentCells_AreUnderstood` |
 | I32 | Похожий артикул только подсказывается | `SimilarArticles`, `RunReportBuilder` | `SimilarArticle_IsHintedButNotUsed` |
-| I33 | Массовое снятие с наличия и перезапись изменённого файла — только после вопроса | `OperationTaskFactory.ConfirmMassRemovalAsync`, `SavePackages` | `ZeroMissingStock_ManyArticles_AsksFirst`, `Overwrite_FileChangedDuringRun_Asks` |
+| I33 | Массовое снятие с наличия и перезапись изменённого файла — только после вопроса | `ZeroMissingStock.GetQuestion`, `OperationTaskFactory.ConfirmQuestionsAsync`, `SavePackages` | `ZeroMissingStock_ManyArticles_AsksFirst`, `Overwrite_FileChangedDuringRun_Asks` |
 | I34 | Нечитаемый файл данных не затирается | `SafeFile` | `BrokenPriceListLayouts_AreKept`, `Constructor_CorruptSettingsFile_UsesDefaultsAndLogs` |
 | I35 | Файл без изменений не сохраняется | `SavePackages.ChangedFiles` | `UnchangedFile_IsNotSaved`, `HighlightedFile_IsSaved` |
 | I36 | Связи не удалось перенести — магазин не переименовывается | `ShopManagerViewModel.RenameShopAsync` | `Rename_LinksNotUpdated_IsRolledBackAndReported` |
@@ -351,11 +350,11 @@ Excel хранит значение объединения только в ле�
 **Легко сломать:**
 
 - `SyncAvailability.AvailabilityMap`: ключ — внутренний статус, значение — слово магазина. При чтении источника поиск обратный, по значению.
-- `IExcelFile.ShopName`: `""` — магазин не узнан или ещё не выбран (`ShopCandidates` не пуст), `null` — в книге нет листов, иначе имя. Проверка `== null` в операциях
-  неузнанный магазин **не** ловит, это делает I4.
+- `IExcelFile.ShopName`: `""` — магазин не узнан или ещё не выбран (`ShopCandidates` не пуст), `null` — в книге нет листов, иначе имя. До операций
+  файлы без магазина не доходят, это делает I4.
 - `RunReport.Skipped` строится сравнением с источниками, если запущена хоть одна операция кроме наценки, —
   даже без «Найти отсутствующие». Эта задача добавляет только подсветку.
-- Список изменений — разница со снимком до запуска (`WorkbookSnapshot`) по колонкам шаблона. Запись мимо них в предпросмотр не попадёт,
+- Список изменений — разница значений строки до и после задач (`SheetSnapshot`) по колонкам шаблона. Запись мимо них в предпросмотр не попадёт,
   и файл только с такими изменениями не сохранится.
 - `WriteCell` (для скидки — `WriteDiscount`, даты — `WriteDate`, статуса — `WriteStatus`) красит ячейку, только если значение изменилось. Писать в ячейки в обход него нельзя.
 - `AvailabilityNotMapped` и другие ошибки показываются пользователю — только через `.resx`.

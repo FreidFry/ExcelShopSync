@@ -1,28 +1,27 @@
 using System.Globalization;
 using Business.Extensions;
+using Business.Pipeline;
 using Core.Consts;
 using Core.Entity;
 using Core.Interfaces.Common;
-using Core.Interfaces.DataBase;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Shop;
 using Core.Interfaces.Storage;
 using Core.Operations;
-using Core.Properties;
 using Core.Reports;
 
 namespace Business.Services.Reports
 {
     /// <summary>
-    /// Собирает <see cref="RunReport"/>: сравнивает целевые файлы со снимком до запуска,
+    /// Собирает <see cref="RunReport"/> на том же проходе, что и задачи: сравнивает строки до и после них,
     /// ищет артикулы, которых нет в источниках, и ячейки с нечисловыми значениями.
+    /// Порядок вызовов: <see cref="Begin"/>, для каждого листа <see cref="OpenSheet"/> … <see cref="CloseSheet"/>,
+    /// в конце <see cref="Build"/>.
     /// </summary>
     public class RunReportBuilder(
         IFileStorage fileStorage,
         IProductStorage productStorage,
-        IDatabaseSearcher databaseSearcher,
         IShopStorage shopStorage,
-        ProductProcessingOptions options,
         ILocalizationService localization
     )
     {
@@ -34,16 +33,6 @@ namespace Business.Services.Reports
             ConstColumn.Discount,
         ];
 
-        private static readonly (string Operation, string Column, Func<Product, bool> HasValue)[] SourceValues =
-        [
-            (OperationIds.SyncPrices, ConstColumn.Price, p => p.Price != null),
-            (OperationIds.SyncAvailability, ConstColumn.Availability, p => p.Availability != null),
-            (OperationIds.SyncQuantities, ConstColumn.Quantity, p => p.Quantity != null),
-            (OperationIds.SyncDiscounts, ConstColumn.Discount, p => p.Discount != null),
-            (OperationIds.SyncDiscountDate, ConstColumn.DiscountFrom, p => p.DiscountFrom != null),
-            (OperationIds.SyncDiscountDate, ConstColumn.DiscountTo, p => p.DiscountTo != null),
-        ];
-
         // Товар без скидки — обычное дело, по строкам о нём не сообщаем. Но если скидок нет совсем, говорим об этом.
         private static readonly string[] DiscountColumns =
         [
@@ -52,52 +41,102 @@ namespace Business.Services.Reports
             ConstColumn.DiscountTo,
         ];
 
-        // Что задача меняет в целевом файле: кроме артикула нужна хотя бы одна из колонок (пусто — только артикул).
-        private static readonly Dictionary<string, string[]> TaskColumns = new()
+        private IReadOnlyList<OperationInfo> _operations = [];
+
+        // Колонки, значения которых выбранные задачи берут из источников.
+        private List<string> _sourceColumns = [];
+
+        // Артикулы сверяются с источниками, только если задачи что-то из них берут.
+        private bool _checkSource;
+
+        private SheetState? _sheet;
+
+        private Lazy<SimilarArticles> _similar = new(() => new SimilarArticles([]));
+
+        private readonly List<CellChange> _changes = [];
+
+        // Странности изменённых строк.
+        private readonly List<SkippedRow> _oddValues = [];
+
+        // Подсказки к ненайденным артикулам.
+        private readonly List<SkippedRow> _hints = [];
+
+        private readonly List<SkippedRow> _skipped = [];
+
+        private readonly List<SkippedRow> _withoutValue = [];
+        private readonly HashSet<string> _columnsWithValue = [];
+
+        // Файлы, в которых хотя бы один артикул нашёлся в источниках.
+        private readonly HashSet<string> _filesWithFound = [];
+
+        // Значения источников, которые не прочитались: (артикул, колонка).
+        private readonly HashSet<(string?, string?)> _unread = [];
+
+        /// <summary>Начинает новый отчёт. Источники к этому времени уже прочитаны.</summary>
+        public void Begin(IReadOnlyList<OperationInfo> operations)
         {
-            [OperationIds.SyncPrices] = [ConstColumn.Price],
-            [OperationIds.IncreasePrices] = [ConstColumn.Price],
-            [OperationIds.SyncAvailability] = [ConstColumn.Availability],
-            [OperationIds.SyncQuantities] = [ConstColumn.Quantity],
-            [OperationIds.SyncDiscounts] = [ConstColumn.Discount],
-            [OperationIds.SyncDiscountDate] = [ConstColumn.DiscountFrom, ConstColumn.DiscountTo],
-            [OperationIds.FindMissingProducts] = [],
-            [OperationIds.ZeroMissingStock] = [ConstColumn.Availability, ConstColumn.Quantity],
-        };
+            _operations = operations;
+            _sourceColumns = [.. operations.SelectMany(o => o.SourceColumns).Distinct()];
+            _checkSource = operations.Any(o => o.NeedsSource) && fileStorage.Source.Count > 0;
+            _similar = new Lazy<SimilarArticles>(() => new SimilarArticles(productStorage.Articles));
+            _sheet = null;
+            _changes.Clear();
+            _oddValues.Clear();
+            _hints.Clear();
+            _skipped.Clear();
+            _withoutValue.Clear();
+            _columnsWithValue.Clear();
+            _filesWithFound.Clear();
 
-        public WorkbookSnapshot Capture() => WorkbookSnapshot.Capture(fileStorage.Target);
-
-        /// <param name="before">Снимок до запуска операций.</param>
-        /// <param name="checkSource">Проверять ли наличие артикулов в источниках
-        /// (имеет смысл, только если запускались задачи, берущие данные из источников).</param>
-        /// <param name="errors">Ошибки, собранные операциями.</param>
-        /// <param name="operations">Запущенные задачи: о тех, которым нечего было менять, сообщается в ошибках.</param>
-        public RunReport Build(
-            WorkbookSnapshot before,
-            bool checkSource,
-            IEnumerable<string> errors,
-            IReadOnlyList<OperationInfo>? operations = null
-        )
-        {
-            var report = new RunReport();
-            report.Errors.AddRange(errors);
-
-            AddChanges(report, before);
-            report.Skipped.AddRange(productStorage.Skipped);
-            report.Warnings.AddRange(productStorage.Warnings);
+            _unread.Clear();
             _unread.UnionWith(productStorage.Skipped.Select(s => (s.Article, s.Column)));
             // Законченная скидка не переносится целиком, а в «Пропущено» о ней одна запись.
             foreach (var expired in productStorage.Skipped.Where(s => s.Reason == SkipReason.ExpiredDiscount))
                 _unread.UnionWith(DiscountColumns.Select(column => (expired.Article, (string?)column)));
-            _similar = new Lazy<SimilarArticles>(() => new SimilarArticles(productStorage.Articles));
+        }
+
+        public void OpenSheet(SheetContext sheet) => _sheet = new SheetState(sheet);
+
+        /// <summary>Запоминает значения строк до задач.</summary>
+        public void BeforeRows(IReadOnlyList<RowContext> rows) => _sheet!.Snapshot.Capture(rows);
+
+        /// <summary>Находит, что задачи изменили и пропустили в этих строках.</summary>
+        public void AfterRows(IReadOnlyList<RowContext> rows)
+        {
+            foreach (var row in rows)
+            {
+                AddChanges(_sheet!, row);
+                AddSkipped(_sheet!, row);
+            }
+        }
+
+        public void CloseSheet() => _sheet = null;
+
+        /// <param name="errors">Ошибки, собранные задачами.</param>
+        public RunReport Build(IEnumerable<string> errors)
+        {
+            var report = new RunReport();
+            report.Errors.AddRange(errors);
+
+            report.Changes.AddRange(_changes);
+            report.Changes.Sort(
+                (a, b) =>
+                    string.CompareOrdinal(a.FileName, b.FileName) is var f and not 0 ? f
+                    : string.CompareOrdinal(a.SheetName, b.SheetName) is var s and not 0 ? s
+                    : a.Row != b.Row ? a.Row.CompareTo(b.Row)
+                    : string.CompareOrdinal(a.Column, b.Column)
+            );
+            report.Warnings.AddRange(_oddValues);
+            report.Warnings.AddRange(productStorage.Warnings);
+            report.Skipped.AddRange(productStorage.Skipped);
+            report.Skipped.AddRange(_skipped);
 
             foreach (var file in fileStorage.Target)
             {
-                foreach (var operation in operations ?? [])
+                foreach (var operation in _operations)
                     CheckTaskColumns(report, file, operation);
-                foreach (var sheet in file.SheetList ?? [])
-                    AddSkipped(report, file, sheet, checkSource && fileStorage.Source.Count > 0);
-                if (report.Changes.Any(c => c.FilePath == file.FileLocation))
+                report.Warnings.AddRange(_hints.Where(h => h.FilePath == file.FileLocation));
+                if (_changes.Any(c => c.FilePath == file.FileLocation))
                     foreach (var sheet in file.SheetList ?? [])
                         AddFormulaWarning(report, file, sheet);
             }
@@ -107,18 +146,40 @@ namespace Business.Services.Reports
             return report;
         }
 
+        private sealed class SheetState(SheetContext context)
+        {
+            public SheetContext Context => context;
+
+            public SheetSnapshot Snapshot { get; } = new(context);
+
+            public List<(string Name, int Column)> Numeric { get; } =
+                [.. NumericColumns.Select(name => (name, context.Column(name))).Where(c => c.Item2 > 0)];
+
+            // Формат у колонки общий: одного примера на лист достаточно.
+            public bool ZerosReported { get; set; }
+        }
+
+        private static SkippedRow CreateRow(
+            SheetContext sheet,
+            int row,
+            string? article,
+            string? column,
+            string? value,
+            SkipReason reason
+        ) => new(sheet.File.FileLocation, sheet.File.FileName, sheet.Page.SheetName, row, article, column, value, reason);
+
         // Задача без нужной колонки молча ничего не делает: объясняем, чего не хватило.
         private void CheckTaskColumns(RunReport report, IExcelFile file, OperationInfo operation)
         {
-            if (!TaskColumns.TryGetValue(operation.Id, out var columns))
+            if (operation.Columns is not { } columns)
                 return;
 
             var sheets = (file.SheetList ?? []).Select(s => s.MappedHeaders ?? []).ToList();
             var withArticle = sheets.Where(h => h.ContainsKey(ConstColumn.Article)).ToList();
-            if (withArticle.Any(h => columns.Length == 0 || columns.Any(h.ContainsKey)))
+            if (withArticle.Any(h => columns.Count == 0 || columns.Any(h.ContainsKey)))
                 return;
 
-            string[] missing = withArticle.Count == 0 ? [ConstColumn.Article] : columns;
+            IReadOnlyList<string> missing = withArticle.Count == 0 ? [ConstColumn.Article] : columns;
             var template = shopStorage.GetShopMapping(file.ShopName ?? string.Empty)?.GetColumns() ?? [];
             var headers = missing.Where(template.ContainsKey).Select(c => template[c]).ToList();
             report.Errors.Add(
@@ -141,72 +202,52 @@ namespace Business.Services.Reports
         // Если источник не прочитан вовсе, об этом уже сказано.
         private void AddNothingFound(RunReport report)
         {
-            if (productStorage.EmptySources.Count == 0)
-                foreach (var file in fileStorage.Target)
-                    if (
-                        !_filesWithFound.Contains(file.FileLocation)
-                        && report.Skipped.Any(s => s.FilePath == file.FileLocation && s.Reason == SkipReason.NotFoundInSource)
-                    )
-                        report.Errors.Add(string.Format(localization.GetString("RunReport", "NoArticlesFound"), file.FileName));
-            _filesWithFound.Clear();
+            if (productStorage.EmptySources.Count > 0)
+                return;
+            foreach (var file in fileStorage.Target)
+                if (
+                    !_filesWithFound.Contains(file.FileLocation)
+                    && report.Skipped.Any(s => s.FilePath == file.FileLocation && s.Reason == SkipReason.NotFoundInSource)
+                )
+                    report.Errors.Add(string.Format(localization.GetString("RunReport", "NoArticlesFound"), file.FileName));
         }
 
-        private void AddChanges(RunReport report, WorkbookSnapshot before)
+        private void AddChanges(SheetState state, RowContext row)
         {
-            Dictionary<(IExcelFile File, IExcelSheet Sheet, int Row), HashSet<string>> changed = [];
+            var sheet = state.Context;
+            HashSet<string>? changed = null;
             // Обходим сами ячейки, а не снимок: в нём нет тех, что до запуска были пустыми.
-            foreach (var (file, sheet, sheetColumns) in before.Sheets)
+            foreach (var (column, columnName) in state.Snapshot.Columns)
             {
-                var worksheet = sheet.GetWorksheet();
-                var articleColumn = sheet.InitialHeadersTuple();
-                foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
-                foreach (var (column, columnName) in sheetColumns)
-                {
-                    var oldValue = before.GetOld(sheet, row, column);
-                    var newValue = WorkbookSnapshot.Read(worksheet, row, column, columnName);
-                    if (string.Equals(oldValue.Text ?? string.Empty, newValue.Text ?? string.Empty, StringComparison.Ordinal))
-                        continue;
+                var oldValue = state.Snapshot.GetOld(row.Number, column);
+                var newValue = state.Snapshot.GetNew(row.Number, column, columnName);
+                if (string.Equals(oldValue.Text ?? string.Empty, newValue.Text ?? string.Empty, StringComparison.Ordinal))
+                    continue;
 
-                    var article = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
-
-                    var changedRow = (file, sheet, row);
-                    if (!changed.TryGetValue(changedRow, out var columns))
-                        changed[changedRow] = columns = [];
-                    columns.Add(columnName);
-
-                    report.Changes.Add(
-                        new CellChange(
-                            file.FileLocation,
-                            file.FileName,
-                            sheet.SheetName,
-                            row,
-                            article,
-                            columnName,
-                            oldValue.Text,
-                            newValue.Text,
-                            PercentChange(oldValue.Number, newValue.Number)
-                        )
-                    );
-                }
+                (changed ??= []).Add(columnName);
+                _changes.Add(
+                    new CellChange(
+                        sheet.File.FileLocation,
+                        sheet.File.FileName,
+                        sheet.Page.SheetName,
+                        row.Number,
+                        row.Article,
+                        columnName,
+                        oldValue.Text,
+                        newValue.Text,
+                        PercentChange(oldValue.Number, newValue.Number)
+                    )
+                );
             }
 
-            report.Changes.Sort(
-                (a, b) =>
-                    string.CompareOrdinal(a.FileName, b.FileName) is var f and not 0 ? f
-                    : string.CompareOrdinal(a.SheetName, b.SheetName) is var s and not 0 ? s
-                    : a.Row != b.Row ? a.Row.CompareTo(b.Row)
-                    : string.CompareOrdinal(a.Column, b.Column)
-            );
-
-            foreach (var ((file, sheet, row), columns) in changed)
-                AddOddValues(report, file, sheet, row, columns);
+            if (changed != null)
+                AddOddValues(sheet, row, changed);
         }
 
         // Проверяются только строки, которые поменял этот запуск: странности самого файла — не его забота.
-        private void AddOddValues(RunReport report, IExcelFile file, IExcelSheet sheet, int row, HashSet<string> changed)
+        private void AddOddValues(SheetContext sheet, RowContext row, HashSet<string> changed)
         {
-            var headers = sheet.MappedHeaders ?? [];
-            var worksheet = sheet.GetWorksheet();
+            var worksheet = sheet.Worksheet;
 
             if (changed.Contains(ConstColumn.Price) && Number(ConstColumn.Price) == 0)
                 Warn(ConstColumn.Price, "0", SkipReason.ZeroPrice);
@@ -223,21 +264,13 @@ namespace Business.Services.Reports
                     SkipReason.OldPriceBelowPrice
                 );
 
-            if (
-                changed.Contains(ConstColumn.Discount)
-                && headers.TryGetValue(ConstColumn.Discount, out var discountColumn)
-                && worksheet.GetDiscountNumber(row, discountColumn) is { } discount and > 100
-            )
-                Warn(ConstColumn.Discount, discount.ToString(CultureInfo.InvariantCulture), SkipReason.DiscountOver100);
-
-            if (
-                changed.Contains(ConstColumn.Discount)
-                && headers.TryGetValue(ConstColumn.Discount, out var column)
-                && worksheet.GetDiscountNumber(row, column) > 0
-                && Date(ConstColumn.DiscountTo) is { } end
-                && end.Date < DateTime.Today
-            )
-                Warn(ConstColumn.DiscountTo, $"{end:dd.MM.yyyy}", SkipReason.TargetDiscountEnded);
+            if (changed.Contains(ConstColumn.Discount) && Discount() is { } discount)
+            {
+                if (discount > 100)
+                    Warn(ConstColumn.Discount, discount.ToString(CultureInfo.InvariantCulture), SkipReason.DiscountOver100);
+                if (discount > 0 && Date(ConstColumn.DiscountTo) is { } end && end.Date < DateTime.Today)
+                    Warn(ConstColumn.DiscountTo, $"{end:dd.MM.yyyy}", SkipReason.TargetDiscountEnded);
+            }
 
             if (
                 changed.Overlaps([ConstColumn.DiscountFrom, ConstColumn.DiscountTo])
@@ -247,22 +280,21 @@ namespace Business.Services.Reports
             )
                 Warn(ConstColumn.DiscountFrom, $"{from:dd.MM.yyyy} – {to:dd.MM.yyyy}", SkipReason.DiscountDatesSwapped);
 
-            decimal? Number(string column) =>
-                headers.TryGetValue(column, out var index) && index > 0 ? worksheet.GetNumber(row, index) : null;
+            decimal? Number(string name) =>
+                sheet.Column(name) is > 0 and var column ? worksheet.GetNumber(row.Number, column) : null;
 
-            DateTime? Date(string column) =>
-                headers.TryGetValue(column, out var index) && index > 0
-                    ? worksheet.GetDate(row, index, shopStorage.GetShopMapping(file.ShopName ?? string.Empty)?.DataFormat)
+            decimal? Discount() =>
+                sheet.Column(ConstColumn.Discount) is > 0 and var column
+                    ? worksheet.GetDiscountNumber(row.Number, column)
                     : null;
 
-            void Warn(string column, string value, SkipReason reason)
-            {
-                var articleColumn = sheet.InitialHeadersTuple();
-                var article = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
-                report.Warnings.Add(
-                    new SkippedRow(file.FileLocation, file.FileName, sheet.SheetName, row, article, column, value, reason)
-                );
-            }
+            DateTime? Date(string name) =>
+                sheet.Column(name) is > 0 and var column
+                    ? worksheet.GetDate(row.Number, column, sheet.Template?.DataFormat)
+                    : null;
+
+            void Warn(string column, string value, SkipReason reason) =>
+                _oddValues.Add(CreateRow(sheet, row.Number, row.Article, column, value, reason));
         }
 
         // EPPlus формулы не пересчитывает: до пересохранения в Excel в файле остаётся результат от прежних значений.
@@ -301,188 +333,71 @@ namespace Business.Services.Reports
         }
 
         // Совпадение артикулов строгое, поэтому похожий не подставляется — только подсказывается.
-        private void AddNotFoundHint(
-            RunReport report,
-            IExcelFile file,
-            IExcelSheet sheet,
-            int row,
-            int articleColumn,
-            string localArticle,
-            string article,
-            ref bool zerosReported
-        )
+        private void AddNotFoundHint(SheetState state, int row, string article)
         {
-            var similar = _similar.Value.Find(article) ?? _similar.Value.Find(localArticle);
-            SkipReason reason;
-            string? value;
+            var sheet = state.Context;
+            var similar = _similar.Value.Find(sheet.GetMasterArticle(article)) ?? _similar.Value.Find(article);
             if (similar != null)
-                (reason, value) = (SkipReason.SimilarArticle, similar);
-            else if (!zerosReported && sheet.GetWorksheet().GetHiddenZeros(row, articleColumn) is { } shown)
+                _hints.Add(CreateRow(sheet, row, article, ConstColumn.Article, similar, SkipReason.SimilarArticle));
+            else if (!state.ZerosReported && sheet.Worksheet.GetHiddenZeros(row, sheet.ArticleColumn) is { } shown)
             {
-                (reason, value) = (SkipReason.LeadingZeros, shown);
-                // Формат у колонки общий: одного примера на лист достаточно.
-                zerosReported = true;
+                _hints.Add(CreateRow(sheet, row, article, ConstColumn.Article, shown, SkipReason.LeadingZeros));
+                state.ZerosReported = true;
             }
-            else
-                return;
-
-            report.Warnings.Add(
-                new SkippedRow(file.FileLocation, file.FileName, sheet.SheetName, row, localArticle, ConstColumn.Article, value, reason)
-            );
         }
 
-        private void AddSkipped(RunReport report, IExcelFile file, IExcelSheet sheet, bool checkSource)
+        private void AddSkipped(SheetState state, RowContext row)
         {
-            if (sheet.MappedHeaders is not { Count: > 0 } headers)
-                return;
-            var worksheet = sheet.GetWorksheet();
-            if (worksheet?.Dimension == null)
-                return;
+            var sheet = state.Context;
+            var worksheet = sheet.Worksheet;
 
-            var articleColumn = sheet.InitialHeadersTuple();
-            var numeric = NumericColumns
-                .Where(headers.ContainsKey)
-                .Select(name => (name, column: headers[name]))
-                .Where(c => c.column > 0)
-                .ToList();
-            var zerosReported = false;
-
-            foreach (var row in worksheet.GetFullRowRangeWithoutFirstRow())
+            if (_checkSource && sheet.ArticleColumn > 0)
             {
-                var localArticle = articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null;
-
-                if (
-                    checkSource
-                    && articleColumn > 0
-                    && string.IsNullOrWhiteSpace(localArticle)
-                    && headers.Values.Any(c => c > 0 && c != articleColumn && !string.IsNullOrWhiteSpace(worksheet.GetString(row, c)))
-                )
-                    report.Skipped.Add(
-                        new SkippedRow(
-                            file.FileLocation,
-                            file.FileName,
-                            sheet.SheetName,
-                            row,
-                            null,
-                            null,
-                            null,
-                            SkipReason.EmptyArticle
-                        )
-                    );
-
-                if (checkSource && !string.IsNullOrWhiteSpace(localArticle) && file.ShopName != null)
+                if (row.Article is not { } article)
                 {
-                    var article = databaseSearcher.SearchProduct(file.ShopName, localArticle);
-                    var product = productStorage.FindProduct(article);
-                    if (product != null)
-                    {
-                        _filesWithFound.Add(file.FileLocation);
-                        CheckValues(file, sheet, headers, row, localArticle, product);
-                    }
-                    else
-                    {
-                        report.Skipped.Add(
-                            new SkippedRow(
-                                file.FileLocation,
-                                file.FileName,
-                                sheet.SheetName,
-                                row,
-                                localArticle,
-                                null,
-                                null,
-                                SkipReason.NotFoundInSource
-                            )
-                        );
-                        AddNotFoundHint(report, file, sheet, row, articleColumn, localArticle, article, ref zerosReported);
-                    }
+                    if (HasOtherValues())
+                        _skipped.Add(CreateRow(sheet, row.Number, null, null, null, SkipReason.EmptyArticle));
                 }
-
-                foreach (var (name, column) in numeric)
+                else if (row.Product is { } product)
                 {
-                    var value = worksheet.GetString(row, column);
-                    var number =
-                        name == ConstColumn.Discount
-                            ? worksheet.GetDiscountNumber(row, column)
-                            : worksheet.GetNumber(row, column);
-                    if (string.IsNullOrWhiteSpace(value) || number != null)
-                        continue;
-                    report.Skipped.Add(
-                        new SkippedRow(
-                            file.FileLocation,
-                            file.FileName,
-                            sheet.SheetName,
-                            row,
-                            localArticle,
-                            name,
-                            value,
-                            SkipReason.NotANumber
-                        )
-                    );
+                    _filesWithFound.Add(sheet.File.FileLocation);
+                    CheckValues(sheet, row.Number, article, product);
+                }
+                else
+                {
+                    _skipped.Add(CreateRow(sheet, row.Number, article, null, null, SkipReason.NotFoundInSource));
+                    AddNotFoundHint(state, row.Number, article);
                 }
             }
 
-            foreach (var (row, column) in sheet.BlockedCells.Order())
-                report.Skipped.Add(
-                    new SkippedRow(
-                        file.FileLocation,
-                        file.FileName,
-                        sheet.SheetName,
-                        row,
-                        articleColumn > 0 ? worksheet.GetArticle(row, articleColumn) : null,
-                        ColumnName(sheet, column),
-                        worksheet.GetString(row, column),
-                        SkipReason.MergedCell
-                    )
+            foreach (var (name, column) in state.Numeric)
+            {
+                var value = worksheet.GetString(row.Number, column);
+                var number =
+                    name == ConstColumn.Discount
+                        ? worksheet.GetDiscountNumber(row.Number, column)
+                        : worksheet.GetNumber(row.Number, column);
+                if (!string.IsNullOrWhiteSpace(value) && number == null)
+                    _skipped.Add(CreateRow(sheet, row.Number, row.Article, name, value, SkipReason.NotANumber));
+            }
+
+            bool HasOtherValues() =>
+                sheet.Page.MappedHeaders!.Values.Any(c =>
+                    c > 0 && c != sheet.ArticleColumn && !string.IsNullOrWhiteSpace(worksheet.GetString(row.Number, c))
                 );
         }
 
-        private Lazy<SimilarArticles> _similar = new(() => new SimilarArticles([]));
-
-        private readonly List<SkippedRow> _withoutValue = [];
-        private readonly HashSet<string> _columnsWithValue = [];
-
-        // Файлы, в которых хотя бы один артикул нашёлся в источниках.
-        private readonly HashSet<string> _filesWithFound = [];
-
-        // Значения источников, которые не прочитались: (артикул, колонка).
-        private readonly HashSet<(string?, string?)> _unread = [];
-
-        private void CheckValues(
-            IExcelFile file,
-            IExcelSheet sheet,
-            Dictionary<string, int> headers,
-            int row,
-            string localArticle,
-            Product product
-        )
+        private void CheckValues(SheetContext sheet, int row, string article, Product product)
         {
-            foreach (var (operation, column, hasValue) in SourceValues)
+            foreach (var column in _sourceColumns)
             {
-                if (!options.IsSelected(operation) || !headers.ContainsKey(column))
+                if (sheet.Column(column) == 0)
                     continue;
-                if (hasValue(product))
-                {
-                    _columnsWithValue.Add(column);
-                    continue;
-                }
                 // Значение есть, но не прочиталось — об этом уже сказано с указанием строки источника.
-                if (_unread.Contains((product.Article, column)))
-                {
+                if (product.HasValue(column) || _unread.Contains((product.Article, column)))
                     _columnsWithValue.Add(column);
-                    continue;
-                }
-                _withoutValue.Add(
-                    new SkippedRow(
-                        file.FileLocation,
-                        file.FileName,
-                        sheet.SheetName,
-                        row,
-                        localArticle,
-                        column,
-                        null,
-                        SkipReason.NoValueInSource
-                    )
-                );
+                else
+                    _withoutValue.Add(CreateRow(sheet, row, article, column, null, SkipReason.NoValueInSource));
             }
         }
 
@@ -510,9 +425,6 @@ namespace Business.Services.Reports
                     )
                 );
             }
-            _withoutValue.Clear();
-            _columnsWithValue.Clear();
-            _unread.Clear();
         }
 
         internal static string ColumnName(IExcelSheet sheet, int column) =>
