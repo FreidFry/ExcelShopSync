@@ -8,7 +8,7 @@ namespace Ui.ModelView.Models.PriceLists
         Quantity,
         Availability,
 
-        /// <summary>С этой строки лист не читать.</summary>
-        Stop,
+        /// <summary>Снять отметку; строки, где не осталось артикулов, не читаются.</summary>
+        Erase,
     }
 }

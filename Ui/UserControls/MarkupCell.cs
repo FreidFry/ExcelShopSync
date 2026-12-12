@@ -24,6 +24,9 @@ namespace Ui.UserControls
         private readonly PriceListMarkupViewModel? _markup;
         private readonly IReadOnlyDictionary<Cell, (Cell First, Cell Last)> _merges;
         private readonly int _column;
+
+        public int Column => _column;
+
         private DataGrid? _table;
         private Cell? _first;
 
@@ -34,6 +37,13 @@ namespace Ui.UserControls
             IsVisible = false,
             IsHitTestVisible = false,
             [!BackgroundProperty] = new DynamicResourceExtension("TextPrimary"),
+        };
+
+        // Рамка вокруг колонок выбранного артикула; цвет отметки под ней остаётся виден.
+        private readonly Border _selection = new()
+        {
+            IsHitTestVisible = false,
+            [!BorderBrushProperty] = new DynamicResourceExtension("AccentColor"),
         };
         private readonly TextBlock _text = new()
         {
@@ -55,7 +65,7 @@ namespace Ui.UserControls
             _markup = markup;
             _merges = merges;
             _column = column;
-            Child = new Panel { Children = { _highlight, _text } };
+            Child = new Panel { Children = { _highlight, _text, _selection } };
             TrimmedTip.SetIsEnabled(_text, true);
             this[!BorderBrushProperty] = new DynamicResourceExtension("Divider");
             // Без фона клик по пустой ячейке не дошёл бы.
@@ -115,13 +125,23 @@ namespace Ui.UserControls
         protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
             base.OnPointerPressed(e);
-            if (_markup != null && DataContext is GridRow row && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            // Нажатие с Ctrl или Alt начинает диапазон, его ведёт окно: ячейка при прокрутке уйдёт к другой строке.
+            if (_markup == null || DataContext is not GridRow row || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                return;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                _markup.ClickTo(row.Number, _column);
+            else
                 _markup.Click(row.Number, _column);
         }
 
         private void OnThemeChanged(object? sender, EventArgs e) => Refresh();
 
-        private void RefreshHighlight() => _highlight.IsVisible = _first != null && GetValue(HoveredProperty) == _first;
+        private void RefreshHighlight()
+        {
+            var isInRange = _markup != null && DataContext is GridRow row && _markup.IsInRange(row.Number, _column);
+            _highlight.Opacity = isInRange ? 0.25 : 0.08;
+            _highlight.IsVisible = isInRange || (_first != null && GetValue(HoveredProperty) == _first);
+        }
 
         private void Refresh()
         {
@@ -140,8 +160,18 @@ namespace Ui.UserControls
             ToolTip.SetTip(this, cell == first || text.Length == 0 ? null : text);
             BorderThickness = new Thickness(0, 0, _column < last.Column ? 0 : 1, row.Number < last.Row ? 0 : 1);
 
-            var role = _markup?.RoleAt(row.Number, first.Column);
-            _text.Opacity = role == MarkTool.Stop ? 0.45 : 1;
+            var isSelected = _markup?.IsSelected(row.Number, _column) == true;
+            _selection.IsVisible = isSelected;
+            if (isSelected)
+                _selection.BorderThickness = new Thickness(
+                    2,
+                    _markup!.IsSelected(row.Number - 1, _column) ? 0 : 2,
+                    2,
+                    _markup.IsSelected(row.Number + 1, _column) ? 0 : 2
+                );
+
+            // По своей колонке, а не по первой в объединении: полоса отметки идёт сквозь него, не заливая его целиком.
+            var role = _markup?.RoleAt(row.Number, _column);
             var brush = role switch
             {
                 MarkTool.Article => "AccentSoft",

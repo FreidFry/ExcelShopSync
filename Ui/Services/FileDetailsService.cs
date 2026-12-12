@@ -16,6 +16,7 @@ public class FileDetailsService(
     KnownArticles knownArticles,
     IWindowPresenter windowPresenter,
     IDialogService dialogService,
+    IQuestionDialog questionDialog,
     ILocalizationService localizationService,
     ILogger logger
 ) : IFileDetailsService
@@ -26,7 +27,7 @@ public class FileDetailsService(
     {
         if (await ReadAsync(path) is not { } details)
             return;
-        var markup = new PriceListMarkupViewModel(details, priceLists, knownArticles, dialogService, localizationService);
+        var markup = new PriceListMarkupViewModel(details, priceLists, knownArticles, dialogService, questionDialog, localizationService);
         var vm = new FileDetailsViewModel(details, localizationService, OpenTemplateAsync, markup);
         var window = new FileDetailsWindow(vm);
         if (showData)
