@@ -97,6 +97,8 @@
     <!-- ============================================================ -->
     <h1 id="files">Step 1. Files</h1>
 
+    <img class="shot" src="img/main.png" alt="Main window: file cards on the left, the task list on the right, the Execute button at the bottom">
+
     <p>The left part of the main window has two cards:</p>
     <table class="Ref">
         <tr><th>Card</th><th>What to add</th></tr>
@@ -269,6 +271,35 @@
             "Changes", "Attention", "Skipped" and "Errors" sheets — handy to keep or send.</li>
     </ol>
 
+    <img class="shot" src="img/preview.png" alt="Preview changes: article, column, old value, new value and the change in percent">
+
+    <h2 id="questions">Questions during a run</h2>
+    <p>When the program cannot decide by itself, it asks — before the preview, while no file has been changed yet:</p>
+    <table class="Ref">
+        <tr><th>Question</th><th>When it appears</th></tr>
+        <tr><td><span class="ui">Choose the shop</span></td>
+            <td>Several templates fit the file. If a source is not a shop's file, choose "price list, not a shop".</td></tr>
+        <tr><td><span class="ui">Price list columns</span></td>
+            <td>One of the sources is a price list without <a href="#marks">marks</a>. Check where articles and prices are taken from:
+                you can continue or edit the columns.</td></tr>
+        <tr><td><span class="ui">Different prices for one article</span></td>
+            <td>The article occurs several times in the sources with different prices. Choose the lowest, the highest or the first one found.</td></tr>
+        <tr><td><span class="ui">Many products are going out of stock</span></td>
+            <td>More than 30% of the file's products (and at least 10) were not found in the sources. This often means that
+                a wrong or incomplete price list is loaded.</td></tr>
+    </table>
+
+    <img class="shot" src="img/question.png" alt="The question about different prices for one article, with three answers">
+
+    <ul>
+        <li><span class="ui">Apply to this one</span> — the answer is for this product only; the program will ask about the next one.</li>
+        <li><span class="ui">Apply to all</span> — the same answer for all such questions until the end of this run.
+            Next time the program will ask again.</li>
+        <li><span class="ui">Cancel</span> stops <b>the whole run</b>; no file is saved.</li>
+    </ul>
+
+    <h2>Saved files</h2>
+
     <div class="Note Warn">
         <p>A file that is open in Excel cannot be saved — the program will ask you to close it and <b>retry</b>,
             or to <b>skip</b> that file.</p>
@@ -281,18 +312,26 @@
             When overwriting, the previous version is kept next to it as <code>Name.xlsx.bak</code>.</p>
     </div>
 
+    <h3 id="colors">What the cell colours mean</h3>
+    <table class="Ref">
+        <tr><th>Colour</th><th>Meaning</th></tr>
+        <tr><td style="background-color: #ffff00">Yellow</td><td>The cell was changed.</td></tr>
+        <tr><td style="background-color: #008000; color: #fff">Green</td>
+            <td>The cell was changed although it was already yellow: by a second task or by an earlier run on the same file.</td></tr>
+        <tr><td style="background-color: #ffc7ce">Pink</td>
+            <td>The article is not in the sources. Only with the <span class="ui">Find missing products</span> task.</td></tr>
+    </table>
+    <p>The program does not remove earlier fill. To see only the new changes, clear it in Excel before the run.</p>
+
     <div class="Split"></div>
 
     <!-- ============================================================ -->
     <h1 id="pricelist">How to format a price list</h1>
 
     <div class="Note Tip">
-        <p><b>No headers, or the columns shift?</b> Mark the price list yourself: “File details” → “Data”. Click the first article and its price; where the columns change, click the article in the new place. The marks are saved for the next price list with the same structure.</p>
-    </div>
-
-    <div class="Note Tip">
-        <p>In detail, with number rules and tips for complex price lists:
-            <a href="PriceList.html"><b>How to fill in a price list</b></a>.</p>
+        <p>Rules for writing numbers and examples of what works and what doesn't are on a separate page,
+            <a href="PriceList.html"><b>How to fill in a price list</b></a>. You can send it to your supplier.</p>
+        <p><b>No headers, or the columns shift?</b> <a href="#marks">Mark the columns yourself</a>.</p>
     </div>
 
     <p>A price list needs no template: the program finds the header row by standard column names.
@@ -315,67 +354,41 @@
         <tr><td>Ready to ship</td><td><code>ReadyToGo</code>, <code>Готов к отправке</code>, <code>Готово к отправке</code>, <code>Готове до відправки</code>, <code>Готово до відправки</code></td></tr>
     </table>
 
-    <h2>Rules</h2>
+    <h2 id="marks">Marks: when there are no headers or the columns shift</h2>
+    <p>You don't need to redo such a price list: click to show the program where the articles and prices are.</p>
+
+    <img class="shot" src="img/markup.png" alt="File details, the Data tab: article and price columns are marked in two blocks">
+
+    <ol class="steps">
+        <li>Add the price list to <span class="ui">Data sources</span>, open
+            <span class="ui">Edit file list</span> and click <span class="ui">Details</span> next to it.
+            Go to the <span class="ui">Data</span> tab.</li>
+        <li>Try <span class="ui">Find automatically</span>: the program looks for articles it knows from the files to update
+            and <a href="#links">product links</a>. Check the result and mark the missing prices.</li>
+        <li>Or mark it yourself: select <span class="ui">Article</span> and click the <b>first</b> article, then click
+            its price — the program switches to <span class="ui">Price</span> by itself. Quantity and availability are marked the same way.
+            A mark applies to all the rows below.</li>
+        <li>Where the columns change, click the article in its new place and its price: a new block starts from this row.
+            If only the price has moved, clicking the price is enough.</li>
+        <li>Where the products end (contacts, delivery terms), select <span class="ui">Stop reading here</span>
+            and click the first unneeded row.</li>
+        <li>Check the list of blocks above the table and click <span class="ui">Save</span>.</li>
+    </ol>
+
     <ul>
-        <li>Values must be <b>in the same column</b> as their header.</li>
-        <li>Columns can be in any order; extra columns don't hurt.</li>
-        <li>Headers may repeat further down the sheet (for example, each section has its own). Each new header row
-            applies to the rows below it until the next one. List every column you need in it:
-            they are not taken from the previous headers.</li>
-        <li>One row may hold any number of products: repeat the headers (<code>Article</code>, <code>Price</code>, <code>Article</code>, <code>Price</code>).
-            You can also list all the articles first and then all the prices in the same order.</li>
+        <li><b>Several products in a row.</b> Mark all the articles of the row one after another, then the prices in the same order.</li>
+        <li><b>Merged cells</b> work as one; you can click anywhere in them. If a merged article spans several rows,
+            the value of the first one is used.</li>
+        <li><b>Marked the wrong cell?</b> Click it again in the first row of the block, or remove the block with the cross in the list.</li>
+        <li><b>Rows above the first block</b> are not read. Other sheets of the file, if not marked, are read by their headers.</li>
     </ul>
 
-    <h2>Examples</h2>
-
-    <h3>✅ Correct: a simple price list</h3>
-    <table class="Correct">
-        <tr><td>Article</td><td>Name</td><td>Price</td><td>Availability</td></tr>
-        <tr><td>A-001</td><td>Kettle</td><td>1200</td><td>InStock</td></tr>
-        <tr><td>A-002</td><td>Toaster</td><td>900</td><td>OnOrder</td></tr>
-    </table>
-    <p class="result">Result → A-001: price 1200, in stock; A-002: price 900, on order.</p>
-
-    <h3>❌ Wrong: two headers with the same meaning</h3>
-    <table class="NotCorrect">
-        <tr><td>Артикул</td><td>Article</td><td>Price</td></tr>
-        <tr><td>A-001</td><td></td><td>1200</td></tr>
-    </table>
-    <p class="result">Result → the price belongs to the nearest article on its left — the empty <code>Article</code> column — so A-001 is found, but without a price.</p>
-
-    <h3>✅ Correct: sections with their own headers</h3>
-    <table class="Correct">
-        <tr><td>Article</td><td>Price</td><td>Availability</td><td>…</td></tr>
-        <tr><td>A-001</td><td>200</td><td>InStock</td><td>…</td></tr>
-        <tr><td>…</td><td>Article</td><td>Availability</td><td>Price</td></tr>
-        <tr><td>…</td><td>B-002</td><td>InStock</td><td>300</td></tr>
-        <tr><td>…</td><td>B-003</td><td>OutOfStock</td><td>700</td></tr>
-    </table>
-    <p class="result">Result → A-001: 200; B-002: 300; B-003: 700, out of stock.</p>
-
-    <h3>❌ Wrong: a row not under its headers</h3>
-    <table class="NotCorrect">
-        <tr><td>Article</td><td>Price</td><td>Availability</td><td>…</td></tr>
-        <tr><td>A-001</td><td>200</td><td>InStock</td><td>…</td></tr>
-        <tr><td>…</td><td>Article</td><td>Availability</td><td>Price</td></tr>
-        <tr><td>B-003</td><td>700</td><td>InStock</td><td>…</td></tr>
-    </table>
-    <p class="result">Result → the B-003 row is read with the second header row: the article becomes <code>700</code>,
-        and B-003 is ignored.</p>
-
-    <h3>✅ Correct: several products in one row</h3>
-    <table class="Correct">
-        <tr><td>Article</td><td>Price</td><td>Article</td><td>Price</td></tr>
-        <tr><td>A-001</td><td>200</td><td>A-002</td><td>350</td></tr>
-    </table>
-    <p class="result">Result → A-001: 200; A-002: 350.</p>
-
-    <h3>❌ Wrong: a second product without a price</h3>
-    <table class="NotCorrect">
-        <tr><td>Article</td><td>Price</td><td>Article</td></tr>
-        <tr><td>A-001</td><td>200</td><td>A-002</td></tr>
-    </table>
-    <p class="result">Result → A-001: 200; A-002 has no price, so its price is not changed.</p>
+    <div class="Note">
+        <p><b>The next price list</b> with the same structure is read using the saved marks. A block with a header above it
+            is found even if the rows have moved. A block without a header is expected on the same row: if the products have moved,
+            the run stops and asks you to correct the marks. If there are no headers at all, the marks only apply to a file
+            with the same name, ignoring digits: <code>Price 12.11</code> and <code>Price 13.11</code>.</p>
+    </div>
 
     <div class="Split"></div>
 
@@ -385,6 +398,8 @@
     <p>A template describes the file of a specific shop or marketplace. It is required for every
         <b>file to update</b> and for every <b>source that is not a price list</b>.</p>
     <p>Open it via <span class="ui">Settings → Shop templates → Open</span>.</p>
+
+    <img class="shot" src="img/shops.png" alt="Shop template: columns found, column mapping and availability values">
 
     <h2>Creating a template</h2>
     <ol class="steps">
@@ -521,9 +536,13 @@
 
     <h2>Disclaimer</h2>
     <p class="MainInfo Warning">
-        The program is provided "as is" and you use it at your own risk. The author is not liable for any loss or damage
-        resulting from its use and does not guarantee error-free operation. Check the results before publishing them
-        and keep backups of your files. The author is not obliged to provide support or updates.
+        The program is provided "as is", without warranty of any kind, and you use it entirely at your own risk.
+        It may make mistakes: check the results before publishing them and keep backups of your files.
+        To the maximum extent permitted by law, the author is not liable for any damage related to the program, including
+        wrong prices, discounts and stock, cancelled orders, marketplace fines and blocks, third-party claims, lost profit
+        and lost data, and does not accept claims for compensation. The author is not obliged to provide support, fixes or
+        updates. The program is independent and is not affiliated with Microsoft or any marketplace.
+        It is distributed under GPL-3.0; if this text differs from the license, the license prevails.
     </p>
 </div>
 </body>

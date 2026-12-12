@@ -94,6 +94,29 @@
         <li>A row without an article (an empty cell or only spaces) is not a product.</li>
     </ul>
 
+    <p>Headers may repeat further down the sheet, for example when each section has its own. A new header row applies
+        until the next one. List every column you need in it: they are not taken from the previous headers.</p>
+
+    <h3>✅ Correct: sections with their own headers</h3>
+    <table class="Correct">
+        <tr><td>Article</td><td>Price</td><td>Availability</td><td>…</td></tr>
+        <tr><td>A-001</td><td>200</td><td>InStock</td><td>…</td></tr>
+        <tr><td>…</td><td>Article</td><td>Availability</td><td>Price</td></tr>
+        <tr><td>…</td><td>B-002</td><td>InStock</td><td>300</td></tr>
+        <tr><td>…</td><td>B-003</td><td>OutOfStock</td><td>700</td></tr>
+    </table>
+    <p class="result">Result → A-001: 200; B-002: 300; B-003: 700, out of stock.</p>
+
+    <h3>❌ Wrong: a row not under its headers</h3>
+    <table class="NotCorrect">
+        <tr><td>Article</td><td>Price</td><td>Availability</td><td>…</td></tr>
+        <tr><td>A-001</td><td>200</td><td>InStock</td><td>…</td></tr>
+        <tr><td>…</td><td>Article</td><td>Availability</td><td>Price</td></tr>
+        <tr><td>B-003</td><td>700</td><td>InStock</td><td>…</td></tr>
+    </table>
+    <p class="result">Result → the B-003 row is read with the second header row: the article becomes <code>700</code>,
+        and B-003 is ignored.</p>
+
     <div class="Split"></div>
 
     <h1 id="article">Article</h1>
@@ -206,13 +229,21 @@
         <tr><td>Article</td><td>Price</td><td>Article</td><td>Price</td></tr>
         <tr><td>A-001</td><td>200</td><td>A-002</td><td>350</td></tr>
     </table>
+    <p>You can also list all the articles first and then all the prices in the same order.</p>
+
+    <h3>❌ Wrong: a second product without a price</h3>
+    <table class="NotCorrect">
+        <tr><td>Article</td><td>Price</td><td>Article</td></tr>
+        <tr><td>A-001</td><td>200</td><td>A-002</td></tr>
+    </table>
+    <p class="result">Result → A-001: 200; A-002 has no price, so its price is not changed.</p>
 
     <div class="Split"></div>
 
     <h1 id="complex">If the price list is complex</h1>
 
     <div class="Note Tip">
-        <p><b>No headers, or the columns shift?</b> Mark the price list yourself: “File details” → “Data”. Click the first article and its price; where the columns change, click the article in the new place. The marks are saved for the next price list with the same structure. The program also offers this at launch.</p>
+        <p><b>No headers, or the columns shift?</b> In the program you can mark the columns by clicking them, without redoing the file: <a href="Guid.html#marks">price list marks</a>. The marks are saved for the next price list with the same structure.</p>
     </div>
 
     <p>You don't need to redo a price list with pictures, merged cells and differently shaped tables. Add a simple sheet for

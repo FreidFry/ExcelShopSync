@@ -125,6 +125,14 @@ img {
     height: auto;
 }
 
+/* Снимки окон: на белой странице окну нужна рамка. */
+img.shot {
+    max-width: 100%;
+    margin: 14px auto;
+    border: 1px solid #d5d9de;
+    border-radius: 8px;
+}
+
 a {
     color: #d66455;
     text-decoration: none;
