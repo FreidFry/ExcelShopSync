@@ -90,6 +90,26 @@ namespace Business.Services.PriceLists
                 Write([.. Load().Where(l => l.Id != id)]);
         }
 
+        /// <summary>Убирает разметку одного листа; остальные листы остаются размеченными.</summary>
+        /// <returns><c>false</c> — размеченных листов не осталось, разметка удалена целиком.</returns>
+        public bool RemoveSheet(Guid id, string sheet)
+        {
+            lock (_sync)
+            {
+                var layouts = Load();
+                if (layouts.Find(l => l.Id == id) is not { } layout)
+                    return false;
+                var rest = new PriceListLayout
+                {
+                    Id = layout.Id,
+                    FileKey = layout.FileKey,
+                    Sheets = [.. layout.Sheets.Where(s => s.Sheet != sheet)],
+                };
+                Write([.. layouts.Select(l => l.Id == id ? rest : l).Where(l => l.Sheets.Count > 0)]);
+                return rest.Sheets.Count > 0;
+            }
+        }
+
         private static PriceListLayout? Locate(PriceListLayout layout, List<SheetGrid> grids)
         {
             var located = new PriceListLayout { Id = layout.Id, FileKey = layout.FileKey };

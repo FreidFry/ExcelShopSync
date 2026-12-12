@@ -26,6 +26,101 @@
     <Style Selector="ListBox.tools ListBoxItem">
       <Setter Property="Padding" Value="10,6" />
     </Style>
+    <Style Selector="Border.range">
+      <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="10,4,6,4" />
+    </Style>
+    <Style Selector="Border.pair">
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="2,1" />
+    </Style>
+    <Style Selector="Border.pair.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+    </Style>
+    <!-- Цвета — те же, что у ячеек в таблице. -->
+    <Style Selector="Border.badge">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge.price">
+      <Setter Property="Background" Value="{DynamicResource WarningSoft}" />
+    </Style>
+    <Style Selector="Border.badge.quantity">
+      <Setter Property="Background" Value="{DynamicResource QuantitySoft}" />
+    </Style>
+    <Style Selector="Border.badge.availability">
+      <Setter Property="Background" Value="{DynamicResource AvailabilitySoft}" />
+    </Style>
+    <Style Selector="Border.badge TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.helpKey">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- Выпадает из-под кнопки: появляется и чуть опускается. -->
+    <Style Selector="Border.ranges">
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="0,0,0,8" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="MaxHeight" Value="440" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #40000000" />
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransformOrigin" Value="100%,0%" />
+      <Setter Property="RenderTransform" Value="translateY(-10px) scale(0.97)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.ranges.open">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="translateY(0px) scale(1)" />
+    </Style>
+    <Style Selector="Border.ranges.pinned">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="MaxHeight" Value="Infinity" />
+      <Setter Property="BoxShadow" Value="none" />
+    </Style>
+    <Style Selector="Button.cardBtn.open">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftForeground}" />
+    </Style>
+    <!-- Подсвечивается под указателем, но нажимать не на что. -->
+    <Style Selector="Border.helpIcon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.helpIcon > PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+    </Style>
+    <Style Selector="Border.helpIcon:pointerover">
+      <Setter Property="Background" Value="{DynamicResource HoverBackground}" />
+    </Style>
+    <Style Selector="Border.helpIcon:pointerover > PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+    </Style>
+    <Style Selector="PathIcon.tiny">
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+    </Style>
+    <Style Selector="Button.iconButton.active">
+      <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentSoftForeground}" />
+    </Style>
     <Style Selector="TextBlock.warning">
       <Setter Property="Foreground" Value="{DynamicResource Warning}" />
     </Style>
@@ -138,6 +233,13 @@
               <StackPanel Spacing="16">
                 <Border Classes="card" Padding="20,16">
                   <StackPanel>
+                    <TextBlock
+                      Classes="hint"
+                      Margin="0,0,0,12"
+                      TextWrapping="Wrap"
+                      Text="{Binding ColumnsHint}"
+                      IsVisible="{Binding ColumnsHint, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    />
                     <Grid Classes="columnHeader" ColumnDefinitions="190, *, *" ColumnSpacing="12" Margin="0,0,0,6">
                       <TextBlock Text="{loc:Loc FileDetailsWindow.ColValue}" />
                       <TextBlock Grid.Column="1" Text="{loc:Loc FileDetailsWindow.ColColumn}" />
@@ -194,93 +296,302 @@
 
           <TabItem Header="{loc:Loc FileDetailsWindow.TabData}">
             <Border Classes="card" Padding="0" Margin="12,8,0,0" ClipToBounds="True">
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="16,10" Text="{Binding DataHint}" IsVisible="{Binding !CanMark}" />
+              <Panel>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="16,10" Text="{Binding DataHint}" IsVisible="{Binding !CanMark}" />
 
-                <!-- ===== Разметка прайс-листа ===== -->
-                <Panel DockPanel.Dock="Top" IsVisible="{Binding CanMark}">
-                <StackPanel Margin="12,10" Spacing="8" DataContext="{Binding Markup}">
-                  <TextBlock
-                    Classes="hint"
-                    Classes.warning="{Binding NeedsCheck}"
-                    TextWrapping="Wrap"
-                    Text="{Binding Status}"
-                  />
-                  <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Button
-                        Classes="cardBtn"
-                        Content="{loc:Loc FileDetailsWindow.MarkSuggest}"
-                        ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkSuggestHint}"
-                        Command="{Binding SuggestCommand}"
-                        IsEnabled="{Binding !IsSearching}"
-                      />
-                      <Button
-                        Classes="cardBtn"
-                        Content="{loc:Loc FileDetailsWindow.MarkClear}"
-                        Command="{Binding ClearCommand}"
-                        IsVisible="{Binding HasSaved}"
-                      />
-                      <Button
-                        Classes="cardBtn primary"
-                        Content="{loc:Loc FileDetailsWindow.MarkSave}"
-                        Command="{Binding SaveCommand}"
-                        IsEnabled="{Binding CanSave}"
-                      />
-                    </StackPanel>
-                    <ListBox Classes="plain tools" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool, Mode=TwoWay}">
-                      <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                          <WrapPanel ItemSpacing="4" LineSpacing="4" />
-                        </ItemsPanelTemplate>
-                      </ListBox.ItemsPanel>
-                      <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="lists:MarkToolOption">
-                          <TextBlock FontSize="13" Text="{Binding Text}" />
-                        </DataTemplate>
-                      </ListBox.ItemTemplate>
-                    </ListBox>
-                  </StackPanel>
-                  <ScrollViewer MaxHeight="96">
-                    <ItemsControl ItemsSource="{Binding Blocks}">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="lists:BlockLine">
-                          <DockPanel>
-                            <Button
-                              DockPanel.Dock="Left"
-                              Classes="iconButton"
-                              Margin="0,0,6,0"
-                              ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkRemoveBlock}"
-                              Command="{Binding $parent[ItemsControl].((view:PriceListMarkupViewModel)DataContext).RemoveBlockCommand}"
-                              CommandParameter="{Binding}"
+                  <!-- ===== Разметка прайс-листа ===== -->
+                  <Panel x:Name="MarkupBar" DockPanel.Dock="Top" IsVisible="{Binding CanMark}">
+                  <StackPanel Margin="12,10" Spacing="8" DataContext="{Binding Markup}">
+                    <StackPanel Spacing="8">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                          <!-- Не ToolTip: тот закрывается от нажатия, а справка зависит только от наведения. -->
+                          <Panel>
+                            <Border x:Name="HelpIcon" Classes="helpIcon">
+                              <PathIcon Data="{DynamicResource IconHelp}" Width="20" Height="20" />
+                            </Border>
+                            <Popup
+                              IsOpen="{Binding #HelpIcon.IsPointerOver, Mode=OneWay}"
+                              PlacementTarget="{Binding #HelpIcon}"
+                              Placement="BottomEdgeAlignedRight"
+                              VerticalOffset="4"
                             >
-                              <PathIcon Classes="small" Data="{DynamicResource IconClose}" />
-                            </Button>
-                            <TextBlock
-                              VerticalAlignment="Center"
-                              FontSize="13"
-                              Classes.warning="{Binding HasProblem}"
-                              Text="{Binding Text}"
-                              TextTrimming="CharacterEllipsis"
-                              ToolTip.Tip="{Binding Text}"
-                            />
-                          </DockPanel>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </ScrollViewer>
-                </StackPanel>
-                </Panel>
+                              <Border
+                                Background="{DynamicResource CardBackground}"
+                                BorderBrush="{DynamicResource CardBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,12"
+                              >
+                                <StackPanel Spacing="10" Width="500">
+                                  <TextBlock FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelp}" />
+                                  <Grid ColumnDefinitions="170, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto" ColumnSpacing="12" RowSpacing="8">
+                                      <TextBlock Grid.Row="0" Classes="helpKey" Text="{loc:Loc FileDetailsWindow.MarkHelpClickKey}" />
+                                      <TextBlock Grid.Row="0" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelpClick}" />
+                                      <TextBlock Grid.Row="1" Classes="helpKey" Text="{loc:Loc FileDetailsWindow.MarkHelpCtrlKey}" />
+                                      <TextBlock Grid.Row="1" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelpCtrl}" />
+                                      <TextBlock Grid.Row="2" Classes="helpKey" Text="{loc:Loc FileDetailsWindow.MarkHelpShiftKey}" />
+                                      <TextBlock Grid.Row="2" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelpShift}" />
+                                      <TextBlock Grid.Row="3" Classes="helpKey" Text="{loc:Loc FileDetailsWindow.MarkHelpHeaderKey}" />
+                                      <TextBlock Grid.Row="3" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelpHeader}" />
+                                      <TextBlock Grid.Row="4" Classes="helpKey" Text="{loc:Loc FileDetailsWindow.MarkHelpAltKey}" />
+                                      <TextBlock Grid.Row="4" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelpAlt}" />
+                                      <TextBlock Grid.Row="5" Classes="helpKey" Text="{loc:Loc FileDetailsWindow.MarkHelpUndoKey}" />
+                                      <TextBlock Grid.Row="5" Grid.Column="1" FontSize="13" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkHelpUndo}" />
+                                  </Grid>
+                                </StackPanel>
+                              </Border>
+                            </Popup>
+                          </Panel>
+                          <Button x:Name="RangesButton" Classes="cardBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock VerticalAlignment="Center" Text="{loc:Loc FileDetailsWindow.MarkRanges}" />
+                              <!-- Недоделанные артикулы видно и при закрытой панели. -->
+                              <Border Classes="badge" Classes.price="{Binding HasUnfinished}">
+                                <TextBlock Text="{Binding Blocks.Count}" />
+                              </Border>
+                            </StackPanel>
+                          </Button>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button
+                            Classes="cardBtn"
+                            Content="{loc:Loc FileDetailsWindow.MarkSuggest}"
+                            ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkSuggestHint}"
+                            Command="{Binding SuggestCommand}"
+                            IsEnabled="{Binding !IsSearching}"
+                          />
+                          <Button
+                            Classes="cardBtn"
+                            Content="{loc:Loc FileDetailsWindow.MarkClear}"
+                            Command="{Binding ClearCommand}"
+                            IsVisible="{Binding CanClear}"
+                          />
+                          <Button
+                            Classes="cardBtn primary"
+                            Content="{loc:Loc FileDetailsWindow.MarkSave}"
+                            Command="{Binding SaveCommand}"
+                            IsEnabled="{Binding CanSave}"
+                          />
+                        </StackPanel>
+                      </DockPanel>
+                      <!-- Место под сообщение есть всегда: иначе таблица прыгала бы под указателем. -->
+                      <Grid ColumnDefinitions="Auto, *" ColumnSpacing="12" Height="36">
+                        <ListBox Classes="plain tools" VerticalAlignment="Center" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool, Mode=TwoWay}">
+                          <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Orientation="Horizontal" Spacing="4" />
+                            </ItemsPanelTemplate>
+                          </ListBox.ItemsPanel>
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="lists:MarkToolOption">
+                              <TextBlock FontSize="13" Text="{Binding Text}" />
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock
+                          Grid.Column="1"
+                          Classes="hint"
+                          Classes.warning="{Binding NeedsCheck}"
+                          VerticalAlignment="Center"
+                          TextWrapping="Wrap"
+                          MaxLines="2"
+                          TextTrimming="CharacterEllipsis"
+                          controls:TrimmedTip.IsEnabled="True"
+                          Text="{Binding Status}"
+                        />
+                      </Grid>
+                    </StackPanel>
+                  </StackPanel>
+                  </Panel>
 
-                <DataGrid
-                  x:Name="DataTable"
-                  IsReadOnly="True"
-                  AutoGenerateColumns="False"
-                  CanUserSortColumns="False"
-                  CanUserResizeColumns="True"
-                  GridLinesVisibility="None"
-                />
-              </DockPanel>
+                  <Grid x:Name="TableArea">
+                    <DataGrid
+                      x:Name="DataTable"
+                      IsReadOnly="True"
+                      AutoGenerateColumns="False"
+                      CanUserSortColumns="False"
+                      CanUserResizeColumns="True"
+                      GridLinesVisibility="None"
+                    />
+                    <!-- Колонка уже у другого артикула: общая или поменяться? Поверх таблицы, чтобы она не прыгала. -->
+                    <Border
+                      Background="{DynamicResource WarningSoft}"
+                      BorderBrush="{DynamicResource Warning}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12,8"
+                      Margin="12,12,12,20"
+                      VerticalAlignment="Bottom"
+                      DataContext="{Binding Markup}"
+                      IsVisible="{Binding Question, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    >
+                      <StackPanel Spacing="8">
+                        <TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding Question.Text, FallbackValue=''}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="6">
+                          <Button Classes="cardBtn primary" Content="{loc:Loc FileDetailsWindow.MarkShare}" Command="{Binding ShareCommand}" />
+                          <Button
+                            Classes="cardBtn"
+                            Content="{loc:Loc FileDetailsWindow.MarkShareAll}"
+                            Command="{Binding ShareAllCommand}"
+                            IsVisible="{Binding Question.CanShareAll, FallbackValue=False}"
+                          />
+                          <Button
+                            Classes="cardBtn"
+                            Content="{loc:Loc FileDetailsWindow.MarkExchange}"
+                            Command="{Binding ExchangeCommand}"
+                            IsVisible="{Binding Question.CanSwap, FallbackValue=False}"
+                          />
+                          <Button Classes="cardBtn" Content="{loc:Loc FileDetailsWindow.MarkShareCancel}" Command="{Binding CancelShareCommand}" />
+                        </WrapPanel>
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </DockPanel>
+                <!-- Диапазоны: при наведении выпадают из-под кнопки, после нажатия стоят рядом с таблицей. -->
+                <Border
+                  x:Name="RangesPanel"
+                  Classes="ranges"
+                  Width="340"
+                  IsVisible="False"
+                  HorizontalAlignment="Right"
+                  DataContext="{Binding Markup}"
+                >
+                  <DockPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*, Auto" Margin="12,10,8,8">
+                      <StackPanel>
+                        <TextBlock FontSize="13" FontWeight="SemiBold" Text="{loc:Loc FileDetailsWindow.MarkRanges}" />
+                        <TextBlock x:Name="PinHint" Classes="hint" TextWrapping="Wrap" Text="{loc:Loc FileDetailsWindow.MarkRangesPin}" />
+                      </StackPanel>
+                      <Button x:Name="UnpinButton" Grid.Column="1" Classes="iconButton" IsVisible="False" Click="UnpinRanges">
+                        <PathIcon Classes="small" Data="{DynamicResource IconClose}" />
+                      </Button>
+                    </Grid>
+                    <TextBlock
+                      DockPanel.Dock="Top"
+                      Classes="hint"
+                      Margin="12,0,12,12"
+                      TextWrapping="Wrap"
+                      IsVisible="{Binding !Blocks.Count}"
+                      Text="{loc:Loc FileDetailsWindow.MarkRangesEmpty}"
+                    />
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                      <ItemsControl ItemsSource="{Binding Blocks}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="lists:BlockLine">
+                            <Border Classes="range">
+                              <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto" RowSpacing="4">
+                                <TextBlock
+                                  VerticalAlignment="Center"
+                                  FontSize="13"
+                                  FontWeight="SemiBold"
+                                  Foreground="{DynamicResource TextPrimary}"
+                                  Text="{Binding Text}"
+                                />
+                                <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" ItemsSource="{Binding Pairs}">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                      <WrapPanel ItemSpacing="8" LineSpacing="4" />
+                                    </ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="lists:PairLine">
+                                      <Border Classes="pair" Classes.selected="{Binding IsSelected}">
+                                        <Grid ColumnDefinitions="*, Auto, Auto">
+                                          <Button
+                                            Classes="iconButton"
+                                            Padding="3"
+                                            ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkSelectPair}"
+                                            Command="{Binding $parent[ScrollViewer].((view:PriceListMarkupViewModel)DataContext).SelectPairCommand}"
+                                            CommandParameter="{Binding}"
+                                          >
+                                            <DockPanel HorizontalSpacing="5">
+                                              <Border DockPanel.Dock="Left" Classes="badge">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding Article}" />
+                                              </Border>
+                                              <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding !HasProblem}" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                  <ItemsPanelTemplate>
+                                                    <WrapPanel ItemSpacing="5" LineSpacing="3" />
+                                                  </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                  <DataTemplate x:DataType="lists:ValueBadge">
+                                                    <Border
+                                                      Classes="badge"
+                                                      Classes.price="{Binding IsPrice}"
+                                                      Classes.quantity="{Binding IsQuantity}"
+                                                      Classes.availability="{Binding IsAvailability}"
+                                                      ToolTip.Tip="{Binding Shared}"
+                                                    >
+                                                      <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <TextBlock Text="{Binding Text}" />
+                                                        <PathIcon
+                                                          Classes="tiny"
+                                                          Data="{DynamicResource IconLink}"
+                                                          IsVisible="{Binding Shared, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                        />
+                                                      </StackPanel>
+                                                    </Border>
+                                                  </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                              </ItemsControl>
+                                              <TextBlock
+                                                Classes="warning"
+                                                FontSize="12"
+                                                TextWrapping="Wrap"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{Binding HasProblem}"
+                                                Text="{loc:Loc FileDetailsWindow.MarkNoValue}"
+                                              />
+                                            </DockPanel>
+                                          </Button>
+                                          <Button
+                                            Classes="iconButton"
+                                            Grid.Column="1"
+                                            Classes.active="{Binding IsSwapping}"
+                                            Padding="5"
+                                            IsVisible="{Binding CanSwap}"
+                                            ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkSwapPair}"
+                                            Command="{Binding $parent[ScrollViewer].((view:PriceListMarkupViewModel)DataContext).StartSwapCommand}"
+                                            CommandParameter="{Binding}"
+                                          >
+                                            <PathIcon Classes="tiny" Data="{DynamicResource IconSwap}" />
+                                          </Button>
+                                          <Button
+                                            Grid.Column="2"
+                                            Classes="iconButton"
+                                            Padding="5"
+                                            ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkRemovePair}"
+                                            Command="{Binding $parent[ScrollViewer].((view:PriceListMarkupViewModel)DataContext).RemovePairCommand}"
+                                            CommandParameter="{Binding}"
+                                          >
+                                            <PathIcon Classes="tiny" Data="{DynamicResource IconClose}" />
+                                          </Button>
+                                        </Grid>
+                                      </Border>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button
+                                  Grid.Column="1"
+                                  Classes="iconButton"
+                                  ToolTip.Tip="{loc:Loc FileDetailsWindow.MarkRemoveBlock}"
+                                  Command="{Binding $parent[ScrollViewer].((view:PriceListMarkupViewModel)DataContext).RemoveBlockCommand}"
+                                  CommandParameter="{Binding}"
+                                >
+                                  <PathIcon Classes="small" Data="{DynamicResource IconDelete}" />
+                                </Button>
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </DockPanel>
+                </Border>
+              </Panel>
             </Border>
           </TabItem>
         </TabControl>

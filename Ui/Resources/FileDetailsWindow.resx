@@ -54,6 +54,12 @@
   <data name="NotFound" xml:space="preserve">
     <value>not found</value>
   </data>
+  <data name="ColumnsAuto" xml:space="preserve">
+    <value>Columns were found automatically by their headers. If something is wrong, mark the right cells on the “Data” tab.</value>
+  </data>
+  <data name="ColumnsMarked" xml:space="preserve">
+    <value>This sheet is read by the marks on the “Data” tab, not by the columns below.</value>
+  </data>
   <data name="NoArticle" xml:space="preserve">
     <value>The article column was not found, so the program cannot use this sheet. Check the shop template; for a price list, mark the cells on the “Data” tab.</value>
   </data>
@@ -75,11 +81,56 @@
   <data name="ShopAmbiguous" xml:space="preserve">
     <value>Several shops match: {0} — you will choose at start</value>
   </data>
-  <data name="MarkStop" xml:space="preserve">
-    <value>Stop reading here</value>
+  <data name="MarkErase" xml:space="preserve">
+    <value>Remove mark</value>
   </data>
-  <data name="MarkHint" xml:space="preserve">
-    <value>Select what to mark, then click a cell. An article on a new row starts a new block; on the same row it adds one more product.</value>
+  <data name="MarkHelp" xml:space="preserve">
+    <value>Choose what to mark, then click cells in the table.</value>
+  </data>
+  <data name="MarkHelpClickKey" xml:space="preserve">
+    <value>Click</value>
+  </data>
+  <data name="MarkHelpClick" xml:space="preserve">
+    <value>Article — from this row down. Price, quantity, availability — in all the rows of the article.</value>
+  </data>
+  <data name="MarkHelpCtrlKey" xml:space="preserve">
+    <value>Ctrl + click or drag</value>
+  </data>
+  <data name="MarkHelpCtrl" xml:space="preserve">
+    <value>Only these rows.</value>
+  </data>
+  <data name="MarkHelpShiftKey" xml:space="preserve">
+    <value>Shift + click</value>
+  </data>
+  <data name="MarkHelpShift" xml:space="preserve">
+    <value>Everything from the last mark to this cell: rows or columns.</value>
+  </data>
+  <data name="MarkHelpHeaderKey" xml:space="preserve">
+    <value>Click a header</value>
+  </data>
+  <data name="MarkHelpHeader" xml:space="preserve">
+    <value>The whole column.</value>
+  </data>
+  <data name="MarkHelpAltKey" xml:space="preserve">
+    <value>Alt + click or drag</value>
+  </data>
+  <data name="MarkHelpAlt" xml:space="preserve">
+    <value>Remove a mark; shifted rows return to the common column.</value>
+  </data>
+  <data name="MarkHelpUndoKey" xml:space="preserve">
+    <value>Ctrl + Z</value>
+  </data>
+  <data name="MarkHelpUndo" xml:space="preserve">
+    <value>Undo.</value>
+  </data>
+  <data name="MarkRanges" xml:space="preserve">
+    <value>Ranges</value>
+  </data>
+  <data name="MarkRangesPin" xml:space="preserve">
+    <value>Click the button to keep the panel open</value>
+  </data>
+  <data name="MarkRangesEmpty" xml:space="preserve">
+    <value>Nothing is marked on this sheet yet.</value>
   </data>
   <data name="MarkNeedsCheck" xml:space="preserve">
     <value>The rows in this price list have moved: check the marks and save them again. Until then the file will not be processed.</value>
@@ -103,13 +154,13 @@
     <value>Finds articles known from the files to update and product links</value>
   </data>
   <data name="MarkClear" xml:space="preserve">
-    <value>Remove marks</value>
+    <value>Reset marks…</value>
   </data>
   <data name="MarkClearQuestion" xml:space="preserve">
-    <value>Remove the marks? The price list will be read by its headers.</value>
+    <value>Marked sheets: {0}. What should be reset? Sheets without marks are read by their headers. Ctrl+Z brings the marks back.</value>
   </data>
   <data name="MarkSave" xml:space="preserve">
-    <value>Save</value>
+    <value>Save marks</value>
   </data>
   <data name="MarkUnsavedTitle" xml:space="preserve">
     <value>Price list marks</value>
@@ -123,16 +174,87 @@
   <data name="MarkRemoveBlock" xml:space="preserve">
     <value>Remove the block</value>
   </data>
+  <data name="MarkRow" xml:space="preserve">
+    <value>Row {0}</value>
+  </data>
+  <data name="MarkExtra" xml:space="preserve">
+    <value>There are fewer articles than columns. Not marked: {0}.</value>
+  </data>
+  <data name="MarkUndone" xml:space="preserve">
+    <value>Undone. Sheets: {0}.</value>
+  </data>
   <data name="MarkRows" xml:space="preserve">
     <value>Rows {0}–{1}</value>
   </data>
   <data name="MarkRowsToEnd" xml:space="preserve">
     <value>From row {0}</value>
   </data>
-  <data name="MarkSkipped" xml:space="preserve">
-    <value>not read</value>
+  <data name="MarkNothing" xml:space="preserve">
+    <value>Nothing is marked here.</value>
   </data>
   <data name="MarkNoValue" xml:space="preserve">
     <value>mark the price, quantity or availability</value>
+  </data>
+  <data name="MarkSelected" xml:space="preserve">
+    <value>The next price, quantity or availability you click goes to article {0}.</value>
+  </data>
+  <data name="MarkSelectPair" xml:space="preserve">
+    <value>Click to choose this article: the next column you mark will be its own</value>
+  </data>
+  <data name="MarkSwapPair" xml:space="preserve">
+    <value>Swap columns: click this button, then the article to swap with</value>
+  </data>
+  <data name="MarkSwapHint" xml:space="preserve">
+    <value>Click the article to swap columns with {0} — in the list or in the table. Esc cancels.</value>
+  </data>
+  <data name="MarkSwapFailed" xml:space="preserve">
+    <value>These ranges can't be swapped: the columns are already used for something else there.</value>
+  </data>
+  <data name="MarkShareQuestion" xml:space="preserve">
+    <value>{0} {1} already belongs to article {2}. Use it for article {3} too?</value>
+  </data>
+  <data name="MarkShare" xml:space="preserve">
+    <value>Use for both</value>
+  </data>
+  <data name="MarkShareAll" xml:space="preserve">
+    <value>Use for all articles in the row</value>
+  </data>
+  <data name="MarkExchange" xml:space="preserve">
+    <value>Swap columns</value>
+  </data>
+  <data name="MarkShareCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MarkSharedNow" xml:space="preserve">
+    <value>{0} {1} is now shared by articles {2}.</value>
+  </data>
+  <data name="MarkSharedBy" xml:space="preserve">
+    <value>Shared by articles {0}</value>
+  </data>
+  <data name="MarkClearTitle" xml:space="preserve">
+    <value>Reset marks</value>
+  </data>
+  <data name="MarkClearSheet" xml:space="preserve">
+    <value>Only the current sheet “{0}”</value>
+  </data>
+  <data name="MarkClearFile" xml:space="preserve">
+    <value>The whole file “{0}”</value>
+  </data>
+  <data name="MarkSheetCleared" xml:space="preserve">
+    <value>The marks of the sheet “{0}” are reset.</value>
+  </data>
+  <data name="MarkFileCleared" xml:space="preserve">
+    <value>The marks of the whole file are reset.</value>
+  </data>
+  <data name="MarkRemovePair" xml:space="preserve">
+    <value>Remove this article</value>
+  </data>
+  <data name="MarkNothingToSave" xml:space="preserve">
+    <value>Nothing to save yet: mark a price, quantity or availability for the articles. Sheets: {0}.</value>
+  </data>
+  <data name="MarkSavePartly" xml:space="preserve">
+    <value>Some articles have no price, quantity or availability. Sheets: {0}.
+
+Save without them? These articles will not be read.</value>
   </data>
 </root>

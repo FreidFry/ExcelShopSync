@@ -102,27 +102,132 @@ namespace Tests.PriceLists
             Assert.Null(LayoutLocator.Locate(sheet, Grid(["Код", "Вес", "РРЦ"], ["a", "1", "2"])));
         }
 
-        // Щелчок посреди блока не должен менять то, как читаются строки выше.
+        // Артикул A12–A100, цена B12–B26, C27–C37, B38–B100.
         [Fact]
-        public void ClicksInsideBlock_KeepRowsAbove()
+        public void Values_FollowArticleAndShift()
         {
             var markup = new SheetMarkup("Лист", []);
-            markup.Click(MarkTool.Article, 2, 1);
-            markup.Click(MarkTool.Price, 2, 4);
+            markup.MarkRows(MarkTool.Article, 12, 100, 1);
+            markup.Click(MarkTool.Price, 50, 2); // в любой строке диапазона
+            Assert.Equal([(12, 2), (101, null)], Blocks(markup));
 
-            markup.Click(MarkTool.Article, 5, 1);
-            markup.Click(MarkTool.Price, 5, 4);
-            Assert.Equal((2, 4), (Assert.Single(markup.Layout.Blocks).StartRow, markup.Layout.Blocks[0].Pairs[0].Price));
+            markup.MarkRows(MarkTool.Price, 27, 37, 3);
+            Assert.Equal([(12, 2), (27, 3), (38, 2), (101, null)], Blocks(markup));
 
-            markup.Click(MarkTool.Price, 21, 5);
-            Assert.Equal([(2, 4), (21, 5)], markup.Layout.Blocks.Select(b => (b.StartRow, b.Pairs[0].Price!.Value)));
-            Assert.Equal(MarkTool.Article, markup.RoleAt(21, 1));
-            Assert.False(markup.HasProblems);
-
-            // Значения, которого ещё нет, хватает одного щелчка в любой строке.
+            // Чего ещё нет, отмечается и в сдвинутом куске.
             markup.Click(MarkTool.Quantity, 30, 6);
+            Assert.Equal(MarkTool.Quantity, markup.RoleAt(12, 6));
+            Assert.Equal(MarkTool.Quantity, markup.RoleAt(100, 6));
+
+            // Сняли отметку со сдвинутого — он вернулся в общую колонку, с общего — её не стало.
+            var copy = markup.Clone();
+            Assert.True(copy.Erase(30, 3));
+            Assert.Equal([(12, 2), (101, null)], Blocks(copy));
+            Assert.True(copy.Erase(60, 2));
+            Assert.Equal([(12, null), (101, null)], Blocks(copy));
+            Assert.False(copy.Erase(60, 2));
+
+            // Обычный щелчок переносит цену целиком.
+            markup.Click(MarkTool.Price, 90, 4);
+            Assert.Equal([(12, 4), (101, null)], Blocks(markup));
+
+            // Диапазон продлили — значения за ним.
+            markup.MarkRows(MarkTool.Article, 90, 120, 1);
+            Assert.Equal([(12, 4), (121, null)], Blocks(markup));
+        }
+
+        // Сдвинуто начало или всё до конца листа: общей остаётся колонка, отмеченная целиком.
+        [Theory]
+        [InlineData(12, 80)]
+        [InlineData(27, int.MaxValue)]
+        public void Erase_ReturnsShiftedRowsToCommonColumn(int first, int last)
+        {
+            var markup = new SheetMarkup("Лист", []);
+            markup.Click(MarkTool.Article, 12, 1);
+            markup.Click(MarkTool.Price, 12, 2);
+            markup.MarkRows(MarkTool.Price, first, last, 3);
             Assert.Equal(2, markup.Layout.Blocks.Count);
-            Assert.Equal(MarkTool.Quantity, markup.RoleAt(21, 6));
+
+            markup.Erase(first, 3);
+            Assert.Equal([(12, 2)], Blocks(markup));
+
+            // Разметка открыта заново.
+            markup = new SheetMarkup("Лист", markup.Layout.Blocks);
+            markup.MarkRows(MarkTool.Price, first, last, 3);
+            markup.Erase(first, 3);
+            Assert.Equal([(12, 2)], Blocks(markup));
+        }
+
+        // Строки 1–8 и 12–20 — разные диапазоны: цена, отмеченная одному, другому не достаётся.
+        [Fact]
+        public void Value_BelongsOnlyToItsRange()
+        {
+            var markup = new SheetMarkup("Лист", []);
+            markup.MarkRows(MarkTool.Article, 1, 8, 1);
+            markup.MarkRows(MarkTool.Article, 12, 20, 1);
+            markup.Click(MarkTool.Price, 3, 3);
+            Assert.Equal([(1, 3), (9, null), (12, null), (21, null)], Blocks(markup));
+
+            // Даже если в списке выбран первый, щелчок в строках второго — про второй.
+            markup.Select(markup.Layout.Blocks[0].Pairs[0]);
+            markup.Click(MarkTool.Price, 15, 4);
+            Assert.Equal([(1, 3), (9, null), (12, 4), (21, null)], Blocks(markup));
+        }
+
+        [Fact]
+        public void Columns_AreSwapped()
+        {
+            var markup = new SheetMarkup("Лист", [new LayoutBlock { StartRow = 2, Pairs = [new() { Article = 1, Price = 3, Quantity = 5 }, new() { Article = 2, Price = 4 }] }]);
+            markup.MarkRows(MarkTool.Price, 10, 12, 7); // сдвинутый кусок меняется вместе со всем
+            var shifted = markup.Layout.Blocks[1].Pairs.FindIndex(p => p.Price == 7);
+
+            markup.Swap(markup.Layout.Blocks[0].Pairs[0], markup.Layout.Blocks[0].Pairs[1]);
+            Assert.Equal([(1, 4, null), (2, 3, 5)], markup.Layout.Blocks[0].Pairs.Select(p => (p.Article, p.Price, p.Quantity)));
+            Assert.Equal(7, markup.Layout.Blocks[1].Pairs[1 - shifted].Price);
+            markup.Erase(11, 7);
+            Assert.Equal([(1, 4), (2, 3)], Prices(markup));
+
+            // Щелчком: выбранный забирает колонку другого, а тот получает его прежнюю.
+            markup.Select(markup.Layout.Blocks[0].Pairs[0]);
+            markup.Click(MarkTool.Price, 2, 3);
+            Assert.Equal([(1, 3), (2, 4)], Prices(markup));
+
+            // Цена и количество одного артикула.
+            markup.Select(markup.Layout.Blocks[0].Pairs[1]);
+            markup.Click(MarkTool.Price, 2, 5);
+            Assert.Equal((5, 4), (markup.Layout.Blocks[0].Pairs[1].Price, markup.Layout.Blocks[0].Pairs[1].Quantity));
+        }
+
+        [Fact]
+        public void SelectedArticle_HighlightsItsColumnsInWholeRange()
+        {
+            var markup = new SheetMarkup("Лист", Layout((2, 1, 3), (5, 1, 4), (8, 2, 3), (12, 1, 3)).Blocks);
+            Assert.False(markup.IsSelected(2, 1));
+            markup.Select(markup.Layout.Blocks[0].Pairs[0]);
+            Assert.True(markup.IsSelected(2, 1) && markup.IsSelected(4, 3) && markup.IsSelected(6, 4));
+            Assert.False(markup.IsSelected(6, 3) || markup.IsSelected(9, 3) || markup.IsSelected(12, 1) || markup.IsSelected(1, 1));
+        }
+
+        [Fact]
+        public void Erase_Article_LeavesOthers()
+        {
+            var markup = new SheetMarkup("Лист", [new LayoutBlock { StartRow = 2, Pairs = [new() { Article = 1, Price = 3 }, new() { Article = 2, Price = 4 }] }]);
+            markup.EraseRows(5, 6, 2);
+            Assert.Equal([2, 1, 2], markup.Layout.Blocks.Select(b => b.Pairs.Count));
+            Assert.Null(markup.RoleAt(5, 4));
+            markup.Erase(3, 1);
+            Assert.Equal([(2, 4), (5, null), (7, 4)], Blocks(markup));
+        }
+
+        // Крестик у диапазона не отдаёт его строки чужому артикулу над ним.
+        [Fact]
+        public void RemovedRange_IsNotReadByOtherArticle()
+        {
+            var markup = new SheetMarkup("Лист", Layout((2, 1, 5), (10, 1, 6), (20, 2, 7)).Blocks);
+            markup.Remove(markup.Layout.Blocks[2]);
+            Assert.Equal([(2, 5), (10, 6), (20, null)], Blocks(markup));
+            markup.Remove(markup.Layout.Blocks[1]);
+            Assert.Equal([(2, 5), (20, null)], Blocks(markup));
         }
 
         // Артикул в той же колонке, меняется только цена: сдвиг строк всё равно должен быть виден.
@@ -210,7 +315,7 @@ namespace Tests.PriceLists
             markup.Click(MarkTool.Price, 1, 7);
             markup.Click(MarkTool.Article, 21, 3); // другая строка — новый блок
             markup.Click(MarkTool.Price, 21, 5);
-            markup.Click(MarkTool.Stop, 40, 1);
+            markup.EraseRows(40, int.MaxValue, 3);
 
             Assert.False(markup.HasProblems);
             Assert.Equal([1, 21, 40], markup.Layout.Blocks.Select(b => b.StartRow));
@@ -218,12 +323,123 @@ namespace Tests.PriceLists
             Assert.Equal(MarkTool.Price, markup.RoleAt(20, 4));
             Assert.Null(markup.RoleAt(21, 4));
             Assert.Equal(MarkTool.Price, markup.RoleAt(39, 5));
-            Assert.Equal(MarkTool.Stop, markup.RoleAt(41, 5));
+            Assert.Null(markup.RoleAt(41, 5));
 
-            // Повторный клик снимает отметку.
+            // Повторный клик по артикулу выбирает его, а не убирает вместе с ценой.
             markup.Click(MarkTool.Article, 21, 3);
-            markup.Click(MarkTool.Stop, 40, 1);
-            Assert.Single(markup.Layout.Blocks);
+            Assert.Equal(3, markup.Layout.Blocks.Count);
+
+            markup.Remove(markup.Layout.Blocks[1].Pairs[0]);
+            Assert.Equal([1, 21], markup.Layout.Blocks.Select(b => b.StartRow));
         }
+
+        // Два варианта рядом, цены справа: вторая цена стирала первую, а не доставалась варианту без цены.
+        [Fact]
+        public void SecondPrice_GoesToArticleWithoutPrice()
+        {
+            var markup = new SheetMarkup("Лист", Layout((2, 1, 5)).Blocks);
+            markup.Click(MarkTool.Article, 2, 2);
+            markup.Click(MarkTool.Price, 2, 6);
+            Assert.Equal([(1, 5), (2, 6)], Prices(markup));
+
+            // Разметка открыта заново: что отмечали последним, неизвестно.
+            markup = new SheetMarkup("Лист", [new LayoutBlock { StartRow = 2, Pairs = [new() { Article = 1 }, new() { Article = 2 }] }]);
+            markup.Click(MarkTool.Price, 2, 5);
+            markup.Click(MarkTool.Price, 2, 6);
+            Assert.Equal([(1, 5), (2, 6)], Prices(markup));
+        }
+
+        [Fact]
+        public void SelectedArticle_GetsPriceWhereverItIs()
+        {
+            var markup = new SheetMarkup("Лист", []);
+            foreach (var article in new[] { 1, 2, 3 })
+                markup.Click(MarkTool.Article, 2, article);
+            var pairs = markup.Layout.Blocks[0].Pairs;
+
+            // Порядок не важен: третьему — первая цена. Щёлкнуть можно в любой строке блока.
+            markup.Select(pairs[2]);
+            markup.Click(MarkTool.Price, 9, 5);
+            Assert.Null(markup.GetTarget(MarkTool.Price)); // следующая цена — тем, у кого её нет
+            markup.Select(pairs[0]);
+            markup.Click(MarkTool.Price, 2, 7);
+            // Щелчок по артикулу в таблице выбирает его так же.
+            markup.Click(MarkTool.Article, 2, 2);
+            markup.Click(MarkTool.Price, 2, 6);
+            Assert.Equal([(1, 7), (2, 6), (3, 5)], Prices(markup));
+
+            // Ошиблись: цена есть у всех, и щелчок исправляет её у выбранного.
+            markup.Click(MarkTool.Price, 2, 8);
+            Assert.Equal([(1, 7), (2, 8), (3, 5)], Prices(markup));
+
+            // Одна цена на два варианта — с Ctrl: обычный щелчок поменял бы их местами.
+            markup.Select(pairs[0]);
+            markup.MarkRows(MarkTool.Price, 2, int.MaxValue, 8);
+            Assert.Equal([(1, 8), (2, 8), (3, 5)], Prices(markup));
+        }
+
+        [Fact]
+        public void Rows_AreMarkedWithoutTouchingOthers()
+        {
+            var markup = new SheetMarkup("Лист", []);
+            Assert.False(markup.MarkRows(MarkTool.Price, 2, 4, 3));
+            Assert.Empty(markup.Layout.Blocks);
+
+            // Отдельные строки через одну, потом цена на всех сразу: пропущенные строки остаются непрочитанными.
+            foreach (var row in new[] { 5, 7, 8 })
+                markup.MarkRows(MarkTool.Article, row, row, 1);
+            Assert.True(markup.MarkRows(MarkTool.Price, 5, 8, 3));
+            Assert.Equal([(5, 3), (6, null), (7, 3), (9, null)], Blocks(markup));
+
+            // Расширили диапазон: у строк, где артикул уже отмечен, цена остаётся.
+            markup.MarkRows(MarkTool.Article, 5, 10, 1);
+            Assert.Equal(MarkTool.Price, markup.RoleAt(8, 3));
+            Assert.Equal(MarkTool.Price, markup.RoleAt(9, 3)); // у новых строк — та же
+            Assert.Equal(MarkTool.Article, markup.RoleAt(10, 1));
+            Assert.Null(markup.RoleAt(11, 1));
+        }
+
+        [Fact]
+        public void ArticleRows_AddProductOrStartCleanBlock()
+        {
+            var markup = new SheetMarkup("Лист", Layout((2, 1, 5)).Blocks);
+            markup.MarkRows(MarkTool.Article, 10, 20, 2);
+            Assert.Equal([(2, 5), (10, null), (21, 5)], Blocks(markup));
+            Assert.Single(markup.Layout.Blocks[1].Pairs);
+
+            markup.MarkRows(MarkTool.Article, 2, 4, 3);
+            Assert.Equal([2, 1, 1, 1], markup.Layout.Blocks.Select(b => b.Pairs.Count));
+
+            markup.MarkRows(MarkTool.Erase, 12, 13, 2);
+            Assert.Equal([2, 5, 10, 12, 14, 21], markup.Layout.Blocks.Select(b => b.StartRow));
+        }
+
+        // Цены есть у всех: новые колонки — всем заново, лишняя не отмечается.
+        [Fact]
+        public void PriceColumns_AreGivenToAllArticles()
+        {
+            var markup = new SheetMarkup("Лист", [new LayoutBlock { StartRow = 2, Pairs = [new() { Article = 1, Price = 3 }, new() { Article = 2, Price = 4 }] }]);
+            Assert.Equal([7], markup.MarkColumns(MarkTool.Price, 10, null, [5, 6, 7], 5));
+            Assert.Equal([(1, 5), (2, 6)], Prices(markup));
+        }
+
+        // Выбранный артикул остаётся выбранным, когда его блок разделился.
+        [Fact]
+        public void SelectedArticle_GetsPriceInRows()
+        {
+            var markup = new SheetMarkup("Лист", [new LayoutBlock { StartRow = 2, Pairs = [new() { Article = 1 }, new() { Article = 2 }] }]);
+            markup.Select(markup.Layout.Blocks[0].Pairs[1]);
+            var copy = markup.Clone();
+            copy.MarkRows(MarkTool.Price, 4, 6, 5);
+            Assert.Equal([(1, null), (2, 5)], copy.Layout.Blocks[1].Pairs.Select(p => (p.Article, p.Price)));
+            Assert.Single(markup.Layout.Blocks);
+            Assert.False(copy.IsSame(markup));
+        }
+
+        private static IEnumerable<(int, int?)> Blocks(SheetMarkup markup) =>
+            markup.Layout.Blocks.Select(b => (b.StartRow, b.Pairs.FirstOrDefault()?.Price));
+
+        private static IEnumerable<(int, int?)> Prices(SheetMarkup markup) =>
+            Assert.Single(markup.Layout.Blocks).Pairs.Select(p => (p.Article, p.Price));
     }
 }

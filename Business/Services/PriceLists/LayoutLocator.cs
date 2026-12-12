@@ -83,7 +83,7 @@ namespace Business.Services.PriceLists
             SheetGrid grid
         )
         {
-            // У «дальше не читать» своих колонок нет: примета — текст самой строки («Контакты»).
+            // У строк, которые не читаются, своих колонок нет: примета — текст самой строки («Контакты»).
             if (block.Pairs.Count == 0)
             {
                 var texts = HeaderTexts(Enumerable.Range(1, Math.Min(grid.LastColumn, 20)), block.StartRow);

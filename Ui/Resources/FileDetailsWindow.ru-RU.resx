@@ -54,6 +54,12 @@
   <data name="NotFound" xml:space="preserve">
     <value>не найдена</value>
   </data>
+  <data name="ColumnsAuto" xml:space="preserve">
+    <value>Колонки найдены автоматически по заголовкам. Если что-то определено неверно, отметьте нужные ячейки на вкладке «Данные».</value>
+  </data>
+  <data name="ColumnsMarked" xml:space="preserve">
+    <value>Лист читается по разметке на вкладке «Данные», а не по колонкам ниже.</value>
+  </data>
   <data name="NoArticle" xml:space="preserve">
     <value>Колонка артикула не найдена — программа не сможет использовать этот лист. Проверьте шаблон магазина, а для прайс-листа отметьте ячейки на вкладке «Данные».</value>
   </data>
@@ -75,11 +81,56 @@
   <data name="ShopAmbiguous" xml:space="preserve">
     <value>Подходят несколько: {0} — выбор при запуске</value>
   </data>
-  <data name="MarkStop" xml:space="preserve">
-    <value>Дальше не читать</value>
+  <data name="MarkErase" xml:space="preserve">
+    <value>Убрать отметку</value>
   </data>
-  <data name="MarkHint" xml:space="preserve">
-    <value>Выберите, что отметить, и щёлкните ячейку. Артикул на новой строке начинает новый блок, на той же — добавляет ещё один товар в строке.</value>
+  <data name="MarkHelp" xml:space="preserve">
+    <value>Выберите, что отметить, и щёлкайте ячейки в таблице.</value>
+  </data>
+  <data name="MarkHelpClickKey" xml:space="preserve">
+    <value>Щелчок</value>
+  </data>
+  <data name="MarkHelpClick" xml:space="preserve">
+    <value>Артикул — с этой строки вниз. Цена, количество, наличие — во всех строках артикула.</value>
+  </data>
+  <data name="MarkHelpCtrlKey" xml:space="preserve">
+    <value>Ctrl + щелчок или протягивание</value>
+  </data>
+  <data name="MarkHelpCtrl" xml:space="preserve">
+    <value>Только эти строки.</value>
+  </data>
+  <data name="MarkHelpShiftKey" xml:space="preserve">
+    <value>Shift + щелчок</value>
+  </data>
+  <data name="MarkHelpShift" xml:space="preserve">
+    <value>Всё от прошлой отметки до этой ячейки: строки или колонки.</value>
+  </data>
+  <data name="MarkHelpHeaderKey" xml:space="preserve">
+    <value>Щелчок по заголовку</value>
+  </data>
+  <data name="MarkHelpHeader" xml:space="preserve">
+    <value>Вся колонка.</value>
+  </data>
+  <data name="MarkHelpAltKey" xml:space="preserve">
+    <value>Alt + щелчок или протягивание</value>
+  </data>
+  <data name="MarkHelpAlt" xml:space="preserve">
+    <value>Убрать отметку; сдвинутые строки вернутся в общую колонку.</value>
+  </data>
+  <data name="MarkHelpUndoKey" xml:space="preserve">
+    <value>Ctrl + Z</value>
+  </data>
+  <data name="MarkHelpUndo" xml:space="preserve">
+    <value>Отменить.</value>
+  </data>
+  <data name="MarkRanges" xml:space="preserve">
+    <value>Диапазоны</value>
+  </data>
+  <data name="MarkRangesPin" xml:space="preserve">
+    <value>Нажмите кнопку, чтобы закрепить панель</value>
+  </data>
+  <data name="MarkRangesEmpty" xml:space="preserve">
+    <value>На этом листе пока ничего не отмечено.</value>
   </data>
   <data name="MarkNeedsCheck" xml:space="preserve">
     <value>Строки в этом прайс-листе сдвинулись: проверьте разметку и сохраните её. До этого файл не обрабатывается.</value>
@@ -103,13 +154,13 @@
     <value>Ищет артикулы, известные из файлов для обновления и базы связей</value>
   </data>
   <data name="MarkClear" xml:space="preserve">
-    <value>Убрать разметку</value>
+    <value>Сбросить разметку…</value>
   </data>
   <data name="MarkClearQuestion" xml:space="preserve">
-    <value>Убрать разметку? Прайс-лист будет читаться по заголовкам.</value>
+    <value>Размечены листы: {0}. Что сбросить? Лист без разметки читается по заголовкам. Вернуть разметку можно по Ctrl+Z.</value>
   </data>
   <data name="MarkSave" xml:space="preserve">
-    <value>Сохранить</value>
+    <value>Сохранить разметку</value>
   </data>
   <data name="MarkUnsavedTitle" xml:space="preserve">
     <value>Разметка прайс-листа</value>
@@ -123,16 +174,87 @@
   <data name="MarkRemoveBlock" xml:space="preserve">
     <value>Убрать блок</value>
   </data>
+  <data name="MarkRow" xml:space="preserve">
+    <value>Строка {0}</value>
+  </data>
+  <data name="MarkExtra" xml:space="preserve">
+    <value>Артикулов меньше, чем колонок. Не отмечены: {0}.</value>
+  </data>
+  <data name="MarkUndone" xml:space="preserve">
+    <value>Отменено. Листы: {0}.</value>
+  </data>
   <data name="MarkRows" xml:space="preserve">
     <value>Строки {0}–{1}</value>
   </data>
   <data name="MarkRowsToEnd" xml:space="preserve">
     <value>Со строки {0}</value>
   </data>
-  <data name="MarkSkipped" xml:space="preserve">
-    <value>не читаются</value>
+  <data name="MarkNothing" xml:space="preserve">
+    <value>Здесь ничего не отмечено.</value>
   </data>
   <data name="MarkNoValue" xml:space="preserve">
     <value>отметьте цену, количество или наличие</value>
+  </data>
+  <data name="MarkSelected" xml:space="preserve">
+    <value>Следующая цена, количество или наличие, которые вы отметите, — для артикула {0}.</value>
+  </data>
+  <data name="MarkSelectPair" xml:space="preserve">
+    <value>Выбрать этот артикул: следующая отмеченная колонка будет его</value>
+  </data>
+  <data name="MarkSwapPair" xml:space="preserve">
+    <value>Поменяться колонками: нажмите, затем щёлкните нужный диапазон</value>
+  </data>
+  <data name="MarkSwapHint" xml:space="preserve">
+    <value>Щёлкните диапазон, с которым поменять колонки артикула {0}, — в списке или в таблице. Esc — отменить.</value>
+  </data>
+  <data name="MarkSwapFailed" xml:space="preserve">
+    <value>Поменять не получится: в этих строках такие колонки уже заняты другим.</value>
+  </data>
+  <data name="MarkShareQuestion" xml:space="preserve">
+    <value>«{0} {1}» уже у артикула {2}. Использовать и для артикула {3}?</value>
+  </data>
+  <data name="MarkShare" xml:space="preserve">
+    <value>Сделать общей</value>
+  </data>
+  <data name="MarkShareAll" xml:space="preserve">
+    <value>Общая для всех артикулов строки</value>
+  </data>
+  <data name="MarkExchange" xml:space="preserve">
+    <value>Поменять местами</value>
+  </data>
+  <data name="MarkShareCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="MarkSharedNow" xml:space="preserve">
+    <value>«{0} {1}» теперь общая для артикулов {2}.</value>
+  </data>
+  <data name="MarkSharedBy" xml:space="preserve">
+    <value>Общая для артикулов {0}</value>
+  </data>
+  <data name="MarkClearTitle" xml:space="preserve">
+    <value>Сброс разметки</value>
+  </data>
+  <data name="MarkClearSheet" xml:space="preserve">
+    <value>Только текущий лист «{0}»</value>
+  </data>
+  <data name="MarkClearFile" xml:space="preserve">
+    <value>Весь файл «{0}»</value>
+  </data>
+  <data name="MarkSheetCleared" xml:space="preserve">
+    <value>Разметка листа «{0}» сброшена.</value>
+  </data>
+  <data name="MarkFileCleared" xml:space="preserve">
+    <value>Разметка всего файла сброшена.</value>
+  </data>
+  <data name="MarkRemovePair" xml:space="preserve">
+    <value>Убрать этот артикул</value>
+  </data>
+  <data name="MarkNothingToSave" xml:space="preserve">
+    <value>Сохранять пока нечего: отметьте артикулам цену, количество или наличие. Листы: {0}.</value>
+  </data>
+  <data name="MarkSavePartly" xml:space="preserve">
+    <value>Не у всех артикулов указана цена, количество или наличие. Листы: {0}.
+
+Сохранить без них? Эти артикулы читаться не будут.</value>
   </data>
 </root>

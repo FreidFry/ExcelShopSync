@@ -46,12 +46,22 @@ namespace Ui.ModelView.View
             _localization = localization;
             _openTemplate = openTemplate;
             Markup = markup;
-            markup.MarksChanged += () => this.RaisePropertyChanged(nameof(IsArticleMissing));
+            markup.MarksChanged += RaiseColumnsChanged;
             Apply(details);
         }
 
         /// <summary>Колонка артикула выбранного листа не узнана и не отмечена.</summary>
         public bool IsArticleMissing => SelectedSheet is { IsArticleMissing: true } sheet && !Markup.IsMarked(sheet.Name);
+
+        /// <summary>
+        /// Откуда взялись колонки листа: найденное по заголовкам выглядит как готовая разметка, хотя это догадка.
+        /// <c>null</c> — пояснять нечего.
+        /// </summary>
+        public string? ColumnsHint =>
+            SelectedSheet is not { IsEmpty: false } sheet ? null
+            : Markup.IsMarked(sheet.Name) ? L("ColumnsMarked")
+            : HasShop || sheet.IsArticleMissing ? null
+            : L("ColumnsAuto");
 
         public PriceListMarkupViewModel Markup { get; }
 
@@ -83,8 +93,14 @@ namespace Ui.ModelView.View
                 // Сначала разметка: окно по смене листа сразу рисует его ячейки.
                 Markup.SelectSheet(value?.Name);
                 this.RaiseAndSetIfChanged(ref _selectedSheet, value);
-                this.RaisePropertyChanged(nameof(IsArticleMissing));
+                RaiseColumnsChanged();
             }
+        }
+
+        private void RaiseColumnsChanged()
+        {
+            this.RaisePropertyChanged(nameof(IsArticleMissing));
+            this.RaisePropertyChanged(nameof(ColumnsHint));
         }
 
         [ReactiveCommand]

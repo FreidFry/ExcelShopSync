@@ -263,6 +263,7 @@
                 <li><span class="ui">Skipped</span> — rows that could not be processed, with a reason
                     (not in sources, empty article, not a number, unknown availability, ended discount).</li>
                 <li><span class="ui">Errors</span> — problems with files and sheets.</li>
+                <li><span class="ui">Time</span> — how long each stage took: opening and reading the files and every task.</li>
             </ul>
             Search and filters above the table narrow it down by reason, file, column or change. They do not affect what is saved.
         </li>
@@ -365,21 +366,38 @@
             Go to the <span class="ui">Data</span> tab.</li>
         <li>Try <span class="ui">Find automatically</span>: the program looks for articles it knows from the files to update
             and <a href="#links">product links</a>. Check the result and mark the missing prices.</li>
-        <li>Or mark it yourself: select <span class="ui">Article</span> and click the <b>first</b> article, then click
-            its price — the program switches to <span class="ui">Price</span> by itself. Quantity and availability are marked the same way.
-            A mark applies to all the rows below.</li>
+        <li>Or mark it yourself: select <span class="ui">Article</span> and click the <b>first</b> article, then select
+            <span class="ui">Price</span> and click its price. Quantity and availability are marked the same way.
+            An article is marked from this row down, and its price — in all the rows of the article, whichever of them you click.</li>
         <li>Where the columns change, click the article in its new place and its price: a new block starts from this row.
-            If only the price has moved, clicking the price is enough.</li>
-        <li>Where the products end (contacts, delivery terms), select <span class="ui">Stop reading here</span>
-            and click the first unneeded row.</li>
-        <li>Check the list of blocks above the table and click <span class="ui">Save</span>.</li>
+            If only the price has moved, hold <span class="ui">Ctrl</span> and drag over it in those rows: the rest keep the old column.</li>
+        <li>Where the products end (contacts, delivery terms), hold <span class="ui">Alt</span>
+            and drag over the extra articles to the end of the sheet. The list shows only the ranges that are read.</li>
+        <li>Check the list — hover over <span class="ui">Ranges</span> to see it, click to keep it beside the table — and click <span class="ui">Save marks</span>.</li>
     </ol>
 
     <ul>
         <li><b>Several products in a row.</b> Mark all the articles of the row one after another, then the prices in the same order.</li>
+        <li><b>Each article has its own price.</b> Click the article in the <span class="ui">Ranges</span> list, then its price: the column goes to that article, wherever it is. If it already belongs to another article, the program asks
+            whether to share it or swap the columns. A shared column has a link icon in the list. The columns of the selected article are outlined in the table.</li>
+        <li><b>Mixed up the columns.</b> Click ⇄ next to an article, then the range to swap with, in the list or in the table: they swap all their columns.
+            If price and quantity are mixed up, select <span class="ui">Price</span> and click the right column: quantity gets the former price column.</li>
+        <li><b>Only some of the rows.</b> <span class="ui">Ctrl</span> + click marks a single row, <span class="ui">Ctrl</span> + drag marks
+            a range of rows in one column; the rows below are read as before. For a long range, click its first row, then
+            <span class="ui">Shift</span> + click the last one. A range that reaches the last row applies to new rows in the next price list too.</li>
+        <li><b>Removing and returning.</b> <span class="ui">Alt</span> + click removes an article with its columns or a value in the whole range;
+            if the rows were shifted to another column, they return to the common one. <span class="ui">Alt</span> + drag does it only in these rows,
+            <span class="ui">Ctrl</span> + <span class="ui">Alt</span> + click — in one row. <span class="ui">Remove mark</span> works the same without <span class="ui">Alt</span>,
+            including with <span class="ui">Shift</span> and column headers.</li>
+        <li><b>Shifting.</b> A click on another column moves the whole price there. Articles in A12–A100, prices in B, but in C for rows 27–37:
+            click any price in B, then <span class="ui">Ctrl</span> + drag over C27–C37.</li>
+        <li><b>Several columns at once.</b> Click the first column, then <span class="ui">Shift</span> + click the last one: empty columns
+            and those already used for something else are skipped. Prices go to the articles in order.</li>
+        <li><b>The whole column</b> is marked by clicking its header, in all the blocks of the sheet.</li>
         <li><b>Merged cells</b> work as one; you can click anywhere in them. If a merged article spans several rows,
             the value of the first one is used.</li>
-        <li><b>Marked the wrong cell?</b> Click it again in the first row of the block, or remove the block with the cross in the list.</li>
+        <li><b>Marked the wrong cell.</b> Choose the article in the list and click the right column. The cross next to an article or a block removes it. <span class="ui">Ctrl+Z</span> undoes the last mark.</li>
+        <li><b>Start over.</b> <span class="ui">Reset marks…</span> asks what to reset: only the current sheet or the whole file.</li>
         <li><b>Rows above the first block</b> are not read. Other sheets of the file, if not marked, are read by their headers.</li>
     </ul>
 
