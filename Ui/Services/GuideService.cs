@@ -11,7 +11,7 @@ namespace Ui.Services
         {
             var psi = new ProcessStartInfo()
             {
-                FileName = SelectGuidePage(),
+                FileName = FindPage("Guid"),
                 UseShellExecute = true,
             };
             try
@@ -32,13 +32,17 @@ namespace Ui.Services
             return Task.CompletedTask;
         }
 
-        // Справка лежит в Web/Guid.<культура>.html; для языка без перевода — английская Guid.html.
-        private static string SelectGuidePage()
+        /// <summary>
+        /// Страница справки из папки <c>Web</c>: <c>имя.культура.html</c>, для языка без перевода — английская <c>имя.html</c>.
+        /// </summary>
+        internal static string FindPage(string fileName, string subfolder = "")
         {
-            var language = Loc.Instance.Culture.Name;
-            const string fileName = "Guid";
-            var fileDirectory = Path.Combine(AppContext.BaseDirectory, "Web");
-            var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");
+            // AppContext.BaseDirectory у релиза (один файл с распаковкой) — временная папка, а справка лежит рядом с exe.
+            // Под dotnet (запуск dll, тесты) наоборот: процесс — сам dotnet, и справка есть только в BaseDirectory.
+            var besideExe = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath) ?? "", "Web");
+            var web = Directory.Exists(besideExe) ? besideExe : Path.Combine(AppContext.BaseDirectory, "Web");
+            var fileDirectory = Path.Combine(web, subfolder);
+            var path = Path.Combine(fileDirectory, $"{fileName}.{Loc.Instance.Culture.Name}.html");
             var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
 
             return File.Exists(path) ? path : baseFile;

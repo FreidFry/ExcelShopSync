@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Core.Interfaces.ViewModels;
-using Localization;
+using Ui.Services;
 
 namespace Ui.Windows
 {
@@ -48,17 +48,6 @@ namespace Ui.Windows
         }
 
         private void ShowDataFormatTooltip(object? sender, RoutedEventArgs e) =>
-            Process.Start(new ProcessStartInfo { FileName = SelectGuidePage(), UseShellExecute = true });
-
-        private static string SelectGuidePage()
-        {
-            var language = Loc.Instance.Culture.Name;
-            const string fileName = "Formats";
-            var fileDirectory = Path.Combine(AppContext.BaseDirectory, "Web", "DataFormats");
-            var path = Path.Combine(fileDirectory, $"{fileName}.{language}.html");
-            var baseFile = Path.Combine(fileDirectory, $"{fileName}.html");
-
-            return File.Exists(path) ? path : baseFile;
-        }
+            Process.Start(new ProcessStartInfo { FileName = GuideService.FindPage("Formats", "DataFormats"), UseShellExecute = true });
     }
 }
