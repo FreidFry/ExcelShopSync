@@ -25,5 +25,20 @@ namespace Core.Operations
 
         /// <summary>Параметры-флажки операции. Один параметр может быть у нескольких операций.</summary>
         public IReadOnlyList<OperationOption> Options { get; init; } = [];
+
+        /// <summary>Нужны ли задаче источники.</summary>
+        public bool NeedsSource { get; init; } = true;
+
+        /// <summary>
+        /// Колонки (<see cref="Consts.ConstColumn"/>), значения которых задача берёт из источников:
+        /// остальные из файлов не читаются.
+        /// </summary>
+        public IReadOnlyList<string> SourceColumns { get; init; } = [];
+
+        /// <summary>
+        /// Колонки целевого файла, из которых, кроме артикула, нужна хотя бы одна (пусто — достаточно артикула):
+        /// иначе пользователь увидит, чего не хватило. <c>null</c> — не проверять.
+        /// </summary>
+        public IReadOnlyList<string>? Columns { get; init; }
     }
 }

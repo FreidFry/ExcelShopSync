@@ -3,7 +3,6 @@ using Core.Interfaces.Common;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 using Core.Interfaces.ViewModels;
-using Core.Operations;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using Ui.AppConfigs;
@@ -167,7 +166,7 @@ namespace Ui.ModelView.View
         {
             string R(string key) => localizationService.GetString("RunReport", key);
 
-            if (progress.Stage != RunStage.Task)
+            if (progress.Stage != RunStage.Processing)
             {
                 IsProgressIndeterminate = true;
                 ProgressText = progress.Stage switch
@@ -180,16 +179,15 @@ namespace Ui.ModelView.View
                 return;
             }
 
-            var label = Tasks.GetTitle(progress.TaskName ?? string.Empty);
-            var text = string.Format(R("ProgressTask"), label, progress.TaskIndex, progress.TaskCount);
+            var text = string.Format(R("ProgressFile"), progress.FileName, progress.FileIndex, progress.FileCount);
             if (progress.RowCount > 0)
                 text += " — " + string.Format(R("ProgressRows"), progress.Row, progress.RowCount);
             ProgressText = text;
 
-            // Доля: завершённые задачи плюс пройденная часть текущего листа.
+            // Доля: обработанные файлы плюс пройденная часть текущего листа.
             var part = progress.RowCount > 0 ? (double)progress.Row / progress.RowCount : 0;
             IsProgressIndeterminate = false;
-            ProgressValue = progress.TaskCount > 0 ? (progress.TaskIndex - 1 + part) / progress.TaskCount * 100 : 0;
+            ProgressValue = progress.FileCount > 0 ? (progress.FileIndex - 1 + part) / progress.FileCount * 100 : 0;
         }
 
         [ReactiveCommand]
@@ -209,8 +207,7 @@ namespace Ui.ModelView.View
             // Наценка берёт цены из самого файла, остальным задачам нужен источник.
             var missing =
                 fileManager.TargetPaths.Count == 0 ? "NoTargetFiles"
-                : fileManager.SourcePaths.Count == 0 && Tasks.Effective.Any(id => id != OperationIds.IncreasePrices)
-                    ? "NoSourceFiles"
+                : fileManager.SourcePaths.Count == 0 && Tasks.NeedsSource ? "NoSourceFiles"
                 : null;
             if (missing != null)
             {
@@ -239,7 +236,7 @@ namespace Ui.ModelView.View
             ShowProgress(new RunProgress(RunStage.Loading));
             try
             {
-                // Загрузка файлов и прайсов тоже вне UI-потока и тоже останавливается.
+                // Открытие файлов тоже вне UI-потока и тоже останавливается.
                 await OpenFilesAsync();
                 // Файлы могли выбрать в прошлой сессии, до появления шаблона. Если шаблон создали сейчас,
                 // файлы уже открыты со старым определением магазина — открываем их заново.
@@ -259,11 +256,6 @@ namespace Ui.ModelView.View
                     logger.LogInfo("Run cancelled by user while checking price lists.");
                     return;
                 }
-                await Task.Run(() =>
-                {
-                    using var context = Business.Extensions.RunContext.Begin(cancellation.Token);
-                    fileManager.LoadProducts();
-                });
                 await taskFactory.ExecuteOperations(Tasks.Effective, progress, cancellation.Token);
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)

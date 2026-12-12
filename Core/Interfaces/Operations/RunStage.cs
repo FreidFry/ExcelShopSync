@@ -4,7 +4,7 @@ namespace Core.Interfaces.Operations
     {
         Loading,
         Preparing,
-        Task,
+        Processing,
         Report,
         Saving,
     }

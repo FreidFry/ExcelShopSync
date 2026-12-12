@@ -2,19 +2,18 @@ using Business.Extensions;
 using Core.Enums;
 using Core.Interfaces.Common;
 using Core.Interfaces.Excel;
-using Core.Interfaces.Operations;
 using Core.Interfaces.Storage;
 
 namespace Business.Services
 {
-    // Всегда выполняется последним: OperationTaskFactory добавляет его после остальных.
+    // Последний шаг запуска: OperationTaskFactory вызывает его после согласия в предпросмотре.
     public class SavePackages(
         IFileStorage fileStorage,
         IAppSettings appSettings,
         ILocalizationService localizationService,
         IDialogService dialogService,
         ILogger logger
-    ) : IExecuteOperation
+    )
     {
         public List<string> Errors { get; } = [];
 

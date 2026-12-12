@@ -4,6 +4,6 @@ namespace Core.Interfaces.Operations
 {
     public interface IFetchProductBase
     {
-        void FetchAllProducts(IExcelFile file);
+        void FetchAllProducts(IExcelFile file, IReadOnlySet<string> columns);
     }
 }

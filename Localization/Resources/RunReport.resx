@@ -117,7 +117,7 @@
   <data name="ProgressPreparing" xml:space="preserve">
     <value>Preparing…</value>
   </data>
-  <data name="ProgressTask" xml:space="preserve">
+  <data name="ProgressFile" xml:space="preserve">
     <value>{0} ({1} of {2})</value>
   </data>
   <data name="ProgressRows" xml:space="preserve">
@@ -173,9 +173,6 @@
   </data>
   <data name="ReasonBadSourceNumber" xml:space="preserve">
     <value>Source value not transferred: not a number, negative or ambiguous</value>
-  </data>
-  <data name="ReasonMergedCell" xml:space="preserve">
-    <value>Merged cell: value not written</value>
   </data>
   <data name="ReasonBadSourceDate" xml:space="preserve">
     <value>Source date could not be read</value>

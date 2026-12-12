@@ -62,11 +62,10 @@ public sealed class TaskList : ViewModelBase
                 .Select(o => o.Id),
         ];
 
-    public TaskItem? Find(string id) => _items.GetValueOrDefault(id);
+    /// <summary>Нужны ли запускаемым задачам источники.</summary>
+    public bool NeedsSource => Effective.Any(id => _catalog.Find(id)!.NeedsSource);
 
-    /// <summary>Название задачи для хода выполнения. У подпункта оно полнее, чем в списке.</summary>
-    public string GetTitle(string id) =>
-        _catalog.Find(id) is { } info ? Localization.Loc.Instance[info.TitleKey] : id;
+    public TaskItem? Find(string id) => _items.GetValueOrDefault(id);
 
     /// <summary>Применяет настройки запускаемых задач. false — пользователь отменил запуск.</summary>
     public async Task<bool> PrepareRunAsync()

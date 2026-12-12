@@ -1,3 +1,4 @@
+using Business.Pipeline;
 using Core.Interfaces.Common;
 using Core.Interfaces.DataBase;
 using Core.Interfaces.Operations;
@@ -43,7 +44,7 @@ namespace Tests.Factories
             using var scope = _provider.CreateScope();
 
             foreach (var info in scope.ServiceProvider.GetRequiredService<OperationCatalog>().Operations)
-                Assert.NotNull(scope.ServiceProvider.GetKeyedService<IExecuteOperation>(info.Id));
+                Assert.NotNull(scope.ServiceProvider.GetKeyedService<ISyncOperation>(info.Id));
         }
 
         public void Dispose()

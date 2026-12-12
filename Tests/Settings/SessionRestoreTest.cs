@@ -15,7 +15,7 @@ namespace Tests.Settings
         private (MainViewModel vm, ProductProcessingOptions options, FileManager files) Create()
         {
             var options = new ProductProcessingOptions();
-            var files = new FileManager(null!, null!, null!, null!, null!, null!);
+            var files = new FileManager(null!, null!, null!, null!, null!);
             var store = new SessionStateStore(_paths, new NullLogger());
             return (TestTasks.CreateMain(store, files, options), options, files);
         }
@@ -27,7 +27,7 @@ namespace Tests.Settings
         public async Task Execute_WithoutNeededFiles_ShowsMessageAndDoesNotRun(bool withTarget, string task)
         {
             var dialogs = new RecordingDialogs();
-            var files = new FileManager(null!, null!, null!, null!, null!, null!);
+            var files = new FileManager(null!, null!, null!, null!, null!);
             if (withTarget)
                 files.TargetPaths.Add("shop.xlsx");
             var store = new SessionStateStore(_paths, new NullLogger());

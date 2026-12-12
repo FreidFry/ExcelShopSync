@@ -148,7 +148,6 @@ namespace Business.Services.Reports
                 SkipReason.EmptyArticle => L("ReasonEmptyArticle"),
                 SkipReason.UnknownAvailability => L("ReasonUnknownAvailability"),
                 SkipReason.BadSourceNumber => L("ReasonBadSourceNumber"),
-                SkipReason.MergedCell => L("ReasonMergedCell"),
                 SkipReason.BadSourceDate => L("ReasonBadSourceDate"),
                 SkipReason.DuplicateArticle => L("ReasonDuplicateArticle"),
                 SkipReason.NoValueInSource => L("ReasonNoValueInSource"),

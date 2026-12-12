@@ -1,7 +1,9 @@
 ﻿using Business.Factories;
+using Business.Pipeline;
 using Business.Services;
 using Business.Services.Excel;
 using Business.Services.PriceLists;
+using Core.Consts;
 using Core.Interfaces.Excel;
 using Core.Interfaces.Operations;
 using Core.Interfaces.Shop;
@@ -36,10 +38,10 @@ namespace Business.Extensions
         /// в списке задач и запускалась: ни окно, ни фабрику запуска править не нужно.
         /// </summary>
         public static void AddOperation<T>(this IServiceCollection services, OperationInfo info)
-            where T : class, IExecuteOperation
+            where T : class, ISyncOperation
         {
             services.AddSingleton(info);
-            services.AddKeyedScoped<IExecuteOperation, T>(info.Id);
+            services.AddKeyedScoped<ISyncOperation, T>(info.Id);
         }
 
         /// <summary>Встроенные операции. Порядок регистрации — порядок строк в окне.</summary>
@@ -63,6 +65,8 @@ namespace Business.Extensions
                 new(OperationIds.SyncPrices, RunPhase.Transfer, "MainWindow.SyncPrice")
                 {
                     DescriptionKey = "MainWindow.SyncPriceHint",
+                    SourceColumns = [ConstColumn.Price],
+                    Columns = [ConstColumn.Price],
                     GroupKey = prices,
                     Options = [round],
                 }
@@ -71,6 +75,8 @@ namespace Business.Extensions
                 new(OperationIds.IncreasePrices, RunPhase.Adjust, "MainWindow.IncreasePricePercent")
                 {
                     DescriptionKey = "MainWindow.IncreasePriceRowHint",
+                    NeedsSource = false,
+                    Columns = [ConstColumn.Price],
                     GroupKey = prices,
                     Options = [round],
                 }
@@ -79,6 +85,8 @@ namespace Business.Extensions
                 new(OperationIds.SyncAvailability, RunPhase.Transfer, "MainWindow.SyncAvailability")
                 {
                     DescriptionKey = "MainWindow.SyncAvailabilityHint",
+                    SourceColumns = [ConstColumn.Availability],
+                    Columns = [ConstColumn.Availability],
                     GroupKey = stock,
                 }
             );
@@ -86,6 +94,8 @@ namespace Business.Extensions
                 new(OperationIds.SyncQuantities, RunPhase.Transfer, "MainWindow.SyncQuantity")
                 {
                     DescriptionKey = "MainWindow.SyncQuantityHint",
+                    SourceColumns = [ConstColumn.Quantity],
+                    Columns = [ConstColumn.Quantity],
                     GroupKey = stock,
                 }
             );
@@ -93,6 +103,8 @@ namespace Business.Extensions
                 new(OperationIds.SyncDiscounts, RunPhase.Transfer, "MainWindow.SyncDiscount")
                 {
                     DescriptionKey = "MainWindow.SyncDiscountHint",
+                    SourceColumns = [ConstColumn.Discount],
+                    Columns = [ConstColumn.Discount],
                     GroupKey = discounts,
                 }
             );
@@ -100,6 +112,8 @@ namespace Business.Extensions
                 new(OperationIds.SyncDiscountDate, RunPhase.Transfer, "MainWindow.DiscountDate")
                 {
                     DescriptionKey = "MainWindow.DiscountDateHint",
+                    SourceColumns = [ConstColumn.DiscountFrom, ConstColumn.DiscountTo],
+                    Columns = [ConstColumn.DiscountFrom, ConstColumn.DiscountTo],
                     GroupKey = discounts,
                 }
             );
@@ -107,6 +121,7 @@ namespace Business.Extensions
                 new(OperationIds.FindMissingProducts, RunPhase.Check, "MainWindow.FindMissing")
                 {
                     DescriptionKey = "MainWindow.FindMissingHint",
+                    Columns = [],
                     GroupKey = check,
                 }
             );
@@ -114,12 +129,14 @@ namespace Business.Extensions
                 new(OperationIds.ZeroMissingStock, RunPhase.Adjust, "MainWindow.ZeroMissingStock")
                 {
                     DescriptionKey = "MainWindow.ZeroMissingStockHint",
+                    Columns = [ConstColumn.Availability, ConstColumn.Quantity],
                     ParentId = OperationIds.FindMissingProducts,
                     SubTitleKey = "MainWindow.ZeroMissingStockOption",
                     SummaryKey = "MainWindow.SummaryOutOfStock",
                 }
             );
 
+            services.AddScoped<ITaskPipeline, TaskPipeline>();
             // Сохранение — не задача: фабрика всегда выполняет его последним.
             services.AddScoped<SavePackages>();
         }

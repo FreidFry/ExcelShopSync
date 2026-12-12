@@ -8,14 +8,13 @@ namespace Business.Services.Storage
 {
     /// <summary>
     /// Пути, выбранные пользователем, живут между запусками; книги и товары открываются заново
-    /// на каждый запуск (<see cref="InitializeAllFiles"/>) и освобождаются после (<see cref="ClearAfterComplete"/>).
+    /// на каждый запуск (<see cref="OpenFiles"/>) и освобождаются после (<see cref="ClearAfterComplete"/>).
     /// </summary>
     public class FileManager(
         IFileProvider fileProvider,
         IFileStorage fileStorage,
         IProductStorage dataProduct,
         ILogger logger,
-        IGetProductManager getProductManager,
         PriceListLayouts priceLists
     ) : IFileManager
     {
@@ -43,19 +42,11 @@ namespace Business.Services.Storage
             }
         }
 
-        public void InitializeAllFiles()
-        {
-            OpenFiles();
-            LoadProducts();
-        }
-
         public void OpenFiles()
         {
             InitializeTargetFiles();
             InitializeSourceFiles();
         }
-
-        public void LoadProducts() => getProductManager.FetchAllProducts();
 
         public void ClearAfterComplete()
         {
