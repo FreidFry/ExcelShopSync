@@ -69,10 +69,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Web\img\excel_template_full.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Web\img\excel_template_hide.png">
+    <None Update="Web\img\*.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Web\Guid.html">
